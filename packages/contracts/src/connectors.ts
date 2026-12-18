@@ -34,7 +34,7 @@ export const ApiHubOperationRequestSchema = z.object({
   /** Credential reference owned by the API Hub — never the value. */
   credentialRef: z.string().min(1).max(256),
   /** Validated operation parameters. */
-  parameters: z.record(z.unknown()),
+  parameters: z.record(z.string(), z.unknown()),
   dataClassification: DataClassificationSchema,
   correlationId: z.string().min(8).max(128),
   idempotencyKey: z.string().min(8).max(256),
@@ -52,7 +52,7 @@ export const ApiHubOperationResponseSchema = z.object({
   outcome: z.enum(["success", "error", "timeout", "rate_limited"]),
   statusCode: z.number().int().optional(),
   /** Redacted response payload. */
-  payload: z.record(z.unknown()).optional(),
+  payload: z.record(z.string(), z.unknown()).optional(),
   errorCode: z.string().max(64).optional(),
   retryable: z.boolean().default(false),
   completedAt: TimestampSchema,
@@ -104,7 +104,7 @@ export const ProductAdapterRequestSchema = z.object({
   /** The AI identity acting on behalf of the product. */
   aiIdentityId: IdSchema,
   operation: z.string().min(1).max(128),
-  payload: z.record(z.unknown()),
+  payload: z.record(z.string(), z.unknown()),
   correlationId: z.string().min(8).max(128),
   idempotencyKey: z.string().min(8).max(256),
   requestedAt: TimestampSchema,
@@ -116,7 +116,7 @@ export const ProductAdapterResponseSchema = z.object({
   contractVersion: ContractVersionSchema,
   correlationId: z.string().min(8).max(128),
   outcome: z.enum(["success", "error", "denied", "pending_approval"]),
-  payload: z.record(z.unknown()).optional(),
+  payload: z.record(z.string(), z.unknown()).optional(),
   errorCode: z.string().max(64).optional(),
   /** Product systems must revalidate actions before applying them. */
   requiresProductRevalidation: z.boolean().default(true),
