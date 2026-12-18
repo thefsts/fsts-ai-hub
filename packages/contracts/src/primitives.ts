@@ -142,7 +142,7 @@ export const ContractErrorSchema = z.object({
   code: z.string().min(1).max(64),
   message: z.string().min(1).max(1024),
   retryable: z.boolean(),
-  details: z.record(z.unknown()).optional(),
+  details: z.record(z.string(), z.unknown()).optional(),
 });
 export type ContractError = z.infer<typeof ContractErrorSchema>;
 
