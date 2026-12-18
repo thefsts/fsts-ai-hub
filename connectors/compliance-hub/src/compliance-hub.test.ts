@@ -71,7 +71,9 @@ describe("ComplianceHubConnector", () => {
   it("fails closed when the service token is unavailable", async () => {
     const get = vi.fn(async () => ({ status: 200, body: [] }));
     const connector = makeConnector({ get }, async () => "   ");
-    await expect(connector.getApplicablePolicies(request)).rejects.toMatchObject({
+    await expect(
+      connector.getApplicablePolicies(request),
+    ).rejects.toMatchObject({
       code: "missing_service_token",
     });
     expect(get).not.toHaveBeenCalled();
@@ -80,7 +82,9 @@ describe("ComplianceHubConnector", () => {
   it("fails closed when the Compliance Hub returns an error status", async () => {
     const get = vi.fn(async () => ({ status: 503, body: [] }));
     const connector = makeConnector({ get });
-    await expect(connector.getApplicablePolicies(request)).rejects.toMatchObject({
+    await expect(
+      connector.getApplicablePolicies(request),
+    ).rejects.toMatchObject({
       code: "upstream_error",
     });
   });
@@ -88,7 +92,9 @@ describe("ComplianceHubConnector", () => {
   it("fails closed when the response is not an array", async () => {
     const get = vi.fn(async () => ({ status: 200, body: { nope: true } }));
     const connector = makeConnector({ get });
-    await expect(connector.getApplicablePolicies(request)).rejects.toMatchObject({
+    await expect(
+      connector.getApplicablePolicies(request),
+    ).rejects.toMatchObject({
       code: "invalid_response",
     });
   });
