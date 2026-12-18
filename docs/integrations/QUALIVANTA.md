@@ -14,13 +14,13 @@ not share databases.
 
 ## Division of responsibility
 
-| Concern | System of record |
-| --- | --- |
-| Test plans, test runs, defects, evidence, browser matrices, and release certification | QUALIVANTA |
-| AI identities, model/provider routing, prompts, tools, runtime authorization, memory, usage, and AI cost | AI Hub |
-| Regulatory applicability, controls, policy decisions, and evidence requirements | Compliance Hub/Core |
-| External API delivery, webhooks, retries, quotas, and connector cost | API Hub |
-| Post-release production health and continuous assurance | REGIVANTA |
+| Concern                                                                                                  | System of record    |
+| -------------------------------------------------------------------------------------------------------- | ------------------- |
+| Test plans, test runs, defects, evidence, browser matrices, and release certification                    | QUALIVANTA          |
+| AI identities, model/provider routing, prompts, tools, runtime authorization, memory, usage, and AI cost | AI Hub              |
+| Regulatory applicability, controls, policy decisions, and evidence requirements                          | Compliance Hub/Core |
+| External API delivery, webhooks, retries, quotas, and connector cost                                     | API Hub             |
+| Post-release production health and continuous assurance                                                  | REGIVANTA           |
 
 ## Required flow
 
