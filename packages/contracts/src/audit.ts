@@ -61,7 +61,7 @@ export const AuditEventSchema = z.object({
   traceId: z.string().min(8).max(128),
   dataClassification: DataClassificationSchema,
   /** Structured, redacted payload. */
-  payload: z.record(z.unknown()),
+  payload: z.record(z.string(), z.unknown()),
   /** Integrity hash over the canonicalized event. */
   integrityHash: z.string().regex(/^[a-f0-9]{64}$/),
   /** Retention classification for the event. */
