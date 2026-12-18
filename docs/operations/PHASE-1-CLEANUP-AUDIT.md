@@ -26,6 +26,10 @@ Owner: Full Stack Tech & Solutions LLC
 - Corrected the Compliance Hub connector so missing service authentication and
   non-2xx upstream responses fail closed before policy data is accepted.
 - Added deterministic tests for those failure cases.
+- Updated vulnerable Convex, Vite, source-map, Zod, and WebSocket dependency
+  paths to patched versions and regenerated the frozen lockfile.
+- Updated Zod record validators to declare string key types explicitly under the
+  patched Zod API.
 - Documented the QUALIVANTA pre-release certification boundary.
 - Added the authoritative FSTS system ownership map to the README.
 
