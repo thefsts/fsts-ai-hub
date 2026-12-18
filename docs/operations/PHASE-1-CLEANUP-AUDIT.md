@@ -31,15 +31,15 @@ Owner: Full Stack Tech & Solutions LLC
 
 ## Integration truth
 
-| Integration | Current state |
-| --- | --- |
-| API Hub connector | Implemented and tested; not live-integrated |
-| Compliance Hub connector | Implemented and tested; not live-integrated |
-| QUALIVANTA connector | Not implemented |
-| QUALIVANTA promotion gate | Not implemented |
-| Product adapters | Interface only |
-| REGIVANTA handoff | Not implemented |
-| Shared databases | Prohibited |
+| Integration               | Current state                               |
+| ------------------------- | ------------------------------------------- |
+| API Hub connector         | Implemented and tested; not live-integrated |
+| Compliance Hub connector  | Implemented and tested; not live-integrated |
+| QUALIVANTA connector      | Not implemented                             |
+| QUALIVANTA promotion gate | Not implemented                             |
+| Product adapters          | Interface only                              |
+| REGIVANTA handoff         | Not implemented                             |
+| Shared databases          | Prohibited                                  |
 
 ## Repository administration findings
 
