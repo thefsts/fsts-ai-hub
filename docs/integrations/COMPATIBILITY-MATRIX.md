@@ -7,6 +7,15 @@ This matrix lists every integration contract in scope for the Compliance Hub and
 API Hub integration, who produces it, who consumes it, the authentication
 expectation, and the honest integration status.
 
+> **P0 status (current):** Compliance Core is **mocked**; the pinned producer
+> contract is a **mismatch** (the AI Hub client assumes `POST /v1/decisions`, the
+> producer exposes 26 governed state operations and no verdict operation); the
+> current producer is **not independently verified** (repository access returns
+> HTTP 404). Live compliance-dependent execution is **disabled** and tracked as a
+> blocker by Chat 1. API Hub outbound delivery is **disabled**
+> (`API_HUB_OUTBOUND_DELIVERY_DISABLED` default `true`). See
+> `docs/integrations/COMPLIANCE-CORE-CONTRACT-CONFIRMATION.md`.
+
 ## Status legend
 
 - **Implemented + tested** — code, contracts, and tests exist in this repository.
@@ -39,11 +48,11 @@ expectation, and the honest integration status.
 
 ## Contract versions
 
-| Contract                                    | Version | Source of truth                                                                                                  |
-| ------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
-| Compliance decision exchange                | `v1`    | `packages/contracts/src/compliance-hub.ts` (AI Hub consumer contract)                                            |
-| API Hub envelope / receipt / error / health | `1.0.0` | `packages/contracts/src/api-hub.ts`, aligned with `@arma/contracts` @ `0d4a9405b900f6370b4506b60e165c38324fd55e` |
-| Audit events                                | `v1`    | `packages/contracts/src/audit.ts`                                                                                |
+| Contract                                    | Version | Source of truth                                                                                                                                                                       |
+| ------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Compliance decision exchange                | `v1`    | `packages/contracts/src/compliance-hub.ts` (AI Hub consumer contract)                                                                                                                 |
+| API Hub envelope / receipt / error / health | `1.0.0` | `packages/contracts/src/api-hub.ts`, aligned with `@arma/contracts` in the vendored ARMA tree (apiHub baseline `176c870660be72516f80691b4be72d5d5d271c41` per `intake-manifest.json`) |
+| Audit events                                | `v1`    | `packages/contracts/src/audit.ts`                                                                                                                                                     |
 
 ## Classification mapping (AI Hub ↔ API Hub)
 

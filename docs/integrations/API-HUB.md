@@ -30,8 +30,14 @@ API Hub and treats it as the controlled service-to-service delivery boundary.
 ## 3. Contract Source
 
 The consumer-side contract mirror in `packages/contracts/src/api-hub.ts` is
-aligned with `@arma/contracts` at pinned commit
-`0d4a9405b900f6370b4506b60e165c38324fd55e` of `thefsts/arma-api-hub`:
+aligned with the `@arma/contracts` package (private, 0.0.0, `zod` 4.6.5) in the
+ARMA API Hub tree vendored at `arma-api-hub/`. The ARMA intake manifest
+(`contracts/compliance-core/intake-manifest.json`) records the apiHub baseline
+as `thefsts/arma-api-hub` @ `176c870660be72516f80691b4be72d5d5d271c41`
+(`main`, integration PR #2, `phase7/compliance-core-integration`). The vendored
+ARMA checkout carries no `.git` metadata, so the commit SHA cannot be
+re-verified locally; the contract shapes below are verified against the vendored
+source. The mirror provides:
 
 - `API_HUB_ENVELOPE_SCHEMA_VERSION = "1.0.0"`
 - `API_HUB_ACCEPTED_SCHEMA_VERSIONS = ["1.0.0"]`

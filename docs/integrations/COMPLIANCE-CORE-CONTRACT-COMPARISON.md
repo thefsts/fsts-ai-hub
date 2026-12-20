@@ -9,6 +9,14 @@ Compliance Hub repository against the contract the AI Hub Compliance Hub client
 was built against. It exists so that no one mistakes "the client passes its own
 mocked tests" for "the client matches the real producer".
 
+> **P0 status (current):** Compliance Core is **mocked**; the pinned producer
+> contract is a **mismatch**; the current producer is **not independently
+> verified**. Live compliance-dependent execution is **disabled** and tracked as
+> a blocker by Chat 1. The contract confirmation package requested by the P0
+> update (supported operations, decision semantics, identity and scope, version
+> negotiation, failure mapping, producer-owned fixtures, and a PM-approval
+> proposal) is in `docs/integrations/COMPLIANCE-CORE-CONTRACT-CONFIRMATION.md`.
+
 ## 1. Canonical repository (confirmed)
 
 The canonical Compliance Hub repository is:

@@ -6,6 +6,12 @@ Base: `main` @ `3fe0944594533685d1bd1786d42f076ae86d67d3` (PR #3 merged, main CI
 
 ## 1. Summary
 
+> **P0 status:** Compliance Core is **mocked**; the pinned producer contract is a
+> **mismatch**; the current producer is **not independently verified**. Live
+> compliance-dependent execution and API Hub outbound delivery are **disabled**.
+> The contract confirmation package and PM-approval proposal are in
+> `docs/integrations/COMPLIANCE-CORE-CONTRACT-CONFIRMATION.md`.
+
 The AI Hub is now interoperable with the FSTS Compliance Hub and the ARMA API Hub
 through secure, versioned, fail-closed contracts:
 
@@ -37,8 +43,9 @@ through secure, versioned, fail-closed contracts:
 - `compliance-hub.ts` — `ComplianceDecisionRequest` `v1`, `ComplianceDecision`
   `v1` (signature required), `ComplianceDecisionReceipt` `v1`,
   `PolicyVersionCompatibility`, `checkPolicyVersionCompatibility()`.
-- `api-hub.ts` — consumer-side mirror of `@arma/contracts` at pinned commit
-  `0d4a9405b900f6370b4506b60e165c38324fd55e`: service request envelope `1.0.0`,
+- `api-hub.ts` — consumer-side mirror of `@arma/contracts` in the vendored ARMA
+  API Hub tree (apiHub baseline `176c870660be72516f80691b4be72d5d5d271c41` per
+  `contracts/compliance-core/intake-manifest.json`): service request envelope `1.0.0`,
   signed receipt, API error, acceptance ack, connector health report,
   classification mapping (`toApiHubClassification` / `fromApiHubClassification`).
 - `audit.ts` — new audit event types: `compliance_decision`,
