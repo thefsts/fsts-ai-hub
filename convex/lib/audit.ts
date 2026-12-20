@@ -109,7 +109,9 @@ async function latestChainHash(
   if (tenantId === undefined) return AUDIT_CHAIN_GENESIS;
   const prior = await ctx.db
     .query("auditEvents")
-    .withIndex("by_tenant_id_and_occurred_at", (q) => q.eq("tenantId", tenantId))
+    .withIndex("by_tenant_id_and_occurred_at", (q) =>
+      q.eq("tenantId", tenantId),
+    )
     .order("desc")
     .first();
   return prior?.integrityHash ?? AUDIT_CHAIN_GENESIS;
