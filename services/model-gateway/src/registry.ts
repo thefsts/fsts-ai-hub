@@ -20,6 +20,7 @@ import {
   LifecycleStatusSchema,
   RoutingTierSchema,
 } from "@fsts/contracts";
+import { validateProviderBaseUrl } from "./endpoint-policy.js";
 
 /** Optional tenant/system/environment restriction on a registry entry. */
 export const RegistryScopeSchema = z.object({
@@ -35,8 +36,20 @@ export const ProviderRegistrationSchema = z.object({
   displayName: z.string().min(1).max(128),
   /** Adapter identifier, e.g. "openai_chat_completions". */
   adapter: z.string().min(1).max(64),
-  /** Provider API base URL. Required so a missing endpoint fails closed. */
-  baseUrl: z.string().url(),
+  /**
+   * Provider API base URL. Required so a missing endpoint fails closed, and
+   * validated against the endpoint / SSRF policy (HTTPS only, no private,
+   * loopback, link-local, or metadata destinations, no embedded credentials).
+   */
+  baseUrl: z
+    .string()
+    .url()
+    .superRefine((value, ctx) => {
+      const result = validateProviderBaseUrl(value);
+      if (!result.ok) {
+        ctx.addIssue({ code: "custom", message: result.reason });
+      }
+    }),
   /** Credential reference (never a secret value), e.g. env:MODEL_GATEWAY_... */
   credentialRef: z.string().min(1).max(256),
   approved: z.boolean(),

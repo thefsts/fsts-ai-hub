@@ -185,4 +185,167 @@ describe("OpenAiCompatibleAdapter", () => {
       }),
     ).rejects.toMatchObject({ errorCode: "provider_error" });
   });
+
+  it("never follows redirects and sets redirect: error on the request", async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({
+        id: "req_1",
+        choices: [{ message: { role: "assistant", content: "ok" } }],
+      }),
+    );
+    const adapter = new OpenAiCompatibleAdapter({ fetchImpl });
+    await adapter.complete(makeRequest(), {
+      credential: FAKE_SECRET,
+      baseUrl: "https://provider.example/v1",
+    });
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect(init.redirect).toBe("error");
+
+    const redirectFetch = vi.fn(async () => {
+      return new Response("moved", {
+        status: 302,
+        headers: { location: "https://evil.example/steal" },
+      });
+    }) as unknown as typeof fetch;
+    const redirectAdapter = new OpenAiCompatibleAdapter({
+      fetchImpl: redirectFetch,
+    });
+    await expect(
+      redirectAdapter.complete(makeRequest(), {
+        credential: FAKE_SECRET,
+        baseUrl: "https://provider.example/v1",
+      }),
+    ).rejects.toMatchObject({ errorCode: "provider_error" });
+  });
+
+  it("rejects oversized responses via content-length before reading the body", async () => {
+    const bodyRead = vi.fn(async () => {
+      throw new Error("body must not be read");
+    });
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      headers: new Headers({ "content-length": "2000000" }),
+      body: null,
+      text: bodyRead,
+      json: bodyRead,
+    })) as unknown as typeof fetch;
+    const adapter = new OpenAiCompatibleAdapter({ fetchImpl });
+    await expect(
+      adapter.complete(makeRequest(), {
+        credential: FAKE_SECRET,
+        baseUrl: "https://provider.example/v1",
+      }),
+    ).rejects.toMatchObject({ errorCode: "provider_error" });
+    expect(bodyRead).not.toHaveBeenCalled();
+  });
+
+  it("rejects oversized responses while streaming the body", async () => {
+    const big = "a".repeat(1_100_000);
+    const fetchImpl = vi.fn(
+      async () =>
+        new Response(big, {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+    ) as unknown as typeof fetch;
+    const adapter = new OpenAiCompatibleAdapter({ fetchImpl });
+    await expect(
+      adapter.complete(makeRequest(), {
+        credential: FAKE_SECRET,
+        baseUrl: "https://provider.example/v1",
+      }),
+    ).rejects.toMatchObject({ errorCode: "provider_error" });
+  });
+
+  it("rejects structurally invalid payloads", async () => {
+    const cases: unknown[] = [
+      { choices: [{ message: { content: 123 } }] },
+      { choices: [{ message: "not-an-object" }] },
+      { choices: "not-an-array" },
+      { choices: [null] },
+      [],
+    ];
+    for (const payload of cases) {
+      const fetchImpl = vi.fn(async () =>
+        jsonResponse(payload),
+      ) as unknown as typeof fetch;
+      const adapter = new OpenAiCompatibleAdapter({ fetchImpl });
+      await expect(
+        adapter.complete(makeRequest(), {
+          credential: FAKE_SECRET,
+          baseUrl: "https://provider.example/v1",
+        }),
+      ).rejects.toMatchObject({ errorCode: "provider_error" });
+    }
+  });
+
+  it("rejects local and insecure base URLs unless a test transport opts in", async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({
+        choices: [{ message: { role: "assistant", content: "ok" } }],
+      }),
+    );
+    const strict = new OpenAiCompatibleAdapter({ fetchImpl });
+    for (const baseUrl of [
+      "http://localhost:8080/v1",
+      "https://localhost/v1",
+      "https://127.0.0.1/v1",
+      "https://169.254.169.254/v1",
+      "https://user:pass@provider.example/v1",
+    ]) {
+      await expect(
+        strict.complete(makeRequest(), { credential: FAKE_SECRET, baseUrl }),
+      ).rejects.toMatchObject({ errorCode: "configuration_error" });
+    }
+    expect(fetchImpl).not.toHaveBeenCalled();
+
+    // Escape hatch is ignored without an injected test transport.
+    const noTransport = new OpenAiCompatibleAdapter({
+      allowLocalTestBaseUrl: true,
+    });
+    await expect(
+      noTransport.complete(makeRequest(), {
+        credential: FAKE_SECRET,
+        baseUrl: "http://localhost:8080/v1",
+      }),
+    ).rejects.toMatchObject({ errorCode: "configuration_error" });
+
+    // Escape hatch is honored only with an injected test transport.
+    const permissive = new OpenAiCompatibleAdapter({
+      fetchImpl,
+      allowLocalTestBaseUrl: true,
+    });
+    const response = await permissive.complete(makeRequest(), {
+      credential: FAKE_SECRET,
+      baseUrl: "http://localhost:8080/v1",
+    });
+    expect(response.content).toBe("ok");
+  });
+
+  it("surfaces a sanitized provider request id from error responses", async () => {
+    const fetchImpl = vi.fn(async () => ({
+      ok: false,
+      status: 500,
+      headers: new Headers({ "x-request-id": "req_abc123" }),
+      json: vi.fn(),
+    })) as unknown as typeof fetch;
+    const adapter = new OpenAiCompatibleAdapter({ fetchImpl });
+    let thrown: unknown;
+    try {
+      await adapter.complete(makeRequest(), {
+        credential: FAKE_SECRET,
+        baseUrl: "https://provider.example/v1",
+      });
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(ProviderInvocationError);
+    expect((thrown as ProviderInvocationError).providerRequestId).toBe(
+      "req_abc123",
+    );
+  });
 });

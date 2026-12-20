@@ -212,12 +212,15 @@ export interface ProviderInvocationErrorOptions {
   statusCode?: number;
   retryAfterMs?: number;
   errorCode?: ProviderErrorCode;
+  /** Safe, non-secret provider-assigned request identifier, when available. */
+  providerRequestId?: string;
 }
 
 export class ProviderInvocationError extends Error {
   readonly statusCode?: number;
   readonly retryAfterMs?: number;
   readonly errorCode?: ProviderErrorCode;
+  readonly providerRequestId?: string;
 
   constructor(message: string, options: ProviderInvocationErrorOptions = {}) {
     super(message);
@@ -227,6 +230,9 @@ export class ProviderInvocationError extends Error {
       this.retryAfterMs = options.retryAfterMs;
     }
     if (options.errorCode !== undefined) this.errorCode = options.errorCode;
+    if (options.providerRequestId !== undefined) {
+      this.providerRequestId = options.providerRequestId;
+    }
   }
 }
 
@@ -268,6 +274,30 @@ export function extractRetryAfterMs(error: unknown): number | undefined {
   if (error && typeof error === "object") {
     const record = error as Record<string, unknown>;
     if (typeof record.retryAfterMs === "number") return record.retryAfterMs;
+  }
+  return undefined;
+}
+
+/**
+ * Normalize a provider-assigned request identifier into a safe, non-secret
+ * token. Only a bounded, allowlisted character set is accepted so that a
+ * provider response cannot smuggle arbitrary content into an attempt record.
+ */
+export function sanitizeProviderRequestId(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  if (trimmed.length === 0 || trimmed.length > 256) return undefined;
+  if (!/^[A-Za-z0-9._:-]+$/.test(trimmed)) return undefined;
+  return trimmed;
+}
+
+/** Extract a safe provider request identifier from an unknown error. */
+export function extractProviderRequestId(error: unknown): string | undefined {
+  if (error && typeof error === "object") {
+    const record = error as Record<string, unknown>;
+    if (typeof record.providerRequestId === "string") {
+      return sanitizeProviderRequestId(record.providerRequestId);
+    }
   }
   return undefined;
 }

@@ -15,6 +15,7 @@
  * Owner: Full Stack Tech & Solutions LLC
  */
 
+import { randomUUID } from "node:crypto";
 import type {
   AiUsageRecord,
   DataRegion,
@@ -41,8 +42,10 @@ import {
   createNormalizedError,
   extractErrorCode,
   extractErrorName,
+  extractProviderRequestId,
   extractRetryAfterMs,
   extractStatusCode,
+  sanitizeProviderRequestId,
   type GatewayFailureCode,
   type NormalizedProviderError,
   type ProviderErrorCode,
@@ -78,12 +81,16 @@ export interface ModelExecutionRequest {
   fallbackPolicyId?: string;
   /** Per-attempt timeout in milliseconds. */
   timeoutMs?: number;
-  /** Retries per model for retryable failures (0..2). */
+  /**
+   * Untrusted upper-bound hint for retries per model. It can only reduce the
+   * server-side trusted retry budget and can never enable retries on its own.
+   */
   maxRetries?: number;
-  /** Maximum total provider attempts, including retries and fallbacks. */
+  /**
+   * Untrusted upper-bound hint for total attempts. It can only reduce the
+   * trusted attempt budget derived from the gateway and fallback policy.
+   */
   maxAttempts?: number;
-  /** Whether retrying is safe for this request. Defaults to true. */
-  safeToRetry?: boolean;
   maxOutputTokens?: number;
   temperature?: number;
   /** Caller cancellation signal. */
@@ -105,14 +112,37 @@ export interface ModelExecutionRequest {
 export type ExecutionStatus =
   "succeeded" | "failed" | "blocked" | "cancelled" | "timeout";
 
+/**
+ * Result of a single provider attempt, used by cost reconciliation (Chat 3).
+ * `timed_out_unknown` and `network_unknown` are ambiguous outcomes: the
+ * provider may have processed the request even though no response arrived.
+ */
+export type AttemptResult =
+  | "succeeded"
+  | "confirmed_failed"
+  | "cancelled"
+  | "timed_out_unknown"
+  | "network_unknown";
+
+/**
+ * A stable, non-secret record of one provider attempt. It carries no prompt or
+ * response content, so Chat 3 can deduplicate and reconcile ambiguous attempts
+ * without persisting sensitive data.
+ */
 export interface AttemptRecord {
+  executionId: string;
+  attemptId: string;
+  correlationId: string;
   attempt: number;
   providerId: string;
   modelId: string;
-  outcome: "succeeded" | "failed" | "cancelled" | "timeout";
+  startedAt: string;
+  completedAt: string;
+  result: AttemptResult;
   errorCode?: GatewayFailureCode;
   retryable?: boolean;
   latencyMs: number;
+  providerRequestId?: string;
 }
 
 export interface FallbackRejection {
@@ -121,6 +151,8 @@ export interface FallbackRejection {
 }
 
 export interface ModelExecutionResult {
+  /** Stable, non-secret identifier for this execution. */
+  executionId: string;
   ok: boolean;
   status: ExecutionStatus;
   executed: boolean;
@@ -140,6 +172,19 @@ export interface ModelExecutionResult {
   fallbackRejections: FallbackRejection[];
 }
 
+/**
+ * Trusted, server-side retry authorization. Retries are disabled by default;
+ * an untrusted execution payload can never enable them.
+ */
+export interface TrustedRetryPolicy {
+  /** Explicit server-side authorization to retry retryable failures. */
+  allowRetries?: boolean;
+  /** Maximum retries per model when retries are allowed (0..2). Default 0. */
+  maxRetriesPerModel?: number;
+  /** Maximum total attempts when retries are allowed (1..5). Default 1. */
+  maxTotalAttempts?: number;
+}
+
 export interface ModelGatewayOptions {
   registry: ModelRegistry;
   adapters: ProviderAdapter[];
@@ -147,6 +192,8 @@ export interface ModelGatewayOptions {
   defaultTimeoutMs?: number;
   maxTimeoutMs?: number;
   maxTotalAttempts?: number;
+  /** Trusted server-side retry authorization. Defaults to no retries. */
+  retryPolicy?: TrustedRetryPolicy;
   now?: () => Date;
 }
 
@@ -163,6 +210,42 @@ const DEFAULT_TIMEOUT_MS = 30_000;
 const MAX_TIMEOUT_MS = 120_000;
 const MAX_TOTAL_ATTEMPTS = 5;
 const MAX_RETRIES_PER_MODEL = 2;
+
+/** Documented server-side request bounds (enforced before any provider call). */
+export const MAX_MESSAGE_COUNT = 64;
+export const MAX_MESSAGE_CHARS = 32_000;
+export const MAX_TOTAL_REQUEST_CHARS = 128_000;
+export const MAX_TOTAL_REQUEST_BYTES = 256_000;
+export const MAX_REQUEST_MAX_OUTPUT_TOKENS = 16_000;
+export const DEFAULT_MAX_OUTPUT_TOKENS = 1_024;
+export const MIN_TEMPERATURE = 0;
+export const MAX_TEMPERATURE = 2;
+export const MAX_CORRELATION_ID_LENGTH = 128;
+
+const textEncoder = new TextEncoder();
+
+function createExecutionId(): string {
+  return `exec_${randomUUID()}`;
+}
+
+function createAttemptId(): string {
+  return `att_${randomUUID()}`;
+}
+
+function classifyAttemptResult(params: {
+  cancelled: boolean;
+  timedOut: boolean;
+  code: ProviderErrorCode;
+  httpStatus?: number;
+}): AttemptResult {
+  if (params.cancelled) return "cancelled";
+  if (params.timedOut) return "timed_out_unknown";
+  if (params.code === "timeout" && params.httpStatus === undefined) {
+    return "timed_out_unknown";
+  }
+  if (params.code === "network_error") return "network_unknown";
+  return "confirmed_failed";
+}
 
 function emptyRouting(): RoutingResult {
   return {
@@ -204,6 +287,9 @@ function validateRequest(request: ModelExecutionRequest): string | undefined {
       return `missing execution context field '${name}'`;
     }
   }
+  if (context.correlationId.length > MAX_CORRELATION_ID_LENGTH) {
+    return "correlation id exceeds maximum length";
+  }
   if (!request.requiredCapability) return "missing required capability";
   if (!VALID_REGIONS.includes(request.requiredRegion)) {
     return "invalid required region";
@@ -211,6 +297,11 @@ function validateRequest(request: ModelExecutionRequest): string | undefined {
   if (!Array.isArray(request.messages) || request.messages.length === 0) {
     return "missing request messages";
   }
+  if (request.messages.length > MAX_MESSAGE_COUNT) {
+    return "too many request messages";
+  }
+  let totalChars = 0;
+  let totalBytes = 0;
   for (const message of request.messages) {
     if (
       message.role !== "system" &&
@@ -220,14 +311,58 @@ function validateRequest(request: ModelExecutionRequest): string | undefined {
       return "invalid message role";
     }
     if (typeof message.content !== "string") return "invalid message content";
+    if (message.content.length > MAX_MESSAGE_CHARS) {
+      return "message exceeds maximum size";
+    }
+    totalChars += message.content.length;
+    totalBytes += textEncoder.encode(message.content).byteLength;
+  }
+  if (totalChars > MAX_TOTAL_REQUEST_CHARS) {
+    return "request exceeds maximum total characters";
+  }
+  if (totalBytes > MAX_TOTAL_REQUEST_BYTES) {
+    return "request exceeds maximum total bytes";
+  }
+  if (
+    request.maxOutputTokens !== undefined &&
+    (!Number.isInteger(request.maxOutputTokens) ||
+      request.maxOutputTokens <= 0 ||
+      request.maxOutputTokens > MAX_REQUEST_MAX_OUTPUT_TOKENS)
+  ) {
+    return "max output tokens is out of range";
+  }
+  if (
+    request.temperature !== undefined &&
+    (!Number.isFinite(request.temperature) ||
+      request.temperature < MIN_TEMPERATURE ||
+      request.temperature > MAX_TEMPERATURE)
+  ) {
+    return "temperature is out of range";
+  }
+  if (
+    request.maxRetries !== undefined &&
+    (!Number.isInteger(request.maxRetries) || request.maxRetries < 0)
+  ) {
+    return "max retries must be a non-negative integer";
+  }
+  if (
+    request.maxAttempts !== undefined &&
+    (!Number.isInteger(request.maxAttempts) || request.maxAttempts < 1)
+  ) {
+    return "max attempts must be a positive integer";
   }
   if (
     request.qualityFloor !== undefined &&
-    (request.qualityFloor < 0 || request.qualityFloor > 1)
+    (!Number.isFinite(request.qualityFloor) ||
+      request.qualityFloor < 0 ||
+      request.qualityFloor > 1)
   ) {
     return "quality floor must be between 0 and 1";
   }
-  if (request.timeoutMs !== undefined && request.timeoutMs <= 0) {
+  if (
+    request.timeoutMs !== undefined &&
+    (!Number.isFinite(request.timeoutMs) || request.timeoutMs <= 0)
+  ) {
     return "timeout must be positive";
   }
   return undefined;
@@ -269,6 +404,7 @@ export class ModelGateway {
   private readonly defaultTimeoutMs: number;
   private readonly maxTimeoutMs: number;
   private readonly maxTotalAttempts: number;
+  private readonly retryPolicy: TrustedRetryPolicy;
   private readonly now: () => Date;
 
   constructor(options: ModelGatewayOptions) {
@@ -278,16 +414,19 @@ export class ModelGateway {
     this.defaultTimeoutMs = options.defaultTimeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.maxTimeoutMs = options.maxTimeoutMs ?? MAX_TIMEOUT_MS;
     this.maxTotalAttempts = options.maxTotalAttempts ?? MAX_TOTAL_ATTEMPTS;
+    this.retryPolicy = options.retryPolicy ?? {};
     this.now = options.now ?? (() => new Date());
   }
 
   async execute(request: ModelExecutionRequest): Promise<ModelExecutionResult> {
+    const executionId = createExecutionId();
     const startedAt = this.now().getTime();
 
     const validationError = validateRequest(request);
     if (validationError) {
       return this.blockedResult(
         request,
+        executionId,
         startedAt,
         "invalid_request",
         validationError,
@@ -298,6 +437,7 @@ export class ModelGateway {
     if (isolationError) {
       return this.blockedResult(
         request,
+        executionId,
         startedAt,
         "isolation_violation",
         isolationError,
@@ -310,6 +450,7 @@ export class ModelGateway {
       if (!policy) {
         return this.blockedResult(
           request,
+          executionId,
           startedAt,
           "missing_configuration",
           "requested fallback policy is not registered",
@@ -334,6 +475,7 @@ export class ModelGateway {
     if (routing.blocked) {
       return this.blockedResult(
         request,
+        executionId,
         startedAt,
         "no_approved_model",
         "no approved, compliant, capable model is available",
@@ -355,6 +497,7 @@ export class ModelGateway {
         routingReason: routing.reason,
       });
       return {
+        executionId,
         ok: true,
         status: "succeeded",
         executed: false,
@@ -379,6 +522,7 @@ export class ModelGateway {
     if (!primaryModel || !primaryProvider) {
       return this.blockedResult(
         request,
+        executionId,
         startedAt,
         "missing_configuration",
         "selected model is not registered",
@@ -399,13 +543,27 @@ export class ModelGateway {
     }> = [{ model: primaryModel, provider: primaryProvider }];
     for (const fallback of fallbackPlan.models) candidates.push(fallback);
 
-    const maxRetries = Math.min(
-      Math.max(0, Math.floor(request.maxRetries ?? 0)),
-      MAX_RETRIES_PER_MODEL,
-    );
-    const safeToRetry = request.safeToRetry ?? true;
+    // Retries are disabled unless trusted server-side configuration explicitly
+    // authorizes them. Untrusted request hints can only reduce the budget.
+    const retriesAuthorized = this.retryPolicy.allowRetries === true;
+    const trustedMaxRetries = retriesAuthorized
+      ? Math.min(
+          Math.max(0, Math.floor(this.retryPolicy.maxRetriesPerModel ?? 0)),
+          MAX_RETRIES_PER_MODEL,
+        )
+      : 0;
+    const maxRetries =
+      request.maxRetries === undefined
+        ? trustedMaxRetries
+        : Math.max(0, Math.min(request.maxRetries, trustedMaxRetries));
     let maxAttempts = 1 + maxRetries;
     if (policy) maxAttempts = policy.maxAttempts;
+    if (this.retryPolicy.maxTotalAttempts !== undefined) {
+      maxAttempts = Math.min(
+        maxAttempts,
+        Math.max(1, Math.floor(this.retryPolicy.maxTotalAttempts)),
+      );
+    }
     if (request.maxAttempts !== undefined) {
       maxAttempts = Math.min(maxAttempts, request.maxAttempts);
     }
@@ -469,19 +627,19 @@ export class ModelGateway {
 
       let modelAttempts = 0;
       let moveToNextCandidate = false;
+      // Apply the server-side default and never exceed the registered model
+      // ceiling, regardless of what the request asked for.
+      const modelCeiling =
+        model.maxOutputTokens ?? MAX_REQUEST_MAX_OUTPUT_TOKENS;
+      const requestedOutputTokens =
+        request.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS;
+      const effectiveMaxOutputTokens = Math.max(
+        1,
+        Math.min(requestedOutputTokens, modelCeiling),
+      );
 
       while (!moveToNextCandidate) {
         if (request.signal?.aborted) {
-          const latencyMs = this.now().getTime() - startedAt;
-          attempts.push({
-            attempt: attempts.length + 1,
-            providerId: provider.providerId,
-            modelId: model.modelId,
-            outcome: "cancelled",
-            errorCode: "cancelled",
-            retryable: false,
-            latencyMs,
-          });
           lastError = createNormalizedError("cancelled", {
             providerId: provider.providerId,
             modelId: model.modelId,
@@ -492,6 +650,7 @@ export class ModelGateway {
           lastReason = fallbackUsed ? "fallback_provider" : routing.reason;
           return this.failureResult({
             request,
+            executionId,
             startedAt,
             status: "cancelled",
             routing,
@@ -532,9 +691,7 @@ export class ModelGateway {
               providerId: provider.providerId,
               modelId: model.modelId,
               messages: request.messages,
-              ...(request.maxOutputTokens !== undefined
-                ? { maxOutputTokens: request.maxOutputTokens }
-                : {}),
+              maxOutputTokens: effectiveMaxOutputTokens,
               ...(request.temperature !== undefined
                 ? { temperature: request.temperature }
                 : {}),
@@ -545,14 +702,23 @@ export class ModelGateway {
           );
           attemptSignal.cleanup();
 
-          const latencyMs = Math.max(0, this.now().getTime() - attemptStart);
-          attempts.push({
-            attempt: attempts.length + 1,
-            providerId: provider.providerId,
-            modelId: model.modelId,
-            outcome: "succeeded",
-            latencyMs,
-          });
+          const completedAtMs = this.now().getTime();
+          const providerRequestId = sanitizeProviderRequestId(
+            response.providerRequestId,
+          );
+          attempts.push(
+            this.buildAttemptRecord({
+              executionId,
+              correlationId: request.context.correlationId,
+              attempt: attempts.length + 1,
+              providerId: provider.providerId,
+              modelId: model.modelId,
+              startedAtMs: attemptStart,
+              completedAtMs,
+              result: "succeeded",
+              ...(providerRequestId !== undefined ? { providerRequestId } : {}),
+            }),
+          );
 
           const routingReason: RoutingReason = fallbackUsed
             ? "fallback_provider"
@@ -577,6 +743,7 @@ export class ModelGateway {
             ok: true,
             status: "succeeded",
             executed: true,
+            executionId,
             reason: routingReason,
             providerId: provider.providerId,
             modelId: model.modelId,
@@ -595,7 +762,7 @@ export class ModelGateway {
           };
         } catch (error) {
           attemptSignal.cleanup();
-          const latencyMs = Math.max(0, this.now().getTime() - attemptStart);
+          const completedAtMs = this.now().getTime();
           const cancelled = request.signal?.aborted === true;
           const timedOut = !cancelled && attemptSignal.timedOut();
           const classification = timedOut
@@ -626,19 +793,36 @@ export class ModelGateway {
           lastTier = model.tier;
           lastReason = fallbackUsed ? "fallback_provider" : routing.reason;
 
-          attempts.push({
-            attempt: attempts.length + 1,
-            providerId: provider.providerId,
-            modelId: model.modelId,
-            outcome: cancelled ? "cancelled" : timedOut ? "timeout" : "failed",
-            errorCode: classification.code,
-            retryable: classification.retryable,
-            latencyMs,
-          });
+          const providerRequestId = sanitizeProviderRequestId(
+            extractProviderRequestId(error),
+          );
+          attempts.push(
+            this.buildAttemptRecord({
+              executionId,
+              correlationId: request.context.correlationId,
+              attempt: attempts.length + 1,
+              providerId: provider.providerId,
+              modelId: model.modelId,
+              startedAtMs: attemptStart,
+              completedAtMs,
+              result: classifyAttemptResult({
+                cancelled,
+                timedOut,
+                code: classification.code,
+                ...(classification.httpStatus !== undefined
+                  ? { httpStatus: classification.httpStatus }
+                  : {}),
+              }),
+              errorCode: classification.code,
+              retryable: classification.retryable,
+              ...(providerRequestId !== undefined ? { providerRequestId } : {}),
+            }),
+          );
 
           if (cancelled) {
             return this.failureResult({
               request,
+              executionId,
               startedAt,
               status: "cancelled",
               routing,
@@ -656,7 +840,6 @@ export class ModelGateway {
 
           const canRetry =
             classification.retryable &&
-            safeToRetry &&
             modelAttempts <= maxRetries &&
             totalAttempts < maxAttempts;
           if (canRetry) {
@@ -674,6 +857,7 @@ export class ModelGateway {
           ) {
             return this.failureResult({
               request,
+              executionId,
               startedAt,
               status: "failed",
               routing,
@@ -709,6 +893,7 @@ export class ModelGateway {
 
     return this.failureResult({
       request,
+      executionId,
       startedAt,
       status,
       routing,
@@ -928,8 +1113,45 @@ export class ModelGateway {
     }
   }
 
+  private buildAttemptRecord(params: {
+    executionId: string;
+    correlationId: string;
+    attempt: number;
+    providerId: string;
+    modelId: string;
+    startedAtMs: number;
+    completedAtMs: number;
+    result: AttemptResult;
+    errorCode?: GatewayFailureCode;
+    retryable?: boolean;
+    providerRequestId?: string;
+  }): AttemptRecord {
+    return {
+      executionId: params.executionId,
+      attemptId: createAttemptId(),
+      correlationId: params.correlationId,
+      attempt: params.attempt,
+      providerId: params.providerId,
+      modelId: params.modelId,
+      startedAt: new Date(params.startedAtMs).toISOString(),
+      completedAt: new Date(params.completedAtMs).toISOString(),
+      result: params.result,
+      ...(params.errorCode !== undefined
+        ? { errorCode: params.errorCode }
+        : {}),
+      ...(params.retryable !== undefined
+        ? { retryable: params.retryable }
+        : {}),
+      latencyMs: Math.max(0, params.completedAtMs - params.startedAtMs),
+      ...(params.providerRequestId !== undefined
+        ? { providerRequestId: params.providerRequestId }
+        : {}),
+    };
+  }
+
   private blockedResult(
     request: ModelExecutionRequest,
+    executionId: string,
     startedAt: number,
     code: GatewayFailureCode,
     reason: string,
@@ -950,6 +1172,7 @@ export class ModelGateway {
       ok: false,
       status: "blocked",
       executed: false,
+      executionId,
       reason,
       usage,
       error: createNormalizedError(code),
@@ -962,6 +1185,7 @@ export class ModelGateway {
 
   private failureResult(params: {
     request: ModelExecutionRequest;
+    executionId: string;
     startedAt: number;
     status: ExecutionStatus;
     routing: RoutingResult;
@@ -997,6 +1221,7 @@ export class ModelGateway {
       ok: false,
       status: params.status,
       executed: params.attempts.length > 0,
+      executionId: params.executionId,
       reason: params.error.message,
       ...(params.providerId !== undefined
         ? { providerId: params.providerId }
