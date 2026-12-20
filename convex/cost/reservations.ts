@@ -541,7 +541,6 @@ export const reserveBudget = internalMutation({
         policy,
         bounds.periodStart,
         bounds.periodEnd,
-        now,
       );
       const soft = softLimitMicros(policy);
       const hard = policy.limitMicros;
@@ -813,8 +812,11 @@ export const releaseReservation = internalMutation({
 
 /**
  * Expire abandoned reservations whose `expiresAt` has passed. Internal system
- * sweep. Spend accounting already ignores time-expired reservations, so this
- * sweep is for durable state and audit completeness, not correctness.
+ * sweep. Each expired reservation is marked with a pending-settlement hold so
+ * its reserved micros stay counted against the budget until late usage settles
+ * it or an authorized operator clears the hold. Spend accounting already holds
+ * time-expired `reserved` rows before the sweep runs, so this sweep is for
+ * durable state and audit completeness.
  */
 export const expireReservations = internalMutation({
   args: {
@@ -842,6 +844,10 @@ export const expireReservations = internalMutation({
         releasedMicros: row.estimatedCostMicros,
         releaseReason: "expired",
         finalizedAt: now,
+        // An expired reservation may still be followed by real provider usage.
+        // Hold its reserved micros against the budget until late usage settles
+        // it or an authorized operator clears the hold.
+        settlementHold: true,
       });
       await writeAuditEvent(ctx, {
         tenantId: row.tenantId,
@@ -856,6 +862,7 @@ export const expireReservations = internalMutation({
           reservationId: row._id,
           releasedMicros: row.estimatedCostMicros,
           expiresAt: row.expiresAt,
+          settlementHold: "true",
         },
         occurredAt: now,
       });
@@ -866,6 +873,210 @@ export const expireReservations = internalMutation({
       expiredCount: expiredReservationIds.length,
       expiredReservationIds,
     };
+  },
+});
+
+/**
+ * Clear a pending-settlement hold on an expired reservation.
+ *
+ * WHO MAY CLEAR: only a service identity that holds the dedicated
+ * `ai:cost:hold:clear` scope. AI agents never hold this scope and cannot clear
+ * a hold. The clearing call must also name the human owner who authorized it
+ * (`approverKey`); the service identity is the mechanism, the named owner is
+ * the decision.
+ *
+ * HOW IT IS AUDITED: every attempt — cleared, duplicate, or denied — writes an
+ * audit event. A successful clear writes `cost.settlement_hold_cleared` with
+ * the reservation id, released micros, the clearing service identity, the
+ * named approver, the reason, and the correlation id. Denials write
+ * `cost.settlement_hold_denied` with the denial reason code.
+ */
+export const clearSettlementHold = internalMutation({
+  args: {
+    auth: authContextValidator,
+    reservationId: v.id("budgetReservations"),
+    reason: v.string(),
+    approverKey: v.string(),
+  },
+  returns: v.object({
+    status: v.union(
+      v.literal("cleared"),
+      v.literal("duplicate"),
+      v.literal("denied"),
+    ),
+    reasonCode: v.string(),
+  }),
+  handler: async (ctx, args) => {
+    const now = Date.now();
+    const binding = await resolveAuthContext(
+      ctx,
+      args.auth,
+      "ai:cost:hold:clear",
+      now,
+    );
+    if (!binding.ok) {
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenantId,
+        connectedSystemId: binding.connectedSystemId,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.settlement_hold_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: binding.reasonCode,
+        metadata: { reservationId: args.reservationId },
+        occurredAt: now,
+      });
+      return { status: "denied" as const, reasonCode: binding.reasonCode };
+    }
+
+    if (args.reason.trim().length < 8 || args.approverKey.trim().length < 3) {
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenant._id,
+        connectedSystemId: binding.system._id,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.settlement_hold_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: "hold_clear_justification_required",
+        metadata: { reservationId: args.reservationId },
+        occurredAt: now,
+      });
+      return {
+        status: "denied" as const,
+        reasonCode: "hold_clear_justification_required",
+      };
+    }
+
+    const reservation = await ctx.db.get(args.reservationId);
+    if (
+      !reservation ||
+      reservation.tenantId !== binding.tenant._id ||
+      reservation.connectedSystemId !== binding.system._id
+    ) {
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenant._id,
+        connectedSystemId: binding.system._id,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.settlement_hold_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: "reservation_not_found",
+        metadata: { reservationId: args.reservationId },
+        occurredAt: now,
+      });
+      return { status: "denied" as const, reasonCode: "reservation_not_found" };
+    }
+
+    if (reservation.status === "consumed") {
+      // Late usage already settled it: nothing to clear, never a second charge.
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenant._id,
+        connectedSystemId: binding.system._id,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.settlement_hold_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: "reservation_already_consumed",
+        metadata: { reservationId: reservation._id },
+        occurredAt: now,
+      });
+      return {
+        status: "denied" as const,
+        reasonCode: "reservation_already_consumed",
+      };
+    }
+
+    if (reservation.settlementHold !== true) {
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenant._id,
+        connectedSystemId: binding.system._id,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.settlement_hold_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: "no_settlement_hold",
+        metadata: { reservationId: reservation._id },
+        occurredAt: now,
+      });
+      return { status: "duplicate" as const, reasonCode: "no_settlement_hold" };
+    }
+
+    await ctx.db.patch(reservation._id, {
+      settlementHold: false,
+      holdClearedAt: now,
+      holdClearedBy: binding.actorKey,
+      holdClearedApprover: args.approverKey,
+      holdClearReason: args.reason,
+    });
+
+    await writeAuditEvent(ctx, {
+      tenantId: binding.tenant._id,
+      connectedSystemId: binding.system._id,
+      correlationId: args.auth.correlationId,
+      eventType: "cost.settlement_hold_cleared",
+      actorType: "service",
+      actorKey: binding.actorKey,
+      outcome: "allowed",
+      reasonCode: "settlement_hold_cleared",
+      metadata: {
+        reservationId: reservation._id,
+        releasedMicros: reservation.estimatedCostMicros,
+        clearedBy: binding.actorKey,
+        approverKey: args.approverKey,
+        reason: args.reason,
+        previousStatus: reservation.status,
+        executionKey: reservation.executionKey ?? "unattributed",
+        attemptKey: reservation.attemptKey ?? "unattributed",
+      },
+      occurredAt: now,
+    });
+
+    return {
+      status: "cleared" as const,
+      reasonCode: "settlement_hold_cleared",
+    };
+  },
+});
+
+/**
+ * List unresolved pending-settlement holds for a tenant. Internal only, used by
+ * operators to see what is still holding budget and why.
+ */
+export const listSettlementHolds = internalQuery({
+  args: { tenantId: v.id("tenants"), limit: v.optional(v.number()) },
+  returns: v.array(
+    v.object({
+      reservationId: v.id("budgetReservations"),
+      status: v.string(),
+      estimatedCostMicros: v.number(),
+      expiresAt: v.number(),
+      executionKey: v.optional(v.string()),
+      attemptKey: v.optional(v.string()),
+    }),
+  ),
+  handler: async (ctx, args) => {
+    const limit = Math.min(200, Math.max(1, args.limit ?? 50));
+    const rows = await ctx.db
+      .query("budgetReservations")
+      .withIndex("by_tenant_id_and_settlement_hold", (q) =>
+        q.eq("tenantId", args.tenantId).eq("settlementHold", true),
+      )
+      .take(limit);
+    return rows.map((row) => ({
+      reservationId: row._id,
+      status: row.status,
+      estimatedCostMicros: row.estimatedCostMicros,
+      expiresAt: row.expiresAt,
+      ...(row.executionKey !== undefined
+        ? { executionKey: row.executionKey }
+        : {}),
+      ...(row.attemptKey !== undefined ? { attemptKey: row.attemptKey } : {}),
+    }));
   },
 });
 
@@ -901,6 +1112,10 @@ export const getReservation = internalQuery({
       finalizedAt: v.optional(v.number()),
       usageRecordId: v.optional(v.id("aiUsageRecords")),
       allocationCount: v.number(),
+      settlementHold: v.optional(v.boolean()),
+      holdClearedAt: v.optional(v.number()),
+      holdClearedBy: v.optional(v.string()),
+      holdClearedApprover: v.optional(v.string()),
     }),
   ),
   handler: async (ctx, args) => {
@@ -928,6 +1143,10 @@ export const getReservation = internalQuery({
       finalizedAt?: number;
       usageRecordId?: typeof row.usageRecordId;
       allocationCount: number;
+      settlementHold?: boolean;
+      holdClearedAt?: number;
+      holdClearedBy?: string;
+      holdClearedApprover?: string;
     } = {
       reservationId: row._id,
       tenantId: row.tenantId,
@@ -941,6 +1160,18 @@ export const getReservation = internalQuery({
       createdAt: row.createdAt,
       expiresAt: row.expiresAt,
       allocationCount: row.allocations.length,
+      ...(row.settlementHold !== undefined
+        ? { settlementHold: row.settlementHold }
+        : {}),
+      ...(row.holdClearedAt !== undefined
+        ? { holdClearedAt: row.holdClearedAt }
+        : {}),
+      ...(row.holdClearedBy !== undefined
+        ? { holdClearedBy: row.holdClearedBy }
+        : {}),
+      ...(row.holdClearedApprover !== undefined
+        ? { holdClearedApprover: row.holdClearedApprover }
+        : {}),
     };
     if (row.consumedMicros !== undefined)
       result.consumedMicros = row.consumedMicros;

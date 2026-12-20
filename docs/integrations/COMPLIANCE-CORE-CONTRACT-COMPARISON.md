@@ -3,6 +3,7 @@
 Owner: Full Stack Tech & Solutions LLC
 Status: Phase 2 / Chat 4 — producer contract audit
 Classification: Blocked-by-repository-access (see §2)
+Integration label: **mocked** — pinned producer contract mismatch; current producer not independently verified (issue #11). Live compliance-dependent execution stays blocked.
 
 This document compares the **actual producer contract** of the canonical
 Compliance Hub repository against the contract the AI Hub Compliance Hub client

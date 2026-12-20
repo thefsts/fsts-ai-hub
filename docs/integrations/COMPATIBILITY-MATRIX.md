@@ -19,6 +19,19 @@ expectation, and the honest integration status.
   differs from the consumer contract; reconciliation required before connection.
 - **Interface only** — a type/interface exists; no implementation in this chat.
 
+## Phase 2 integration status summary
+
+| Counterpart     | Label                | Basis                                                                                                                                      | Owner boundary                                                                                 |
+| --------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Compliance Core | **mocked**           | Pinned producer contract mismatch; current producer not independently verified. Issue #11 tracks coordination with the Compliance Core PM. | Compliance Core owns compliance evaluations; API Hub owns shared connectivity.                 |
+| ARMA API Hub    | **contract-matched** | Consumer contracts aligned with pinned `@arma/contracts` commit; outbound delivery disabled by default; no live verification.              | ARMA API Hub owns shared service registration, shared authentication, and shared connectivity. |
+| QUALIVANTA      | **mocked**           | Producer contract unverified (repository not accessible); connector disabled by default.                                                   | QUALIVANTA owns QA evidence, release assurance, and GOLD.                                      |
+| REGIVANTA       | **mocked**           | Producer contract unverified (repository not accessible); connector disabled by default.                                                   | REGIVANTA owns operational monitoring and the enterprise financial ledger / Cost Guard.        |
+| Bridge V1       | **not established**  | No Bridge V1 reference exists in this repository; any handoff change must be reconciled against Bridge V1 before it is made.               | Reconcile before changing any handoff. Operational acknowledgement is not regulatory approval. |
+
+No connection in this matrix is live-verified. Unverified connections stay
+disabled, and no enterprise-certification claim is made.
+
 ## Matrix
 
 | #   | Producer                                          | Contract / version                                                                                                                  | Consumer                                                                       | Authentication expectation                                                                                                                                                                                                | Integration status                                                                                             |

@@ -503,6 +503,9 @@ export const ingestUsage = internalMutation({
       usageRecordId,
       finalizationPayloadDigest: digest,
       finalizedAt: now,
+      // Late usage settles a pending-settlement hold: the reservation is now
+      // consumed, so the hold is released and the true cost is counted once.
+      ...(reservation.settlementHold === true ? { settlementHold: false } : {}),
     });
 
     let anomalyCount = 0;

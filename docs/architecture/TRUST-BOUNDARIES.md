@@ -21,14 +21,24 @@ The Hub recognizes the following trust domains:
    authenticate and revalidate.
 3. **Authorized client systems.** Client-owned systems operating under an
    explicit authorization. Each receives an independent tenant boundary.
-4. **The API Hub.** The owner of external connectivity and provider credentials.
-   Trusted for connectivity, not for policy.
-5. **The Compliance Hub.** The owner of compliance policy and control
-   references. Trusted for policy supply, not for execution.
+4. **The ARMA API Hub.** The owner of external connectivity, provider
+   credentials, shared service registration, and shared service authentication.
+   Trusted for connectivity and shared authentication, not for AI-specific
+   policy.
+5. **The Compliance Core (Compliance Hub).** The owner of compliance policy,
+   control references, and compliance evaluations. Trusted for compliance
+   supply, not for execution.
 6. **Model and tool providers.** External providers. Never trusted. Always
    accessed through the model gateway and approved registries.
 7. **Human operators and approvers.** Authenticated humans. Trusted only after
    identity verification and only within their assigned roles.
+8. **QUALIVANTA.** The owner of QA evidence, release assurance, and GOLD.
+   Trusted for QA evidence and release assurance, not for runtime execution or
+   regulatory approval.
+9. **REGIVANTA.** The owner of operational monitoring and the enterprise
+   financial ledger / Cost Guard. Trusted for operational monitoring and
+   enterprise financial records, not for AI runtime policy. It may request
+   authorized QUALIVANTA retesting.
 
 ## 3. Boundaries and Controls
 
@@ -104,6 +114,48 @@ See `docs/architecture/CONVEX-BACKEND.md` section 8 and
   control, and the prohibition on self-approval.
 - **Rule:** An AI identity can never approve its own restricted action, and a
   human approval is bound to a specific action by an integrity hash.
+
+### 3.7 Hub → QUALIVANTA and REGIVANTA
+
+- **Crossing:** The Hub submits a release manifest for QA assurance and a
+  minimum-evidence regulatory handoff.
+- **Controls:** Versioned contracts, reference-only evidence, integrity hashes,
+  and fail-closed gates. Neither connector is live-connected; both are disabled
+  by default until their producer contracts are confirmed.
+- **Rules:**
+  - **QUALIVANTA owns QA evidence, release assurance, and GOLD.** The Hub does
+    not self-certify or alter evidence.
+  - **REGIVANTA owns operational monitoring** and may request authorized
+    QUALIVANTA retesting. The Hub does not duplicate REGIVANTA's enterprise
+    financial ledger or Cost Guard; Chat 3 exports AI cost evidence for
+    REGIVANTA instead.
+  - **Reconcile against Bridge V1 before changing any handoff.** No handoff
+    change is made until it is reconciled against Bridge V1.
+  - **An operational acknowledgement is not regulatory approval.** A QA pass, a
+    delivery receipt, or an operational acknowledgement never satisfies a
+    regulatory or approval-required gate.
+
+### 3.8 Approved ownership boundaries (Phase 2)
+
+The following boundaries are approved and govern every Phase 2 change:
+
+| Concern                                   | Owner                                    |
+| ----------------------------------------- | ---------------------------------------- |
+| Shared service registration               | ARMA API Hub                             |
+| Shared service authentication             | ARMA API Hub                             |
+| AI-specific permissions and controls      | AI Hub                                   |
+| AI usage, attribution, budget enforcement | AI Hub (Chat 3)                          |
+| Enterprise financial ledger / Cost Guard  | REGIVANTA                                |
+| Compliance evaluations                    | Compliance Core                          |
+| Shared connectivity                       | ARMA API Hub                             |
+| QA evidence, release assurance, GOLD      | QUALIVANTA                               |
+| Operational monitoring                    | REGIVANTA                                |
+| Regulatory approval                       | Regulator / REGIVANTA (never the AI Hub) |
+
+Repositories, deployments, databases, and authorization boundaries stay
+separate. Unverified connections stay disabled. No enterprise-certification
+claim is made. If a counterpart contract is unavailable, the blocker is reported
+rather than invented.
 
 ## 4. Isolation Guarantees
 

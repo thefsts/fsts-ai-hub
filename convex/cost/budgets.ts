@@ -300,7 +300,6 @@ export const getBudgetStatus = internalQuery({
       policy,
       bounds.periodStart,
       bounds.periodEnd,
-      at,
     );
     const soft = softLimitMicros(policy);
     return {

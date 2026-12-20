@@ -28,6 +28,15 @@ and what remains blocked on REGIVANTA access.
 The AI Hub **does not** decide regulatory approval. A QA certification pass is
 **not** regulatory approval.
 
+**Ownership boundary (Phase 2).** REGIVANTA owns operational monitoring and the
+enterprise financial ledger / Cost Guard. Chat 3 exports AI cost evidence for
+REGIVANTA and does not duplicate that ledger or Cost Guard. REGIVANTA may
+request authorized QUALIVANTA retesting; QUALIVANTA owns QA evidence, release
+assurance, and GOLD. Any handoff change must be reconciled against Bridge V1
+before it is made; Bridge V1 is not established in this repository. An
+operational acknowledgement is not regulatory approval. This integration is
+**mocked** until the producer contract is confirmed.
+
 ## 3. Regulatory handoff envelope
 
 The AI Hub produces a versioned `RegulatoryHandoffEnvelope`

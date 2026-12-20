@@ -8,6 +8,23 @@ what is **contract-tested**, what is **waiting on QUALIVANTA / REGIVANTA
 access**, and what **requires owner or legal approval**. It does not claim any
 live external integration.
 
+## 0. Approved ownership boundaries (Phase 2)
+
+- **QUALIVANTA owns QA evidence, release assurance, and GOLD.** The AI Hub does
+  not self-certify, alter evidence, or claim GOLD.
+- **REGIVANTA owns operational monitoring** and may request authorized
+  QUALIVANTA retesting. The AI Hub does not duplicate REGIVANTA's operational
+  monitoring, enterprise financial ledger, or Cost Guard.
+- **Reconcile against Bridge V1 before changing any handoff.** Bridge V1 is not
+  established in this repository, so no handoff change is made until it is
+  reconciled.
+- **An operational acknowledgement is not regulatory approval.** A QA pass, a
+  delivery receipt, or an operational acknowledgement never satisfies a
+  regulatory or approval-required gate.
+- Both QUALIVANTA and REGIVANTA remain **mocked** (contract-tested against
+  AI Hub-side contracts only) and their connectors stay disabled by default
+  until their producer contracts are confirmed.
+
 ## 1. Capability status legend
 
 - **Implemented** — code exists in the AI Hub and builds.

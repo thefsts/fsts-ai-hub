@@ -22,6 +22,14 @@ not share databases.
 | External API delivery, webhooks, retries, quotas, and connector cost                                     | API Hub             |
 | Post-release production health and continuous assurance                                                  | REGIVANTA           |
 
+**Ownership boundary (Phase 2).** QUALIVANTA owns QA evidence, release
+assurance, and GOLD. REGIVANTA owns operational monitoring and may request
+authorized QUALIVANTA retesting. Any change to a handoff between these systems
+must be reconciled against Bridge V1 before it is made; Bridge V1 is not
+established in this repository. An operational acknowledgement is not
+regulatory approval. This integration is **mocked** until the producer contract
+is confirmed.
+
 ## Required flow
 
 1. AI Hub publishes a versioned release manifest containing the commit,

@@ -15,6 +15,13 @@ The Compliance Hub does not execute product actions, and the AI Hub does not
 recreate compliance logic. Every decision the AI Hub acts on is a signed,
 versioned, runtime-validated contract.
 
+**Ownership boundary (Phase 2).** Compliance Core owns compliance evaluations;
+ARMA API Hub owns shared connectivity. Approved direct bridges are preserved
+unless a migration is explicitly approved. This integration is **mocked**: the
+pinned producer contract mismatches the AI Hub consumer contract and the current
+producer has not been independently verified (issue #11). Live
+compliance-dependent execution stays blocked until that is resolved.
+
 ## 2. Division of Responsibility
 
 | Concern                      | Owner          |

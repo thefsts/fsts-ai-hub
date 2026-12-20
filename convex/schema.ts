@@ -345,6 +345,20 @@ export default defineSchema({
     usageRecordId: v.optional(v.id("aiUsageRecords")),
     finalizationPayloadDigest: v.optional(v.string()),
     releaseReason: v.optional(v.string()),
+    /**
+     * Pending-settlement hold. When an ambiguous execution's reservation TTL
+     * elapses, the reservation is `expired` but the provider may still have
+     * charged. The hold keeps the reserved micros counted against every
+     * applicable budget until either late usage settles the reservation
+     * (`consumed`) or an authorized operator clears the hold. Only a service
+     * identity holding the `ai:cost:hold:clear` scope may clear it, and the
+     * clearing decision is audited.
+     */
+    settlementHold: v.optional(v.boolean()),
+    holdClearedAt: v.optional(v.number()),
+    holdClearedBy: v.optional(v.string()),
+    holdClearedApprover: v.optional(v.string()),
+    holdClearReason: v.optional(v.string()),
     createdAt: v.number(),
     expiresAt: v.number(),
     finalizedAt: v.optional(v.number()),
@@ -354,6 +368,7 @@ export default defineSchema({
     .index("by_tenant_id_and_execution_key", ["tenantId", "executionKey"])
     .index("by_tenant_id_and_created_at", ["tenantId", "createdAt"])
     .index("by_status_and_expires_at", ["status", "expiresAt"])
+    .index("by_tenant_id_and_settlement_hold", ["tenantId", "settlementHold"])
     .index("by_correlation_id", ["correlationId"]),
 
   /**

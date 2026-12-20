@@ -13,19 +13,28 @@ API Hub and treats it as the controlled service-to-service delivery boundary.
 
 ## 2. Division of Responsibility
 
-| Concern                  | Owner   |
-| ------------------------ | ------- |
-| External connectivity    | API Hub |
-| Request signing / nonce  | API Hub |
-| Replay protection        | API Hub |
-| Idempotency and receipts | API Hub |
-| Connector health         | API Hub |
-| Provider credentials     | API Hub |
-| Governance and policy    | AI Hub  |
-| Compliance decision gate | AI Hub  |
-| Approval and audit       | AI Hub  |
-| Model routing decisions  | AI Hub  |
-| Cost accounting          | AI Hub  |
+| Concern                                        | Owner   |
+| ---------------------------------------------- | ------- |
+| External connectivity                          | API Hub |
+| Shared service registration                    | API Hub |
+| Shared service authentication                  | API Hub |
+| Request signing / nonce                        | API Hub |
+| Replay protection                              | API Hub |
+| Idempotency and receipts                       | API Hub |
+| Connector health                               | API Hub |
+| Provider credentials                           | API Hub |
+| AI-specific permissions and execution controls | AI Hub  |
+| Governance and policy                          | AI Hub  |
+| Compliance decision gate                       | AI Hub  |
+| Approval and audit                             | AI Hub  |
+| Model routing decisions                        | AI Hub  |
+| Cost accounting                                | AI Hub  |
+
+**Ownership boundary (Phase 2).** ARMA API Hub owns shared service registration
+and authentication; the AI Hub still enforces AI-specific permissions and
+execution controls. Outbound delivery remains disabled by default
+(`API_HUB_OUTBOUND_DELIVERY_DISABLED`), and the connection is **contract-matched**
+against the pinned `@arma/contracts` commit, not live-verified.
 
 ## 3. Contract Source
 

@@ -40,6 +40,8 @@ frontend, Clerk, Vercel, or production deployment.
 | Reservation finalization after execution                 | Implemented and tested               |
 | Concurrent reservation safety                            | Implemented and tested               |
 | Reservation release and expiry                           | Implemented and tested               |
+| Pending-settlement hold after TTL expiry                 | Implemented and tested               |
+| Authorized hold clearing with audit trail                | Implemented and tested               |
 | Soft-limit warning and hard-limit denial                 | Implemented and tested               |
 | AI-agent and self-budget modification denial             | Implemented and tested               |
 | FSTS-owned versus client-owned attribution               | Implemented and tested               |
@@ -159,10 +161,15 @@ kind, scope key, period, period bounds, reserved micros, and the soft and hard
 limits that applied at reservation time. This is what makes a reservation
 reproducible even after a policy later changes.
 
+Pending-settlement hold fields: `settlementHold` (boolean, set when an expired
+reservation may still be charged), `holdClearedAt`, `holdClearedBy` (the service
+identity that cleared it), `holdClearedApprover` (the named human owner who
+authorized clearing), and `holdClearReason`.
+
 Indexes: `by_tenant_id_and_idempotency_key`,
 `by_tenant_id_and_attempt_key`, `by_tenant_id_and_execution_key`,
 `by_tenant_id_and_created_at`, `by_status_and_expires_at`,
-`by_correlation_id`.
+`by_tenant_id_and_settlement_hold`, `by_correlation_id`.
 
 ### 5.3 `costAnomalies`
 
@@ -263,20 +270,39 @@ accounting counts `consumedMicros` once instead of the released/expired
 allocation, and a `cost.late_usage_settled` audit event is written. A replay of
 the same late usage is a duplicate and never charges twice.
 
-### 7.4 Release and expiry
+### 7.4 Release, expiry, and the pending-settlement hold
 
 A reservation that is never finalized expires. The default time-to-live is
-fifteen minutes, capped at twenty-four hours. Time-expired reservations are
-ignored in spend accounting even before a sweep runs, and `expireReservations`
-marks them `expired` so the state is durable. `releaseReservation` handles an
-explicit release for a failed or abandoned execution. Both paths write audit
-events.
+fifteen minutes, capped at twenty-four hours. `expireReservations` marks
+time-expired reservations `expired` so the state is durable. `releaseReservation`
+handles an explicit release for a failed or abandoned execution. Both paths
+write audit events.
 
 An ambiguous timeout (the provider may or may not have charged) MUST NOT trigger
 a release: releasing would free the reserved spend prematurely and let a retry
 exceed the budget. The reservation stays `reserved` and continues to hold spend
 until its TTL expires, and a retry inside the TTL is denied. If real usage
 arrives later, the late-settlement path above still records it exactly once.
+
+**Pending-settlement hold.** An elapsed TTL is still ambiguous: the provider may
+have charged even though the Hub never received a finalization. Therefore a
+reservation past its `expiresAt` — whether still `reserved` (pre-sweep) or
+`expired` with `settlementHold: true` (post-sweep) — keeps its reserved micros
+counted against every applicable budget. This is what makes a new request that
+arrives before late usage fail closed with a hard-budget denial and **zero**
+provider calls. The hold is released in exactly two ways:
+
+1. **Late usage settles the reservation.** `ingestUsage` transitions the
+   reservation to `consumed`, records the true cost once, and clears
+   `settlementHold`. A replay is a duplicate and never charges twice.
+2. **An authorized operator clears the hold.** `clearSettlementHold` requires a
+   service identity holding the dedicated `ai:cost:hold:clear` scope, a named
+   human approver (`approverKey`), and a justification (`reason`, at least 8
+   characters). AI agents never hold this scope and cannot clear a hold. Every
+   attempt — cleared, duplicate, or denied — is audited (see §7.8).
+
+Only an explicit `releaseReservation` frees budget without settlement, and it is
+reserved for executions the provider confirmed it did not charge.
 
 ### 7.5 Self-modification denial
 
@@ -323,6 +349,32 @@ the overage (`overageMicros`, a `budget_overage` anomaly, and a
 retroactively blocking a charge that already occurred. The reservation prevents
 a caller from _starting_ work it is not authorized to spend on; it cannot claw
 back money the provider has already charged.
+
+### 7.8 Pending-settlement hold: who clears it and how it is audited
+
+**Who may clear an unresolved hold.** Only a service identity that holds the
+dedicated `ai:cost:hold:clear` scope, acting on behalf of a named human owner
+(`approverKey`). The service identity is the mechanism; the named owner is the
+decision. An AI agent identity never holds this scope. A normal cost-pipeline
+identity (`ai:usage:write`, `ai:cost:reconcile`) is denied with
+`missing_required_scope`. The call also requires a justification of at least 8
+characters (`hold_clear_justification_required` otherwise). The authorization is
+resolved against the persisted service identity, not caller-asserted scopes.
+
+**How the decision is audited.** Every clearing attempt writes an audit event
+through the shared per-tenant integrity chain:
+
+- Success: `cost.settlement_hold_cleared`, with metadata containing the
+  reservation ID, released micros, the clearing service identity
+  (`holdClearedBy`), the named approver (`approverKey`), the reason, the previous
+  status, and the execution/attempt keys. The reservation row records
+  `holdClearedAt`, `holdClearedBy`, `holdClearedApprover`, and `holdClearReason`.
+- Denial or duplicate: `cost.settlement_hold_denied` with the denial reason code
+  (`missing_required_scope`, `hold_clear_justification_required`,
+  `reservation_not_found`, `reservation_already_consumed`, `no_settlement_hold`).
+
+Operators can list unresolved holds for a tenant with `listSettlementHolds`,
+which reads the `by_tenant_id_and_settlement_hold` index.
 
 ## 8. Idempotency and conflict detection
 
@@ -459,3 +511,9 @@ pnpm verify        # format:check + lint + typecheck + test + build + scan:secre
 - **Chat 4 (cross-system connectors).** Attribution and reconciliation records
   are ready to be consumed by connectors, but no connector is wired.
 - **Chat 5 (QA and certification).** No certification workflow is implemented.
+
+**Ownership boundary with REGIVANTA.** Chat 3 exports AI cost evidence for
+REGIVANTA; it does not duplicate REGIVANTA's enterprise financial ledger or Cost
+Guard. REGIVANTA owns operational monitoring. Any change to a cross-system
+handoff must be reconciled against Bridge V1 before it is made, and an
+operational acknowledgement is not regulatory approval.

@@ -753,7 +753,7 @@ describe("cost pipeline: budgets", () => {
     expect(status?.spentMicros).toBe(7_500);
   });
 
-  it("10. releases and expires abandoned reservations so they stop consuming budget", async () => {
+  it("10. releases abandoned reservations and holds time-expired ones as pending settlement", async () => {
     const t = convexTest(schema, modules);
     const s = await seed(t);
     await seedPrice(t);
@@ -764,7 +764,7 @@ describe("cost pipeline: budgets", () => {
       limitMicros: 10_000,
     });
 
-    // Release path.
+    // Explicit release: the provider confirmed no charge, so budget is freed.
     const toRelease = await t.mutation(
       internal.cost.reservations.reserveBudget,
       {
@@ -782,7 +782,17 @@ describe("cost pipeline: budgets", () => {
     );
     expect(released.status).toBe("released");
 
-    // Expiry path: reserve with a short TTL, advance time, sweep.
+    const afterRelease = await t.query(internal.cost.budgets.getBudgetStatus, {
+      tenantId: s.tenantFsts,
+      scopeKind: "tenant",
+      scopeKey: "tenant_fsts",
+      at: NOW,
+    });
+    expect(afterRelease?.spentMicros).toBe(0);
+
+    // Expiry path: reserve with a short TTL, then advance past it. An elapsed
+    // TTL is ambiguous (the provider may still charge), so the reservation
+    // keeps holding its reserved micros even before the sweep runs.
     const toExpire = await t.mutation(
       internal.cost.reservations.reserveBudget,
       {
@@ -793,6 +803,23 @@ describe("cost pipeline: budgets", () => {
     expect(toExpire.status).toBe("reserved");
 
     vi.setSystemTime(NOW + 61_000);
+    const preSweep = await t.query(internal.cost.budgets.getBudgetStatus, {
+      tenantId: s.tenantFsts,
+      scopeKind: "tenant",
+      scopeKey: "tenant_fsts",
+      at: NOW + 61_000,
+    });
+    expect(preSweep?.spentMicros).toBe(7_500);
+
+    // A new request that would exceed the remaining budget is denied while the
+    // hold is unresolved.
+    const blocked = await t.mutation(internal.cost.reservations.reserveBudget, {
+      auth: authFor(s, { idempotencyKey: "idem_blocked_0001" }),
+      request: reservationRequest({ reservationTtlMs: 60_000 }),
+    });
+    expect(blocked.status).toBe("denied");
+    expect(blocked.reasonCode).toBe("hard_budget_limit_reached");
+
     const swept = await t.mutation(
       internal.cost.reservations.expireReservations,
       { now: NOW + 61_000 },
@@ -806,32 +833,16 @@ describe("cost pipeline: budgets", () => {
     );
     expect(expiredRow?.status).toBe("expired");
     expect(expiredRow?.releasedMicros).toBe(7_500);
+    expect(expiredRow?.settlementHold).toBe(true);
 
-    // Both abandoned reservations no longer consume the budget.
-    const status = await t.query(internal.cost.budgets.getBudgetStatus, {
+    // The swept hold still counts against the budget.
+    const held = await t.query(internal.cost.budgets.getBudgetStatus, {
       tenantId: s.tenantFsts,
       scopeKind: "tenant",
       scopeKey: "tenant_fsts",
       at: NOW + 61_000,
     });
-    expect(status?.spentMicros).toBe(0);
-
-    // A time-expired reservation is ignored even before the sweep runs.
-    const preSweep = await t.mutation(
-      internal.cost.reservations.reserveBudget,
-      {
-        auth: authFor(s, { idempotencyKey: "idem_presweep_0001" }),
-        request: reservationRequest({ reservationTtlMs: 60_000 }),
-      },
-    );
-    expect(preSweep.status).toBe("reserved");
-    const afterExpiry = await t.query(internal.cost.budgets.getBudgetStatus, {
-      tenantId: s.tenantFsts,
-      scopeKind: "tenant",
-      scopeKey: "tenant_fsts",
-      at: NOW + 61_000 + 61_000,
-    });
-    expect(afterExpiry?.spentMicros).toBe(0);
+    expect(held?.spentMicros).toBe(7_500);
   });
 
   it("11. an AI agent can never modify its own budget or provider pricing", async () => {
