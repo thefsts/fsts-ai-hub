@@ -102,6 +102,39 @@ signerKeyId, signature, actor }`.
   `qa_pass_is_not_regulatory_approval` with `approvalState: "pending"`. This is
   proven in tests, including after recording an acknowledged receipt.
 
+## 5b. Operational monitoring, operational acknowledgement, and retest requests (Phase 2 P0)
+
+- **REGIVANTA owns operational monitoring.** `REGIVANTA_OWNED_CAPABILITIES` in
+  `packages/contracts/src/qa-operations.ts` records this. The AI Hub does not
+  duplicate operational monitoring.
+- **An operational acknowledgement is not regulatory approval.** A
+  `RegivantaOperationalAcknowledgement` (`OperationalAcknowledgementSchema`,
+  `source: "regivanta_operational_monitoring"`) records that REGIVANTA
+  operational monitoring observed a handoff. It is explicitly **not** a
+  `RegulatoryApproval` and can never satisfy a regulatory-approval requirement:
+  `canSatisfyRegulatoryApproval` returns `false` for it,
+  `OPERATIONAL_ACKNOWLEDGEMENT_IS_NOT_REGULATORY_APPROVAL` is `true`, and
+  `assertOperationalAcknowledgementIsNotRegulatoryApproval` fails closed if a
+  caller tries to use one as approval. The execution gate's approval state is
+  unchanged by an operational acknowledgement (proven in tests).
+- **Authorized retest requests.** REGIVANTA may request authorized QUALIVANTA
+  retesting through `QualivantaRetestRequest`
+  (`requestingSystem: "regivanta"`), which requires an explicit, non-AI
+  `RetestAuthorization` and is bound to the exact governed artifact and scope.
+  REGIVANTA never performs QA retesting or GOLD designation itself.
+
+## 5c. Bridge V1 reconciliation blocker
+
+The regulatory handoff must be reconciled against **Bridge V1** before any
+handoff change. Bridge V1 is **unavailable** with scoped read-only access: no
+Bridge V1 document or contract exists in `thefsts/fsts-ai-hub`, and the Bridge
+V1 repository is not resolvable. This is recorded as
+`BRIDGE_V1_RECONCILIATION_BLOCKER` (`code: "bridge_v1_unavailable"`,
+`status: "unreconciled"`). The regulatory handoff contract is therefore
+**frozen at v1** \u2014 no handoff field or state change is made until Bridge V1 is
+reconciled. The blocker is reported rather than inventing a counterpart
+contract.
+
 ## 6. Connector
 
 `connectors/regivanta` is a versioned, injected-transport client:

@@ -16,15 +16,23 @@ import {
   buildCertificationResult,
   buildEvidenceReference,
   buildGovernedArtifact,
+  buildQualivantaRetestRequest as buildRetestRequestFixture,
   buildReleaseGateRequirement,
+  buildRetestAuthorization,
   signCertificationResult,
   testSignatureVerifier,
 } from "@fsts/testing";
 import {
+  assertGoldDesignationOwnedByQualivanta,
+  isGoldDesignationOwnedByQualivanta,
+} from "@fsts/contracts";
+import {
   applyCertificationStatusChange,
   buildCertificationStatusRecord,
+  buildQualivantaRetestRequest,
   createRecertificationRequest,
   evaluateCertification,
+  evaluateQualivantaRetestRequest,
   evaluateRecertificationTrigger,
   evaluateReleaseGate,
   isCertificationResultUnmodified,
@@ -705,5 +713,119 @@ describe("QA certification \u2014 verified decision from a trusted signer", () =
     );
     expect(decision.allowed).toBe(false);
     expect(decision.reasonCode).toBe("certifier_untrusted");
+  });
+});
+
+describe("QA certification — GOLD ownership boundary", () => {
+  it("accepts GOLD designation only from QUALIVANTA", () => {
+    expect(isGoldDesignationOwnedByQualivanta("qualivanta")).toBe(true);
+    expect(() =>
+      assertGoldDesignationOwnedByQualivanta("qualivanta"),
+    ).not.toThrow();
+  });
+
+  it("rejects GOLD designation from any non-QUALIVANTA source", () => {
+    expect(isGoldDesignationOwnedByQualivanta("ai_hub")).toBe(false);
+    expect(isGoldDesignationOwnedByQualivanta("regivanta")).toBe(false);
+    expect(() => assertGoldDesignationOwnedByQualivanta("ai_hub")).toThrow(
+      /QUALIVANTA/,
+    );
+  });
+});
+
+describe("QUALIVANTA retest request — authorization and scope guards", () => {
+  it("accepts an explicitly authorized, non-AI REGIVANTA retest request", () => {
+    const request = buildQualivantaRetestRequest({
+      id: "retestreq-test-1",
+      tenantId: "tenant-test-a",
+      organizationId: "org-test-a",
+      environmentId: "env-test-1",
+      connectedSystemId: "sys-test-1",
+      requestedBy: {
+        actorType: "service",
+        actorIdentityId: "svc-regivanta-test",
+      },
+      authorization: buildRetestAuthorization(),
+      targetCertificationId: "certres-test-1",
+      artifact: buildGovernedArtifact(),
+      reason: "post-release operational monitoring requested retesting",
+      correlationId: "corr-test-00000001",
+      traceId: "trace-test-00000001",
+      idempotencyKey: "idem-retest-00000001",
+      requestedAt: "2026-01-01T00:00:00.000Z",
+    });
+    expect(request.requestingSystem).toBe("regivanta");
+    const evaluation = evaluateQualivantaRetestRequest(request, expectation());
+    expect(evaluation.ok).toBe(true);
+    expect(evaluation.reasonCodes).toEqual([]);
+  });
+
+  it("rejects an AI requester", () => {
+    expect(() =>
+      buildQualivantaRetestRequest({
+        id: "retestreq-ai-1",
+        tenantId: "tenant-test-a",
+        organizationId: "org-test-a",
+        environmentId: "env-test-1",
+        connectedSystemId: "sys-test-1",
+        requestedBy: { actorType: "ai", actorIdentityId: "ai-agent-1" },
+        authorization: buildRetestAuthorization(),
+        targetCertificationId: "certres-test-1",
+        artifact: buildGovernedArtifact(),
+        reason: "ai requested retest",
+        correlationId: "corr-test-00000001",
+        traceId: "trace-test-00000001",
+        idempotencyKey: "idem-retest-ai-1",
+        requestedAt: "2026-01-01T00:00:00.000Z",
+      }),
+    ).toThrow(/retest_requester_untrusted/);
+  });
+
+  it("rejects a self-authorized retest request (requester is the authorizer)", () => {
+    const request = buildRetestRequestFixture({
+      requestedBy: {
+        actorType: "service",
+        actorIdentityId: "svc-regivanta-test",
+      },
+      authorization: buildRetestAuthorization({
+        authorizedBy: {
+          actorType: "service",
+          actorIdentityId: "svc-regivanta-test",
+        },
+      }),
+    });
+    const evaluation = evaluateQualivantaRetestRequest(request, expectation());
+    expect(evaluation.ok).toBe(false);
+    expect(evaluation.reasonCodes).toContain("retest_self_authorized");
+  });
+
+  it("rejects an AI authorizer", () => {
+    const request = buildRetestRequestFixture({
+      authorization: buildRetestAuthorization({
+        authorizedBy: { actorType: "ai", actorIdentityId: "ai-agent-1" },
+      }),
+    });
+    const evaluation = evaluateQualivantaRetestRequest(request, expectation());
+    expect(evaluation.ok).toBe(false);
+    expect(evaluation.reasonCodes).toContain("retest_authorization_untrusted");
+  });
+
+  it("rejects a retest request whose artifact does not match the target", () => {
+    const request = buildRetestRequestFixture({
+      artifact: buildGovernedArtifact({ commitSha: "a".repeat(40) }),
+    });
+    const evaluation = evaluateQualivantaRetestRequest(request, expectation());
+    expect(evaluation.ok).toBe(false);
+    expect(evaluation.reasonCodes).toContain("retest_artifact_mismatch");
+  });
+
+  it("rejects a retest request whose scope does not match", () => {
+    const request = buildRetestRequestFixture();
+    const evaluation = evaluateQualivantaRetestRequest(
+      request,
+      expectation({ tenantId: "tenant-other" }),
+    );
+    expect(evaluation.ok).toBe(false);
+    expect(evaluation.reasonCodes).toContain("retest_scope_mismatch");
   });
 });

@@ -18,9 +18,12 @@ import {
   type RegulatoryApproval,
   type RegulatoryEvidenceReference,
   type RegulatoryExecutionCondition,
+  type OperationalAcknowledgement,
+  type QualivantaRetestRequest,
   type RegulatoryHandoffEnvelope,
   type RegulatoryHandoffReceipt,
   type ReleaseGateRequirement,
+  type RetestAuthorization,
 } from "@fsts/contracts";
 import { computeEvidenceManifestHash, sha256Hex } from "@fsts/evidence";
 
@@ -374,4 +377,75 @@ export function buildRegulatoryHandoffReceipt(
     return signRegivantaReceipt(base);
   }
   return base;
+}
+
+/** Build an explicit, non-AI retest authorization fixture. */
+export function buildRetestAuthorization(
+  overrides: Partial<RetestAuthorization> = {},
+): RetestAuthorization {
+  return {
+    authorizedBy: { actorType: "human", actorIdentityId: "qa-owner-test-1" },
+    authorizationReference: "retest-auth-test-1",
+    scope: "qualivanta_retest",
+    authorizedAt: FIXED_TIMESTAMP,
+    ...overrides,
+  };
+}
+
+/**
+ * Build a REGIVANTA-requested, explicitly authorized QUALIVANTA retest request
+ * fixture, bound to the exact governed artifact (commit SHA + versions).
+ */
+export function buildQualivantaRetestRequest(
+  overrides: Partial<QualivantaRetestRequest> = {},
+): QualivantaRetestRequest {
+  return {
+    contractVersion: "v1",
+    id: "retestreq-test-1",
+    tenantId: "tenant-test-a",
+    organizationId: "org-test-a",
+    environmentId: "env-test-1",
+    connectedSystemId: "sys-test-1",
+    requestingSystem: "regivanta",
+    requestedBy: {
+      actorType: "service",
+      actorIdentityId: "svc-regivanta-test",
+    },
+    authorization: buildRetestAuthorization(),
+    targetCertificationId: "certres-test-1",
+    artifact: buildGovernedArtifact(),
+    reason: "post-release operational monitoring requested retesting",
+    correlationId: "corr-test-00000001",
+    traceId: "trace-test-00000001",
+    idempotencyKey: "idem-retest-00000001",
+    requestedAt: FIXED_TIMESTAMP,
+    ...overrides,
+  };
+}
+
+/**
+ * Build a REGIVANTA operational acknowledgement fixture. This is explicitly NOT
+ * regulatory approval.
+ */
+export function buildOperationalAcknowledgement(
+  overrides: Partial<OperationalAcknowledgement> = {},
+): OperationalAcknowledgement {
+  return {
+    contractVersion: "v1",
+    id: "operack-test-1",
+    handoffId: "handoff-test-1",
+    tenantId: "tenant-test-a",
+    organizationId: "org-test-a",
+    environmentId: "env-test-1",
+    connectedSystemId: "sys-test-1",
+    source: "regivanta_operational_monitoring",
+    acknowledgedBy: {
+      actorType: "service",
+      actorIdentityId: "svc-regivanta-test",
+    },
+    acknowledgedAt: FIXED_TIMESTAMP,
+    correlationId: "corr-test-00000001",
+    externalReference: "regivanta-ops-ref-test-1",
+    ...overrides,
+  };
 }

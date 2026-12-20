@@ -15,9 +15,13 @@
 
 import {
   MINIMUM_REGULATORY_EVIDENCE_KINDS,
+  OPERATIONAL_ACKNOWLEDGEMENT_IS_NOT_REGULATORY_APPROVAL,
+  OperationalAcknowledgementSchema,
   RegulatoryApprovalSchema,
   RegulatoryHandoffEnvelopeSchema,
   RegulatoryHandoffStatusRecordSchema,
+  canSatisfyRegulatoryApproval,
+  isOperationalAcknowledgementWellFormed,
   isRegivantaReceiptProvenanceWellFormed,
   isRegivantaReceiptSignerTrusted,
   isRegulatoryApprovalExpired,
@@ -29,6 +33,7 @@ import {
   type CertificationResult,
   type HandoffActorRole,
   type HandoffCertificationBinding,
+  type OperationalAcknowledgement,
   type RegulatoryApproval,
   type RegulatoryApprovalState,
   type RegulatoryEvidenceReference,
@@ -887,6 +892,92 @@ export function buildHandoffAuditSummary(
   }
   return summary;
 }
+
+export interface OperationalAcknowledgementInput {
+  id: string;
+  handoff: RegulatoryHandoffEnvelope;
+  actor: ActorReference;
+  acknowledgedAt: string;
+  correlationId: string;
+  externalReference?: string;
+}
+
+/**
+ * Build a REGIVANTA operational-monitoring acknowledgement for a handoff.
+ *
+ * An operational acknowledgement records that REGIVANTA's operational
+ * monitoring observed the handoff. It is explicitly NOT regulatory approval
+ * and can never satisfy a regulatory-approval requirement. This builder fails
+ * closed when the actor is an AI identity or when the record is malformed.
+ */
+export function buildOperationalAcknowledgement(
+  input: OperationalAcknowledgementInput,
+): OperationalAcknowledgement {
+  if (input.actor.actorType === "ai") {
+    throw new EvidenceError(
+      "operational_acknowledgement_ai_actor",
+      "an AI identity may not record an operational acknowledgement",
+    );
+  }
+  const acknowledgement: OperationalAcknowledgement = {
+    contractVersion: "v1",
+    id: input.id,
+    handoffId: input.handoff.id,
+    tenantId: input.handoff.tenantId,
+    organizationId: input.handoff.organizationId,
+    environmentId: input.handoff.environmentId,
+    connectedSystemId: input.handoff.connectedSystemId,
+    source: "regivanta_operational_monitoring",
+    acknowledgedBy: input.actor,
+    acknowledgedAt: input.acknowledgedAt,
+    correlationId: input.correlationId,
+    ...(input.externalReference !== undefined
+      ? { externalReference: input.externalReference }
+      : {}),
+  };
+  const parsed = OperationalAcknowledgementSchema.parse(acknowledgement);
+  if (!isOperationalAcknowledgementWellFormed(parsed)) {
+    throw new EvidenceError(
+      "operational_acknowledgement_malformed",
+      "operational acknowledgement failed well-formedness guard",
+    );
+  }
+  return parsed;
+}
+
+/**
+ * Assert that an operational acknowledgement is never treated as regulatory
+ * approval. Fails closed if a caller attempts to use one to satisfy a
+ * regulatory-approval requirement.
+ */
+export function assertOperationalAcknowledgementIsNotRegulatoryApproval(
+  acknowledgement: OperationalAcknowledgement,
+): void {
+  if (canSatisfyRegulatoryApproval(acknowledgement)) {
+    throw new EvidenceError(
+      "operational_acknowledgement_is_not_regulatory_approval",
+      "an operational acknowledgement is not regulatory approval",
+    );
+  }
+}
+
+/**
+ * Report whether a record can satisfy a regulatory-approval requirement.
+ * Only an explicit, approved, non-AI `RegulatoryApproval` can; an operational
+ * acknowledgement never can. Exposed so callers do not re-implement the rule.
+ */
+export function canRecordSatisfyRegulatoryApproval(
+  record: RegulatoryApproval | OperationalAcknowledgement,
+): boolean {
+  return canSatisfyRegulatoryApproval(record);
+}
+
+/**
+ * The boundary is a compile-time constant as well as a runtime guard: an
+ * operational acknowledgement is not regulatory approval.
+ */
+export const operationalAcknowledgementIsNotRegulatoryApproval =
+  OPERATIONAL_ACKNOWLEDGEMENT_IS_NOT_REGULATORY_APPROVAL;
 
 /** Re-exported for callers that validate QA evidence references directly. */
 export { assertReferenceOnlyEvidence };
