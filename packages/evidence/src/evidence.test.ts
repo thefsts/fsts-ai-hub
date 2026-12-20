@@ -38,9 +38,11 @@ import {
   computeEvidenceManifestHash,
   hashCanonical,
   sha256Hex,
+  toSharedAuditEvent,
   verifyEvidenceContent,
   verifyQaRegulatoryAuditChain,
 } from "./index.js";
+import { AuditEventSchema } from "@fsts/contracts";
 
 const FIXED_TIMESTAMP = "2026-01-01T00:00:00.000Z";
 
@@ -203,5 +205,33 @@ describe("QA/regulatory audit events", () => {
       "0".repeat(64),
     );
     expect(verifyQaRegulatoryAuditChain([first, second])).toBe(1);
+  });
+});
+
+describe("shared audit contract interop (Chat 4)", () => {
+  it("maps a QA/regulatory audit event onto the shared AuditEvent contract", () => {
+    const event = buildQaRegulatoryAuditEvent(auditInput(), "GENESIS");
+    const shared = toSharedAuditEvent(event);
+    expect(AuditEventSchema.safeParse(shared).success).toBe(true);
+    expect(shared.type).toBe("security_event");
+    expect(shared.id).toBe(event.id);
+    expect(shared.actorIdentityId).toBe("svc-qualivanta-test");
+    expect(shared.correlationId).toBe(event.correlationId);
+    expect(shared.integrityHash).toBe(event.integrityHash);
+    expect(shared.retentionClass).toBe("long");
+    expect(shared.payload).toMatchObject({
+      eventType: "qa_certification_issued",
+      payloadMode: "reference_only",
+    });
+  });
+
+  it("keeps the shared event payload reference-only and free of raw secrets", () => {
+    const event = buildQaRegulatoryAuditEvent(
+      auditInput({ payload: { note: "contains sk-aaaaaaaaaaaaaaaaaaaaaaaa" } }),
+      "GENESIS",
+    );
+    const shared = toSharedAuditEvent(event);
+    expect(JSON.stringify(shared)).not.toContain("sk-aaaaaaaaaaaaaaaaaaaaaaaa");
+    expect(shared.payload).toMatchObject({ payloadMode: "reference_only" });
   });
 });

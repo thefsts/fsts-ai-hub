@@ -14,6 +14,7 @@ import {
   buildRegulatoryHandoffEnvelope,
 } from "@fsts/testing";
 import {
+  REGIVANTA_CONNECTOR_BLOCKER,
   RegivantaConnector,
   RegivantaConnectorError,
   type RegivantaTransport,
@@ -24,8 +25,30 @@ function makeConnector(transport: RegivantaTransport) {
     baseUrl: "https://regivanta.internal",
     transport,
     getServiceToken: async () => "service-token",
+    enabled: true,
   });
 }
+
+describe("RegivantaConnector enablement gate", () => {
+  it("is disabled by default and refuses to construct", () => {
+    expect(
+      () =>
+        new RegivantaConnector({
+          baseUrl: "https://regivanta.internal",
+          transport: { get: vi.fn(), post: vi.fn() },
+          getServiceToken: async () => "service-token",
+        }),
+    ).toThrow(/connector_disabled|disabled by default/);
+  });
+
+  it("records the exact access blocker while the connector stays disabled", () => {
+    expect(REGIVANTA_CONNECTOR_BLOCKER.status).toBe("disabled");
+    expect(REGIVANTA_CONNECTOR_BLOCKER.code).toBe(
+      "regivanta_endpoint_unavailable",
+    );
+    expect(REGIVANTA_CONNECTOR_BLOCKER.reason).toContain("thefsts/regivanta");
+  });
+});
 
 function receipt(overrides: Record<string, unknown> = {}) {
   return {
@@ -34,6 +57,15 @@ function receipt(overrides: Record<string, unknown> = {}) {
     status: "received" as const,
     correlationId: "corr-test-00000001",
     receivedAt: "2026-01-02T00:00:00.000Z",
+    provenance: {
+      system: "regivanta" as const,
+      signerKeyId: "signerkey-regivanta-test-1",
+      signature: "test-signature-not-a-real-signature",
+      actor: {
+        actorType: "service" as const,
+        actorIdentityId: "svc-regivanta-test",
+      },
+    },
     ...overrides,
   };
 }

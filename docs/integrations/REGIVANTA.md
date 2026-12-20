@@ -81,6 +81,27 @@ AI actor cannot assert an external regulatory status.
   scope mismatch, invalid audit chain, awaiting acknowledgement, rejection,
   revision request, submission failure, or missing/expired approval.
 
+## 5a. Receipt provenance (verified before recording an external status)
+
+- `RegulatoryHandoffReceipt` now requires `provenance`: `{ system: "regivanta",
+signerKeyId, signature, actor }`.
+- `regivantaReceiptSigningPayload(receipt)` produces the canonical JSON of the
+  receipt with `provenance.signature` removed;
+  `isRegivantaReceiptProvenanceWellFormed` and
+  `isRegivantaReceiptSignerTrusted` check structure and signer trust.
+- `verifyRegivantaReceiptProvenance(receipt, trust)` fails closed on a malformed
+  provenance, an untrusted signer key, a missing verifier, or an invalid
+  signature (`receipt_provenance_untrusted` / `receipt_signature_invalid`).
+- `recordExternalHandoffStatus` verifies the receipt's handoff ID, correlation
+  ID, and provenance **before** building a status record. A bare `received`
+  receipt is not an external decision and is rejected with
+  `receipt_not_a_decision`.
+- An acknowledgement cannot satisfy an approval-required gate: with
+  `requireApproval: true` and only an acknowledged handoff (no explicit
+  regulatory approval), `evaluateRegulatoryExecutionGate` returns
+  `qa_pass_is_not_regulatory_approval` with `approvalState: "pending"`. This is
+  proven in tests, including after recording an acknowledged receipt.
+
 ## 6. Connector
 
 `connectors/regivanta` is a versioned, injected-transport client:
@@ -92,7 +113,10 @@ AI actor cannot assert an external regulatory status.
   `GET /v1/handoffs/{id}` and maps 404 to `handoff_not_found`.
 
 The connector fails closed on unavailable, non-2xx, malformed, or
-scope/correlation-mismatched responses.
+scope/correlation-mismatched responses. It is **disabled by default**
+(`enabled?: boolean`, default `false`); construction throws
+`connector_disabled` until a live transport is explicitly enabled and the
+producer contract is verified.
 
 ## 7. Audit trail
 
@@ -122,13 +146,18 @@ for a redacted handoff audit summary.
   (`services/regulatory-handoff/src/regulatory-handoff.test.ts`,
   `connectors/regivanta/src/regivanta.test.ts`) against a mock transport.
 
-### Waiting on REGIVANTA access
+### Waiting on REGIVANTA access (exact blocker)
 
-- Read access to the REGIVANTA repository was **not available** during this
-  phase (404 with no credentials for it). The exact handoff endpoint paths
-  (`/v1/handoffs`, `/v1/handoffs/{id}`), receipt schema, and regulator-facing
-  status vocabulary are AI Hub-side placeholders and must be reconciled with the
-  real REGIVANTA implementation once access is granted.
+- Scoped read-only access could **not** confirm the real REGIVANTA producer
+  contract. `gh repo view thefsts/regivanta` returns
+  `GraphQL: Could not resolve to a Repository`, and
+  `git ls-remote https://github.com/thefsts/regivanta` returns
+  `remote: Repository not found.` The connector therefore stays **disabled**
+  (`REGIVANTA_CONNECTOR_BLOCKER.code = "regivanta_endpoint_unavailable"`).
+- The exact handoff endpoint paths (`/v1/handoffs`, `/v1/handoffs/{id}`),
+  receipt schema, and regulator-facing status vocabulary are AI Hub-side
+  placeholders and must be reconciled with the real REGIVANTA implementation
+  once access is granted.
 
 ### Requires owner or legal approval
 

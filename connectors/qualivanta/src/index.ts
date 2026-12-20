@@ -47,7 +47,29 @@ export interface QualivantaConnectorOptions {
   transport: QualivantaTransport;
   /** Returns a short-lived service token. Never a hard-coded credential. */
   getServiceToken: () => Promise<string>;
+  /**
+   * Explicit enablement gate. Defaults to `false` (disabled). A connector that
+   * has not been explicitly enabled refuses to construct, so no live QUALIVANTA
+   * call can be made by accident.
+   */
+  enabled?: boolean;
 }
+
+/**
+ * Recorded blocker for the live QUALIVANTA producer contract.
+ *
+ * As of this change, the QUALIVANTA producer repository/endpoint could not be
+ * confirmed with scoped read-only access: `thefsts/qualivanta` does not resolve
+ * for the scoped GitHub token and `git ls-remote` returns "Repository not
+ * found". The connector therefore stays disabled until the real producer
+ * contract is confirmed and an owner approves a live transport.
+ */
+export const QUALIVANTA_CONNECTOR_BLOCKER = {
+  code: "qualivanta_endpoint_unavailable",
+  status: "disabled",
+  reason:
+    "QUALIVANTA producer contract could not be confirmed with scoped read-only access: thefsts/qualivanta is not resolvable and git ls-remote returns 'Repository not found'.",
+} as const;
 
 export class QualivantaConnectorError extends Error {
   readonly code: string;
@@ -66,6 +88,12 @@ export class QualivantaConnector {
   private readonly options: QualivantaConnectorOptions;
 
   constructor(options: QualivantaConnectorOptions) {
+    if (options.enabled !== true) {
+      throw new QualivantaConnectorError(
+        "connector_disabled",
+        `${QUALIVANTA_CONNECTOR_BLOCKER.reason} The QUALIVANTA connector is disabled by default; set enabled: true only after the producer contract is verified and a live transport is approved.`,
+      );
+    }
     this.options = options;
   }
 

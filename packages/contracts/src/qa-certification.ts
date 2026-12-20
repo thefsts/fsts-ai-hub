@@ -16,6 +16,7 @@
  */
 
 import { z } from "zod";
+import { canonicalJson } from "./canonical.js";
 import {
   ContractVersionSchema,
   CorrelationIdSchema,
@@ -33,6 +34,16 @@ export const Sha256HashSchema = z
   .string()
   .regex(/^[a-f0-9]{64}$/, "must be a lowercase SHA-256 hex digest");
 export type Sha256Hash = z.infer<typeof Sha256HashSchema>;
+
+/**
+ * Full git commit SHA (40 lowercase hex characters). A certification is bound
+ * to the exact commit it was issued against, so a decision for one release can
+ * never authorize promotion of another.
+ */
+export const CommitShaSchema = z
+  .string()
+  .regex(/^[a-f0-9]{40}$/, "must be a lowercase 40-character git commit SHA");
+export type CommitSha = z.infer<typeof CommitShaSchema>;
 
 /** Actor types that may appear on certification and regulatory records. */
 export const ActorTypeSchema = z.enum(["human", "service", "ai", "system"]);
@@ -158,6 +169,8 @@ export const GovernedArtifactSchema = z
   .object({
     artifactId: IdSchema,
     artifactVersion: SemVerSchema,
+    /** Exact git commit the governed configuration is built from. */
+    commitSha: CommitShaSchema,
     modelProvider: ModelProviderConfigurationSchema,
     promptVersion: PromptVersionBindingSchema,
     workflowVersion: WorkflowVersionBindingSchema,
@@ -330,6 +343,12 @@ export const ReleaseGateRequirementSchema = z
     connectedSystemId: IdSchema,
     artifact: GovernedArtifactSchema,
     requireCertification: z.boolean(),
+    /**
+     * Signer key IDs trusted to issue a QUALIVANTA certification decision for
+     * this gate. A certification signed by any other key is never trusted, even
+     * if its signature is internally consistent.
+     */
+    trustedSignerKeyIds: z.array(IdSchema).min(1).max(64),
     requiredEvidenceKinds: z.array(EvidenceKindSchema).max(32).default([]),
     /** Require this much remaining validity at evaluation time. */
     minimumRemainingValiditySeconds: z.number().int().nonnegative().default(0),
@@ -357,11 +376,13 @@ export const CertificationReasonCodeSchema = z.enum([
   "system_mismatch",
   "environment_mismatch",
   "artifact_mismatch",
+  "commit_mismatch",
   "evidence_missing",
   "evidence_integrity_mismatch",
   "evidence_inline_data_prohibited",
   "self_certification",
   "certifier_untrusted",
+  "certification_signature_invalid",
   "ownership_invalid",
   "expiry_invalid",
   "status_transition_invalid",
@@ -445,6 +466,12 @@ export function isSelfCertification(input: {
 
 /**
  * Guard: only a QUALIVANTA-signed, non-AI certification is trusted.
+ *
+ * This is a structural check only. It confirms the issuer claims to be
+ * QUALIVANTA and carries a non-empty key id and signature. Cryptographic
+ * signature verification and trusted-signer membership are enforced separately
+ * by `verifyCertificationSignature` in `@fsts/qa-certification`, because
+ * signature verification requires an injected verifier and a trust policy.
  */
 export function isCertificationIssuerTrusted(
   certifier: CertificationCertifier,
@@ -455,6 +482,41 @@ export function isCertificationIssuerTrusted(
     certifier.signerKeyId.trim().length > 0 &&
     certifier.signature.trim().length > 0
   );
+}
+
+/** A trust policy listing the signer keys trusted for a certification. */
+export const CertificationTrustPolicySchema = z
+  .object({
+    trustedSignerKeyIds: z.array(IdSchema).min(1).max(64),
+  })
+  .strict();
+export type CertificationTrustPolicy = z.infer<
+  typeof CertificationTrustPolicySchema
+>;
+
+/** Guard: the certifier's key id is a member of the trusted signer set. */
+export function isCertificationSignerTrusted(
+  certifier: Pick<CertificationCertifier, "signerKeyId">,
+  trustedSignerKeyIds: readonly string[],
+): boolean {
+  return (
+    trustedSignerKeyIds.length > 0 &&
+    trustedSignerKeyIds.includes(certifier.signerKeyId)
+  );
+}
+
+/**
+ * Compute the deterministic bytes a QUALIVANTA certifier signs for a
+ * certification decision. The payload is the canonical JSON of the full result
+ * with `certifier.signature` removed, so any change to the artifact, commit,
+ * scope, status, evidence, expiry, or signer key id invalidates the signature.
+ */
+export function certificationSigningPayload(
+  result: CertificationResult,
+): string {
+  const { certifier, ...rest } = result;
+  const { signature: _signature, ...certifierWithoutSignature } = certifier;
+  return canonicalJson({ ...rest, certifier: certifierWithoutSignature });
 }
 
 /** Guard: a certification must match the exact tenant/system/environment scope. */
@@ -486,6 +548,7 @@ export function areArtifactsEquivalent(
   return (
     left.artifactId === right.artifactId &&
     left.artifactVersion === right.artifactVersion &&
+    left.commitSha === right.commitSha &&
     left.modelProvider.providerKey === right.modelProvider.providerKey &&
     left.modelProvider.modelKey === right.modelProvider.modelKey &&
     left.modelProvider.configurationHash ===

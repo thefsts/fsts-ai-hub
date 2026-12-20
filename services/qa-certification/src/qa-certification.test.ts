@@ -17,6 +17,8 @@ import {
   buildEvidenceReference,
   buildGovernedArtifact,
   buildReleaseGateRequirement,
+  signCertificationResult,
+  testSignatureVerifier,
 } from "@fsts/testing";
 import {
   applyCertificationStatusChange,
@@ -50,6 +52,7 @@ describe("QA certification — valid certification", () => {
     const decision = evaluateReleaseGate(
       buildReleaseGateRequirement(),
       buildCertificationResult(),
+      { verifySignature: testSignatureVerifier },
       NOW,
     );
     expect(decision.allowed).toBe(true);
@@ -62,6 +65,7 @@ describe("QA certification — valid certification", () => {
     const decision = evaluateReleaseGate(
       buildReleaseGateRequirement({ requireCertification: false }),
       null,
+      { verifySignature: testSignatureVerifier },
       NOW,
     );
     expect(decision.allowed).toBe(true);
@@ -89,6 +93,7 @@ describe("QA certification — missing, expired, and revoked", () => {
     const decision = evaluateReleaseGate(
       buildReleaseGateRequirement(),
       null,
+      { verifySignature: testSignatureVerifier },
       NOW,
     );
     expect(decision.allowed).toBe(false);
@@ -102,6 +107,7 @@ describe("QA certification — missing, expired, and revoked", () => {
     const decision = evaluateReleaseGate(
       buildReleaseGateRequirement(),
       expired,
+      { verifySignature: testSignatureVerifier },
       NOW,
     );
     expect(decision.allowed).toBe(false);
@@ -118,6 +124,7 @@ describe("QA certification — missing, expired, and revoked", () => {
     const decision = evaluateReleaseGate(
       buildReleaseGateRequirement(),
       revoked,
+      { verifySignature: testSignatureVerifier },
       NOW,
     );
     expect(decision.allowed).toBe(false);
@@ -128,6 +135,7 @@ describe("QA certification — missing, expired, and revoked", () => {
     const pending = evaluateReleaseGate(
       buildReleaseGateRequirement(),
       buildCertificationResult({ status: "pending" }),
+      { verifySignature: testSignatureVerifier },
       NOW,
     );
     expect(pending.allowed).toBe(false);
@@ -136,6 +144,7 @@ describe("QA certification — missing, expired, and revoked", () => {
     const failed = evaluateReleaseGate(
       buildReleaseGateRequirement(),
       buildCertificationResult({ status: "failed" }),
+      { verifySignature: testSignatureVerifier },
       NOW,
     );
     expect(failed.allowed).toBe(false);
@@ -150,6 +159,7 @@ describe("QA certification — missing, expired, and revoked", () => {
     const decision = evaluateReleaseGate(
       buildReleaseGateRequirement(),
       superseded,
+      { verifySignature: testSignatureVerifier },
       NOW,
     );
     expect(decision.allowed).toBe(false);
@@ -162,6 +172,7 @@ describe("QA certification — missing, expired, and revoked", () => {
         minimumRemainingValiditySeconds: 60 * 60 * 24 * 30,
       }),
       buildCertificationResult(),
+      { verifySignature: testSignatureVerifier },
       NOW,
     );
     expect(decision.allowed).toBe(false);
@@ -184,6 +195,7 @@ describe("QA certification — artifact version binding", () => {
     const decision = evaluateReleaseGate(
       buildReleaseGateRequirement(),
       result,
+      { verifySignature: testSignatureVerifier },
       NOW,
     );
     expect(decision.allowed).toBe(false);
@@ -264,6 +276,7 @@ describe("QA certification — evidence integrity", () => {
     const decision = evaluateReleaseGate(
       buildReleaseGateRequirement(),
       result,
+      { verifySignature: testSignatureVerifier },
       NOW,
     );
     expect(decision.allowed).toBe(false);
@@ -301,6 +314,7 @@ describe("QA certification — evidence integrity", () => {
     const decision = evaluateReleaseGate(
       buildReleaseGateRequirement({ requiredEvidenceKinds: ["security_scan"] }),
       buildCertificationResult(),
+      { verifySignature: testSignatureVerifier },
       NOW,
     );
     expect(decision.allowed).toBe(false);
@@ -550,5 +564,146 @@ describe("QA certification — tamper-evident status history", () => {
     expect(revoked.status).toBe("revoked");
     expect(revoked.revokedAt).toBe("2026-01-05T00:00:00.000Z");
     expect(revoked.revokedReason).toBe("defect found");
+  });
+});
+
+describe("QA certification \u2014 verified decision from a trusted signer", () => {
+  const trust = { verifySignature: testSignatureVerifier };
+
+  it("allows promotion only for a valid decision signed by a trusted signer", () => {
+    const decision = evaluateReleaseGate(
+      buildReleaseGateRequirement(),
+      buildCertificationResult(),
+      trust,
+      NOW,
+    );
+    expect(decision.allowed).toBe(true);
+    expect(decision.reasonCode).toBe("certification_valid");
+  });
+
+  it("blocks promotion for an unknown signer even with a valid signature", () => {
+    const unknownSigner = signCertificationResult(
+      buildCertificationResult({
+        certifier: {
+          system: "qualivanta",
+          signerKeyId: "signerkey-unknown-1",
+          signature: "placeholder",
+          actor: {
+            actorType: "service",
+            actorIdentityId: "svc-qualivanta-test",
+          },
+        },
+      }),
+    );
+    const decision = evaluateReleaseGate(
+      buildReleaseGateRequirement(),
+      unknownSigner,
+      trust,
+      NOW,
+    );
+    expect(decision.allowed).toBe(false);
+    expect(decision.reasonCode).toBe("certifier_untrusted");
+    expect(decision.reasons.join(" ")).toContain("not trusted");
+  });
+
+  it("blocks promotion when the signer key is trusted but the signature is invalid", () => {
+    const tampered = buildCertificationResult();
+    const invalid = {
+      ...tampered,
+      certifier: { ...tampered.certifier, signature: "forged-signature" },
+    };
+    const decision = evaluateReleaseGate(
+      buildReleaseGateRequirement(),
+      invalid,
+      trust,
+      NOW,
+    );
+    expect(decision.allowed).toBe(false);
+    expect(decision.reasonCode).toBe("certification_signature_invalid");
+  });
+
+  it("fails closed when no signature verifier is supplied", () => {
+    const decision = evaluateReleaseGate(
+      buildReleaseGateRequirement(),
+      buildCertificationResult(),
+      {},
+      NOW,
+    );
+    expect(decision.allowed).toBe(false);
+    expect(decision.reasonCode).toBe("certifier_untrusted");
+  });
+
+  it("blocks promotion for a revoked certification", () => {
+    const revoked = buildCertificationResult({
+      status: "revoked",
+      revokedAt: "2026-01-05T00:00:00.000Z",
+      revokedReason: "defect found",
+      statusChangedAt: "2026-01-05T00:00:00.000Z",
+    });
+    const decision = evaluateReleaseGate(
+      buildReleaseGateRequirement(),
+      revoked,
+      trust,
+      NOW,
+    );
+    expect(decision.allowed).toBe(false);
+    expect(decision.reasonCode).toBe("certification_revoked");
+  });
+
+  it("blocks promotion for a superseded certification", () => {
+    const superseded = buildCertificationResult({
+      status: "superseded",
+      supersededByCertificationId: "certres-test-2",
+    });
+    const decision = evaluateReleaseGate(
+      buildReleaseGateRequirement(),
+      superseded,
+      trust,
+      NOW,
+    );
+    expect(decision.allowed).toBe(false);
+    expect(decision.reasonCode).toBe("certification_superseded");
+  });
+
+  it("blocks promotion for a wrong-release result (different commit)", () => {
+    const wrongRelease = buildCertificationResult({
+      artifact: buildGovernedArtifact({ commitSha: "f".repeat(40) }),
+    });
+    const decision = evaluateReleaseGate(
+      buildReleaseGateRequirement(),
+      wrongRelease,
+      trust,
+      NOW,
+    );
+    expect(decision.allowed).toBe(false);
+    expect(decision.reasonCode).toBe("commit_mismatch");
+    expect(decision.reasons.join(" ")).toContain("commit");
+  });
+
+  it("blocks promotion for a wrong-release result (different artifact version)", () => {
+    const wrongRelease = buildCertificationResult({
+      artifact: buildGovernedArtifact({ artifactVersion: "2.0.0" }),
+    });
+    const decision = evaluateReleaseGate(
+      buildReleaseGateRequirement(),
+      wrongRelease,
+      trust,
+      NOW,
+    );
+    expect(decision.allowed).toBe(false);
+    expect(decision.reasonCode).toBe("artifact_mismatch");
+  });
+
+  it("blocks promotion when the release gate trusts a different signer key", () => {
+    const decision = evaluateReleaseGate(
+      buildReleaseGateRequirement({
+        trustedSignerKeyIds: ["signerkey-other-1"],
+      }),
+      buildCertificationResult(),
+      trust,
+      NOW,
+    );
+    expect(decision.allowed).toBe(false);
+    expect(decision.reasonCode).toBe("certifier_untrusted");
   });
 });

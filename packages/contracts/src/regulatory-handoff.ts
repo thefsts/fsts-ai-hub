@@ -16,6 +16,7 @@
  */
 
 import { z } from "zod";
+import { canonicalJson } from "./canonical.js";
 import {
   CorrelationIdSchema,
   DataClassificationSchema,
@@ -178,6 +179,23 @@ export type RegulatoryHandoffStatusRecord = z.infer<
   typeof RegulatoryHandoffStatusRecordSchema
 >;
 
+/**
+ * Provenance attached to a REGIVANTA receipt. Only REGIVANTA may sign a
+ * receipt, and the signing actor may never be an AI identity. The AI Hub
+ * verifies this provenance before recording any external handoff status.
+ */
+export const RegivantaReceiptProvenanceSchema = z
+  .object({
+    system: z.literal("regivanta"),
+    signerKeyId: IdSchema,
+    signature: z.string().min(1).max(2048),
+    actor: ActorReferenceSchema,
+  })
+  .strict();
+export type RegivantaReceiptProvenance = z.infer<
+  typeof RegivantaReceiptProvenanceSchema
+>;
+
 /** Receipt returned by REGIVANTA for a submitted handoff. */
 export const RegulatoryHandoffReceiptSchema = z
   .object({
@@ -194,11 +212,49 @@ export const RegulatoryHandoffReceiptSchema = z
     reason: z.string().min(1).max(2048).optional(),
     correlationId: CorrelationIdSchema,
     receivedAt: TimestampSchema,
+    provenance: RegivantaReceiptProvenanceSchema,
   })
   .strict();
 export type RegulatoryHandoffReceipt = z.infer<
   typeof RegulatoryHandoffReceiptSchema
 >;
+
+/**
+ * Compute the deterministic bytes REGIVANTA signs for a receipt. The payload is
+ * the canonical JSON of the receipt with `provenance.signature` removed, so any
+ * change to the handoff, status, correlation id, external reference, or signer
+ * key id invalidates the signature.
+ */
+export function regivantaReceiptSigningPayload(
+  receipt: RegulatoryHandoffReceipt,
+): string {
+  const { provenance, ...rest } = receipt;
+  const { signature: _signature, ...provenanceWithoutSignature } = provenance;
+  return canonicalJson({ ...rest, provenance: provenanceWithoutSignature });
+}
+
+/** Guard: the receipt provenance claims REGIVANTA and a non-AI actor. */
+export function isRegivantaReceiptProvenanceWellFormed(
+  provenance: RegivantaReceiptProvenance,
+): boolean {
+  return (
+    provenance.system === "regivanta" &&
+    provenance.actor.actorType !== "ai" &&
+    provenance.signerKeyId.trim().length > 0 &&
+    provenance.signature.trim().length > 0
+  );
+}
+
+/** Guard: the receipt signer key id is a member of the trusted signer set. */
+export function isRegivantaReceiptSignerTrusted(
+  provenance: Pick<RegivantaReceiptProvenance, "signerKeyId">,
+  trustedSignerKeyIds: readonly string[],
+): boolean {
+  return (
+    trustedSignerKeyIds.length > 0 &&
+    trustedSignerKeyIds.includes(provenance.signerKeyId)
+  );
+}
 
 /**
  * An explicit regulatory approval record. Only an authorized external
