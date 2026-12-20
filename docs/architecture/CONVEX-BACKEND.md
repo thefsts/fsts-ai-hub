@@ -222,3 +222,8 @@ The root test command runs the workspace suites and the Convex suite:
 pnpm test          # turbo run test && vitest run --config vitest.config.convex.mts
 pnpm test:convex   # vitest run --config vitest.config.convex.mts
 ```
+
+The Convex cost functions reuse tested engine helpers from `services/` and
+`packages/` source. Those modules only type-import `@fsts/contracts`, so the
+root `tsconfig.json` maps `@fsts/contracts` to its source entry point and the
+Convex typecheck and tests run without a prior workspace build.
