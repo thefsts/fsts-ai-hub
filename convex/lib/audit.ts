@@ -1,11 +1,16 @@
 /**
- * FSTS AI Hub — Tamper-evident audit persistence for ingress decisions.
+ * FSTS AI Hub — Tamper-evident audit persistence for ingress and cost decisions.
  *
- * Every ingress decision — accepted, denied, or failed — appends an audit
+ * Every material decision — accepted, denied, or failed — appends an audit
  * event. Each event carries a SHA-256 integrity hash chained to the previous
  * event in the same tenant's chain (`previousHash`). The chain is per tenant;
  * events that cannot be attributed to a tenant (for example an unknown key)
  * start from `GENESIS`.
+ *
+ * This module is the single audit-chain writer for the Convex backend. Both
+ * the secure-ingress lane and the cost-enforcement lane append through
+ * `appendChainedAuditEvent`, so a tenant has one unbroken chain regardless of
+ * which subsystem produced the event.
  *
  * Redaction: metadata is a flat map of short, non-sensitive strings. Secrets,
  * private keys, signatures, nonces, raw tokens, and request bodies are never
@@ -19,6 +24,8 @@ import type { MutationCtx } from "../_generated/server";
 import { canonicalJson, sha256Hex } from "./canonical";
 
 export const AUDIT_CHAIN_GENESIS = "GENESIS";
+
+export type AuditActorType = "service" | "human" | "system";
 
 export interface IngressAuditInput {
   tenantId?: Id<"tenants">;
@@ -34,9 +41,28 @@ export interface IngressAuditInput {
   metadata?: Record<string, string>;
 }
 
+export interface ChainedAuditInput {
+  tenantId?: Id<"tenants">;
+  connectedSystemId?: Id<"connectedSystems">;
+  correlationId: string;
+  eventType: string;
+  actorType: AuditActorType;
+  actorKey: string;
+  outcome: "allowed" | "denied" | "failed";
+  reasonCode: string;
+  policyVersion?: string;
+  environment?: string;
+  traceId?: string;
+  metadata?: Record<string, string>;
+  occurredAt?: number;
+}
+
 /**
  * Compute the integrity hash for an audit event, chained to the prior hash.
  * Exported so tests can recompute and verify the chain.
+ *
+ * `actorType` defaults to `"service"` so existing ingress callers (and their
+ * fixed recomputation vectors) remain byte-for-byte stable.
  */
 export async function computeAuditIntegrityHash(input: {
   previousHash: string;
@@ -44,6 +70,7 @@ export async function computeAuditIntegrityHash(input: {
   connectedSystemId: string | null;
   correlationId: string;
   eventType: string;
+  actorType?: string;
   actorKey: string;
   outcome: string;
   reasonCode: string;
@@ -59,7 +86,7 @@ export async function computeAuditIntegrityHash(input: {
       connectedSystemId: input.connectedSystemId,
       correlationId: input.correlationId,
       eventType: input.eventType,
-      actorType: "service",
+      actorType: input.actorType ?? "service",
       actorKey: input.actorKey,
       outcome: input.outcome,
       reasonCode: input.reasonCode,
@@ -71,28 +98,34 @@ export async function computeAuditIntegrityHash(input: {
   );
 }
 
-/** Append an ingress audit event to the tenant's integrity chain. */
-export async function appendIngressAuditEvent(
+/**
+ * Resolve the previous hash for a tenant's chain. Returns `GENESIS` when the
+ * event is unattributed or is the first event in the tenant's chain.
+ */
+async function latestChainHash(
   ctx: MutationCtx,
-  input: IngressAuditInput,
-): Promise<void> {
-  const occurredAt = Date.now();
-  const metadata = input.metadata ?? {};
+  tenantId: Id<"tenants"> | undefined,
+): Promise<string> {
+  if (tenantId === undefined) return AUDIT_CHAIN_GENESIS;
+  const prior = await ctx.db
+    .query("auditEvents")
+    .withIndex("by_tenant_id_and_occurred_at", (q) => q.eq("tenantId", tenantId))
+    .order("desc")
+    .first();
+  return prior?.integrityHash ?? AUDIT_CHAIN_GENESIS;
+}
 
-  let previousHash = AUDIT_CHAIN_GENESIS;
-  if (input.tenantId !== undefined) {
-    const tenantId = input.tenantId;
-    const prior = await ctx.db
-      .query("auditEvents")
-      .withIndex("by_tenant_id_and_occurred_at", (q) =>
-        q.eq("tenantId", tenantId),
-      )
-      .order("desc")
-      .first();
-    if (prior?.integrityHash !== undefined) {
-      previousHash = prior.integrityHash;
-    }
-  }
+/**
+ * Append an audit event to the tenant's integrity chain. This is the single
+ * chain-aware writer used by every Convex subsystem.
+ */
+export async function appendChainedAuditEvent(
+  ctx: MutationCtx,
+  input: ChainedAuditInput,
+): Promise<Id<"auditEvents">> {
+  const occurredAt = input.occurredAt ?? Date.now();
+  const metadata = input.metadata ?? {};
+  const previousHash = await latestChainHash(ctx, input.tenantId);
 
   const integrityHash = await computeAuditIntegrityHash({
     previousHash,
@@ -100,6 +133,7 @@ export async function appendIngressAuditEvent(
     connectedSystemId: input.connectedSystemId ?? null,
     correlationId: input.correlationId,
     eventType: input.eventType,
+    actorType: input.actorType,
     actorKey: input.actorKey,
     outcome: input.outcome,
     reasonCode: input.reasonCode,
@@ -109,14 +143,14 @@ export async function appendIngressAuditEvent(
     occurredAt,
   });
 
-  await ctx.db.insert("auditEvents", {
+  return await ctx.db.insert("auditEvents", {
     ...(input.tenantId !== undefined ? { tenantId: input.tenantId } : {}),
     ...(input.connectedSystemId !== undefined
       ? { connectedSystemId: input.connectedSystemId }
       : {}),
     correlationId: input.correlationId,
     eventType: input.eventType,
-    actorType: "service" as const,
+    actorType: input.actorType,
     actorKey: input.actorKey,
     outcome: input.outcome,
     reasonCode: input.reasonCode,
@@ -131,5 +165,16 @@ export async function appendIngressAuditEvent(
       : {}),
     integrityHash,
     previousHash,
+  });
+}
+
+/** Append an ingress audit event to the tenant's integrity chain. */
+export async function appendIngressAuditEvent(
+  ctx: MutationCtx,
+  input: IngressAuditInput,
+): Promise<void> {
+  await appendChainedAuditEvent(ctx, {
+    ...input,
+    actorType: "service",
   });
 }

@@ -23,6 +23,7 @@ import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { estimateTokenCostMicros } from "../../services/cost-optimization/src/estimate";
 import { isSecretDigest } from "../../packages/security/src/service-identity";
 import { REDACTED, redactString } from "../../packages/redaction/src/index";
+import { appendChainedAuditEvent } from "../lib/audit";
 
 /** Default lifetime of a budget reservation before it may be expired. */
 export const DEFAULT_RESERVATION_TTL_MS = 15 * 60 * 1000;
@@ -366,36 +367,25 @@ export async function writeAuditEvent(
     }
   }
 
-  const doc: {
-    tenantId?: Id<"tenants">;
-    connectedSystemId?: Id<"connectedSystems">;
-    correlationId: string;
-    eventType: string;
-    actorType: "service" | "human" | "system";
-    actorKey: string;
-    outcome: "allowed" | "denied" | "failed";
-    reasonCode: string;
-    policyVersion?: string;
-    metadata?: Record<string, string>;
-    occurredAt: number;
-  } = {
+  // Route every cost audit event through the shared per-tenant integrity
+  // chain so ingress and cost events form one unbroken chain per tenant.
+  return await appendChainedAuditEvent(ctx, {
+    ...(input.tenantId !== undefined ? { tenantId: input.tenantId } : {}),
+    ...(input.connectedSystemId !== undefined
+      ? { connectedSystemId: input.connectedSystemId }
+      : {}),
     correlationId: input.correlationId,
     eventType: input.eventType,
     actorType: input.actorType,
     actorKey: input.actorKey,
     outcome: input.outcome,
     reasonCode: input.reasonCode,
+    ...(input.policyVersion !== undefined
+      ? { policyVersion: input.policyVersion }
+      : {}),
+    ...(metadata !== undefined ? { metadata } : {}),
     occurredAt: input.occurredAt,
-  };
-  if (input.tenantId !== undefined) doc.tenantId = input.tenantId;
-  if (input.connectedSystemId !== undefined) {
-    doc.connectedSystemId = input.connectedSystemId;
-  }
-  if (input.policyVersion !== undefined)
-    doc.policyVersion = input.policyVersion;
-  if (metadata !== undefined) doc.metadata = metadata;
-
-  return await ctx.db.insert("auditEvents", doc);
+  });
 }
 
 /* ------------------------------------------------------------------------- */
@@ -525,7 +515,10 @@ export async function resolveAuthContext(
       connectedSystemId: auth.connectedSystemId,
     };
   }
-  if (!isSecretDigest(identity.secretDigest)) {
+  if (
+    identity.secretDigest === undefined ||
+    !isSecretDigest(identity.secretDigest)
+  ) {
     return {
       ok: false,
       reasonCode: "service_identity_missing_secret_digest",

@@ -101,38 +101,10 @@ export type ExecutionAuthorizePayload = z.infer<
 >;
 
 /**
- * Deterministic JSON serialization used for digests.
- *
- * Object keys are sorted, `undefined` members are dropped, arrays keep their
- * order, and no whitespace is emitted. Two structurally equal values always
- * serialize to the same string.
+ * Canonical JSON serialization for digests is owned by the single shared
+ * implementation in `./canonical.ts` (re-exported from the package index).
+ * This module intentionally does not define a second copy.
  */
-export function canonicalJson(value: unknown): string {
-  if (value === null) return "null";
-  const kind = typeof value;
-  if (kind === "string") return JSON.stringify(value);
-  if (kind === "number") {
-    if (!Number.isFinite(value)) {
-      throw new Error("canonicalJson: non-finite numbers are not supported");
-    }
-    return JSON.stringify(value);
-  }
-  if (kind === "boolean") return value ? "true" : "false";
-  if (Array.isArray(value)) {
-    return `[${value.map((item) => canonicalJson(item)).join(",")}]`;
-  }
-  if (kind === "object") {
-    const record = value as Record<string, unknown>;
-    const keys = Object.keys(record)
-      .filter((key) => record[key] !== undefined)
-      .sort();
-    const members = keys.map(
-      (key) => `${JSON.stringify(key)}:${canonicalJson(record[key])}`,
-    );
-    return `{${members.join(",")}}`;
-  }
-  throw new Error(`canonicalJson: unsupported value type '${kind}'`);
-}
 
 /**
  * Build the canonical string that is signed and verified for a request.

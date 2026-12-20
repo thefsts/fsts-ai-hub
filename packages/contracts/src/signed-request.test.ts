@@ -11,13 +11,13 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { canonicalJson } from "./canonical.js";
 import {
   ExecutionAuthorizePayloadSchema,
   IngressAuthorizationReceiptSchema,
   IngressErrorCodeSchema,
   SIGNED_REQUEST_CONTRACT_VERSION,
   SignedRequestEnvelopeSchema,
-  canonicalJson,
   canonicalizeSignedRequestEnvelope,
 } from "./signed-request.js";
 

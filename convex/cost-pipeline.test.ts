@@ -19,7 +19,11 @@ import schema from "./schema";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 
-const modules = import.meta.glob(["./**/*.ts", "!./**/*.test.ts"]);
+const modules = import.meta.glob([
+  "./**/*.ts",
+  "!./**/*.test.ts",
+  "!./**/*TestSupport.ts",
+]);
 
 const NOW = 1_700_000_000_000;
 const VERIFIED_AT = "2023-11-14T22:13:20.000Z";
@@ -27,6 +31,21 @@ const KEY_ID = "svc_fsts_prod_01";
 const PLAYRAISE_KEY_ID = "svc_playraise_prod_01";
 const AI_IDENTITY = "agent_support";
 const AGENT_VERSION = "1.0.0";
+
+/**
+ * Static, well-formed ECDSA P-256 SPKI public keys (base64url) and their
+ * SHA-256 fingerprints, used purely as seed material for the merged
+ * `serviceIdentities` schema. The cost pipeline authenticates by `keyId` and
+ * never verifies a signature, so no private key is required here.
+ */
+const FSTS_PUBLIC_KEY =
+  "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE4i6IvJnoYkSEIONuRFGeXHcpjjW_QE8A-QzRsc0Hf74Q1pBsvNqiyp73sGvw8WMWtg8XxZdp-FtE2crfjfwJEQ";
+const FSTS_PUBLIC_KEY_FINGERPRINT =
+  "c0e5b286381d213a308719bff0c5037d5964d1701d21cfc3c76882bd07bde92f";
+const PLAYRAISE_PUBLIC_KEY =
+  "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAER7xt8rJwJWHz-BnLPHWFXlg3dVwKm-XGrp58IqKIxcefIzkbNZvscFsIM3X1RwdaSoncZpGEp4E4j5BznaifrQ";
+const PLAYRAISE_PUBLIC_KEY_FINGERPRINT =
+  "edd45372cf851349f88a723071f781713557e7f99eab616f830a2d180cbfbdd0";
 
 type TestConvex = ReturnType<typeof convexTest>;
 
@@ -96,20 +115,34 @@ async function seed(t: TestConvex): Promise<Seed> {
       updatedAt: NOW,
     });
     const identityFsts = await ctx.db.insert("serviceIdentities", {
+      organizationId: orgFsts,
+      tenantId: tenantFsts,
       connectedSystemId: systemFsts,
+      environment: "production",
       keyId: KEY_ID,
+      algorithm: "ecdsa-p256-sha256",
+      publicKey: FSTS_PUBLIC_KEY,
+      publicKeyFingerprint: FSTS_PUBLIC_KEY_FINGERPRINT,
       secretDigest: "a".repeat(64),
       scopes: ["ai:usage:write", "ai:cost:reconcile"],
       status: "active",
+      version: 1,
       createdAt: NOW,
       updatedAt: NOW,
     });
     const identityPlayraise = await ctx.db.insert("serviceIdentities", {
+      organizationId: orgClient,
+      tenantId: tenantPlayraise,
       connectedSystemId: systemPlayraise,
+      environment: "production",
       keyId: PLAYRAISE_KEY_ID,
+      algorithm: "ecdsa-p256-sha256",
+      publicKey: PLAYRAISE_PUBLIC_KEY,
+      publicKeyFingerprint: PLAYRAISE_PUBLIC_KEY_FINGERPRINT,
       secretDigest: "b".repeat(64),
       scopes: ["ai:usage:write", "ai:cost:reconcile"],
       status: "active",
+      version: 1,
       createdAt: NOW,
       updatedAt: NOW,
     });
