@@ -97,20 +97,49 @@ gateway refuses to deliver when no signer is configured (`missing_signer`).
 
 ### Response interpretation
 
-| API Hub response                                             | Result                                   |
-| ------------------------------------------------------------ | ---------------------------------------- |
-| 2xx signed receipt, `ACCEPTED`                               | success                                  |
-| 2xx signed receipt, `DUPLICATE`                              | success with `duplicate: true`           |
-| 2xx signed receipt, `REJECTED` + conflict/idempotency reason | `idempotency_conflict` (fail closed)     |
-| 2xx signed receipt, other `REJECTED`                         | `rejected` (fail closed)                 |
-| 2xx acceptance ack                                           | success                                  |
-| 2xx invalid / unsupported schema version                     | `invalid_response` (fail closed)         |
-| non-2xx with `apiError`                                      | `upstream_error` (retryable for 5xx/429) |
-| non-2xx with `IDEMPOTENCY` error class                       | `idempotency_conflict` (fail closed)     |
-| non-2xx with invalid error body                              | `invalid_response` (fail closed)         |
+| API Hub response                                             | Result                                                                                                                        |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| 2xx signed receipt, `ACCEPTED`, verified + bound             | accepted (not completed)                                                                                                      |
+| 2xx signed receipt, `DUPLICATE`, verified + bound            | accepted (not completed), `duplicate: true`                                                                                   |
+| 2xx signed receipt, `REJECTED` + conflict/idempotency reason | `idempotency_conflict` (fail closed)                                                                                          |
+| 2xx signed receipt, other `REJECTED`                         | `rejected` (fail closed)                                                                                                      |
+| 2xx acceptance ack (only if `acceptUnsignedAck: true`)       | accepted (not completed), `receiptVerified: false`                                                                            |
+| 2xx acceptance ack (default)                                 | `receipt_missing` (fail closed)                                                                                               |
+| 2xx receipt fails binding / issuer / key / signature         | `receipt_binding_mismatch` / `untrusted_receipt_issuer` / `untrusted_receipt_key` / `invalid_receipt_signature` (fail closed) |
+| 2xx invalid / unsupported schema version                     | `invalid_response` (fail closed)                                                                                              |
+| non-2xx with `apiError`                                      | `upstream_error` (retryable for 5xx/429)                                                                                      |
+| non-2xx with `IDEMPOTENCY` error class                       | `idempotency_conflict` (fail closed)                                                                                          |
+| non-2xx with invalid error body                              | `invalid_response` (fail closed)                                                                                              |
 
-Receipt correlation IDs are checked against the request; a mismatch is
-rejected.
+### Receipt trust and request binding
+
+A 2xx response is **not** accepted as delivery evidence until the receipt is
+verified and bound to the originating request:
+
+1. **Schema/version** — valid `ApiHubSignedReceipt` with an accepted
+   `schemaVersion`.
+2. **Request binding** (`receipt_binding_mismatch`) — `subjectType ===
+"SERVICE_REQUEST"`, `subjectId === envelope.requestId`, `correlation.correlationId
+=== request.correlationId`, `receivedBodyHash === envelope.bodyHash`.
+3. **Trusted issuer** (`untrusted_receipt_issuer`) — `issuer` in
+   `trustedReceiptIssuers` (default `["fsts-api-hub"]`).
+4. **Trusted key** (`untrusted_receipt_key`) — `signature.keyId` resolves to a
+   configured `trustedReceiptKeys` entry.
+5. **Signature** (`invalid_receipt_signature`) — the key's verifier accepts the
+   signature over `canonicalReceiptString(receipt)` (canonical JSON of the
+   receipt with `signature` removed), with a matching algorithm.
+6. **Unsigned ack** — rejected by default (`receipt_missing`); only accepted
+   with `acceptUnsignedAck: true`, a bound `requestId`, and `receiptVerified:
+false`.
+
+### Accepted ≠ completed
+
+`ApiHubDeliverySuccess` distinguishes an **accepted delivery request** from a
+**completed delivery**: `accepted: true`, `completed: false`, `deliveryState:
+"accepted"`, `receiptVerified`. Acceptance means the API Hub has taken the
+request into its delivery pipeline; it does **not** confirm the downstream side
+effect. The gateway records `deliveryState` and `completed` and never reports a
+bare `delivered: true`.
 
 ### Outbound delivery kill switch
 
@@ -144,9 +173,11 @@ Delivery calls are wrapped by `@fsts/resilience`:
 
 - The AI Hub never holds provider credentials; it holds references.
 - The AI Hub never sends an unvalidated envelope and never trusts an unvalidated
-  response.
+  response. A receipt is only accepted after its signature is verified against a
+  configured trusted key and it is bound to the originating request.
 - Contract versions are validated on every external envelope; incompatible
   versions are rejected.
+- An accepted delivery request is never reported as a completed delivery.
 - Outbound delivery is disabled unless explicitly configured.
 - No API keys, webhook secrets, private keys, or deployment credentials are
   committed or stored in the AI Hub.

@@ -173,19 +173,26 @@ Decision requests are wrapped by `@fsts/resilience`:
   receipts, non-forgeable authorization, resilience, gateway integration.
 - **Tested, not connected** — all decision-gate behavior is exercised against
   injected transports and verifiers; no live Compliance Hub connection exists.
-- **Blocked by repository access** — the Compliance Hub repository is not
-  accessible from this environment (the ARMA API Hub docs reference
-  `thefsts/FSTS-COMPLIANCE-CORE` at commit
-  `c7ac04b2d40624bef1742f819a9f7eee43e3d12c`, but that repository returns 404).
-  The AI Hub-side contract is therefore based on the AI Hub's own consumer
-  contract and the ARMA API Hub documentation, not on the Compliance Hub's
-  implementation. Endpoint paths (`/v1/decisions`) and the signature algorithm
-  wiring must be confirmed against the real Compliance Hub before a live
-  connection is enabled.
+- **Blocked by repository access + contract mismatch** — the canonical
+  Compliance Hub repository is `thefsts/FSTS-COMPLIANCE-CORE` @
+  `c7ac04b2d40624bef1742f819a9f7eee43e3d12c`, but it is not accessible from this
+  environment: `gh api repos/thefsts/FSTS-COMPLIANCE-CORE` returns **HTTP 404
+  "Not Found"** (the token is scoped to `thefsts/fsts-ai-hub` only). The
+  producer artifacts that ARMA API Hub vendors and pins to that SHA show the
+  real producer is a governed **LIVE SERVICE** (`FSTS-COMPLIANCE-CORE-LIVE-SERVICE`
+  v1.0.0, 26 state operations via `runGovernedPipeline`), **not** the
+  `POST /v1/decisions` decision endpoint the AI Hub client assumes. The AI
+  Hub-side contract is therefore based on the AI Hub's own consumer contract and
+  the ARMA API Hub documentation, not on the Compliance Hub's implementation.
+  See `docs/integrations/COMPLIANCE-CORE-CONTRACT-COMPARISON.md`. Endpoint paths
+  (`/v1/decisions`) and the signature algorithm wiring must be reconciled against
+  the real producer before a live connection is enabled.
 
 ## 11. Dependencies on the Compliance Hub
 
-- A stable `/v1/decisions` endpoint returning signed decisions.
+- A stable decision surface returning signed decisions (the real producer
+  exposes a governed LIVE SERVICE of 26 state operations, not `/v1/decisions`;
+  the contract must be reconciled before connection).
 - Service-to-service authentication (bearer service token).
 - Stable policy, control, and evidence identifiers.
 - A signature verifier implementation (owned by Chat 1).

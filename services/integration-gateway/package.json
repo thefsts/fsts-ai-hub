@@ -31,7 +31,9 @@
     "zod": "^3.23.8",
     "@fsts/connector-api-hub": "workspace:*",
     "@fsts/connector-compliance-hub": "workspace:*",
-    "@fsts/redaction": "workspace:*"
+    "@fsts/redaction": "workspace:*",
+    "@fsts/agent-runtime": "workspace:*",
+    "@fsts/model-gateway": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.6.3",

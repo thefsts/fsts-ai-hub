@@ -321,6 +321,9 @@ importers:
 
   services/integration-gateway:
     dependencies:
+      "@fsts/agent-runtime":
+        specifier: workspace:*
+        version: link:../agent-runtime
       "@fsts/connector-api-hub":
         specifier: workspace:*
         version: link:../../connectors/api-hub
@@ -330,6 +333,9 @@ importers:
       "@fsts/contracts":
         specifier: workspace:*
         version: link:../../packages/contracts
+      "@fsts/model-gateway":
+        specifier: workspace:*
+        version: link:../model-gateway
       "@fsts/redaction":
         specifier: workspace:*
         version: link:../../packages/redaction
