@@ -293,8 +293,20 @@ async function seedBudget(
   });
 }
 
+let attemptSequence = 0;
+
+/**
+ * Build a reservation request. Each call gets a fresh per-attempt identity so
+ * every reservation covers exactly one provider dispatch attempt.
+ */
 function reservationRequest(overrides: Record<string, unknown> = {}) {
+  attemptSequence += 1;
+  const suffix = String(attemptSequence).padStart(4, "0");
   return {
+    executionKey: `exec_${suffix}`,
+    attemptKey: `attempt_${suffix}`,
+    attemptKind: "initial" as const,
+    attemptIndex: 0,
     aiIdentityKey: AI_IDENTITY,
     agentVersion: AGENT_VERSION,
     providerKey: "openai",

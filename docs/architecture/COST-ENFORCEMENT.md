@@ -30,30 +30,33 @@ frontend, Clerk, Vercel, or production deployment.
 
 ## 2. Capability truth
 
-| Capability                                       | Status                               |
-| ------------------------------------------------ | ------------------------------------ |
-| Usage persistence to `aiUsageRecords`            | Implemented and tested               |
-| Idempotent ingestion and conflict detection      | Implemented and tested               |
-| Versioned provider pricing and historical lookup | Implemented and tested               |
-| Estimated cost computed in integer micros        | Implemented and tested               |
-| Durable budget reservation before execution      | Implemented and tested               |
-| Reservation finalization after execution         | Implemented and tested               |
-| Concurrent reservation safety                    | Implemented and tested               |
-| Reservation release and expiry                   | Implemented and tested               |
-| Soft-limit warning and hard-limit denial         | Implemented and tested               |
-| AI-agent and self-budget modification denial     | Implemented and tested               |
-| FSTS-owned versus client-owned attribution       | Implemented and tested               |
-| PlayRaise classified `client_owned`              | Implemented and tested               |
-| Cached-token pricing                             | Implemented and tested               |
-| Fail-closed on missing price or budget policy    | Implemented and tested               |
-| Billing-mismatch anomaly recording               | Implemented and tested               |
-| Manual and imported reconciliation records       | Implemented and tested               |
-| Prompt, secret, and credential redaction         | Implemented and tested               |
-| Cost audit-event generation                      | Implemented and tested               |
-| Cryptographic request authentication             | Not integrated (owned by Chat 1)     |
-| Provider execution and real token accounting     | Not integrated (owned by Chat 2)     |
-| Live billing-provider ingestion                  | Not implemented (not authorized)     |
-| Public HTTP ingestion endpoint                   | Not implemented (intentionally none) |
+| Capability                                               | Status                               |
+| -------------------------------------------------------- | ------------------------------------ |
+| Usage persistence to `aiUsageRecords`                    | Implemented and tested               |
+| Idempotent ingestion and conflict detection              | Implemented and tested               |
+| Versioned provider pricing and historical lookup         | Implemented and tested               |
+| Estimated cost computed in integer micros                | Implemented and tested               |
+| Durable budget reservation before execution              | Implemented and tested               |
+| Reservation finalization after execution                 | Implemented and tested               |
+| Concurrent reservation safety                            | Implemented and tested               |
+| Reservation release and expiry                           | Implemented and tested               |
+| Soft-limit warning and hard-limit denial                 | Implemented and tested               |
+| AI-agent and self-budget modification denial             | Implemented and tested               |
+| FSTS-owned versus client-owned attribution               | Implemented and tested               |
+| PlayRaise classified `client_owned`                      | Implemented and tested               |
+| Cached-token pricing                                     | Implemented and tested               |
+| Fail-closed on missing price or budget policy            | Implemented and tested               |
+| Billing-mismatch anomaly recording                       | Implemented and tested               |
+| Manual and imported reconciliation records               | Implemented and tested               |
+| Prompt, secret, and credential redaction                 | Implemented and tested               |
+| Cost audit-event generation                              | Implemented and tested               |
+| Per-attempt reservation handoff (initial/retry/fallback) | Implemented and tested               |
+| Late usage settlement after expiry/release               | Implemented and tested               |
+| Guaranteed hard spend cap                                | **Not guaranteed** — see §7.7        |
+| Cryptographic request authentication                     | Not integrated (owned by Chat 1)     |
+| Provider execution and real token accounting             | Not integrated (owned by Chat 2)     |
+| Live billing-provider ingestion                          | Not implemented (not authorized)     |
+| Public HTTP ingestion endpoint                           | Not implemented (intentionally none) |
 
 ## 3. Authentication handoff contract
 
@@ -76,11 +79,22 @@ The contract carries an `AuthenticatedUsageContext`:
 Two scopes are defined: `ai:usage:write` for ingestion, reservation, and anomaly
 recording, and `ai:cost:reconcile` for reconciliation and attribution reads.
 
+**`signatureVerified: true` is a data field, not proof of authentication.**
+It records that Chat 1's authenticator ran and succeeded; it cannot by itself
+prove anything to Chat 3. Authority comes only from the persisted service
+identity, connected system, tenant, organization, and scopes that Chat 3
+re-binds the handoff to. A caller that can set `signatureVerified: true` still
+fails closed unless the persisted identity exists, is active, and actually holds
+the required scopes.
+
 The Convex side re-binds the supplied identifiers to persisted rows. It loads
 the service identity by `keyId`, then the connected system, tenant, and
 organization, and rejects the request unless all four exist, are active, and
 agree with each other. A caller-supplied tenant identifier is never trusted on
-its own. The binding also checks that the requested scope is present.
+its own. The binding also checks that the requested scope is present. Scopes
+asserted by the caller are never authority: they may only narrow the persisted
+grant, never widen it. Any scope claimed in the handoff that the persisted
+identity does not hold fails closed with `caller_scope_not_granted`.
 
 Because the handoff is a data contract and not a security boundary, the pipeline
 is only as trustworthy as the Chat 1 authenticator that produces it. Until Chat
@@ -121,7 +135,8 @@ used in place of an index, and `undefined` is never stored.
 
 Added optional fields: `environment`, `systemOwnership`, `priceVersionId`,
 `priceVersionEffectiveAt`, `providerReportedUsage`, `idempotencyPayloadDigest`,
-`reservationId`, `latencyMs`, and `routingReason`.
+`reservationId`, `executionKey`, `attemptKey`, `attemptKind`, `attemptIndex`,
+`latencyMs`, and `routingReason`.
 
 Estimated cost (`estimatedCostMicros`) and provider-reported usage
 (`providerReportedUsage`) are stored separately. The estimate is computed by the
@@ -132,9 +147,11 @@ only written when a provider-reported cost is supplied.
 ### 5.2 `budgetReservations`
 
 Holds the reservation lifecycle. Each reservation records the tenant, system,
-correlation ID, idempotency key and payload digest, AI identity, agent version,
-workflow, provider, model, routing tier, the price version and its effective
-time, currency, estimated cost, status, allocations, and timestamps.
+correlation ID, idempotency key and payload digest, per-attempt identity
+(`executionKey`, `attemptKey`, `attemptKind`, `attemptIndex`), AI identity,
+agent version, workflow, provider, model, routing tier, the price version and
+its effective time, currency, estimated cost, status, allocations, and
+timestamps.
 
 `status` is one of `reserved`, `consumed`, `released`, or `expired`. The
 `allocations` array records, per applicable budget policy, the policy ID, scope
@@ -142,8 +159,10 @@ kind, scope key, period, period bounds, reserved micros, and the soft and hard
 limits that applied at reservation time. This is what makes a reservation
 reproducible even after a policy later changes.
 
-Indexes: `by_tenant_id_and_idempotency_key`, `by_tenant_id_and_created_at`,
-`by_status_and_expires_at`, `by_correlation_id`.
+Indexes: `by_tenant_id_and_idempotency_key`,
+`by_tenant_id_and_attempt_key`, `by_tenant_id_and_execution_key`,
+`by_tenant_id_and_created_at`, `by_status_and_expires_at`,
+`by_correlation_id`.
 
 ### 5.3 `costAnomalies`
 
@@ -237,6 +256,13 @@ An overage beyond the hard limit records a `budget_overage` anomaly, and a
 provider-reported cost that diverges from the estimate beyond the tolerance
 records a `provider_billing_mismatch` anomaly.
 
+A reservation that has already `expired` or been `released` may still be
+followed by real provider usage (for example after an ambiguous timeout). Late
+usage settles exactly once: the reservation transitions to `consumed`, spend
+accounting counts `consumedMicros` once instead of the released/expired
+allocation, and a `cost.late_usage_settled` audit event is written. A replay of
+the same late usage is a duplicate and never charges twice.
+
 ### 7.4 Release and expiry
 
 A reservation that is never finalized expires. The default time-to-live is
@@ -246,12 +272,57 @@ marks them `expired` so the state is durable. `releaseReservation` handles an
 explicit release for a failed or abandoned execution. Both paths write audit
 events.
 
+An ambiguous timeout (the provider may or may not have charged) MUST NOT trigger
+a release: releasing would free the reserved spend prematurely and let a retry
+exceed the budget. The reservation stays `reserved` and continues to hold spend
+until its TTL expires, and a retry inside the TTL is denied. If real usage
+arrives later, the late-settlement path above still records it exactly once.
+
 ### 7.5 Self-modification denial
 
 An actor of type `ai_agent` is always denied budget and price modification. A
 service actor is denied modification of an `agent`-scoped budget whose scope key
 equals the actor's own key, so a service cannot raise the budget of the agent it
 runs. Denials are written as `cost.budget_modification_denied` audit events.
+
+### 7.6 Per-attempt dispatch handoff (Chat 2 ↔ Chat 3)
+
+Every provider dispatch attempt — initial call, retry, and fallback — must be
+covered by its own budget reservation **before** the provider is called. The
+handoff is versioned (`ATTEMPT_HANDOFF_CONTRACT_VERSION = "v1"`) and defined in
+`packages/contracts/src/usage-ingestion.ts`.
+
+An `AttemptIdentity` carries `executionKey`, `attemptKey`, `attemptKind`
+(`initial` | `retry` | `fallback`), and `attemptIndex`. The initial attempt uses
+index 0; every retry or fallback uses an index >= 1, and indices must increase
+strictly within an execution. `reserveBudget` enforces this server-side:
+
+- A reservation is bound to exactly one `attemptKey` and cannot be reused for
+  another attempt.
+- Re-using an `attemptKey` with a different payload is a conflict.
+- A retry or fallback must follow an earlier reserved attempt in the same
+  execution; an index that is not strictly greater than the current maximum is a
+  conflict, and a duplicate index is a conflict.
+
+Chat 2 dispatches a provider call only when the reservation decision is
+`allowed` or `allowed_with_warning` (`isDispatchAuthorized`). On `denied` or
+`conflict`, Chat 2 must make **zero** provider calls. The mocked integration
+tests in `convex/cost-attempt-integration.test.ts` prove this with a provider
+gateway that counts invocations and uses no live credentials.
+
+### 7.7 What the reservation does and does not guarantee
+
+A reservation is a **pre-dispatch budget gate**, not a guaranteed hard spend cap.
+The reserved amount is an estimate computed from token counts and the price
+version in force at reservation time. Actual provider charges can still exceed
+the reserved amount — for example because the provider bills more tokens than
+estimated, applies its own pricing or rounding, retries internally, or reports
+usage only after the reservation expired. When that happens the pipeline records
+the overage (`overageMicros`, a `budget_overage` anomaly, and a
+`provider_billing_mismatch` anomaly when a reported cost diverges) rather than
+retroactively blocking a charge that already occurred. The reservation prevents
+a caller from _starting_ work it is not authorized to spend on; it cannot claw
+back money the provider has already charged.
 
 ## 8. Idempotency and conflict detection
 
@@ -320,11 +391,15 @@ correlation ID, actor type and key, outcome, reason code, and metadata. Event
 types include `cost.price_version_added`, `cost.budget_policy_set`,
 `cost.budget_modification_denied`, `cost.reservation_created`,
 `cost.soft_limit_warning`, `cost.reservation_finalized`,
-`cost.reservation_released`, `cost.reservation_expired`, `cost.usage_ingested`,
-`cost.usage_duplicate`, `cost.ingestion_conflict`, `cost.anomaly_recorded`,
+`cost.reservation_released`, `cost.reservation_expired`,
+`cost.late_usage_settled`, `cost.usage_ingested`, `cost.usage_duplicate`,
+`cost.ingestion_conflict`, `cost.anomaly_recorded`,
 `cost.reconciliation_recorded`, and denial events with reason codes such as
 `price_missing`, `budget_policy_missing`, `currency_mismatch`,
-`hard_budget_exceeded`, `scope_missing`, and `identity_inactive`.
+`hard_budget_exceeded`, `scope_missing`, `identity_inactive`,
+`caller_scope_not_granted`, `invalid_attempt_identity`,
+`attempt_without_prior_attempt`, `attempt_key_conflict`, `attempt_mismatch`,
+`attempt_index_conflict`, and `attempt_index_not_monotonic`.
 
 ## 13. Fail-closed behavior
 

@@ -48,6 +48,12 @@ export const signingAlgorithmValidator = v.union(
 
 // --- Cost-enforcement validators (Phase 2 Chat 3) -------------------------
 
+export const attemptKindValidator = v.union(
+  v.literal("initial"),
+  v.literal("retry"),
+  v.literal("fallback"),
+);
+
 export const budgetScopeKindValidator = v.union(
   v.literal("tenant"),
   v.literal("system"),

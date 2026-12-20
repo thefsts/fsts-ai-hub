@@ -20,6 +20,7 @@ import { v } from "convex/values";
 import { internalMutation, internalQuery } from "../_generated/server";
 import {
   DEFAULT_RESERVATION_TTL_MS,
+  attemptKindValidator,
   authContextValidator,
   computeCostMicros,
   computePolicySpend,
@@ -62,6 +63,10 @@ export const reserveBudget = internalMutation({
   args: {
     auth: authContextValidator,
     request: v.object({
+      executionKey: v.string(),
+      attemptKey: v.string(),
+      attemptKind: attemptKindValidator,
+      attemptIndex: v.number(),
       aiIdentityKey: v.string(),
       agentVersion: v.string(),
       workflowKey: v.optional(v.string()),
@@ -98,11 +103,58 @@ export const reserveBudget = internalMutation({
     }
 
     const { tenant, system } = binding;
+
+    // Per-attempt identity. Every initial call, retry, and fallback must be
+    // covered by its own reservation; an attempt identity that is malformed or
+    // internally inconsistent fails closed.
+    const attempt = {
+      executionKey: request.executionKey,
+      attemptKey: request.attemptKey,
+      attemptKind: request.attemptKind,
+      attemptIndex: request.attemptIndex,
+    };
+    const attemptValid =
+      attempt.executionKey.length > 0 &&
+      attempt.executionKey.length <= 128 &&
+      attempt.attemptKey.length > 0 &&
+      attempt.attemptKey.length <= 128 &&
+      Number.isSafeInteger(attempt.attemptIndex) &&
+      attempt.attemptIndex >= 0 &&
+      attempt.attemptIndex <= 1000 &&
+      (attempt.attemptKind === "initial"
+        ? attempt.attemptIndex === 0
+        : attempt.attemptIndex >= 1);
+    if (!attemptValid) {
+      await writeAuditEvent(ctx, {
+        tenantId: tenant._id,
+        connectedSystemId: system._id,
+        correlationId: auth.correlationId,
+        eventType: "cost.reservation_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: "invalid_attempt_identity",
+        metadata: {
+          attemptKind: attempt.attemptKind,
+          attemptIndex: String(attempt.attemptIndex),
+        },
+        occurredAt: now,
+      });
+      return {
+        status: "denied" as const,
+        reasonCode: "invalid_attempt_identity",
+      };
+    }
+
     const cachedInputTokens = request.cachedInputTokens ?? 0;
     const digest = stableDigest({
       kind: "reservation",
       tenantId: tenant._id,
       connectedSystemId: system._id,
+      executionKey: attempt.executionKey,
+      attemptKey: attempt.attemptKey,
+      attemptKind: attempt.attemptKind,
+      attemptIndex: attempt.attemptIndex,
       aiIdentityKey: request.aiIdentityKey,
       agentVersion: request.agentVersion,
       workflowKey: request.workflowKey ?? null,
@@ -136,6 +188,7 @@ export const reserveBudget = internalMutation({
           metadata: {
             idempotencyKey: auth.idempotencyKey,
             existingReservationId: existing._id,
+            attemptKey: attempt.attemptKey,
           },
           occurredAt: now,
         });
@@ -183,6 +236,172 @@ export const reserveBudget = internalMutation({
         softLimitWarning: false,
         expiresAt: existing.expiresAt,
       };
+    }
+
+    // One reservation per attempt: an existing reservation with the same
+    // attempt key is either the same attempt replayed (duplicate) or a
+    // different payload claiming the same attempt (conflict). It is never a
+    // second reservation.
+    const existingAttempt = await ctx.db
+      .query("budgetReservations")
+      .withIndex("by_tenant_id_and_attempt_key", (q) =>
+        q.eq("tenantId", tenant._id).eq("attemptKey", attempt.attemptKey),
+      )
+      .first();
+    if (existingAttempt) {
+      if (existingAttempt.idempotencyPayloadDigest !== digest) {
+        await writeAuditEvent(ctx, {
+          tenantId: tenant._id,
+          connectedSystemId: system._id,
+          correlationId: auth.correlationId,
+          eventType: "cost.ingestion_conflict",
+          actorType: "service",
+          actorKey: binding.actorKey,
+          outcome: "denied",
+          reasonCode: "attempt_key_conflict",
+          metadata: {
+            attemptKey: attempt.attemptKey,
+            existingReservationId: existingAttempt._id,
+          },
+          occurredAt: now,
+        });
+        return {
+          status: "conflict" as const,
+          reasonCode: "attempt_key_conflict",
+        };
+      }
+      if (
+        existingAttempt.status === "released" ||
+        existingAttempt.status === "expired"
+      ) {
+        await writeAuditEvent(ctx, {
+          tenantId: tenant._id,
+          connectedSystemId: system._id,
+          correlationId: auth.correlationId,
+          eventType: "cost.reservation_denied",
+          actorType: "service",
+          actorKey: binding.actorKey,
+          outcome: "denied",
+          reasonCode: "attempt_key_no_longer_active",
+          metadata: { existingReservationId: existingAttempt._id },
+          occurredAt: now,
+        });
+        return {
+          status: "denied" as const,
+          reasonCode: "attempt_key_no_longer_active",
+        };
+      }
+      await writeAuditEvent(ctx, {
+        tenantId: tenant._id,
+        connectedSystemId: system._id,
+        correlationId: auth.correlationId,
+        eventType: "cost.reservation_duplicate",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "allowed",
+        reasonCode: "duplicate_reservation",
+        metadata: {
+          reservationId: existingAttempt._id,
+          attemptKey: attempt.attemptKey,
+        },
+        occurredAt: now,
+      });
+      return {
+        status: "duplicate" as const,
+        reasonCode: "duplicate_reservation",
+        reservationId: existingAttempt._id,
+        estimatedCostMicros: existingAttempt.estimatedCostMicros,
+        priceVersionId: existingAttempt.priceVersionId,
+        softLimitWarning: false,
+        expiresAt: existingAttempt.expiresAt,
+      };
+    }
+
+    // Attempts within one logical execution must be reserved in strictly
+    // increasing index order, and a retry or fallback must follow a reserved
+    // earlier attempt. This makes it impossible to reuse one reservation for
+    // the initial call and a later retry.
+    const executionRows = await ctx.db
+      .query("budgetReservations")
+      .withIndex("by_tenant_id_and_execution_key", (q) =>
+        q.eq("tenantId", tenant._id).eq("executionKey", attempt.executionKey),
+      )
+      .collect();
+    if (attempt.attemptKind !== "initial" && executionRows.length === 0) {
+      await writeAuditEvent(ctx, {
+        tenantId: tenant._id,
+        connectedSystemId: system._id,
+        correlationId: auth.correlationId,
+        eventType: "cost.reservation_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: "attempt_without_prior_attempt",
+        metadata: {
+          executionKey: attempt.executionKey,
+          attemptKey: attempt.attemptKey,
+          attemptKind: attempt.attemptKind,
+          attemptIndex: String(attempt.attemptIndex),
+        },
+        occurredAt: now,
+      });
+      return {
+        status: "denied" as const,
+        reasonCode: "attempt_without_prior_attempt",
+      };
+    }
+    if (executionRows.length > 0) {
+      const sameIndex = executionRows.find(
+        (row) => row.attemptIndex === attempt.attemptIndex,
+      );
+      if (sameIndex) {
+        await writeAuditEvent(ctx, {
+          tenantId: tenant._id,
+          connectedSystemId: system._id,
+          correlationId: auth.correlationId,
+          eventType: "cost.ingestion_conflict",
+          actorType: "service",
+          actorKey: binding.actorKey,
+          outcome: "denied",
+          reasonCode: "attempt_index_conflict",
+          metadata: {
+            executionKey: attempt.executionKey,
+            attemptIndex: String(attempt.attemptIndex),
+            existingReservationId: sameIndex._id,
+          },
+          occurredAt: now,
+        });
+        return {
+          status: "conflict" as const,
+          reasonCode: "attempt_index_conflict",
+        };
+      }
+      const maxIndex = executionRows.reduce(
+        (max, row) => Math.max(max, row.attemptIndex ?? -1),
+        -1,
+      );
+      if (attempt.attemptIndex < maxIndex) {
+        await writeAuditEvent(ctx, {
+          tenantId: tenant._id,
+          connectedSystemId: system._id,
+          correlationId: auth.correlationId,
+          eventType: "cost.ingestion_conflict",
+          actorType: "service",
+          actorKey: binding.actorKey,
+          outcome: "denied",
+          reasonCode: "attempt_index_not_monotonic",
+          metadata: {
+            executionKey: attempt.executionKey,
+            attemptIndex: String(attempt.attemptIndex),
+            maxAttemptIndex: String(maxIndex),
+          },
+          occurredAt: now,
+        });
+        return {
+          status: "conflict" as const,
+          reasonCode: "attempt_index_not_monotonic",
+        };
+      }
     }
 
     const ttl = request.reservationTtlMs ?? DEFAULT_RESERVATION_TTL_MS;
@@ -382,6 +601,10 @@ export const reserveBudget = internalMutation({
       correlationId: auth.correlationId,
       idempotencyKey: auth.idempotencyKey,
       idempotencyPayloadDigest: digest,
+      executionKey: attempt.executionKey,
+      attemptKey: attempt.attemptKey,
+      attemptKind: attempt.attemptKind,
+      attemptIndex: attempt.attemptIndex,
       aiIdentityKey: request.aiIdentityKey,
       agentVersion: request.agentVersion,
       ...(request.workflowKey !== undefined
@@ -448,6 +671,10 @@ export const reserveBudget = internalMutation({
       reasonCode: "budget_reserved",
       metadata: {
         reservationId,
+        executionKey: attempt.executionKey,
+        attemptKey: attempt.attemptKey,
+        attemptKind: attempt.attemptKind,
+        attemptIndex: String(attempt.attemptIndex),
         estimatedCostMicros,
         priceVersionId: price._id,
         priceVersionEffectiveAt: price.effectiveAt,
@@ -653,6 +880,10 @@ export const getReservation = internalQuery({
       connectedSystemId: v.id("connectedSystems"),
       correlationId: v.string(),
       idempotencyKey: v.string(),
+      executionKey: v.optional(v.string()),
+      attemptKey: v.optional(v.string()),
+      attemptKind: v.optional(v.string()),
+      attemptIndex: v.optional(v.number()),
       status: v.union(
         v.literal("reserved"),
         v.literal("consumed"),
@@ -681,6 +912,10 @@ export const getReservation = internalQuery({
       connectedSystemId: typeof row.connectedSystemId;
       correlationId: string;
       idempotencyKey: string;
+      executionKey?: string;
+      attemptKey?: string;
+      attemptKind?: string;
+      attemptIndex?: number;
       status: typeof row.status;
       estimatedCostMicros: number;
       consumedMicros?: number;
@@ -709,6 +944,10 @@ export const getReservation = internalQuery({
     };
     if (row.consumedMicros !== undefined)
       result.consumedMicros = row.consumedMicros;
+    if (row.executionKey !== undefined) result.executionKey = row.executionKey;
+    if (row.attemptKey !== undefined) result.attemptKey = row.attemptKey;
+    if (row.attemptKind !== undefined) result.attemptKind = row.attemptKind;
+    if (row.attemptIndex !== undefined) result.attemptIndex = row.attemptIndex;
     if (row.releasedMicros !== undefined)
       result.releasedMicros = row.releasedMicros;
     if (row.overageMicros !== undefined)

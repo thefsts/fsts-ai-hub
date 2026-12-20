@@ -51,6 +51,8 @@ const usageOutcomeValidator = v.union(
 
 const usagePayloadValidator = v.object({
   reservationId: v.id("budgetReservations"),
+  /** Optional cross-check: must equal the reservation's attempt key. */
+  attemptKey: v.optional(v.string()),
   aiIdentityKey: v.string(),
   agentVersion: v.string(),
   workflowKey: v.optional(v.string()),
@@ -295,7 +297,20 @@ export const ingestUsage = internalMutation({
       };
     }
 
-    if (reservation.status !== "reserved") {
+    // Late usage settlement. A reservation that expired (ambiguous timeout
+    // whose TTL elapsed) or was released may still be followed by real provider
+    // usage. Settling it records the true cost exactly once: the reservation
+    // transitions to `consumed`, and spend accounting counts `consumedMicros`
+    // once instead of the released/expired reservation. This is NOT a second
+    // charge — the reservation was never consumed before.
+    const lateSettlement =
+      reservation.status === "expired" || reservation.status === "released";
+
+    if (
+      usage.attemptKey !== undefined &&
+      reservation.attemptKey !== undefined &&
+      usage.attemptKey !== reservation.attemptKey
+    ) {
       await writeAuditEvent(ctx, {
         tenantId: tenant._id,
         connectedSystemId: system._id,
@@ -304,16 +319,17 @@ export const ingestUsage = internalMutation({
         actorType: "service",
         actorKey: binding.actorKey,
         outcome: "denied",
-        reasonCode: "reservation_not_active",
+        reasonCode: "attempt_mismatch",
         metadata: {
           reservationId: reservation._id,
-          reservationStatus: reservation.status,
+          reservationAttemptKey: reservation.attemptKey,
+          suppliedAttemptKey: usage.attemptKey,
         },
         occurredAt: now,
       });
       return {
         status: "denied" as const,
-        reasonCode: "reservation_not_active",
+        reasonCode: "attempt_mismatch",
       };
     }
 
@@ -430,6 +446,10 @@ export const ingestUsage = internalMutation({
       providerReportedUsage?: Record<string, string | number | boolean>;
       idempotencyPayloadDigest: string;
       reservationId: typeof reservation._id;
+      executionKey?: string;
+      attemptKey?: string;
+      attemptKind?: "initial" | "retry" | "fallback";
+      attemptIndex?: number;
       latencyMs?: number;
     } = {
       tenantId: tenant._id,
@@ -459,6 +479,14 @@ export const ingestUsage = internalMutation({
     };
     if (usage.workflowKey !== undefined)
       usageDoc.workflowKey = usage.workflowKey;
+    if (reservation.executionKey !== undefined)
+      usageDoc.executionKey = reservation.executionKey;
+    if (reservation.attemptKey !== undefined)
+      usageDoc.attemptKey = reservation.attemptKey;
+    if (reservation.attemptKind !== undefined)
+      usageDoc.attemptKind = reservation.attemptKind;
+    if (reservation.attemptIndex !== undefined)
+      usageDoc.attemptIndex = reservation.attemptIndex;
     if (actualCostMicros !== undefined)
       usageDoc.actualCostMicros = actualCostMicros;
     if (sanitizedReportedUsage !== undefined) {
@@ -562,6 +590,30 @@ export const ingestUsage = internalMutation({
       }
     }
 
+    if (lateSettlement) {
+      await writeAuditEvent(ctx, {
+        tenantId: tenant._id,
+        connectedSystemId: system._id,
+        correlationId: auth.correlationId,
+        eventType: "cost.late_usage_settled",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "allowed",
+        reasonCode:
+          reservation.status === "expired"
+            ? "late_usage_after_expiry"
+            : "late_usage_after_release",
+        metadata: {
+          reservationId: reservation._id,
+          usageRecordId,
+          previousStatus: reservation.status,
+          consumedMicros: estimatedCostMicros,
+          attemptKey: reservation.attemptKey ?? "unattributed",
+        },
+        occurredAt: now,
+      });
+    }
+
     await writeAuditEvent(ctx, {
       tenantId: tenant._id,
       connectedSystemId: system._id,
@@ -579,6 +631,10 @@ export const ingestUsage = internalMutation({
         overageMicros,
         priceVersionId: reservation.priceVersionId,
         priceVersionEffectiveAt: reservation.priceVersionEffectiveAt,
+        executionKey: reservation.executionKey ?? "unattributed",
+        attemptKey: reservation.attemptKey ?? "unattributed",
+        attemptKind: reservation.attemptKind ?? "unattributed",
+        lateSettlement: String(lateSettlement),
       },
       occurredAt: now,
     });
@@ -667,6 +723,10 @@ export const getUsageRecord = internalQuery({
         v.record(v.string(), v.union(v.string(), v.number(), v.boolean())),
       ),
       reservationId: v.optional(v.id("budgetReservations")),
+      executionKey: v.optional(v.string()),
+      attemptKey: v.optional(v.string()),
+      attemptKind: v.optional(v.string()),
+      attemptIndex: v.optional(v.number()),
       latencyMs: v.optional(v.number()),
     }),
   ),
@@ -700,6 +760,10 @@ export const getUsageRecord = internalQuery({
       priceVersionEffectiveAt?: number;
       providerReportedUsage?: Record<string, string | number | boolean>;
       reservationId?: typeof row.reservationId;
+      executionKey?: string;
+      attemptKey?: string;
+      attemptKind?: "initial" | "retry" | "fallback";
+      attemptIndex?: number;
       latencyMs?: number;
     } = {
       usageRecordId: row._id,
@@ -740,6 +804,10 @@ export const getUsageRecord = internalQuery({
     }
     if (row.reservationId !== undefined)
       result.reservationId = row.reservationId;
+    if (row.executionKey !== undefined) result.executionKey = row.executionKey;
+    if (row.attemptKey !== undefined) result.attemptKey = row.attemptKey;
+    if (row.attemptKind !== undefined) result.attemptKind = row.attemptKind;
+    if (row.attemptIndex !== undefined) result.attemptIndex = row.attemptIndex;
     if (row.latencyMs !== undefined) result.latencyMs = row.latencyMs;
     return result;
   },

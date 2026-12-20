@@ -10,6 +10,10 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  ATTEMPT_HANDOFF_CONTRACT_VERSION,
+  AttemptDispatchAuthorizationSchema,
+  AttemptIdentitySchema,
+  AttemptKindSchema,
   AuthenticatedUsageContextSchema,
   BudgetDecisionSchema,
   COST_RECONCILE_SCOPE,
@@ -17,6 +21,7 @@ import {
   USAGE_INGESTION_CONTRACT_VERSION,
   UsageIngestionPayloadSchema,
   UsageOutcomeSchema,
+  isDispatchAuthorized,
 } from "./usage-ingestion.js";
 
 const VERIFIED_AT = "2023-11-14T22:13:20.000Z";
@@ -180,5 +185,113 @@ describe("usage-ingestion handoff contract", () => {
       "allowed_with_warning",
       "denied",
     ]);
+  });
+});
+
+describe("per-attempt dispatch handoff contract", () => {
+  it("pins a versioned attempt handoff and its kind vocabulary", () => {
+    expect(ATTEMPT_HANDOFF_CONTRACT_VERSION).toBe("v1");
+    expect(AttemptKindSchema.options).toEqual(["initial", "retry", "fallback"]);
+  });
+
+  it("accepts an initial attempt at index 0 and retries/fallbacks at index >= 1", () => {
+    const base = {
+      contractVersion: "v1",
+      executionKey: "exec_1",
+      attemptKey: "attempt_1",
+    };
+    expect(
+      AttemptIdentitySchema.parse({
+        ...base,
+        attemptKind: "initial",
+        attemptIndex: 0,
+      }).attemptKind,
+    ).toBe("initial");
+    expect(
+      AttemptIdentitySchema.parse({
+        ...base,
+        attemptKind: "retry",
+        attemptIndex: 1,
+      }).attemptIndex,
+    ).toBe(1);
+    expect(
+      AttemptIdentitySchema.parse({
+        ...base,
+        attemptKind: "fallback",
+        attemptIndex: 2,
+      }).attemptKind,
+    ).toBe("fallback");
+  });
+
+  it("rejects an initial attempt at a non-zero index and a retry/fallback at zero", () => {
+    const base = {
+      contractVersion: "v1",
+      executionKey: "exec_1",
+      attemptKey: "attempt_1",
+    };
+    expect(
+      AttemptIdentitySchema.safeParse({
+        ...base,
+        attemptKind: "initial",
+        attemptIndex: 1,
+      }).success,
+    ).toBe(false);
+    expect(
+      AttemptIdentitySchema.safeParse({
+        ...base,
+        attemptKind: "retry",
+        attemptIndex: 0,
+      }).success,
+    ).toBe(false);
+    expect(
+      AttemptIdentitySchema.safeParse({
+        ...base,
+        attemptKind: "fallback",
+        attemptIndex: 0,
+      }).success,
+    ).toBe(false);
+  });
+
+  it("requires non-empty execution and attempt keys", () => {
+    expect(
+      AttemptIdentitySchema.safeParse({
+        contractVersion: "v1",
+        executionKey: "",
+        attemptKey: "attempt_1",
+        attemptKind: "initial",
+        attemptIndex: 0,
+      }).success,
+    ).toBe(false);
+    expect(
+      AttemptIdentitySchema.safeParse({
+        contractVersion: "v1",
+        executionKey: "exec_1",
+        attemptKey: "",
+        attemptKind: "initial",
+        attemptIndex: 0,
+      }).success,
+    ).toBe(false);
+  });
+
+  it("authorizes dispatch only for allowed and allowed_with_warning", () => {
+    expect(isDispatchAuthorized("allowed")).toBe(true);
+    expect(isDispatchAuthorized("allowed_with_warning")).toBe(true);
+    expect(isDispatchAuthorized("denied")).toBe(false);
+  });
+
+  it("cannot represent an authorization for a denied decision as dispatchable", () => {
+    const authorization = AttemptDispatchAuthorizationSchema.parse({
+      contractVersion: "v1",
+      executionKey: "exec_1",
+      attemptKey: "attempt_1",
+      attemptKind: "initial",
+      attemptIndex: 0,
+      reservationId: "res_1",
+      decision: "denied",
+      estimatedCostMicros: 1234,
+      priceVersionId: "price_1",
+      expiresAt: 1_700_000_000_000,
+    });
+    expect(isDispatchAuthorized(authorization.decision)).toBe(false);
   });
 });

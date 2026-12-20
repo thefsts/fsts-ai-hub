@@ -427,11 +427,15 @@ async function signedAuthorize(
 
 function reservationRequest(overrides: Record<string, unknown> = {}) {
   return {
+    executionKey: "exec_e2e_0001",
+    attemptKey: "attempt_e2e_0001_0",
+    attemptKind: "initial" as const,
+    attemptIndex: 0,
     aiIdentityKey: AI_IDENTITY,
     agentVersion: AGENT_VERSION,
     providerKey: "openai",
     modelKey: "gpt-4o",
-    routingTier: 3,
+    routingTier: 1,
     inputTokens: 1_000,
     outputTokens: 500,
     cachedInputTokens: 0,

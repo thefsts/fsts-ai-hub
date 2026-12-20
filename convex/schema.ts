@@ -2,6 +2,7 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import {
   anomalySeverityValidator,
+  attemptKindValidator,
   anomalyTypeValidator,
   auditMetadataValidator,
   budgetActionValidator,
@@ -279,6 +280,10 @@ export default defineSchema({
     ),
     idempotencyPayloadDigest: v.optional(v.string()),
     reservationId: v.optional(v.id("budgetReservations")),
+    executionKey: v.optional(v.string()),
+    attemptKey: v.optional(v.string()),
+    attemptKind: v.optional(attemptKindValidator),
+    attemptIndex: v.optional(v.number()),
     latencyMs: v.optional(v.number()),
     routingReason: v.optional(v.string()),
   })
@@ -306,6 +311,10 @@ export default defineSchema({
     correlationId: v.string(),
     idempotencyKey: v.string(),
     idempotencyPayloadDigest: v.string(),
+    executionKey: v.optional(v.string()),
+    attemptKey: v.optional(v.string()),
+    attemptKind: v.optional(attemptKindValidator),
+    attemptIndex: v.optional(v.number()),
     aiIdentityKey: v.string(),
     agentVersion: v.string(),
     workflowKey: v.optional(v.string()),
@@ -341,6 +350,8 @@ export default defineSchema({
     finalizedAt: v.optional(v.number()),
   })
     .index("by_tenant_id_and_idempotency_key", ["tenantId", "idempotencyKey"])
+    .index("by_tenant_id_and_attempt_key", ["tenantId", "attemptKey"])
+    .index("by_tenant_id_and_execution_key", ["tenantId", "executionKey"])
     .index("by_tenant_id_and_created_at", ["tenantId", "createdAt"])
     .index("by_status_and_expires_at", ["status", "expiresAt"])
     .index("by_correlation_id", ["correlationId"]),
