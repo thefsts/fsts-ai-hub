@@ -324,6 +324,44 @@ retroactively blocking a charge that already occurred. The reservation prevents
 a caller from _starting_ work it is not authorized to spend on; it cannot claw
 back money the provider has already charged.
 
+### 7.8 STAGING BLOCKER — TTL expiry frees budget while the charge is unknown
+
+Combined integration evidence on the Phase 2 integration candidate
+(`convex/cost-timeout-ttl-integration.test.ts`) proves a gap that must be
+resolved before any staging claim of a hard spend cap:
+
+1. An attempt reserves budget (7_500 micros against a 10_000 micro hard limit).
+2. The provider call times out ambiguously, so the reservation stays `reserved`
+   and the real charge is unknown.
+3. The reservation TTL elapses. `expireReservations` marks it `expired`, and
+   spend accounting (`computePolicySpend`) stops counting an expired reservation
+   even before the sweep runs, because `isReservationActive` requires
+   `status === "reserved" && expiresAt > now`.
+4. A new attempt (retry, `attemptIndex: 1`) requests budget **before** late usage
+   arrives. Because the expired reservation no longer counts, the retry is
+   **granted** — the same retry that was correctly denied
+   (`hard_budget_limit_reached`) while the reservation was still active.
+5. Late usage for the timed-out attempt then settles the expired reservation
+   exactly once (`consumed`, one `cost.late_usage_settled` audit event). Total
+   committed spend becomes 7_500 (consumed) + 7_500 (active retry) = 15_000,
+   **above the 10_000 hard limit**.
+
+**Impact.** Expiry is a liveness mechanism (an abandoned reservation must not
+permanently consume a hard budget), but it is time-based, not outcome-based. It
+therefore frees budget while the provider charge is still unknown, which lets a
+retry over-commit the hard limit. This is why §7.7 says the reservation is a
+pre-dispatch gate, not a guaranteed hard spend cap.
+
+**Required resolution before staging sign-off.** The cost pipeline needs an
+outcome-aware hold for ambiguous attempts — for example keeping an
+ambiguous-timeout reservation counted until an explicit reconciliation or
+provider-usage signal resolves it, or reserving retry/fallback budget against a
+still-unresolved prior attempt. Until that is designed and approved with Chat 2
+(per-attempt dispatch) and Chat 1 (integration), the test asserts the current
+behaviour so the blocker stays provable and cannot regress into a false
+guarantee. No shared-file or contract change is made here without Chat 1
+reconciliation.
+
 ## 8. Idempotency and conflict detection
 
 Idempotency is enforced with the `by_tenant_id_and_idempotency_key` index on both
@@ -439,6 +477,13 @@ scopes, payload defaults, invalid token counts, the outcome and decision
 vocabularies, and the absence of prompt, response, or credential fields.
 
 `convex/schema.test.ts` asserts the new tables and their index coverage.
+
+`convex/cost-timeout-ttl-integration.test.ts` is the combined Chat 2 ↔ Chat 3
+integration proof for the timeout → TTL-expiry → new-attempt scenario described
+in §7.8. It uses a mocked provider adapter (no live credentials) to show that a
+retry is denied inside the TTL, granted after expiry while the charge is still
+unknown, and that late usage then settles exactly once and pushes committed
+spend above the hard limit.
 
 ```bash
 pnpm test:convex   # vitest run --config vitest.config.convex.mts
