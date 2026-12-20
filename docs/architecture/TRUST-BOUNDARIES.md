@@ -35,10 +35,35 @@ The Hub recognizes the following trust domains:
 ### 3.1 Product system → Hub
 
 - **Crossing:** A product system submits a request to the Hub.
-- **Controls:** Service-to-service identity, contract validation, tenant
-  derivation from the verified principal, isolation checks, policy evaluation.
+- **Controls:** Service-to-service identity, signed request envelope
+  verification (ECDSA P-256 / SHA-256), body-digest verification, server-clock
+  timestamp freshness, atomic nonce replay protection, durable idempotency,
+  tenant/system/environment/scope authorization, rate limiting, emergency
+  controls, contract validation, tenant derivation from the verified principal,
+  isolation checks, policy evaluation, and a tamper-evident audit event for every
+  decision.
 - **Rule:** A product system never receives unrestricted direct access to
   internal Hub services. It connects only through a versioned product adapter.
+  The only machine-to-machine ingress surface is
+  `POST /v1/executions/authorize`; it calls only internal Convex functions.
+
+### 3.1.1 Governed ingress boundary (Phase 2 Chat 1)
+
+The ingress boundary is implemented and tested in the repository but is **not
+deployed** and **not live-verified**. At this boundary the Hub:
+
+- accepts only `application/json` within an explicit body-size limit,
+- verifies the versioned signed envelope before touching nonce, idempotency, or
+  rate-limit state,
+- trusts only the server clock for freshness and never a caller-supplied time,
+- fails closed on unknown, expired, revoked, suspended, or disabled identities
+  and on unknown tenants or systems,
+- returns normalized error codes without leaking verification internals, and
+- returns an authorization receipt that is **not** proof a product action
+  executed.
+
+See `docs/architecture/CONVEX-BACKEND.md` section 8 and
+`docs/decisions/0008-signed-request-cryptography.md`.
 
 ### 3.2 Hub → API Hub
 
