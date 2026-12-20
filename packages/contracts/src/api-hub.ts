@@ -9,7 +9,13 @@
  *
  * Canonical producer:
  *   repository: thefsts/arma-api-hub
- *   commit:     0d4a9405b900f6370b4506b60e165c38324fd55e (main)
+ *   baseline:   176c870660be72516f80691b4be72d5d5d271c41 (main) — the
+ *               baseline declared by the ARMA intake manifest
+ *               (contracts/compliance-core/intake-manifest.json). The vendored
+ *               ARMA tree is not present in this repository, so this baseline
+ *               is NOT independently verified here; the shapes below were
+ *               verified against the vendored source at the time of the
+ *               comparison. See docs/integrations/COMPATIBILITY-MATRIX.md.
  *   contracts:  packages/contracts/src/envelopes.ts  (schemaVersion 1.0.0)
  *               packages/contracts/src/primitives.ts
  *

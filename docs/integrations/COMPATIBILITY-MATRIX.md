@@ -7,6 +7,15 @@ This matrix lists every integration contract in scope for the Compliance Hub and
 API Hub integration, who produces it, who consumes it, the authentication
 expectation, and the honest integration status.
 
+> **P0 status (current):** Compliance Core is **mocked**; the pinned producer
+> contract is a **mismatch** (the AI Hub client assumes `POST /v1/decisions`, the
+> producer exposes 26 governed state operations and no verdict operation); the
+> current producer is **not independently verified** (repository access returns
+> HTTP 404). Live compliance-dependent execution is **disabled** and tracked as a
+> blocker by Chat 1. API Hub outbound delivery is **disabled**
+> (`API_HUB_OUTBOUND_DELIVERY_DISABLED` default `true`). See
+> `docs/integrations/COMPLIANCE-CORE-CONTRACT-CONFIRMATION.md`.
+
 ## Status legend
 
 - **Implemented + tested** — code, contracts, and tests exist in this repository.
@@ -21,13 +30,13 @@ expectation, and the honest integration status.
 
 ## Phase 2 integration status summary
 
-| Counterpart     | Label                | Basis                                                                                                                                      | Owner boundary                                                                                 |
-| --------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| Compliance Core | **mocked**           | Pinned producer contract mismatch; current producer not independently verified. Issue #11 tracks coordination with the Compliance Core PM. | Compliance Core owns compliance evaluations; API Hub owns shared connectivity.                 |
-| ARMA API Hub    | **contract-matched** | Consumer contracts aligned with pinned `@arma/contracts` commit; outbound delivery disabled by default; no live verification.              | ARMA API Hub owns shared service registration, shared authentication, and shared connectivity. |
-| QUALIVANTA      | **mocked**           | Producer contract unverified (repository not accessible); connector disabled by default.                                                   | QUALIVANTA owns QA evidence, release assurance, and GOLD.                                      |
-| REGIVANTA       | **mocked**           | Producer contract unverified (repository not accessible); connector disabled by default.                                                   | REGIVANTA owns operational monitoring and the enterprise financial ledger / Cost Guard.        |
-| Bridge V1       | **not established**  | No Bridge V1 reference exists in this repository; any handoff change must be reconciled against Bridge V1 before it is made.               | Reconcile before changing any handoff. Operational acknowledgement is not regulatory approval. |
+| Counterpart     | Label                | Basis                                                                                                                                                                                                                        | Owner boundary                                                                                 |
+| --------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Compliance Core | **mocked**           | Pinned producer contract mismatch; current producer not independently verified. Issue #11 tracks coordination with the Compliance Core PM.                                                                                   | Compliance Core owns compliance evaluations; API Hub owns shared connectivity.                 |
+| ARMA API Hub    | **contract-matched** | Consumer contracts aligned with `@arma/contracts` at the manifest-declared baseline `176c8706...` (**not independently verified** — vendored ARMA tree absent); outbound delivery disabled by default; no live verification. | ARMA API Hub owns shared service registration, shared authentication, and shared connectivity. |
+| QUALIVANTA      | **mocked**           | Producer contract unverified (repository not accessible); connector disabled by default.                                                                                                                                     | QUALIVANTA owns QA evidence, release assurance, and GOLD.                                      |
+| REGIVANTA       | **mocked**           | Producer contract unverified (repository not accessible); connector disabled by default.                                                                                                                                     | REGIVANTA owns operational monitoring and the enterprise financial ledger / Cost Guard.        |
+| Bridge V1       | **not established**  | No Bridge V1 reference exists in this repository; any handoff change must be reconciled against Bridge V1 before it is made.                                                                                                 | Reconcile before changing any handoff. Operational acknowledgement is not regulatory approval. |
 
 No connection in this matrix is live-verified. Unverified connections stay
 disabled, and no enterprise-certification claim is made.
@@ -52,11 +61,11 @@ disabled, and no enterprise-certification claim is made.
 
 ## Contract versions
 
-| Contract                                    | Version | Source of truth                                                                                                  |
-| ------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
-| Compliance decision exchange                | `v1`    | `packages/contracts/src/compliance-hub.ts` (AI Hub consumer contract)                                            |
-| API Hub envelope / receipt / error / health | `1.0.0` | `packages/contracts/src/api-hub.ts`, aligned with `@arma/contracts` @ `0d4a9405b900f6370b4506b60e165c38324fd55e` |
-| Audit events                                | `v1`    | `packages/contracts/src/audit.ts`                                                                                |
+| Contract                                    | Version | Source of truth                                                                                                                                                                                                                                                                       |
+| ------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Compliance decision exchange                | `v1`    | `packages/contracts/src/compliance-hub.ts` (AI Hub consumer contract)                                                                                                                                                                                                                 |
+| API Hub envelope / receipt / error / health | `1.0.0` | `packages/contracts/src/api-hub.ts`, aligned with `@arma/contracts` at the manifest-declared baseline `176c870660be72516f80691b4be72d5d5d271c41` per `intake-manifest.json` (**not independently verified** — the vendored ARMA tree and manifest are not present in this repository) |
+| Audit events                                | `v1`    | `packages/contracts/src/audit.ts`                                                                                                                                                                                                                                                     |
 
 ## Classification mapping (AI Hub ↔ API Hub)
 

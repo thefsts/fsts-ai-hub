@@ -176,6 +176,11 @@ Decision requests are wrapped by `@fsts/resilience`:
 
 ## 10. Current Implementation Status
 
+> **P0 status:** Compliance Core is **mocked**; the pinned producer contract is a
+> **mismatch**; the current producer is **not independently verified** (HTTP 404).
+> Live compliance-dependent execution is **disabled** and tracked as a blocker by
+> Chat 1.
+
 - **Implemented and tested** — contracts, decision client, decision gate,
   receipts, non-forgeable authorization, resilience, gateway integration.
 - **Tested, not connected** — all decision-gate behavior is exercised against

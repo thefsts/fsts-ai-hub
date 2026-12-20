@@ -39,8 +39,15 @@ against the pinned `@arma/contracts` commit, not live-verified.
 ## 3. Contract Source
 
 The consumer-side contract mirror in `packages/contracts/src/api-hub.ts` is
-aligned with `@arma/contracts` at pinned commit
-`0d4a9405b900f6370b4506b60e165c38324fd55e` of `thefsts/arma-api-hub`:
+aligned with the `@arma/contracts` package (private, 0.0.0, `zod` 4.6.5) in the
+ARMA API Hub tree. The ARMA intake manifest
+(`contracts/compliance-core/intake-manifest.json`) records the apiHub baseline
+as `thefsts/arma-api-hub` @ `176c870660be72516f80691b4be72d5d5d271c41`
+(`main`, integration PR #2, `phase7/compliance-core-integration`). That baseline
+is the **manifest-declared baseline and is NOT independently verified here**: the
+vendored `arma-api-hub/` tree and the intake manifest are not present in this
+repository, so the commit SHA and the contract shapes cannot be re-verified
+locally. The mirror provides:
 
 - `API_HUB_ENVELOPE_SCHEMA_VERSION = "1.0.0"`
 - `API_HUB_ACCEPTED_SCHEMA_VERSIONS = ["1.0.0"]`
