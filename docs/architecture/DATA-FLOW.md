@@ -71,11 +71,26 @@ Hub ingress ──► (2) authenticate principal ──► derive execution cont
 - Invalid requests are rejected before any data is processed.
 - The raw request is never logged in full; only redacted, classified summaries.
 
+For the governed ingress (`POST /v1/executions/authorize`), the verification
+order is fixed so that unauthentic or structurally invalid requests never
+consume nonce, idempotency, or rate-limit state: content type → body size → JSON
+parse and envelope validation → method/path binding → body digest → identity
+lookup and algorithm binding → ECDSA signature → timestamp freshness → the atomic
+authorization mutation (identity status, tenant/system/environment binding,
+capability scope, emergency controls, rate limits, nonce claim, idempotency,
+receipt, last-used, audit). The signature, nonce, public key, and raw body are
+never persisted; only the body digest, a canonical request digest, and the
+redacted receipt are stored.
+
 ### 5.2 Authentication and context derivation
 
 - The principal is verified.
 - Tenant and organization are taken from the verified principal.
 - The execution context is assembled and attached to the request.
+- For machine-to-machine ingress, the principal is a service identity verified
+  by an ECDSA P-256 signature over a versioned canonical string, with the body
+  bound through a SHA-256 digest. The Hub stores only the public verification
+  key; the private key never leaves the service.
 
 ### 5.3 Isolation
 
@@ -172,8 +187,23 @@ described above are:
 
 - `organizations`, `tenants`, `connectedSystems` — the ownership and isolation
   hierarchy. PlayRaise is stored as a `client_owned` connected system.
-- `serviceIdentities` — machine-to-machine identities. Only a secret **digest**
-  is stored; plaintext secrets never enter the database.
+- `serviceIdentities` — machine-to-machine identities. Only a **public
+  verification key** (SPKI DER, base64url) and its SHA-256 fingerprint are
+  stored; private keys and plaintext secrets never enter the database. The
+  optional legacy `secretDigest` is never used to verify a signature.
+- `serviceRequestNonces` — durable nonce replay store, scoped to the service
+  identity and its tenant/system boundary. Nonces are retained for
+  `NONCE_TTL_MS` (15 min) and pruned in bounded batches.
+- `ingressIdempotencyRecords` — durable idempotency records carrying the
+  idempotency key, a SHA-256 digest of the canonical request, and the redacted
+  receipt. Retained for `IDEMPOTENCY_TTL_MS` (24 h). No raw body, signature,
+  nonce, or secret is stored.
+- `ingressRateLimits` — fixed-window rate-limit counters per scope, target, and
+  window, pruned after their retention window.
+- `rateLimitPolicies` — persisted, operator-configurable rate-limit limits per
+  scope and target.
+- `emergencyControls` — persisted global, tenant, connected-system, and
+  service-identity emergency controls.
 - `providerPriceVersions` — versioned pricing. A new price is a new version with
   a later `effectiveAt`; historical versions are never overwritten.
 - `budgetPolicies` — warning thresholds, hard limits, and enforcement actions,
@@ -181,7 +211,8 @@ described above are:
 - `aiUsageRecords` — per-call usage and cost attribution, keyed by tenant,
   connected system, correlation ID, and idempotency key.
 - `auditEvents` — tamper-evident decision records, retrievable by correlation ID
-  and by tenant and time.
+  and by tenant and time, with a per-tenant `previousHash`/`integrityHash`
+  chain.
 
 Every read path is index-backed. Cross-tenant and cross-system reads are denied
 by default, and a read for an unknown or empty scope returns no rows rather than

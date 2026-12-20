@@ -8,8 +8,12 @@
  * @module
  */
 
+import type * as emergencyControls from "../emergencyControls.js";
 import type * as health from "../health.js";
 import type * as http from "../http.js";
+import type * as ingress from "../ingress.js";
+import type * as rateLimits from "../rateLimits.js";
+import type * as serviceIdentities from "../serviceIdentities.js";
 
 import type {
   ApiFromModules,
@@ -18,8 +22,12 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  emergencyControls: typeof emergencyControls;
   health: typeof health;
   http: typeof http;
+  ingress: typeof ingress;
+  rateLimits: typeof rateLimits;
+  serviceIdentities: typeof serviceIdentities;
 }>;
 
 /**

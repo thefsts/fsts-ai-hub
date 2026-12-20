@@ -18,6 +18,7 @@ export * from "./memory.js";
 export * from "./execution.js";
 export * from "./execution-authorization.js";
 export * from "./service-auth.js";
+export * from "./signed-request.js";
 export * from "./approvals.js";
 export * from "./audit.js";
 export * from "./suspension.js";
