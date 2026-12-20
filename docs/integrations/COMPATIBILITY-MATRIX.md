@@ -84,3 +84,14 @@ are therefore **blocked by repository access + contract mismatch** until the
 contract is reconciled. See
 `docs/integrations/COMPLIANCE-CORE-CONTRACT-COMPARISON.md` for the full
 producer-vs-client diff.
+
+## Verdict operation proposal
+
+No verdict operation exists in the producer registry. A Core-owned proposal
+covering `allow`, `deny`, and `require_approval`, request binding, and failure
+semantics is in
+[`COMPLIANCE-CORE-VERDICT-PROPOSAL.md`](./COMPLIANCE-CORE-VERDICT-PROPOSAL.md).
+Neither producer contract has been changed. On the AI Hub side,
+`require_approval` is enforced as a denial for execution: no provider call is
+dispatched until an independent, unexpired, action-bound approval is verified,
+and a verified approval only permits one re-evaluation of the gate.

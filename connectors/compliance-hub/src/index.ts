@@ -224,3 +224,5 @@ export class ComplianceHubConnector {
 }
 
 export * from "./gate.js";
+
+export * from "./approval.js";

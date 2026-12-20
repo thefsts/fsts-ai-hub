@@ -283,3 +283,19 @@ the PM decides, Option C holds and no contract is changed on either side.
 - Will not mark Compliance Core as anything other than **mocked** in PR #9 until
   the producer contract is independently verified and the PM approves a decision
   surface.
+
+## 10. Follow-up: verdict proposal and `require_approval` enforcement
+
+Access to `thefsts/FSTS-COMPLIANCE-CORE` is still **HTTP 404**, and no producer
+export has been delivered. Since no supported verdict operation exists in the
+producer registry, Chat 4 delivered a Core-owned proposal in
+[`COMPLIANCE-CORE-VERDICT-PROPOSAL.md`](./COMPLIANCE-CORE-VERDICT-PROPOSAL.md)
+covering `allow`, `deny`, and `require_approval`, request binding, and failure
+semantics. No producer contract was changed.
+
+Independently of the proposal, the AI Hub now enforces `require_approval` as a
+denial for execution: `verifyApprovalForRequireApproval()` must verify an
+independent, unexpired, action-bound approval, and a verified approval permits
+exactly one re-evaluation of the decision gate. Until that re-evaluation returns
+a signed `allow`, zero provider calls are dispatched. Option C remains the
+current state; Compliance Core remains **mocked**.
