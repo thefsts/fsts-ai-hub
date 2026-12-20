@@ -297,14 +297,18 @@ export const ingestUsage = internalMutation({
       };
     }
 
-    // Late usage settlement. A reservation that expired (ambiguous timeout
-    // whose TTL elapsed) or was released may still be followed by real provider
-    // usage. Settling it records the true cost exactly once: the reservation
-    // transitions to `consumed`, and spend accounting counts `consumedMicros`
-    // once instead of the released/expired reservation. This is NOT a second
-    // charge — the reservation was never consumed before.
+    // Late usage settlement. A reservation that expired (an abandoned attempt
+    // that never reached the provider), was released, or is a durable
+    // `pending_settlement` hold (a dispatched attempt whose TTL elapsed with an
+    // unknown outcome) may still be followed by real provider usage. Settling
+    // it records the true cost exactly once: the reservation transitions to
+    // `consumed`, and spend accounting counts `consumedMicros` once instead of
+    // the released/expired/held reservation. This is NOT a second charge — the
+    // reservation was never consumed before.
     const lateSettlement =
-      reservation.status === "expired" || reservation.status === "released";
+      reservation.status === "expired" ||
+      reservation.status === "released" ||
+      reservation.status === "pending_settlement";
 
     if (
       usage.attemptKey !== undefined &&
@@ -602,7 +606,9 @@ export const ingestUsage = internalMutation({
         reasonCode:
           reservation.status === "expired"
             ? "late_usage_after_expiry"
-            : "late_usage_after_release",
+            : reservation.status === "pending_settlement"
+              ? "late_usage_after_hold"
+              : "late_usage_after_release",
         metadata: {
           reservationId: reservation._id,
           usageRecordId,

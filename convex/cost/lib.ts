@@ -274,15 +274,32 @@ export function softLimitMicros(policy: Doc<"budgetPolicies">): number {
 }
 
 /**
- * Whether a reservation still consumes budget. A reservation whose `expiresAt`
- * has passed is treated as released even before the expiry sweep runs, so an
- * abandoned reservation can never permanently consume a hard budget.
+ * Whether a reservation still consumes budget.
+ *
+ * - `consumed` rows count their consumed micros.
+ * - `dispatched` and `pending_settlement` rows are attempts that reached the
+ *   provider with an unknown outcome, so they hold their reserved micros
+ *   regardless of `expiresAt` — expiry alone never frees them.
+ * - `reserved` rows hold their reserved micros until `expiresAt`; an abandoned
+ *   reservation that never reached the provider is treated as released even
+ *   before the expiry sweep runs.
+ * - `expired` and `released` rows hold nothing.
  */
-export function isReservationActive(
+export function reservationHoldsSpend(
   reservation: Doc<"budgetReservations">,
   now: number,
 ): boolean {
-  return reservation.status === "reserved" && reservation.expiresAt > now;
+  switch (reservation.status) {
+    case "consumed":
+    case "dispatched":
+    case "pending_settlement":
+      return true;
+    case "reserved":
+      return reservation.expiresAt > now;
+    case "expired":
+    case "released":
+      return false;
+  }
 }
 
 /* ------------------------------------------------------------------------- */
@@ -847,9 +864,10 @@ export async function computePolicySpend(
       (a) => a.budgetPolicyId === policy._id && a.periodStart === periodStart,
     );
     if (!allocation) continue;
+    if (!reservationHoldsSpend(row, now)) continue;
     if (row.status === "consumed") {
       spent += row.consumedMicros ?? allocation.reservedMicros;
-    } else if (isReservationActive(row, now)) {
+    } else {
       spent += allocation.reservedMicros;
     }
   }

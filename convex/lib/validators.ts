@@ -70,6 +70,11 @@ export const budgetPeriodValidator = v.union(
 
 export const reservationStatusValidator = v.union(
   v.literal("reserved"),
+  // `dispatched`: the attempt was actually sent to the provider; outcome unknown.
+  v.literal("dispatched"),
+  // `pending_settlement`: a dispatched attempt whose TTL elapsed without a
+  // settlement. It is a durable hold — expiry alone never frees its budget.
+  v.literal("pending_settlement"),
   v.literal("consumed"),
   v.literal("released"),
   v.literal("expired"),

@@ -8,10 +8,18 @@
  * mutations are serializable transactions with optimistic concurrency control,
  * so the conflicting mutation retries and re-reads the committed spend.
  *
- * Abandoned reservations expire: `expireReservations` sweeps them, and spend
- * accounting treats a reservation past its `expiresAt` as released even before
- * the sweep runs, so an abandoned reservation can never permanently consume a
- * hard budget.
+ * Abandoned reservations that NEVER reached the provider expire: the
+ * `expireReservations` sweep marks them `expired`, and spend accounting treats
+ * a `reserved` row past its `expiresAt` as released even before the sweep runs,
+ * so an abandoned reservation can never permanently consume a hard budget.
+ *
+ * Dispatched attempts are different. Once an attempt has actually been sent to
+ * the provider (`markAttemptDispatched`), its outcome is UNKNOWN until usage is
+ * ingested. When such a reservation's TTL elapses it becomes a durable
+ * `pending_settlement` hold that CONTINUES to consume budget — expiry alone
+ * never frees it. Only an authorized, audited reconciliation decision
+ * (`resolveHeldReservation`, requiring the `ai:cost:reconcile` scope) or late
+ * usage settlement can resolve the hold.
  *
  * Owner: Full Stack Tech & Solutions LLC
  */
@@ -778,6 +786,40 @@ export const releaseReservation = internalMutation({
       };
     }
 
+    // A dispatched attempt (or a pending-settlement hold) has an unknown
+    // outcome: releasing it here would free budget that the provider may
+    // already have charged. It requires an authorized reconciliation decision.
+    if (
+      reservation.status === "dispatched" ||
+      reservation.status === "pending_settlement"
+    ) {
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenant._id,
+        connectedSystemId: binding.system._id,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.reservation_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode:
+          reservation.status === "pending_settlement"
+            ? "pending_settlement_requires_reconciliation"
+            : "dispatched_requires_reconciliation",
+        metadata: {
+          reservationId: reservation._id,
+          reservationStatus: reservation.status,
+        },
+        occurredAt: now,
+      });
+      return {
+        status: "denied" as const,
+        reasonCode:
+          reservation.status === "pending_settlement"
+            ? "pending_settlement_requires_reconciliation"
+            : "dispatched_requires_reconciliation",
+      };
+    }
+
     if (reservation.status !== "reserved") {
       return {
         status: "duplicate" as const,
@@ -812,9 +854,359 @@ export const releaseReservation = internalMutation({
 });
 
 /**
+ * Mark a reservation's attempt as DISPATCHED to the provider.
+ *
+ * Chat 2 must call this at the moment the attempt is actually sent (before or
+ * alongside the provider call). A dispatched attempt has an UNKNOWN outcome
+ * until usage is ingested. If its reservation TTL elapses it becomes a durable
+ * `pending_settlement` hold that continues to consume budget — expiry alone
+ * never frees it. Internal only; requires the `ai:usage:write` scope.
+ */
+export const markAttemptDispatched = internalMutation({
+  args: {
+    auth: authContextValidator,
+    reservationId: v.id("budgetReservations"),
+  },
+  returns: v.object({
+    status: v.union(
+      v.literal("dispatched"),
+      v.literal("duplicate"),
+      v.literal("denied"),
+    ),
+    reasonCode: v.string(),
+  }),
+  handler: async (ctx, args) => {
+    const now = Date.now();
+    const binding = await resolveAuthContext(
+      ctx,
+      args.auth,
+      "ai:usage:write",
+      now,
+    );
+    if (!binding.ok) {
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenantId,
+        connectedSystemId: binding.connectedSystemId,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.authorization_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: binding.reasonCode,
+        occurredAt: now,
+      });
+      return { status: "denied" as const, reasonCode: binding.reasonCode };
+    }
+
+    const reservation = await ctx.db.get(args.reservationId);
+    if (
+      !reservation ||
+      reservation.tenantId !== binding.tenant._id ||
+      reservation.connectedSystemId !== binding.system._id
+    ) {
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenant._id,
+        connectedSystemId: binding.system._id,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.reservation_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: "reservation_not_found",
+        metadata: { reservationId: args.reservationId },
+        occurredAt: now,
+      });
+      return { status: "denied" as const, reasonCode: "reservation_not_found" };
+    }
+
+    if (
+      reservation.status === "dispatched" ||
+      reservation.status === "pending_settlement"
+    ) {
+      return {
+        status: "duplicate" as const,
+        reasonCode: "attempt_already_dispatched",
+      };
+    }
+
+    if (reservation.status !== "reserved") {
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenant._id,
+        connectedSystemId: binding.system._id,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.reservation_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: "reservation_not_dispatchable",
+        metadata: {
+          reservationId: reservation._id,
+          reservationStatus: reservation.status,
+        },
+        occurredAt: now,
+      });
+      return {
+        status: "denied" as const,
+        reasonCode: "reservation_not_dispatchable",
+      };
+    }
+
+    await ctx.db.patch(reservation._id, {
+      status: "dispatched",
+      dispatchedAt: now,
+    });
+    await writeAuditEvent(ctx, {
+      tenantId: binding.tenant._id,
+      connectedSystemId: binding.system._id,
+      correlationId: args.auth.correlationId,
+      eventType: "cost.attempt_dispatched",
+      actorType: "service",
+      actorKey: binding.actorKey,
+      outcome: "allowed",
+      reasonCode: "attempt_dispatched",
+      metadata: {
+        reservationId: reservation._id,
+        executionKey: reservation.executionKey ?? "unattributed",
+        attemptKey: reservation.attemptKey ?? "unattributed",
+        estimatedCostMicros: reservation.estimatedCostMicros,
+        expiresAt: reservation.expiresAt,
+      },
+      occurredAt: now,
+    });
+    return { status: "dispatched" as const, reasonCode: "attempt_dispatched" };
+  },
+});
+
+/**
+ * Resolve a pending-settlement hold (or a still-in-flight dispatched attempt)
+ * with an AUTHORIZED, AUDITED reconciliation decision.
+ *
+ * Requires the `ai:cost:reconcile` scope on both the handoff context and the
+ * persisted service identity, plus a non-empty reason. This is the ONLY path
+ * that can release an unresolved hold's budget short of real late usage.
+ * Internal only.
+ */
+export const resolveHeldReservation = internalMutation({
+  args: {
+    auth: authContextValidator,
+    reservationId: v.id("budgetReservations"),
+    decision: v.union(v.literal("release"), v.literal("confirm_charge")),
+    reason: v.string(),
+    evidenceRef: v.optional(v.string()),
+  },
+  returns: v.object({
+    status: v.union(
+      v.literal("released"),
+      v.literal("consumed"),
+      v.literal("duplicate"),
+      v.literal("denied"),
+      v.literal("conflict"),
+    ),
+    reasonCode: v.string(),
+  }),
+  handler: async (ctx, args) => {
+    const now = Date.now();
+    const binding = await resolveAuthContext(
+      ctx,
+      args.auth,
+      "ai:cost:reconcile",
+      now,
+    );
+    if (!binding.ok) {
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenantId,
+        connectedSystemId: binding.connectedSystemId,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.authorization_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: binding.reasonCode,
+        occurredAt: now,
+      });
+      return { status: "denied" as const, reasonCode: binding.reasonCode };
+    }
+
+    const reason = args.reason.trim();
+    if (reason.length < 3) {
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenant._id,
+        connectedSystemId: binding.system._id,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.hold_release_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: "reconciliation_reason_required",
+        metadata: { reservationId: args.reservationId },
+        occurredAt: now,
+      });
+      return {
+        status: "denied" as const,
+        reasonCode: "reconciliation_reason_required",
+      };
+    }
+
+    const reservation = await ctx.db.get(args.reservationId);
+    if (
+      !reservation ||
+      reservation.tenantId !== binding.tenant._id ||
+      reservation.connectedSystemId !== binding.system._id
+    ) {
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenant._id,
+        connectedSystemId: binding.system._id,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.reservation_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: "reservation_not_found",
+        metadata: { reservationId: args.reservationId },
+        occurredAt: now,
+      });
+      return { status: "denied" as const, reasonCode: "reservation_not_found" };
+    }
+
+    if (reservation.status === "consumed") {
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenant._id,
+        connectedSystemId: binding.system._id,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.hold_release_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: "reservation_already_consumed",
+        metadata: { reservationId: reservation._id },
+        occurredAt: now,
+      });
+      return {
+        status: "conflict" as const,
+        reasonCode: "reservation_already_consumed",
+      };
+    }
+
+    if (reservation.status === "expired" || reservation.status === "released") {
+      return {
+        status: "duplicate" as const,
+        reasonCode: "reservation_already_resolved",
+      };
+    }
+
+    if (
+      reservation.status !== "pending_settlement" &&
+      reservation.status !== "dispatched"
+    ) {
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenant._id,
+        connectedSystemId: binding.system._id,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.hold_release_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: "reservation_not_held",
+        metadata: {
+          reservationId: reservation._id,
+          reservationStatus: reservation.status,
+        },
+        occurredAt: now,
+      });
+      return {
+        status: "denied" as const,
+        reasonCode: "reservation_not_held",
+      };
+    }
+
+    const reconciliation = {
+      reconciliationDecision: args.decision,
+      reconciliationReason: reason,
+      ...(args.evidenceRef !== undefined
+        ? { reconciliationEvidenceRef: args.evidenceRef }
+        : {}),
+      reconciledAt: now,
+      reconciledBy: binding.actorKey,
+    };
+
+    if (args.decision === "release") {
+      await ctx.db.patch(reservation._id, {
+        status: "released",
+        releasedMicros: reservation.estimatedCostMicros,
+        releaseReason: `reconciliation:${reason}`,
+        finalizedAt: now,
+        ...reconciliation,
+      });
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenant._id,
+        connectedSystemId: binding.system._id,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.hold_released",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "allowed",
+        reasonCode: "reconciliation_release",
+        metadata: {
+          reservationId: reservation._id,
+          executionKey: reservation.executionKey ?? "unattributed",
+          attemptKey: reservation.attemptKey ?? "unattributed",
+          previousStatus: reservation.status,
+          releasedMicros: reservation.estimatedCostMicros,
+          reconciliationDecision: args.decision,
+          reconciliationReason: reason,
+          evidenceRef: args.evidenceRef ?? "none",
+        },
+        occurredAt: now,
+      });
+      return {
+        status: "released" as const,
+        reasonCode: "reconciliation_release",
+      };
+    }
+
+    // confirm_charge: the reconciliation decision confirms the reserved
+    // estimate as the charge without a separate usage record.
+    await ctx.db.patch(reservation._id, {
+      status: "consumed",
+      consumedMicros: reservation.estimatedCostMicros,
+      finalizedAt: now,
+      ...reconciliation,
+    });
+    await writeAuditEvent(ctx, {
+      tenantId: binding.tenant._id,
+      connectedSystemId: binding.system._id,
+      correlationId: args.auth.correlationId,
+      eventType: "cost.hold_released",
+      actorType: "service",
+      actorKey: binding.actorKey,
+      outcome: "allowed",
+      reasonCode: "reconciliation_confirm_charge",
+      metadata: {
+        reservationId: reservation._id,
+        executionKey: reservation.executionKey ?? "unattributed",
+        attemptKey: reservation.attemptKey ?? "unattributed",
+        previousStatus: reservation.status,
+        consumedMicros: reservation.estimatedCostMicros,
+        reconciliationDecision: args.decision,
+        reconciliationReason: reason,
+        evidenceRef: args.evidenceRef ?? "none",
+      },
+      occurredAt: now,
+    });
+    return {
+      status: "consumed" as const,
+      reasonCode: "reconciliation_confirm_charge",
+    };
+  },
+});
+
+/**
  * Expire abandoned reservations whose `expiresAt` has passed. Internal system
- * sweep. Spend accounting already ignores time-expired reservations, so this
- * sweep is for durable state and audit completeness, not correctness.
+ * sweep. Spend accounting already ignores time-expired `reserved` rows, so for
+ * those the sweep is for durable state and audit completeness, not correctness.
+ *
+ * Dispatched attempts are NOT expired: their TTL elapsing moves them to the
+ * durable `pending_settlement` hold, which keeps consuming budget.
  */
 export const expireReservations = internalMutation({
   args: {
@@ -824,19 +1216,25 @@ export const expireReservations = internalMutation({
   returns: v.object({
     expiredCount: v.number(),
     expiredReservationIds: v.array(v.id("budgetReservations")),
+    heldCount: v.number(),
+    heldReservationIds: v.array(v.id("budgetReservations")),
   }),
   handler: async (ctx, args) => {
     const now = args.now ?? Date.now();
     const limit = Math.min(500, Math.max(1, args.limit ?? 100));
-    const rows = await ctx.db
+
+    // Ordinary expiry: reservations that NEVER reached the provider. Their TTL
+    // elapsed while still `reserved`, so they are abandoned and free their
+    // budget.
+    const reservedRows = await ctx.db
       .query("budgetReservations")
       .withIndex("by_status_and_expires_at", (q) =>
         q.eq("status", "reserved").lte("expiresAt", now),
       )
       .take(limit);
 
-    const expiredReservationIds: (typeof rows)[number]["_id"][] = [];
-    for (const row of rows) {
+    const expiredReservationIds: (typeof reservedRows)[number]["_id"][] = [];
+    for (const row of reservedRows) {
       await ctx.db.patch(row._id, {
         status: "expired",
         releasedMicros: row.estimatedCostMicros,
@@ -862,9 +1260,50 @@ export const expireReservations = internalMutation({
       expiredReservationIds.push(row._id);
     }
 
+    // Dispatched attempts: the provider WAS called and the outcome is unknown.
+    // Their TTL elapsing must NOT free budget. They become a durable
+    // `pending_settlement` hold that continues to consume budget until late
+    // usage settles it or an authorized reconciliation decision releases it.
+    const dispatchedRows = await ctx.db
+      .query("budgetReservations")
+      .withIndex("by_status_and_expires_at", (q) =>
+        q.eq("status", "dispatched").lte("expiresAt", now),
+      )
+      .take(limit);
+
+    const heldReservationIds: (typeof dispatchedRows)[number]["_id"][] = [];
+    for (const row of dispatchedRows) {
+      await ctx.db.patch(row._id, {
+        status: "pending_settlement",
+        heldAt: now,
+      });
+      await writeAuditEvent(ctx, {
+        tenantId: row.tenantId,
+        connectedSystemId: row.connectedSystemId,
+        correlationId: row.correlationId,
+        eventType: "cost.reservation_held",
+        actorType: "system",
+        actorKey: "cost_pipeline_sweeper",
+        outcome: "allowed",
+        reasonCode: "pending_settlement_hold",
+        metadata: {
+          reservationId: row._id,
+          executionKey: row.executionKey ?? "unattributed",
+          attemptKey: row.attemptKey ?? "unattributed",
+          heldMicros: row.estimatedCostMicros,
+          expiresAt: row.expiresAt,
+          dispatchedAt: row.dispatchedAt ?? "unknown",
+        },
+        occurredAt: now,
+      });
+      heldReservationIds.push(row._id);
+    }
+
     return {
       expiredCount: expiredReservationIds.length,
       expiredReservationIds,
+      heldCount: heldReservationIds.length,
+      heldReservationIds,
     };
   },
 });
@@ -886,6 +1325,8 @@ export const getReservation = internalQuery({
       attemptIndex: v.optional(v.number()),
       status: v.union(
         v.literal("reserved"),
+        v.literal("dispatched"),
+        v.literal("pending_settlement"),
         v.literal("consumed"),
         v.literal("released"),
         v.literal("expired"),
@@ -900,6 +1341,13 @@ export const getReservation = internalQuery({
       expiresAt: v.number(),
       finalizedAt: v.optional(v.number()),
       usageRecordId: v.optional(v.id("aiUsageRecords")),
+      dispatchedAt: v.optional(v.number()),
+      heldAt: v.optional(v.number()),
+      reconciliationDecision: v.optional(v.string()),
+      reconciliationReason: v.optional(v.string()),
+      reconciliationEvidenceRef: v.optional(v.string()),
+      reconciledAt: v.optional(v.number()),
+      reconciledBy: v.optional(v.string()),
       allocationCount: v.number(),
     }),
   ),
@@ -927,6 +1375,13 @@ export const getReservation = internalQuery({
       expiresAt: number;
       finalizedAt?: number;
       usageRecordId?: typeof row.usageRecordId;
+      dispatchedAt?: number;
+      heldAt?: number;
+      reconciliationDecision?: string;
+      reconciliationReason?: string;
+      reconciliationEvidenceRef?: string;
+      reconciledAt?: number;
+      reconciledBy?: string;
       allocationCount: number;
     } = {
       reservationId: row._id,
@@ -955,6 +1410,16 @@ export const getReservation = internalQuery({
     if (row.finalizedAt !== undefined) result.finalizedAt = row.finalizedAt;
     if (row.usageRecordId !== undefined)
       result.usageRecordId = row.usageRecordId;
+    if (row.dispatchedAt !== undefined) result.dispatchedAt = row.dispatchedAt;
+    if (row.heldAt !== undefined) result.heldAt = row.heldAt;
+    if (row.reconciliationDecision !== undefined)
+      result.reconciliationDecision = row.reconciliationDecision;
+    if (row.reconciliationReason !== undefined)
+      result.reconciliationReason = row.reconciliationReason;
+    if (row.reconciliationEvidenceRef !== undefined)
+      result.reconciliationEvidenceRef = row.reconciliationEvidenceRef;
+    if (row.reconciledAt !== undefined) result.reconciledAt = row.reconciledAt;
+    if (row.reconciledBy !== undefined) result.reconciledBy = row.reconciledBy;
     return result;
   },
 });

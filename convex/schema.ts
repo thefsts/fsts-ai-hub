@@ -345,6 +345,16 @@ export default defineSchema({
     usageRecordId: v.optional(v.id("aiUsageRecords")),
     finalizationPayloadDigest: v.optional(v.string()),
     releaseReason: v.optional(v.string()),
+    /** Set when the attempt was actually dispatched to the provider. */
+    dispatchedAt: v.optional(v.number()),
+    /** Set when a dispatched attempt's TTL elapsed and it became a hold. */
+    heldAt: v.optional(v.number()),
+    /** Reconciliation decision that resolved a pending-settlement hold. */
+    reconciliationDecision: v.optional(v.string()),
+    reconciliationReason: v.optional(v.string()),
+    reconciliationEvidenceRef: v.optional(v.string()),
+    reconciledAt: v.optional(v.number()),
+    reconciledBy: v.optional(v.string()),
     createdAt: v.number(),
     expiresAt: v.number(),
     finalizedAt: v.optional(v.number()),

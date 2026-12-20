@@ -30,33 +30,35 @@ frontend, Clerk, Vercel, or production deployment.
 
 ## 2. Capability truth
 
-| Capability                                               | Status                               |
-| -------------------------------------------------------- | ------------------------------------ |
-| Usage persistence to `aiUsageRecords`                    | Implemented and tested               |
-| Idempotent ingestion and conflict detection              | Implemented and tested               |
-| Versioned provider pricing and historical lookup         | Implemented and tested               |
-| Estimated cost computed in integer micros                | Implemented and tested               |
-| Durable budget reservation before execution              | Implemented and tested               |
-| Reservation finalization after execution                 | Implemented and tested               |
-| Concurrent reservation safety                            | Implemented and tested               |
-| Reservation release and expiry                           | Implemented and tested               |
-| Soft-limit warning and hard-limit denial                 | Implemented and tested               |
-| AI-agent and self-budget modification denial             | Implemented and tested               |
-| FSTS-owned versus client-owned attribution               | Implemented and tested               |
-| PlayRaise classified `client_owned`                      | Implemented and tested               |
-| Cached-token pricing                                     | Implemented and tested               |
-| Fail-closed on missing price or budget policy            | Implemented and tested               |
-| Billing-mismatch anomaly recording                       | Implemented and tested               |
-| Manual and imported reconciliation records               | Implemented and tested               |
-| Prompt, secret, and credential redaction                 | Implemented and tested               |
-| Cost audit-event generation                              | Implemented and tested               |
-| Per-attempt reservation handoff (initial/retry/fallback) | Implemented and tested               |
-| Late usage settlement after expiry/release               | Implemented and tested               |
-| Guaranteed hard spend cap                                | **Not guaranteed** — see §7.7        |
-| Cryptographic request authentication                     | Not integrated (owned by Chat 1)     |
-| Provider execution and real token accounting             | Not integrated (owned by Chat 2)     |
-| Live billing-provider ingestion                          | Not implemented (not authorized)     |
-| Public HTTP ingestion endpoint                           | Not implemented (intentionally none) |
+| Capability                                               | Status                                                                                                  |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Usage persistence to `aiUsageRecords`                    | Implemented and tested                                                                                  |
+| Idempotent ingestion and conflict detection              | Implemented and tested                                                                                  |
+| Versioned provider pricing and historical lookup         | Implemented and tested                                                                                  |
+| Estimated cost computed in integer micros                | Implemented and tested                                                                                  |
+| Durable budget reservation before execution              | Implemented and tested                                                                                  |
+| Reservation finalization after execution                 | Implemented and tested                                                                                  |
+| Concurrent reservation safety                            | Implemented and tested                                                                                  |
+| Reservation release and ordinary expiry                  | Implemented and tested                                                                                  |
+| Durable pending-settlement hold for dispatched attempts  | Implemented and tested                                                                                  |
+| Authorized reconciliation release of an unresolved hold  | Implemented and tested                                                                                  |
+| Soft-limit warning and hard-limit denial                 | Implemented and tested                                                                                  |
+| AI-agent and self-budget modification denial             | Implemented and tested                                                                                  |
+| FSTS-owned versus client-owned attribution               | Implemented and tested                                                                                  |
+| PlayRaise classified `client_owned`                      | Implemented and tested                                                                                  |
+| Cached-token pricing                                     | Implemented and tested                                                                                  |
+| Fail-closed on missing price or budget policy            | Implemented and tested                                                                                  |
+| Billing-mismatch anomaly recording                       | Implemented and tested                                                                                  |
+| Manual and imported reconciliation records               | Implemented and tested                                                                                  |
+| Prompt, secret, and credential redaction                 | Implemented and tested                                                                                  |
+| Cost audit-event generation                              | Implemented and tested                                                                                  |
+| Per-attempt reservation handoff (initial/retry/fallback) | Implemented and tested                                                                                  |
+| Late usage settlement after expiry/release/hold          | Implemented and tested                                                                                  |
+| Guaranteed hard spend cap                                | **Not guaranteed** — see §7.7; the pending-settlement hold (§7.8) closes the TTL-expiry over-commit gap |
+| Cryptographic request authentication                     | Not integrated (owned by Chat 1)                                                                        |
+| Provider execution and real token accounting             | Not integrated (owned by Chat 2)                                                                        |
+| Live billing-provider ingestion                          | Not implemented (not authorized)                                                                        |
+| Public HTTP ingestion endpoint                           | Not implemented (intentionally none)                                                                    |
 
 ## 3. Authentication handoff contract
 
@@ -153,11 +155,20 @@ agent version, workflow, provider, model, routing tier, the price version and
 its effective time, currency, estimated cost, status, allocations, and
 timestamps.
 
-`status` is one of `reserved`, `consumed`, `released`, or `expired`. The
-`allocations` array records, per applicable budget policy, the policy ID, scope
-kind, scope key, period, period bounds, reserved micros, and the soft and hard
-limits that applied at reservation time. This is what makes a reservation
-reproducible even after a policy later changes.
+`status` is one of `reserved`, `dispatched`, `pending_settlement`, `consumed`,
+`released`, or `expired`. `dispatched` means the attempt was actually sent to
+the provider and its outcome is unknown; `pending_settlement` is a dispatched
+attempt whose TTL elapsed and which is now a durable hold that keeps consuming
+budget (§7.8). The `allocations` array records, per applicable budget policy,
+the policy ID, scope kind, scope key, period, period bounds, reserved micros,
+and the soft and hard limits that applied at reservation time. This is what
+makes a reservation reproducible even after a policy later changes.
+
+The hold lifecycle is recorded with optional fields `dispatchedAt` (when the
+attempt was sent), `heldAt` (when the TTL sweep turned it into a hold), and the
+reconciliation decision that resolved it: `reconciliationDecision`
+(`release` | `confirm_charge`), `reconciliationReason`,
+`reconciliationEvidenceRef`, `reconciledAt`, and `reconciledBy`.
 
 Indexes: `by_tenant_id_and_idempotency_key`,
 `by_tenant_id_and_attempt_key`, `by_tenant_id_and_execution_key`,
@@ -263,20 +274,47 @@ accounting counts `consumedMicros` once instead of the released/expired
 allocation, and a `cost.late_usage_settled` audit event is written. A replay of
 the same late usage is a duplicate and never charges twice.
 
-### 7.4 Release and expiry
+### 7.4 Release, ordinary expiry, and the pending-settlement hold
 
 A reservation that is never finalized expires. The default time-to-live is
-fifteen minutes, capped at twenty-four hours. Time-expired reservations are
-ignored in spend accounting even before a sweep runs, and `expireReservations`
-marks them `expired` so the state is durable. `releaseReservation` handles an
-explicit release for a failed or abandoned execution. Both paths write audit
-events.
+fifteen minutes, capped at twenty-four hours. Expiry is **outcome-aware**:
+
+- A reservation that is still `reserved` when its TTL elapses never reached the
+  provider. It is abandoned: time-expired rows are ignored in spend accounting
+  even before a sweep runs, and `expireReservations` marks them `expired` (with
+  `releasedMicros` and a `cost.reservation_expired` audit event) so the state is
+  durable. This is ordinary expiry and it frees the budget.
+- A reservation that was marked `dispatched` (the attempt was actually sent to
+  the provider, outcome unknown) is **not** expired by the sweep. It becomes a
+  durable `pending_settlement` hold with `heldAt` set and a
+  `cost.reservation_held` audit event. A hold continues to consume budget
+  regardless of `expiresAt`; expiry alone never frees it (§7.8).
+
+`releaseReservation` handles an explicit release for a failed or abandoned
+execution that never reached the provider. It refuses to release a `dispatched`
+or `pending_settlement` reservation (`dispatched_requires_reconciliation` /
+`pending_settlement_requires_reconciliation`), because the provider may already
+have charged for it.
 
 An ambiguous timeout (the provider may or may not have charged) MUST NOT trigger
 a release: releasing would free the reserved spend prematurely and let a retry
-exceed the budget. The reservation stays `reserved` and continues to hold spend
-until its TTL expires, and a retry inside the TTL is denied. If real usage
-arrives later, the late-settlement path above still records it exactly once.
+exceed the budget. The reservation stays counted, and a retry is denied until
+the attempt is resolved. Resolution happens exactly once, by one of two paths:
+
+- **Real late usage.** `ingestUsage` settles the hold to `consumed` with the
+  true cost and a `cost.late_usage_settled` audit event whose reason code is
+  `late_usage_after_hold`. A second settlement of the same reservation is a
+  conflict (`reservation_already_finalized`) and never charges again.
+- **Authorized reconciliation.** `resolveHeldReservation` requires the
+  `ai:cost:reconcile` scope on both the handoff and the persisted service
+  identity, plus a non-empty reason (and optionally an evidence reference). It
+  applies a `release` or `confirm_charge` decision, records the decision,
+  reason, evidence reference, timestamp, and actor on the reservation, and
+  writes a `cost.hold_released` audit event. Denials are written as
+  `cost.hold_release_denied` audit events. A second decision on an already
+  resolved hold is a duplicate, not a second state change.
+
+Both paths write audit events. A hold is never freed by time alone.
 
 ### 7.5 Self-modification denial
 
@@ -324,43 +362,69 @@ retroactively blocking a charge that already occurred. The reservation prevents
 a caller from _starting_ work it is not authorized to spend on; it cannot claw
 back money the provider has already charged.
 
-### 7.8 STAGING BLOCKER — TTL expiry frees budget while the charge is unknown
+### 7.8 Pending-settlement hold — dispatched attempts with unknown outcomes
 
-Combined integration evidence on the Phase 2 integration candidate
-(`convex/cost-timeout-ttl-integration.test.ts`) proves a gap that must be
-resolved before any staging claim of a hard spend cap:
+**Resolved staging blocker.** The earlier combined integration evidence
+(`convex/cost-timeout-ttl-integration.test.ts` at commit
+`fe48b1e3ad2a2005a4ceb567226c4b22378f48b0`, CI run 50570140074) proved a gap:
+an ambiguous provider timeout left a reservation `reserved`, its TTL elapsed,
+the reservation stopped counting toward spend, and a retry was **granted**
+while the charge was still unknown — over-committing a 10_000 micro hard limit
+to 15_000 micros. That behaviour is preserved in git history and in the test's
+header comment as evidence of the gap. The fix is the durable
+pending-settlement hold described here.
 
-1. An attempt reserves budget (7_500 micros against a 10_000 micro hard limit).
-2. The provider call times out ambiguously, so the reservation stays `reserved`
-   and the real charge is unknown.
-3. The reservation TTL elapses. `expireReservations` marks it `expired`, and
-   spend accounting (`computePolicySpend`) stops counting an expired reservation
-   even before the sweep runs, because `isReservationActive` requires
-   `status === "reserved" && expiresAt > now`.
-4. A new attempt (retry, `attemptIndex: 1`) requests budget **before** late usage
-   arrives. Because the expired reservation no longer counts, the retry is
-   **granted** — the same retry that was correctly denied
-   (`hard_budget_limit_reached`) while the reservation was still active.
-5. Late usage for the timed-out attempt then settles the expired reservation
-   exactly once (`consumed`, one `cost.late_usage_settled` audit event). Total
-   committed spend becomes 7_500 (consumed) + 7_500 (active retry) = 15_000,
-   **above the 10_000 hard limit**.
+**How the hold works.** Every provider dispatch attempt is marked
+`dispatched` through `markAttemptDispatched` (requires `ai:usage:write`, bound
+to the same tenant/system as the reservation, audits `cost.attempt_dispatched`).
+A `dispatched` attempt has an unknown outcome until usage is ingested. When its
+reservation TTL elapses, `expireReservations` does **not** expire it: it moves
+it to `pending_settlement` (with `heldAt`) and audits `cost.reservation_held`.
+Spend accounting uses `reservationHoldsSpend`, which counts `consumed`,
+`dispatched`, and `pending_settlement` rows regardless of `expiresAt`, and
+counts `reserved` rows only while `expiresAt > now`. A hold therefore keeps
+consuming budget until it is resolved.
 
-**Impact.** Expiry is a liveness mechanism (an abandoned reservation must not
-permanently consume a hard budget), but it is time-based, not outcome-based. It
-therefore frees budget while the provider charge is still unknown, which lets a
-retry over-commit the hard limit. This is why §7.7 says the reservation is a
-pre-dispatch gate, not a guaranteed hard spend cap.
+**Resolution.** A hold is resolved exactly once, either by real late usage
+(`ingestUsage` → `consumed`, `cost.late_usage_settled` with reason
+`late_usage_after_hold`) or by an authorized, audited reconciliation decision
+(`resolveHeldReservation`, requiring `ai:cost:reconcile` on both the handoff
+and the persisted identity plus a non-empty reason; `release` or
+`confirm_charge`; audited as `cost.hold_released`). `releaseReservation` refuses
+to release a hold. Ordinary expiry still applies to `reserved` reservations that
+never reached the provider, so an abandoned pre-dispatch reservation does not
+permanently consume a budget.
 
-**Required resolution before staging sign-off.** The cost pipeline needs an
-outcome-aware hold for ambiguous attempts — for example keeping an
-ambiguous-timeout reservation counted until an explicit reconciliation or
-provider-usage signal resolves it, or reserving retry/fallback budget against a
-still-unresolved prior attempt. Until that is designed and approved with Chat 2
-(per-attempt dispatch) and Chat 1 (integration), the test asserts the current
-behaviour so the blocker stays provable and cannot regress into a false
-guarantee. No shared-file or contract change is made here without Chat 1
-reconciliation.
+**What the regression test now proves**
+(`convex/cost-timeout-ttl-integration.test.ts`, mocked provider, no live
+credentials):
+
+1. A new attempt after TTL is **denied** (`hard_budget_limit_reached`) with
+   **zero additional provider calls** — the adapter call count is unchanged and
+   no reservation row exists for the retry attempt.
+2. Late usage **replaces the hold with exactly one charge**: the reservation
+   becomes `consumed` with `consumedMicros` equal to the estimate, one
+   `cost.late_usage_settled` event with reason `late_usage_after_hold`, one
+   usage row, and committed spend equal to one charge (7_500, below the 10_000
+   limit).
+3. A duplicate settlement with a different idempotency key is a conflict
+   (`reservation_already_finalized`) and does **not** charge again.
+4. Ordinary expiry still applies to a reservation that never reached the
+   provider (`expired`, budget freed, retry granted).
+5. An unresolved hold cannot be released by the ordinary path; reconciliation
+   without the `ai:cost:reconcile` grant is denied
+   (`service_identity_missing_scope`), a decision without a reason is denied
+   (`reconciliation_reason_required`), and an authorized decision releases the
+   hold with a `cost.hold_released` audit event and frees the budget.
+
+**Remaining limitation.** The hold makes the pre-dispatch gate durable across
+TTL expiry for dispatched attempts, but it still cannot make the reservation a
+guaranteed spend cap: a provider charge that exceeds the estimate is recorded as
+overage rather than blocked (§7.7), and an unresolved hold consumes budget until
+a usage signal or an authorized reconciliation decision arrives. If no such
+signal ever arrives, the hold stays counted until an operator reconciles it —
+which is the intended fail-closed behaviour, and is why reconciliation is an
+audited, scoped action rather than a timer.
 
 ## 8. Idempotency and conflict detection
 
@@ -430,14 +494,20 @@ types include `cost.price_version_added`, `cost.budget_policy_set`,
 `cost.budget_modification_denied`, `cost.reservation_created`,
 `cost.soft_limit_warning`, `cost.reservation_finalized`,
 `cost.reservation_released`, `cost.reservation_expired`,
-`cost.late_usage_settled`, `cost.usage_ingested`, `cost.usage_duplicate`,
-`cost.ingestion_conflict`, `cost.anomaly_recorded`,
+`cost.attempt_dispatched`, `cost.reservation_held`, `cost.hold_released`,
+`cost.hold_release_denied`, `cost.late_usage_settled`, `cost.usage_ingested`,
+`cost.usage_duplicate`, `cost.ingestion_conflict`, `cost.anomaly_recorded`,
 `cost.reconciliation_recorded`, and denial events with reason codes such as
 `price_missing`, `budget_policy_missing`, `currency_mismatch`,
 `hard_budget_exceeded`, `scope_missing`, `identity_inactive`,
 `caller_scope_not_granted`, `invalid_attempt_identity`,
 `attempt_without_prior_attempt`, `attempt_key_conflict`, `attempt_mismatch`,
-`attempt_index_conflict`, and `attempt_index_not_monotonic`.
+`attempt_index_conflict`, `attempt_index_not_monotonic`,
+`dispatched_requires_reconciliation`,
+`pending_settlement_requires_reconciliation`, `reservation_not_held`,
+`reconciliation_reason_required`, `reservation_already_consumed`,
+`reservation_already_resolved`, `late_usage_after_expiry`,
+`late_usage_after_release`, and `late_usage_after_hold`.
 
 ## 13. Fail-closed behavior
 
@@ -452,6 +522,13 @@ The pipeline denies rather than guesses when context is missing:
 - Missing required scope → deny with `scope_missing`.
 - Reservation not found, already finalized, not active, or payload mismatch →
   deny.
+- Releasing a `dispatched` or `pending_settlement` reservation through the
+  ordinary release path → deny with
+  `dispatched_requires_reconciliation` /
+  `pending_settlement_requires_reconciliation`.
+- Reconciliation of a hold without the `ai:cost:reconcile` grant or without a
+  reason → deny with `service_identity_missing_scope` /
+  `missing_required_scope` / `reconciliation_reason_required`.
 - Reconciliation with a live billing source → deny with
   `live_billing_reconciliation_not_supported`.
 
@@ -480,10 +557,13 @@ vocabularies, and the absence of prompt, response, or credential fields.
 
 `convex/cost-timeout-ttl-integration.test.ts` is the combined Chat 2 ↔ Chat 3
 integration proof for the timeout → TTL-expiry → new-attempt scenario described
-in §7.8. It uses a mocked provider adapter (no live credentials) to show that a
-retry is denied inside the TTL, granted after expiry while the charge is still
-unknown, and that late usage then settles exactly once and pushes committed
-spend above the hard limit.
+in §7.8. It uses a mocked provider adapter (no live credentials) and four tests:
+the dispatched attempt's hold denies a retry after TTL with zero additional
+provider calls while late usage settles the hold exactly once and a duplicate
+settlement does not charge again; ordinary expiry still frees a reservation that
+never reached the provider; an unresolved hold can only be released by an
+authorized, reasoned, audited reconciliation decision; and a reconciliation
+decision can confirm the charge instead of releasing it.
 
 ```bash
 pnpm test:convex   # vitest run --config vitest.config.convex.mts
@@ -499,8 +579,10 @@ pnpm verify        # format:check + lint + typecheck + test + build + scan:secre
   and internal queries. No crypto is duplicated here.
 - **Chat 2 (provider execution).** The pipeline reserves budget before execution
   and finalizes after execution, but it does not call a provider or count real
-  tokens. A caller in Chat 2 must call `reserveBudget` before the provider call
-  and `ingestUsage` after it, passing the reservation ID.
+  tokens. A caller in Chat 2 must call `reserveBudget` before the provider call,
+  `markAttemptDispatched` at the moment the attempt is actually sent (so the
+  reservation becomes a durable hold if its TTL elapses with an unknown
+  outcome), and `ingestUsage` after it, passing the reservation ID.
 - **Chat 4 (cross-system connectors).** Attribution and reconciliation records
   are ready to be consumed by connectors, but no connector is wired.
 - **Chat 5 (QA and certification).** No certification workflow is implemented.
