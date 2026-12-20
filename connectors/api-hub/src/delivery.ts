@@ -12,6 +12,11 @@
  *   - an envelope is never sent without a signer and a service token;
  *   - only schema versions declared in `API_HUB_ACCEPTED_SCHEMA_VERSIONS` are
  *     accepted from the API Hub;
+ *   - a receipt is bound to the originating request (request id, correlation
+ *     id, body hash, subject type) and its signature is verified against an
+ *     injected trusted key before it is accepted as delivery evidence;
+ *   - acceptance is NOT completion: a success result records an accepted
+ *     delivery request, never a completed delivery;
  *   - a non-2xx response, a rejected receipt, an idempotency conflict, a
  *     malformed body, a timeout, or an open circuit all fail closed;
  *   - every call is bounded by a timeout, a hard attempt ceiling, and an
@@ -34,6 +39,7 @@ import {
   type ApiHubConnectorHealthReport,
   type ApiHubError,
   type ApiHubServiceRequestEnvelope,
+  type ApiHubSignatureAlgorithm,
   type ApiHubSignatureMetadata,
   type ApiHubSignedReceipt,
 } from "@fsts/contracts";
@@ -66,6 +72,30 @@ export interface ApiHubRequestSigner {
   ): Promise<ApiHubSignatureMetadata> | ApiHubSignatureMetadata;
 }
 
+/**
+ * A trusted API Hub receipt-verification key. The AI Hub does not hold signing
+ * primitives; verification is delegated to an injected key implementation
+ * (Chat 1 / the API Hub) that returns true only for a valid signature over the
+ * canonical receipt string.
+ */
+export interface ApiHubTrustedReceiptKey {
+  readonly keyId: string;
+  readonly algorithm: ApiHubSignatureAlgorithm;
+  verify(canonical: string, signatureValue: string): Promise<boolean> | boolean;
+}
+
+/**
+ * Canonical receipt string: the receipt serialized as canonical JSON with the
+ * `signature` member removed. The API Hub receipt contract does not define a
+ * signing string, so the AI Hub pins this deterministic rule; a receipt is
+ * never accepted as delivery evidence unless an injected trusted key verifies
+ * it over exactly these bytes.
+ */
+export function canonicalReceiptString(receipt: ApiHubSignedReceipt): string {
+  const { signature: _signature, ...unsigned } = receipt;
+  return canonicalJson(unsigned);
+}
+
 export type ApiHubDeliveryErrorCode =
   | "outbound_disabled"
   | "invalid_request"
@@ -78,7 +108,12 @@ export type ApiHubDeliveryErrorCode =
   | "rejected"
   | "upstream_error"
   | "timeout"
-  | "circuit_open";
+  | "circuit_open"
+  | "untrusted_receipt_key"
+  | "untrusted_receipt_issuer"
+  | "invalid_receipt_signature"
+  | "receipt_binding_mismatch"
+  | "receipt_missing";
 
 export class ApiHubDeliveryError extends Error {
   readonly code: ApiHubDeliveryErrorCode;
@@ -121,13 +156,23 @@ export interface ApiHubDeliveryRequest {
   destination?: string;
 }
 
+/**
+ * Result of a delivery attempt. `accepted` means the API Hub accepted the
+ * request; it does NOT mean the downstream operation completed. Completion is
+ * a separate, later signal that this client never infers from acceptance.
+ */
 export interface ApiHubDeliverySuccess {
-  readonly delivered: true;
+  readonly accepted: true;
+  /** Always false for an acceptance response; completion is tracked separately. */
+  readonly completed: false;
+  readonly deliveryState: "accepted";
   readonly duplicate: boolean;
   readonly status: number;
   readonly correlationId: string;
   readonly receipt?: ApiHubSignedReceipt;
   readonly ack?: ApiHubAcceptanceAck;
+  /** True only when the receipt signature verified against a trusted key. */
+  readonly receiptVerified: boolean;
 }
 
 export interface ApiHubDeliveryClientOptions {
@@ -150,6 +195,20 @@ export interface ApiHubDeliveryClientOptions {
   sleep?: (ms: number) => Promise<void>;
   random?: () => number;
   healthPath?: string;
+  /**
+   * Trusted keys used to verify API Hub receipt signatures. With no trusted
+   * key, a signed receipt is rejected (`untrusted_receipt_key`) and never
+   * accepted as delivery evidence.
+   */
+  trustedReceiptKeys?: readonly ApiHubTrustedReceiptKey[];
+  /** Trusted receipt issuers. Defaults to `["fsts-api-hub"]`. */
+  trustedReceiptIssuers?: readonly string[];
+  /**
+   * Whether an unsigned acceptance acknowledgement may be treated as an
+   * accepted request. Defaults to false: an unsigned ack is not delivery
+   * evidence and fails closed.
+   */
+  acceptUnsignedAck?: boolean;
 }
 
 const DEFAULT_SERVICE_ID = "fsts-ai-hub";
@@ -163,6 +222,10 @@ const DEFAULT_RETRY: RetryPolicy = Object.freeze({
   maxDelayMs: 2_000,
   jitterRatio: 0.2,
 });
+
+const DEFAULT_TRUSTED_RECEIPT_ISSUERS: readonly string[] = Object.freeze([
+  "fsts-api-hub",
+]);
 
 const DOTTED_OPERATION = /^[a-z][A-Za-z0-9]*(\.[a-z][A-Za-z0-9]*)+$/;
 const CORRELATION_ID = /^[A-Za-z0-9_.:-]{8,128}$/;
@@ -375,7 +438,11 @@ export class ApiHubDeliveryClient {
             timeoutMs,
             "API Hub delivery timed out",
           );
-          return this.interpretResponse(status, body, request.correlationId);
+          return this.interpretResponse(status, body, {
+            requestId: envelope.requestId,
+            correlationId: request.correlationId,
+            bodyHash: envelope.bodyHash,
+          });
         },
       });
     } catch (error) {
@@ -402,11 +469,11 @@ export class ApiHubDeliveryClient {
     }
   }
 
-  private interpretResponse(
+  private async interpretResponse(
     status: number,
     body: unknown,
-    correlationId: string,
-  ): ApiHubDeliverySuccess {
+    expected: { requestId: string; correlationId: string; bodyHash: string },
+  ): Promise<ApiHubDeliverySuccess> {
     if (status >= 200 && status < 300) {
       const receipt = ApiHubSignedReceiptSchema.safeParse(body);
       if (receipt.success) {
@@ -418,29 +485,32 @@ export class ApiHubDeliveryClient {
             { status },
           );
         }
-        if (r.correlation.correlationId !== correlationId) {
-          throw new ApiHubDeliveryError(
-            "invalid_response",
-            "API Hub receipt correlation id does not match the request",
-            { status },
-          );
-        }
+        // Bind the receipt to the originating request BEFORE trusting it.
+        this.assertReceiptBinding(r, expected, status);
+        // Verify the receipt signature against a trusted key (fail closed).
+        await this.verifyReceiptSignature(r, status);
         if (r.status === "ACCEPTED" && r.accepted) {
           return {
-            delivered: true,
+            accepted: true,
+            completed: false,
+            deliveryState: "accepted",
             duplicate: false,
             status,
-            correlationId,
+            correlationId: expected.correlationId,
             receipt: r,
+            receiptVerified: true,
           };
         }
         if (r.status === "DUPLICATE" && r.accepted) {
           return {
-            delivered: true,
+            accepted: true,
+            completed: false,
+            deliveryState: "accepted",
             duplicate: true,
             status,
-            correlationId,
+            correlationId: expected.correlationId,
             receipt: r,
+            receiptVerified: true,
           };
         }
         const conflict =
@@ -456,12 +526,29 @@ export class ApiHubDeliveryClient {
       }
       const ack = ApiHubAcceptanceAckSchema.safeParse(body);
       if (ack.success) {
+        if (this.options.acceptUnsignedAck !== true) {
+          throw new ApiHubDeliveryError(
+            "receipt_missing",
+            "API Hub returned an unsigned acceptance ack; a signed receipt is required as delivery evidence (fail closed)",
+            { status },
+          );
+        }
+        if (ack.data.requestId !== expected.requestId) {
+          throw new ApiHubDeliveryError(
+            "receipt_binding_mismatch",
+            "API Hub acceptance ack request id does not match the originating request",
+            { status },
+          );
+        }
         return {
-          delivered: true,
+          accepted: true,
+          completed: false,
+          deliveryState: "accepted",
           duplicate: false,
           status,
-          correlationId,
+          correlationId: expected.correlationId,
           ack: ack.data,
+          receiptVerified: false,
         };
       }
       throw new ApiHubDeliveryError(
@@ -500,6 +587,102 @@ export class ApiHubDeliveryClient {
       `API Hub returned status ${status} (${apiError.error})`,
       { status, apiError, retryable },
     );
+  }
+
+  /**
+   * Bind a receipt to the originating request. A receipt that does not echo
+   * the request id, correlation id, and body hash — or that claims a subject
+   * type other than SERVICE_REQUEST, or comes from an untrusted issuer — is
+   * rejected and never accepted as delivery evidence.
+   */
+  private assertReceiptBinding(
+    receipt: ApiHubSignedReceipt,
+    expected: { requestId: string; correlationId: string; bodyHash: string },
+    status: number,
+  ): void {
+    if (receipt.subjectType !== "SERVICE_REQUEST") {
+      throw new ApiHubDeliveryError(
+        "receipt_binding_mismatch",
+        "API Hub receipt subject type is not SERVICE_REQUEST",
+        { status, receipt },
+      );
+    }
+    if (receipt.subjectId !== expected.requestId) {
+      throw new ApiHubDeliveryError(
+        "receipt_binding_mismatch",
+        "API Hub receipt subject id does not match the originating request id",
+        { status, receipt },
+      );
+    }
+    if (receipt.correlation.correlationId !== expected.correlationId) {
+      throw new ApiHubDeliveryError(
+        "receipt_binding_mismatch",
+        "API Hub receipt correlation id does not match the originating request",
+        { status, receipt },
+      );
+    }
+    if (receipt.receivedBodyHash !== expected.bodyHash) {
+      throw new ApiHubDeliveryError(
+        "receipt_binding_mismatch",
+        "API Hub receipt body hash does not match the originating request body",
+        { status, receipt },
+      );
+    }
+    const trustedIssuers =
+      this.options.trustedReceiptIssuers ?? DEFAULT_TRUSTED_RECEIPT_ISSUERS;
+    if (!trustedIssuers.includes(receipt.issuer)) {
+      throw new ApiHubDeliveryError(
+        "untrusted_receipt_issuer",
+        `API Hub receipt issuer '${receipt.issuer}' is not trusted`,
+        { status, receipt },
+      );
+    }
+  }
+
+  /**
+   * Verify a receipt signature against an injected trusted key. With no trusted
+   * key configured, or a key/algorithm mismatch, or a failed verification, the
+   * receipt is rejected (fail closed).
+   */
+  private async verifyReceiptSignature(
+    receipt: ApiHubSignedReceipt,
+    status: number,
+  ): Promise<void> {
+    const trustedKeys = this.options.trustedReceiptKeys ?? [];
+    const key = trustedKeys.find(
+      (candidate) => candidate.keyId === receipt.signature.keyId,
+    );
+    if (!key) {
+      throw new ApiHubDeliveryError(
+        "untrusted_receipt_key",
+        `API Hub receipt key '${receipt.signature.keyId}' is not trusted`,
+        { status, receipt },
+      );
+    }
+    if (key.algorithm !== receipt.signature.algorithm) {
+      throw new ApiHubDeliveryError(
+        "invalid_receipt_signature",
+        "API Hub receipt signature algorithm does not match the trusted key",
+        { status, receipt },
+      );
+    }
+    let verified = false;
+    try {
+      verified =
+        (await key.verify(
+          canonicalReceiptString(receipt),
+          receipt.signature.value,
+        )) === true;
+    } catch {
+      verified = false;
+    }
+    if (!verified) {
+      throw new ApiHubDeliveryError(
+        "invalid_receipt_signature",
+        "API Hub receipt signature could not be verified against the trusted key (fail closed)",
+        { status, receipt },
+      );
+    }
   }
 
   /** Fetch and validate the API Hub connector health report. */

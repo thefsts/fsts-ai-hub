@@ -231,10 +231,16 @@ export interface GovernedExecutionResult {
   readonly decisionId?: string;
   readonly receipt?: ComplianceDecisionReceipt;
   readonly delivery?: ApiHubDeliverySuccess;
+  /**
+   * `accepted` means the API Hub accepted the delivery request; it does NOT
+   * mean the downstream operation completed. Completion is tracked separately.
+   */
+  readonly deliveryState?: "accepted" | "completed";
+  readonly completed?: boolean;
   readonly failureCode?: GovernedExecutionFailureCode;
 }
 
-function makeAuditEvent(input: {
+export function makeAuditEvent(input: {
   id: string;
   type: AuditEventType;
   request: GovernedExecutionRequest;
@@ -490,8 +496,12 @@ export async function executeGovernedOperation(
         now: now(),
         payload: {
           stage: "delivery",
-          delivered: true,
+          // Acceptance is recorded as acceptance, never as completion.
+          accepted: delivery.accepted,
+          deliveryState: delivery.deliveryState,
+          completed: delivery.completed,
           duplicate: delivery.duplicate,
+          receiptVerified: delivery.receiptVerified,
           status: delivery.status,
           decisionId: authorization.decisionId,
           receiptId: delivery.receipt?.receiptId ?? null,
@@ -501,13 +511,15 @@ export async function executeGovernedOperation(
     return {
       ok: true,
       reason: delivery.duplicate
-        ? "operation delivered (idempotent duplicate)"
-        : "operation delivered",
+        ? "delivery request accepted by API Hub (idempotent duplicate; delivery not confirmed)"
+        : "delivery request accepted by API Hub (delivery not confirmed)",
       correlationId: request.correlationId,
       appliedPolicies: [authorization.policyVersionId],
       decisionId: authorization.decisionId,
       receipt: authorization.receipt,
       delivery,
+      deliveryState: delivery.deliveryState,
+      completed: delivery.completed,
     };
   } catch (error) {
     const code =
@@ -545,3 +557,5 @@ export async function executeGovernedOperation(
     };
   }
 }
+
+export * from "./provider-execution.js";

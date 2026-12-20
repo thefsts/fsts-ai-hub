@@ -12,13 +12,21 @@ through secure, versioned, fail-closed contracts:
 - **Compliance decisions occur before governed execution.** The integration
   gateway requests a signed decision, validates it, binds it to the exact
   tenant/system/environment/action/classification/policy version/correlation,
-  and only then delivers.
+  and only then delivers or calls a provider.
 - **The API Hub is the controlled delivery boundary.** The gateway never calls
   providers directly; it submits a signed, versioned envelope through the API
   Hub with correlation IDs and idempotency keys.
 - **Everything fails closed.** Deny, timeout, unavailable service, open circuit,
   malformed or unsigned response, wrong scope, stale decision, policy-version
-  mismatch, and ambiguous outcome all deny — with no bypass path.
+  mismatch, untrusted/invalid receipt, and ambiguous outcome all deny — with no
+  bypass path.
+- **There is exactly one provider execution path.** `executeGovernedProviderCall`
+  composes the Chat 2 agent allowlist + model gateway routing with the Chat 4
+  compliance gate; a compliance denial, timeout, or invalid decision results in
+  **zero provider calls and zero API Hub deliveries**.
+- **An accepted delivery request is not a completed delivery.** The gateway
+  records `deliveryState: "accepted"` and `completed: false` and never reports a
+  bare `delivered: true`.
 
 ## 2. Implemented and Tested
 
@@ -63,10 +71,22 @@ through secure, versioned, fail-closed contracts:
   `/v1/service-requests`, interprets receipts/acks/errors, handles idempotent
   duplicates and conflicting duplicates, validates schema versions and
   correlation IDs.
+- **Receipt trust and request binding.** A 2xx response is only accepted as
+  delivery evidence after the signed receipt is verified against a configured
+  **trusted key** (`trustedReceiptKeys`), the issuer is trusted
+  (`trustedReceiptIssuers`, default `["fsts-api-hub"]`), and the receipt is
+  **bound to the originating request** (`subjectType: SERVICE_REQUEST`,
+  `subjectId === requestId`, `correlationId`, `receivedBodyHash`). A bare
+  acceptance ack is rejected by default (`receipt_missing`) and only accepted
+  when `acceptUnsignedAck: true` is explicitly configured (with `receiptVerified:
+false` and a bound `requestId`).
+- **Accepted ≠ completed.** `ApiHubDeliverySuccess` exposes `accepted: true`,
+  `completed: false`, `deliveryState: "accepted"`, and `receiptVerified`.
 - `getConnectorHealth()` — validates connector health reports.
 - Outbound delivery disabled by default (`outboundDeliveryEnabled` defaults to
   `false`; `API_HUB_OUTBOUND_DELIVERY_ENABLED=false`).
-- Tests: 24 new (29 total).
+- Tests: 36 in `delivery.test.ts` (41 total in the package), including receipt
+  trust, signature, issuer, binding, and unsigned-ack cases.
 
 ### Integration gateway (`services/integration-gateway`)
 
@@ -74,7 +94,19 @@ through secure, versioned, fail-closed contracts:
   fingerprint → audit request → compliance decision gate → audit decision →
   defense-in-depth binding re-check → API Hub delivery → audit delivery/failure.
 - Redacted audit evidence for request, decision, delivery, and failure.
-- Tests: 31 (including all 15 required test scenarios).
+- Delivery audit payload records `accepted`, `deliveryState`, `completed`,
+  `receiptVerified`, `status`, `decisionId`, `receiptId` (never a bare
+  `delivered: true`); result carries `deliveryState` and `completed`.
+- **Single governed provider path** (`provider-execution.ts`,
+  `executeGovernedProviderCall()`): credential-reference preflight → agent
+  allowlist (`authorizeAgentAction`) → model routing (`decideModelRoute`) →
+  compliance gate (`authorizeComplianceDecision`) → authorization binding →
+  `detectModelGatewayBypass` → single provider boundary. Returns
+  `providerCalled` true only when the boundary was actually invoked.
+- Tests: 42 (32 gateway + 10 provider-execution), including mocked proofs that a
+  compliance denial, timeout, invalid decision, unverifiable signature, or
+  policy-version mismatch results in **zero provider calls and zero API Hub
+  deliveries**.
 
 ### Configuration (`packages/config`)
 
@@ -87,12 +119,16 @@ through secure, versioned, fail-closed contracts:
 ### Documentation
 
 - `docs/integrations/COMPLIANCE-HUB.md` — updated for Phase 2.
-- `docs/integrations/API-HUB.md` — updated for Phase 2.
+- `docs/integrations/API-HUB.md` — updated for Phase 2 (receipt verification,
+  accepted vs completed).
 - `docs/integrations/COMPATIBILITY-MATRIX.md` — producer, contract/version,
-  consumer, authentication expectation, integration status.
-- `docs/operations/INTEGRATION-RUNBOOK.md` — health signals, outage procedures,
-  circuit breaker operations, policy-version mismatch, kill switch, signature
-  failures, escalation.
+  consumer, authentication expectation, integration status (incl. single
+  provider path and producer contract mismatch).
+- `docs/integrations/COMPLIANCE-CORE-CONTRACT-COMPARISON.md` — canonical repo
+  confirmation, access error, and producer-vs-client contract diff.
+- `docs/operations/INTEGRATION-RUNBOOK.md` — corrected for the real producer
+  contract, the single provider path, accepted-vs-completed semantics, and
+  receipt trust/binding.
 - `.env.example` — new integration settings documented (names only, no values).
 
 ## 3. Tested, Not Connected
@@ -103,48 +139,56 @@ verifiers**. There is no live connection to a Compliance Hub or an API Hub:
 - Compliance Hub decision exchange — tested against a mock decision client and
   mock signature verifier.
 - API Hub delivery — tested against a mock envelope transport and mock request
-  signer.
+  signer; receipts are verified with a test HMAC key.
+- Provider execution — tested against a mock provider boundary; no provider is
+  called.
 - No production credentials, service tokens, signing keys, or live endpoints are
-  configured or committed.
+  configured or committed. Outbound delivery remains disabled by default.
 
-## 4. Blocked by Repository Access
+## 4. Blocked by Repository Access + Contract Mismatch
 
-The **Compliance Hub repository is not accessible** from this environment:
+The canonical Compliance Hub repository is **not accessible** from this
+environment:
 
-- `thefsts/FSTS-COMPLIANCE-CORE` (referenced by ARMA API Hub docs at commit
-  `c7ac04b2d40624bef1742f819a9f7eee43e3d12c`) returns 404.
-- The organization repository list does not include a Compliance Hub repository.
-- The Compliance Hub-side implementation was **not invented**. Only the AI Hub
-  side is implemented, against the AI Hub's own consumer contract and the ARMA
-  API Hub documentation.
-- Endpoint paths (`/v1/decisions`), the real signature algorithm/key wiring, and
-  the Compliance Hub's exact request/response field names must be confirmed
-  against the real Compliance Hub before a live connection is enabled.
+- `thefsts/FSTS-COMPLIANCE-CORE` @ `c7ac04b2d40624bef1742f819a9f7eee43e3d12c`
+  returns **HTTP 404 "Not Found"** to `gh api repos/thefsts/FSTS-COMPLIANCE-CORE`
+  (the token is scoped to `thefsts/fsts-ai-hub` only).
+- The producer artifacts that ARMA API Hub **vendors and pins** to that SHA show
+  the real producer is a governed **LIVE SERVICE** (`FSTS-COMPLIANCE-CORE-LIVE-SERVICE`
+  v1.0.0, 26 state operations via `runGovernedPipeline`), **not** the
+  `POST /v1/decisions` decision endpoint the AI Hub client assumes.
+- The Compliance Hub-side implementation was **not invented**. The AI Hub client
+  cannot be connected to the real producer until the contract is reconciled
+  (see `docs/integrations/COMPLIANCE-CORE-CONTRACT-COMPARISON.md` §6).
 
 ## 5. Required Test Scenarios
 
-| #   | Scenario                                      | Where covered                                                                                                    |
-| --- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 1   | Compliance allow                              | `connectors/compliance-hub/src/decision.test.ts`, `services/integration-gateway/src/integration-gateway.test.ts` |
-| 2   | Compliance deny                               | same                                                                                                             |
-| 3   | Compliance timeout / unavailable              | same                                                                                                             |
-| 4   | Malformed or unsigned response rejection      | same                                                                                                             |
-| 5   | Wrong tenant / system / environment rejection | same                                                                                                             |
-| 6   | Stale or mismatched decision rejection        | same                                                                                                             |
-| 7   | Policy-version mismatch                       | same                                                                                                             |
-| 8   | API Hub successful delivery                   | `connectors/api-hub/src/delivery.test.ts`, gateway tests                                                         |
-| 9   | Duplicate idempotent delivery                 | same                                                                                                             |
-| 10  | Conflicting duplicate rejection               | same                                                                                                             |
-| 11  | Non-2xx handling                              | same                                                                                                             |
-| 12  | Retry / circuit-breaker limits                | `packages/resilience/src/resilience.test.ts`, connector tests                                                    |
-| 13  | Correlation propagation                       | connector and gateway tests                                                                                      |
-| 14  | Redaction                                     | gateway tests, `packages/redaction`                                                                              |
-| 15  | No bypass when a dependency is unavailable    | gateway tests                                                                                                    |
+| #   | Scenario                                                                        | Where covered                                                                                                    |
+| --- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 1   | Compliance allow                                                                | `connectors/compliance-hub/src/decision.test.ts`, `services/integration-gateway/src/integration-gateway.test.ts` |
+| 2   | Compliance deny                                                                 | same                                                                                                             |
+| 3   | Compliance timeout / unavailable                                                | same                                                                                                             |
+| 4   | Malformed or unsigned response rejection                                        | same                                                                                                             |
+| 5   | Wrong tenant / system / environment rejection                                   | same                                                                                                             |
+| 6   | Stale or mismatched decision rejection                                          | same                                                                                                             |
+| 7   | Policy-version mismatch                                                         | same                                                                                                             |
+| 8   | API Hub successful delivery                                                     | `connectors/api-hub/src/delivery.test.ts`, gateway tests                                                         |
+| 9   | Duplicate idempotent delivery                                                   | same                                                                                                             |
+| 10  | Conflicting duplicate rejection                                                 | same                                                                                                             |
+| 11  | Non-2xx handling                                                                | same                                                                                                             |
+| 12  | Retry / circuit-breaker limits                                                  | `packages/resilience/src/resilience.test.ts`, connector tests                                                    |
+| 13  | Correlation propagation                                                         | connector and gateway tests                                                                                      |
+| 14  | Redaction                                                                       | gateway tests, `packages/redaction`                                                                              |
+| 15  | No bypass when a dependency is unavailable                                      | gateway tests                                                                                                    |
+| 16  | Receipt signature + trusted key + binding                                       | `connectors/api-hub/src/delivery.test.ts`                                                                        |
+| 17  | Accepted delivery ≠ completed delivery                                          | `services/integration-gateway/src/integration-gateway.test.ts`                                                   |
+| 18  | Denial/timeout/invalid decision → zero provider calls + zero API Hub deliveries | `services/integration-gateway/src/provider-execution.test.ts`                                                    |
 
 ## 6. Out of Scope (Ownership Boundary)
 
 - Core signing primitives (Chat 1) — the verifier and signer are injected.
-- Provider execution (Chat 2).
+- Provider execution internals (Chat 2) — the single path consumes the Chat 2
+  provider/model boundary; it does not reimplement it.
 - Durable cost pipeline (Chat 3).
 - QUALIVANTA / REGIVANTA workflows (Chat 5).
 - Production credentials or live production connections.

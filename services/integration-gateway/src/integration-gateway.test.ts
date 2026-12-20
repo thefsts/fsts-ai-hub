@@ -215,10 +215,13 @@ function harness(input: {
       if (input.deliveryError !== undefined) throw input.deliveryError;
       if (input.delivery) return input.delivery(req);
       return {
-        delivered: true,
+        accepted: true,
+        completed: false,
+        deliveryState: "accepted",
         duplicate: false,
         status: 202,
         correlationId: req.correlationId,
+        receiptVerified: true,
       };
     },
   };
@@ -253,7 +256,10 @@ describe("executeGovernedOperation — compliance gate", () => {
     expect(result.ok).toBe(true);
     expect(result.decisionId).toBe("dec_0001");
     expect(result.receipt?.policyVersionId).toBe("polv-1");
-    expect(result.delivery?.delivered).toBe(true);
+    expect(result.delivery?.accepted).toBe(true);
+    expect(result.delivery?.completed).toBe(false);
+    expect(result.deliveryState).toBe("accepted");
+    expect(result.completed).toBe(false);
     expect(h.deliveryCalls()).toBe(1);
 
     // Compliance decision was requested before delivery, with the bound scope.
@@ -492,16 +498,41 @@ describe("executeGovernedOperation — API Hub delivery", () => {
   it("reports an idempotent duplicate delivery as success", async () => {
     const h = harness({
       delivery: (req) => ({
-        delivered: true,
+        accepted: true,
+        completed: false,
+        deliveryState: "accepted",
         duplicate: true,
         status: 200,
         correlationId: req.correlationId,
+        receiptVerified: true,
       }),
     });
     const result = await executeGovernedOperation(governedRequest(), h.options);
     expect(result.ok).toBe(true);
     expect(result.delivery?.duplicate).toBe(true);
+    expect(result.deliveryState).toBe("accepted");
+    expect(result.completed).toBe(false);
     expect(result.reason).toContain("idempotent duplicate");
+  });
+
+  it("distinguishes an accepted delivery request from completed delivery", async () => {
+    const h = harness({});
+    const result = await executeGovernedOperation(governedRequest(), h.options);
+    expect(result.ok).toBe(true);
+    expect(result.deliveryState).toBe("accepted");
+    expect(result.completed).toBe(false);
+    expect(result.reason).toContain("accepted");
+    expect(result.reason).toContain("not confirmed");
+
+    const deliveryEvent = h.events.find(
+      (e) => e.type === "integration_delivery",
+    );
+    expect(deliveryEvent?.payload.accepted).toBe(true);
+    expect(deliveryEvent?.payload.deliveryState).toBe("accepted");
+    expect(deliveryEvent?.payload.completed).toBe(false);
+    expect(deliveryEvent?.payload.receiptVerified).toBe(true);
+    // The audit record must never claim the operation was delivered/completed.
+    expect(deliveryEvent?.payload.delivered).toBeUndefined();
   });
 
   it("fails closed when delivery reports a conflicting duplicate", async () => {

@@ -7,19 +7,32 @@
  * non-2xx responses are handled, retries and the circuit breaker are bounded,
  * correlation propagates, and sensitive payloads are never echoed.
  *
+ * Receipt trust tests prove that a receipt is only accepted as delivery
+ * evidence after it is bound to the originating request (request id,
+ * correlation id, body hash, subject type, trusted issuer) and its signature
+ * verifies against an injected trusted key. Acceptance is distinguished from
+ * completion: an accepted request is never reported as completed delivery.
+ *
  * Owner: Full Stack Tech & Solutions LLC
  */
 
+import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
+import type {
+  ApiHubServiceRequestEnvelope,
+  ApiHubSignedReceipt,
+} from "@fsts/contracts";
 import { CircuitBreaker, type RetryPolicy } from "@fsts/resilience";
 import {
   ApiHubDeliveryClient,
   ApiHubDeliveryError,
   buildServiceRequestEnvelope,
+  canonicalReceiptString,
   canonicalRequestString,
   type ApiHubDeliveryRequest,
   type ApiHubEnvelopeTransport,
   type ApiHubRequestSigner,
+  type ApiHubTrustedReceiptKey,
 } from "./delivery.js";
 import { ApiHubConnector } from "./index.js";
 
@@ -28,15 +41,25 @@ const IDEMPOTENCY_KEY = "idem_12345678";
 const BODY_HASH = "b".repeat(64);
 const RECEIPT_HASH = "c".repeat(64);
 const SIGNATURE = "c2lnbmF0dXJlLWFwaS1odWItMTIzNDU2Nzg=";
+const RECEIPT_SECRET = "test-receipt-key-secret";
+
+function hmacReceipt(canonical: string): string {
+  return createHmac("sha256", RECEIPT_SECRET)
+    .update(canonical)
+    .digest("base64");
+}
+
+const trustedReceiptKey: ApiHubTrustedReceiptKey = {
+  keyId: "key_api_hub_1",
+  algorithm: "HMAC-SHA256",
+  verify: (canonical, value) => hmacReceipt(canonical) === value,
+};
 
 const signer: ApiHubRequestSigner = {
-  sign: (canonical: string) => ({
+  sign: () => ({
     algorithm: "HMAC-SHA256" as const,
     keyId: "key_api_hub_1",
     value: SIGNATURE,
-    // The signature is opaque; include a stable digest so tests can assert the
-    // canonical string was passed to the signer.
-    ...(canonical.length > 0 ? {} : {}),
   }),
 };
 
@@ -55,26 +78,46 @@ function deliveryRequest(
   };
 }
 
-function signedReceipt(overrides: Record<string, unknown> = {}) {
-  return {
+/**
+ * Build a receipt that echoes the originating envelope and is signed over the
+ * canonical receipt string with the test HMAC key.
+ */
+function receiptForEnvelope(
+  envelope: ApiHubServiceRequestEnvelope,
+  overrides: Record<string, unknown> = {},
+): ApiHubSignedReceipt {
+  const base = {
     schemaVersion: "1.0.0",
     receiptId: "rcpt_12345678",
-    subjectId: CORRELATION_ID,
+    subjectId: envelope.requestId,
     subjectType: "SERVICE_REQUEST",
     status: "ACCEPTED",
     accepted: true,
-    receivedBodyHash: BODY_HASH,
+    receivedBodyHash: envelope.bodyHash,
     receiptHash: RECEIPT_HASH,
     acceptedAt: "1767225600000",
     issuer: "fsts-api-hub",
-    signature: {
-      algorithm: "HMAC-SHA256",
-      keyId: "key_api_hub_1",
-      value: SIGNATURE,
-    },
-    correlation: { correlationId: CORRELATION_ID },
+    correlation: { correlationId: envelope.correlation.correlationId },
     ...overrides,
   };
+  const placeholderSignature = {
+    algorithm: "HMAC-SHA256",
+    keyId: "key_api_hub_1",
+    value: "placeholder-value-1234",
+  };
+  const value = hmacReceipt(
+    canonicalReceiptString({
+      ...base,
+      signature: placeholderSignature,
+    } as ApiHubSignedReceipt),
+  );
+  const signature = (overrides.signature as
+    ApiHubSignedReceipt["signature"] | undefined) ?? {
+    algorithm: "HMAC-SHA256",
+    keyId: "key_api_hub_1",
+    value,
+  };
+  return { ...base, signature } as ApiHubSignedReceipt;
 }
 
 function apiError(overrides: Record<string, unknown> = {}) {
@@ -88,6 +131,12 @@ function apiError(overrides: Record<string, unknown> = {}) {
   };
 }
 
+type PostFn = (
+  path: string,
+  body: unknown,
+  headers: Record<string, string>,
+) => Promise<{ status: number; body: unknown }>;
+
 function makeClient(
   transport: ApiHubEnvelopeTransport,
   extra: {
@@ -97,6 +146,9 @@ function makeClient(
     retry?: RetryPolicy;
     breaker?: CircuitBreaker;
     getServiceToken?: () => Promise<string>;
+    trustedReceiptKeys?: readonly ApiHubTrustedReceiptKey[];
+    trustedReceiptIssuers?: readonly string[];
+    acceptUnsignedAck?: boolean;
   } = {},
 ) {
   return new ApiHubDeliveryClient({
@@ -105,6 +157,13 @@ function makeClient(
     getServiceToken: extra.getServiceToken ?? (async () => "service-token"),
     signer: extra.signer ?? signer,
     outboundDeliveryEnabled: extra.outboundDeliveryEnabled ?? true,
+    trustedReceiptKeys: extra.trustedReceiptKeys ?? [trustedReceiptKey],
+    ...(extra.trustedReceiptIssuers === undefined
+      ? {}
+      : { trustedReceiptIssuers: extra.trustedReceiptIssuers }),
+    ...(extra.acceptUnsignedAck === undefined
+      ? {}
+      : { acceptUnsignedAck: extra.acceptUnsignedAck }),
     ...(extra.timeoutMs === undefined ? {} : { timeoutMs: extra.timeoutMs }),
     ...(extra.retry === undefined ? {} : { retry: extra.retry }),
     ...(extra.breaker === undefined ? {} : { breaker: extra.breaker }),
@@ -113,6 +172,18 @@ function makeClient(
     sleep: async () => undefined,
     random: () => 0,
   });
+}
+
+/** A transport that returns a valid, signed, request-bound receipt. */
+function receiptTransport(
+  overrides: Record<string, unknown> = {},
+  status = 200,
+): PostFn {
+  return async (_path, body) =>
+    ({
+      status,
+      body: receiptForEnvelope(body as ApiHubServiceRequestEnvelope, overrides),
+    }) as { status: number; body: unknown };
 }
 
 describe("canonicalRequestString", () => {
@@ -127,6 +198,26 @@ describe("canonicalRequestString", () => {
     expect(canonical).toBe(
       `POST\n/v1/service-requests\n1767225600000\nnonce_abcdefghijklmnopqrstuvwxyz\n${BODY_HASH}`,
     );
+  });
+});
+
+describe("canonicalReceiptString", () => {
+  it("is deterministic and excludes the signature member", () => {
+    const envelope = {
+      requestId: CORRELATION_ID,
+      bodyHash: BODY_HASH,
+      correlation: { correlationId: CORRELATION_ID },
+    } as unknown as ApiHubServiceRequestEnvelope;
+    const a = receiptForEnvelope(envelope);
+    const b = receiptForEnvelope(envelope, {
+      signature: {
+        algorithm: "HMAC-SHA256",
+        keyId: "key_api_hub_1",
+        value: "another-value-1234567890",
+      },
+    });
+    expect(canonicalReceiptString(a)).toBe(canonicalReceiptString(b));
+    expect(canonicalReceiptString(a)).not.toContain("signature");
   });
 });
 
@@ -187,7 +278,7 @@ describe("buildServiceRequestEnvelope", () => {
 
 describe("ApiHubDeliveryClient", () => {
   it("refuses delivery when outbound delivery is not enabled", async () => {
-    const post = vi.fn(async () => ({ status: 200, body: signedReceipt() }));
+    const post = vi.fn(receiptTransport());
     const client = makeClient({ post }, { outboundDeliveryEnabled: false });
     await expect(client.deliver(deliveryRequest())).rejects.toMatchObject({
       code: "outbound_disabled",
@@ -196,7 +287,7 @@ describe("ApiHubDeliveryClient", () => {
   });
 
   it("refuses delivery when no signer is configured", async () => {
-    const post = vi.fn(async () => ({ status: 200, body: signedReceipt() }));
+    const post = vi.fn(receiptTransport());
     const client = new ApiHubDeliveryClient({
       baseUrl: "https://api-hub.internal",
       transport: { post },
@@ -209,11 +300,16 @@ describe("ApiHubDeliveryClient", () => {
     expect(post).not.toHaveBeenCalled();
   });
 
-  it("delivers a signed envelope and returns the validated receipt", async () => {
-    const post = vi.fn(async () => ({ status: 200, body: signedReceipt() }));
+  it("delivers a signed envelope and returns a verified, bound receipt", async () => {
+    const post = vi.fn(receiptTransport());
     const client = makeClient({ post });
     const result = await client.deliver(deliveryRequest());
-    expect(result.delivered).toBe(true);
+
+    // Acceptance is not completion.
+    expect(result.accepted).toBe(true);
+    expect(result.completed).toBe(false);
+    expect(result.deliveryState).toBe("accepted");
+    expect(result.receiptVerified).toBe(true);
     expect(result.duplicate).toBe(false);
     expect(result.receipt?.receiptId).toBe("rcpt_12345678");
 
@@ -227,10 +323,7 @@ describe("ApiHubDeliveryClient", () => {
   });
 
   it("propagates the correlation id in the envelope and headers", async () => {
-    const post = vi.fn(async () => ({
-      status: 200,
-      body: signedReceipt({ correlation: { correlationId: "corr_abcdefgh" } }),
-    }));
+    const post = vi.fn(receiptTransport());
     const client = makeClient({ post });
     await client.deliver(deliveryRequest({ correlationId: "corr_abcdefgh" }));
     const [, body, headers] = post.mock.calls[0]!;
@@ -240,48 +333,34 @@ describe("ApiHubDeliveryClient", () => {
     expect(headers["x-correlation-id"]).toBe("corr_abcdefgh");
   });
 
-  it("treats a DUPLICATE receipt as an idempotent success", async () => {
-    const post = vi.fn(async () => ({
-      status: 200,
-      body: signedReceipt({ status: "DUPLICATE", accepted: true }),
-    }));
+  it("treats a DUPLICATE receipt as an idempotent acceptance", async () => {
+    const post = vi.fn(
+      receiptTransport({ status: "DUPLICATE", accepted: true }),
+    );
     const client = makeClient({ post });
     const result = await client.deliver(deliveryRequest());
-    expect(result.delivered).toBe(true);
+    expect(result.accepted).toBe(true);
+    expect(result.completed).toBe(false);
     expect(result.duplicate).toBe(true);
+    expect(result.receiptVerified).toBe(true);
   });
 
   it("rejects a conflicting duplicate", async () => {
-    const post = vi.fn(async () => ({
-      status: 200,
-      body: signedReceipt({
+    const post = vi.fn(
+      receiptTransport({
         status: "REJECTED",
         accepted: false,
         reasonCode: "IDEMPOTENCY_CONFLICT",
       }),
-    }));
+    );
     const client = makeClient({ post });
     await expect(client.deliver(deliveryRequest())).rejects.toMatchObject({
       code: "idempotency_conflict",
     });
   });
 
-  it("rejects a receipt whose correlation id does not match", async () => {
-    const post = vi.fn(async () => ({
-      status: 200,
-      body: signedReceipt({ correlation: { correlationId: "corr_other000" } }),
-    }));
-    const client = makeClient({ post });
-    await expect(client.deliver(deliveryRequest())).rejects.toMatchObject({
-      code: "invalid_response",
-    });
-  });
-
   it("rejects an unsupported receipt schema version", async () => {
-    const post = vi.fn(async () => ({
-      status: 200,
-      body: signedReceipt({ schemaVersion: "2.0.0" }),
-    }));
+    const post = vi.fn(receiptTransport({ schemaVersion: "2.0.0" }));
     const client = makeClient({ post });
     await expect(client.deliver(deliveryRequest())).rejects.toMatchObject({
       code: "schema_version_unsupported",
@@ -423,10 +502,7 @@ describe("ApiHubDeliveryClient", () => {
     const post = vi.fn(
       async () =>
         new Promise<{ status: number; body: unknown }>((resolve) =>
-          setTimeout(
-            () => resolve({ status: 200, body: signedReceipt() }),
-            100,
-          ),
+          setTimeout(() => resolve({ status: 200, body: {} }), 100),
         ),
     );
     const client = makeClient(
@@ -447,7 +523,7 @@ describe("ApiHubDeliveryClient", () => {
   });
 
   it("fails closed when the service token is unavailable", async () => {
-    const post = vi.fn(async () => ({ status: 200, body: signedReceipt() }));
+    const post = vi.fn(receiptTransport());
     const client = makeClient({ post }, { getServiceToken: async () => "   " });
     await expect(client.deliver(deliveryRequest())).rejects.toMatchObject({
       code: "missing_service_token",
@@ -456,7 +532,7 @@ describe("ApiHubDeliveryClient", () => {
   });
 
   it("fails closed on an invalid delivery request", async () => {
-    const post = vi.fn(async () => ({ status: 200, body: signedReceipt() }));
+    const post = vi.fn(receiptTransport());
     const client = makeClient({ post });
     await expect(
       client.deliver(deliveryRequest({ operation: "Not Dotted" })),
@@ -468,7 +544,7 @@ describe("ApiHubDeliveryClient", () => {
   });
 
   it("never includes the raw request body in the envelope", async () => {
-    const post = vi.fn(async () => ({ status: 200, body: signedReceipt() }));
+    const post = vi.fn(receiptTransport());
     const client = makeClient({ post });
     await client.deliver(
       deliveryRequest({
@@ -509,6 +585,141 @@ describe("ApiHubDeliveryClient", () => {
     const client = makeClient({ post: vi.fn(), get });
     await expect(client.getConnectorHealth()).rejects.toMatchObject({
       code: "invalid_response",
+    });
+  });
+});
+
+describe("ApiHubDeliveryClient — receipt trust and request binding", () => {
+  it("rejects a receipt when no trusted key is configured (fail closed)", async () => {
+    const post = vi.fn(receiptTransport());
+    const client = makeClient({ post }, { trustedReceiptKeys: [] });
+    await expect(client.deliver(deliveryRequest())).rejects.toMatchObject({
+      code: "untrusted_receipt_key",
+    });
+  });
+
+  it("rejects a receipt signed by an untrusted key id", async () => {
+    const post = vi.fn(
+      receiptTransport({
+        signature: {
+          algorithm: "HMAC-SHA256",
+          keyId: "key_other_9",
+          value: SIGNATURE,
+        },
+      }),
+    );
+    const client = makeClient({ post });
+    await expect(client.deliver(deliveryRequest())).rejects.toMatchObject({
+      code: "untrusted_receipt_key",
+    });
+  });
+
+  it("rejects a receipt whose signature fails verification", async () => {
+    const post = vi.fn(
+      receiptTransport({
+        signature: {
+          algorithm: "HMAC-SHA256",
+          keyId: "key_api_hub_1",
+          value: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        },
+      }),
+    );
+    const client = makeClient({ post });
+    await expect(client.deliver(deliveryRequest())).rejects.toMatchObject({
+      code: "invalid_receipt_signature",
+    });
+  });
+
+  it("rejects a receipt whose signature algorithm mismatches the trusted key", async () => {
+    const post = vi.fn(
+      receiptTransport({
+        signature: {
+          algorithm: "ED25519",
+          keyId: "key_api_hub_1",
+          value: SIGNATURE,
+        },
+      }),
+    );
+    const client = makeClient({ post });
+    await expect(client.deliver(deliveryRequest())).rejects.toMatchObject({
+      code: "invalid_receipt_signature",
+    });
+  });
+
+  it("rejects a receipt from an untrusted issuer", async () => {
+    const post = vi.fn(receiptTransport({ issuer: "rogue-api-hub" }));
+    const client = makeClient({ post });
+    await expect(client.deliver(deliveryRequest())).rejects.toMatchObject({
+      code: "untrusted_receipt_issuer",
+    });
+  });
+
+  it("rejects a receipt whose subject id does not match the originating request", async () => {
+    const post = vi.fn(receiptTransport({ subjectId: "corr_other000" }));
+    const client = makeClient({ post });
+    await expect(client.deliver(deliveryRequest())).rejects.toMatchObject({
+      code: "receipt_binding_mismatch",
+    });
+  });
+
+  it("rejects a receipt whose subject type is not SERVICE_REQUEST", async () => {
+    const post = vi.fn(receiptTransport({ subjectType: "EVENT" }));
+    const client = makeClient({ post });
+    await expect(client.deliver(deliveryRequest())).rejects.toMatchObject({
+      code: "receipt_binding_mismatch",
+    });
+  });
+
+  it("rejects a receipt whose correlation id does not match the request", async () => {
+    const post = vi.fn(
+      receiptTransport({ correlation: { correlationId: "corr_other000" } }),
+    );
+    const client = makeClient({ post });
+    await expect(client.deliver(deliveryRequest())).rejects.toMatchObject({
+      code: "receipt_binding_mismatch",
+    });
+  });
+
+  it("rejects a receipt whose body hash does not match the originating request", async () => {
+    const post = vi.fn(receiptTransport({ receivedBodyHash: "d".repeat(64) }));
+    const client = makeClient({ post });
+    await expect(client.deliver(deliveryRequest())).rejects.toMatchObject({
+      code: "receipt_binding_mismatch",
+    });
+  });
+
+  it("rejects an unsigned acceptance ack by default", async () => {
+    const post = vi.fn(async () => ({
+      status: 200,
+      body: { accepted: true, requestId: CORRELATION_ID },
+    }));
+    const client = makeClient({ post });
+    await expect(client.deliver(deliveryRequest())).rejects.toMatchObject({
+      code: "receipt_missing",
+    });
+  });
+
+  it("accepts an unsigned ack only when explicitly enabled and bound to the request", async () => {
+    const post = vi.fn(async () => ({
+      status: 200,
+      body: { accepted: true, requestId: CORRELATION_ID },
+    }));
+    const client = makeClient({ post }, { acceptUnsignedAck: true });
+    const result = await client.deliver(deliveryRequest());
+    expect(result.accepted).toBe(true);
+    expect(result.completed).toBe(false);
+    expect(result.receiptVerified).toBe(false);
+    expect(result.ack?.requestId).toBe(CORRELATION_ID);
+  });
+
+  it("rejects an unsigned ack whose request id does not match", async () => {
+    const post = vi.fn(async () => ({
+      status: 200,
+      body: { accepted: true, requestId: "corr_other000" },
+    }));
+    const client = makeClient({ post }, { acceptUnsignedAck: true });
+    await expect(client.deliver(deliveryRequest())).rejects.toMatchObject({
+      code: "receipt_binding_mismatch",
     });
   });
 });
