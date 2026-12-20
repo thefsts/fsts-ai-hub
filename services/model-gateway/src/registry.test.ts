@@ -164,4 +164,38 @@ describe("ModelRegistry", () => {
     ).toBe(false);
     expect(scopeAllows(undefined, { tenantId: "any" })).toBe(true);
   });
+
+  it("rejects provider base URLs that violate the endpoint policy", () => {
+    const blockedBaseUrls = [
+      "http://provider-a.example/v1",
+      "https://localhost/v1",
+      "https://127.0.0.1/v1",
+      "https://10.0.0.5/v1",
+      "https://169.254.169.254/latest/meta-data",
+      "https://[::1]/v1",
+      "https://[fd00:ec2::254]/v1",
+      "https://metadata.google.internal/computeMetadata/v1",
+      "https://user:pass@provider-a.example/v1",
+    ];
+    for (const baseUrl of blockedBaseUrls) {
+      const registry = new ModelRegistry({
+        providers: [provider({ baseUrl })],
+        models: [model()],
+      });
+      expect(registry.rejections.length).toBeGreaterThan(0);
+      expect(registry.listProviders()).toHaveLength(0);
+      expect(registry.getProvider("provider-a")).toBeUndefined();
+    }
+  });
+
+  it("accepts a public HTTPS provider base URL", () => {
+    const registry = new ModelRegistry({
+      providers: [provider({ baseUrl: "https://api.openai.com/v1" })],
+      models: [model()],
+    });
+    expect(registry.rejections).toHaveLength(0);
+    expect(registry.getProvider("provider-a")?.baseUrl).toBe(
+      "https://api.openai.com/v1",
+    );
+  });
 });

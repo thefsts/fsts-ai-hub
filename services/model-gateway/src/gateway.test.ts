@@ -437,7 +437,7 @@ describe("ModelGateway execution", () => {
     expect(result.error?.code).toBe("timeout");
     expect(result.error?.retryable).toBe(true);
     expect(result.attempts).toHaveLength(1);
-    expect(result.attempts[0]?.outcome).toBe("timeout");
+    expect(result.attempts[0]?.result).toBe("timed_out_unknown");
   });
 
   it("honors caller cancellation before and during a call", async () => {
@@ -473,7 +473,7 @@ describe("ModelGateway execution", () => {
     expect(duringResult.status).toBe("cancelled");
     expect(duringResult.error?.code).toBe("cancelled");
     expect(adapter.calls).toHaveLength(1);
-    expect(duringResult.attempts[0]?.outcome).toBe("cancelled");
+    expect(duringResult.attempts[0]?.result).toBe("cancelled");
   });
 
   it("retries retryable failures and does not retry non-retryable failures", async () => {
@@ -486,7 +486,12 @@ describe("ModelGateway execution", () => {
         usage: { inputTokens: 3, outputTokens: 1 },
       };
     });
-    const { gateway: retryGateway } = setup({ adapter: retryableAdapter });
+    const { gateway: retryGateway } = setup({
+      adapter: retryableAdapter,
+      gatewayOptions: {
+        retryPolicy: { allowRetries: true, maxRetriesPerModel: 1 },
+      },
+    });
     const retried = await retryGateway.execute(
       request({ maxRetries: 1, maxAttempts: 2 }),
     );
@@ -703,5 +708,212 @@ describe("ModelGateway execution", () => {
     expect(consoleError).not.toHaveBeenCalled();
     consoleLog.mockRestore();
     consoleError.mockRestore();
+  });
+
+  it("does not retry by default even when the request asks for retries", async () => {
+    const adapter = new FakeAdapter(async () => {
+      throw new ProviderInvocationError("rate limited", { statusCode: 429 });
+    });
+    const { gateway } = setup({ adapter });
+    const result = await gateway.execute(
+      request({ maxRetries: 3, maxAttempts: 4 }),
+    );
+    expect(result.ok).toBe(false);
+    expect(result.attempts).toHaveLength(1);
+    expect(adapter.calls).toHaveLength(1);
+    expect(result.usage.retries).toBe(0);
+  });
+
+  it("rejects untrusted retry elevation and only honors a trusted retry policy", async () => {
+    const adapter = new FakeAdapter(async (_req, _cred, callIndex) => {
+      if (callIndex < 2) {
+        throw new ProviderInvocationError("rate limited", { statusCode: 429 });
+      }
+      return {
+        content: "recovered",
+        usage: { inputTokens: 2, outputTokens: 1 },
+      };
+    });
+
+    // Trusted policy authorizes up to 2 retries.
+    const trusted = setup({
+      adapter,
+      gatewayOptions: {
+        retryPolicy: { allowRetries: true, maxRetriesPerModel: 2 },
+      },
+    });
+    const trustedResult = await trusted.gateway.execute(request());
+    expect(trustedResult.ok).toBe(true);
+    expect(trustedResult.attempts).toHaveLength(3);
+
+    // An untrusted request cannot elevate beyond the trusted budget.
+    const capped = setup({
+      adapter: new FakeAdapter(async (_req, _cred, callIndex) => {
+        if (callIndex < 2) {
+          throw new ProviderInvocationError("rate limited", {
+            statusCode: 429,
+          });
+        }
+        return { content: "recovered" };
+      }),
+      gatewayOptions: {
+        retryPolicy: { allowRetries: true, maxRetriesPerModel: 1 },
+      },
+    });
+    const cappedResult = await capped.gateway.execute(
+      request({ maxRetries: 5, maxAttempts: 5 }),
+    );
+    expect(cappedResult.attempts).toHaveLength(2);
+  });
+
+  it("allows a request to reduce but never expand the trusted retry budget", async () => {
+    const adapter = new FakeAdapter(async () => {
+      throw new ProviderInvocationError("rate limited", { statusCode: 429 });
+    });
+    const { gateway } = setup({
+      adapter,
+      gatewayOptions: {
+        retryPolicy: { allowRetries: true, maxRetriesPerModel: 2 },
+      },
+    });
+    const result = await gateway.execute(request({ maxRetries: 0 }));
+    expect(result.attempts).toHaveLength(1);
+    expect(adapter.calls).toHaveLength(1);
+  });
+
+  it("classifies ambiguous outcomes separately from confirmed failures", async () => {
+    const networkAdapter = new FakeAdapter(async () => {
+      throw new ProviderInvocationError("socket hang up", {
+        errorCode: "network_error",
+      });
+    });
+    const network = await setup({ adapter: networkAdapter }).gateway.execute(
+      request(),
+    );
+    expect(network.attempts[0]?.result).toBe("network_unknown");
+
+    const confirmedAdapter = new FakeAdapter(async () => {
+      throw new ProviderInvocationError("bad request", { statusCode: 400 });
+    });
+    const confirmed = await setup({
+      adapter: confirmedAdapter,
+    }).gateway.execute(request());
+    expect(confirmed.attempts[0]?.result).toBe("confirmed_failed");
+  });
+
+  it("enforces request bounds before resolving credentials or calling the adapter", async () => {
+    const adapter = new FakeAdapter(async () => ({ content: "ok" }));
+    const { gateway } = setup({
+      adapter,
+      env: {}, // no credential available
+    });
+
+    const cases: Array<[string, ModelExecutionRequest]> = [
+      [
+        "too many messages",
+        request({
+          messages: Array.from({ length: 65 }, () => ({
+            role: "user" as const,
+            content: "hi",
+          })),
+        }),
+      ],
+      [
+        "message too large",
+        request({ messages: [{ role: "user", content: "a".repeat(32_001) }] }),
+      ],
+      [
+        "total characters too large",
+        request({
+          messages: Array.from({ length: 5 }, () => ({
+            role: "user" as const,
+            content: "a".repeat(30_000),
+          })),
+        }),
+      ],
+      [
+        "total bytes too large",
+        request({
+          messages: Array.from({ length: 4 }, () => ({
+            role: "user" as const,
+            content: "€".repeat(30_000),
+          })),
+        }),
+      ],
+      ["max output tokens too large", request({ maxOutputTokens: 16_001 })],
+      ["max output tokens non-positive", request({ maxOutputTokens: 0 })],
+      ["temperature too high", request({ temperature: 2.1 })],
+      ["temperature too low", request({ temperature: -0.1 })],
+      [
+        "correlation id too long",
+        request({ context: context({ correlationId: "x".repeat(129) }) }),
+      ],
+    ];
+
+    for (const [label, req] of cases) {
+      const result = await gateway.execute(req);
+      expect(result.status, label).toBe("blocked");
+      expect(result.error?.code, label).toBe("invalid_request");
+      expect(result.executed, label).toBe(false);
+    }
+    expect(adapter.calls).toHaveLength(0);
+  });
+
+  it("clamps output tokens to the registered model ceiling and applies a safe default", async () => {
+    const adapter = new FakeAdapter(async () => ({ content: "ok" }));
+
+    const capped = setup({
+      adapter,
+      models: [model({ maxOutputTokens: 100 })],
+    });
+    await capped.gateway.execute(request({ maxOutputTokens: 500 }));
+    expect(adapter.calls[0]?.request.maxOutputTokens).toBe(100);
+
+    // Boundary: exactly equal to the ceiling is allowed unchanged.
+    await capped.gateway.execute(request({ maxOutputTokens: 100 }));
+    expect(adapter.calls[1]?.request.maxOutputTokens).toBe(100);
+
+    // Omitted request value falls back to the safe default, clamped by ceiling.
+    await capped.gateway.execute(request());
+    expect(adapter.calls[2]?.request.maxOutputTokens).toBe(100);
+
+    // With no model ceiling, the safe default is applied.
+    const uncapped = setup({ adapter });
+    await uncapped.gateway.execute(request());
+    expect(adapter.calls[3]?.request.maxOutputTokens).toBe(1_024);
+  });
+
+  it("emits stable, non-secret attempt identifiers for cost reconciliation", async () => {
+    const adapter = new FakeAdapter(async () => ({
+      content: SENSITIVE_CUSTOMER,
+      providerRequestId: "req_provider_42",
+      usage: { inputTokens: 1, outputTokens: 1 },
+    }));
+    const { gateway } = setup({ adapter });
+    const result = await gateway.execute(
+      request({
+        messages: [{ role: "user", content: SENSITIVE_PROMPT }],
+      }),
+    );
+
+    expect(result.ok).toBe(true);
+    expect(result.executionId).toMatch(/^exec_/);
+    const attempt = result.attempts[0]!;
+    expect(attempt.executionId).toBe(result.executionId);
+    expect(attempt.attemptId).toMatch(/^att_/);
+    expect(attempt.correlationId).toBe("corr-test-00000001");
+    expect(attempt.attempt).toBe(1);
+    expect(attempt.providerId).toBe("provider-a");
+    expect(attempt.modelId).toBe("model-a");
+    expect(attempt.result).toBe("succeeded");
+    expect(attempt.providerRequestId).toBe("req_provider_42");
+    expect(Number.isNaN(Date.parse(attempt.startedAt))).toBe(false);
+    expect(Number.isNaN(Date.parse(attempt.completedAt))).toBe(false);
+    expect(attempt.latencyMs).toBeGreaterThanOrEqual(0);
+
+    const serialized = JSON.stringify(attempt);
+    expect(serialized).not.toContain(SENSITIVE_PROMPT);
+    expect(serialized).not.toContain(SENSITIVE_CUSTOMER);
+    expect(serialized).not.toContain(FAKE_SECRET);
   });
 });

@@ -200,6 +200,7 @@ export function normalizeProviderError(
 // Phase 2 — provider-neutral execution path.
 export * from "./contracts.js";
 export * from "./credentials.js";
+export * from "./endpoint-policy.js";
 export * from "./errors.js";
 export * from "./registry.js";
 export * from "./usage.js";
