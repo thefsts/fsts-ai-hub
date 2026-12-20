@@ -56,9 +56,13 @@ databases:
   runtime authorization, memory, AI usage, and AI cost optimization.
 
 The Compliance Hub connector is implemented and tested but not live-integrated.
-The QUALIVANTA connector and promotion gate are not yet implemented. See
-`docs/integrations/COMPLIANCE-HUB.md` and
-`docs/integrations/QUALIVANTA.md` for the exact boundaries.
+The QUALIVANTA and REGIVANTA connectors, QA-certification release gate, and
+regulatory-handoff contracts are implemented and contract-tested but not
+live-integrated (external repository access was unavailable). See
+`docs/integrations/COMPLIANCE-HUB.md`, `docs/integrations/QUALIVANTA.md`,
+`docs/integrations/REGIVANTA.md`, and
+`docs/integrations/QA-REGULATORY-COMPATIBILITY.md` for the exact boundaries and
+compatibility matrix.
 
 ## Repository layout
 
@@ -74,12 +78,17 @@ services/
   memory-service/       Memory scope authorization
   cost-optimization/    Cost measurement, governance, forecasting, reduction
   integration-gateway/  Governed external operation boundary
+  qa-certification/     QA certification evaluation and release gate
+  regulatory-handoff/   Regulatory handoff, approval, and execution gate
 connectors/
   api-hub/              Governed client to the API Hub
   compliance-hub/       Policy supply from the Compliance Hub
+  qualivanta/           QA certification client (injected transport)
+  regivanta/            Regulatory handoff client (injected transport)
   systems/              Product-side adapter boundary
 packages/
   contracts/            Versioned, runtime-validated domain model (Zod)
+  evidence/             Canonical hashing, evidence manifests, audit chains
   security/             Deny-by-default authorization and isolation
   policy/               Deterministic policy evaluation engine
   auth/                 Principal verification and context derivation
@@ -176,6 +185,8 @@ consideration never overrides an earlier one.
 - Security: `docs/security/`
 - Integrations: `docs/integrations/`
 - QUALIVANTA boundary: `docs/integrations/QUALIVANTA.md`
+- REGIVANTA boundary: `docs/integrations/REGIVANTA.md`
+- QA/regulatory compatibility matrix: `docs/integrations/QA-REGULATORY-COMPATIBILITY.md`
 - Operations: `docs/operations/`
 - Decisions (ADRs): `docs/decisions/`
 

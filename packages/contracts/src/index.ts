@@ -28,3 +28,6 @@ export * from "./api-hub.js";
 export * from "./canonical.js";
 export * from "./cost.js";
 export * from "./usage-ingestion.js";
+export * from "./qa-certification.js";
+export * from "./regulatory-handoff.js";
+export * from "./qa-regulatory-audit.js";
