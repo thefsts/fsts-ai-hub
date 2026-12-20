@@ -24,7 +24,7 @@ export const ExecutionRequestSchema = z.object({
   /** The intent or task to execute. */
   intent: z.string().min(1).max(4096),
   /** Optional structured input. */
-  input: z.record(z.unknown()).optional(),
+  input: z.record(z.string(), z.unknown()).optional(),
   /** Whether streaming output is requested. */
   stream: z.boolean().default(false),
   /** Requested timeout in milliseconds. */
@@ -94,7 +94,7 @@ export const ExecutionResultSchema = z.object({
     "cancelled",
     "pending_approval",
   ]),
-  output: z.record(z.unknown()).optional(),
+  output: z.record(z.string(), z.unknown()).optional(),
   error: ContractErrorSchema.optional(),
   dataClassification: DataClassificationSchema,
   completedAt: TimestampSchema,

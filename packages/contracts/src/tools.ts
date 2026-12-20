@@ -67,7 +67,7 @@ export const McpToolSchema = z.object({
   mcpServerId: IdSchema,
   name: z.string().min(1).max(128),
   /** JSON-schema-like description of accepted arguments. */
-  inputSchema: z.record(z.unknown()),
+  inputSchema: z.record(z.string(), z.unknown()),
   riskLevel: RiskLevelSchema,
   requiresApproval: z.boolean(),
   status: LifecycleStatusSchema,
@@ -121,7 +121,7 @@ export const ToolAuthorizationRequestSchema = z.object({
   agentVersionId: IdSchema,
   toolId: IdSchema,
   /** Validated tool arguments (schema-checked before execution). */
-  arguments: z.record(z.unknown()),
+  arguments: z.record(z.string(), z.unknown()),
   dataClassification: DataClassificationSchema,
   correlationId: z.string().min(8).max(128),
   idempotencyKey: z.string().min(8).max(256).optional(),

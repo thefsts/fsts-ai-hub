@@ -4,8 +4,8 @@ Central AI governance, orchestration, security, routing, audit, memory,
 cost-optimization, and lifecycle platform for approved AI operating throughout
 FSTS systems and authorized client environments.
 
-Owner: **Full Stack Tech & Solutions LLC**
-License: **FSTS Source-Available License v1.0** (see `LICENSE`) — not open source.
+Owner: **Full Stack Tech & Solutions LLC**  
+License: **FSTS Source-Available License v1.0** (see `LICENSE`) — not open source.  
 Status: **Foundation (Phase 1)** — a headless Convex backend: contracts, security
 primitives, services, connectors, and the Convex schema/functions. No frontend is
 implemented or deployed. Not a production deployment.
@@ -33,6 +33,27 @@ record. If it cannot answer, the action does not proceed.
 - **Honest capability classification.** Every capability is labeled as
   implemented-and-tested, implemented-but-not-integrated, interface-only,
   mock-or-simulation, blocked, or not-started.
+
+## FSTS system boundaries
+
+The AI Hub coordinates with other FSTS control systems through versioned,
+authenticated contracts. They remain independently deployed and never share
+databases:
+
+- **QUALIVANTA** certifies releases before promotion and owns test evidence,
+  defects, and release decisions.
+- **Compliance Hub/Core** owns regulatory applicability, controls, policy
+  decisions, and evidence requirements; the AI Hub enforces them at runtime.
+- **API Hub** owns external API delivery, webhooks, retries, quotas, and
+  connector cost.
+- **REGIVANTA** owns post-release production health and continuous assurance.
+- **AI Hub** owns AI identities, approved models/providers, prompts, tools,
+  runtime authorization, memory, AI usage, and AI cost optimization.
+
+The Compliance Hub connector is implemented and tested but not live-integrated.
+The QUALIVANTA connector and promotion gate are not yet implemented. See
+`docs/integrations/COMPLIANCE-HUB.md` and
+`docs/integrations/QUALIVANTA.md` for the exact boundaries.
 
 ## Repository layout
 
@@ -115,6 +136,7 @@ consideration never overrides an earlier one.
 - Governance: `docs/governance/`
 - Security: `docs/security/`
 - Integrations: `docs/integrations/`
+- QUALIVANTA boundary: `docs/integrations/QUALIVANTA.md`
 - Operations: `docs/operations/`
 - Decisions (ADRs): `docs/decisions/`
 

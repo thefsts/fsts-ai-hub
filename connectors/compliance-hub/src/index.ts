@@ -49,7 +49,14 @@ export class ComplianceHubConnector {
     dataClassification: string;
   }): Promise<ComplianceHubPolicyReference[]> {
     const token = await this.options.getServiceToken();
-    const { body } = await this.options.transport.get(
+    if (token.trim().length === 0) {
+      throw new ComplianceHubConnectorError(
+        "missing_service_token",
+        "Compliance Hub service token was unavailable",
+      );
+    }
+
+    const { status, body } = await this.options.transport.get(
       "/v1/policies/applicable",
       {
         tenantId: input.tenantId,
@@ -60,12 +67,21 @@ export class ComplianceHubConnector {
         authorization: `Bearer ${token}`,
       },
     );
+
+    if (status < 200 || status >= 300) {
+      throw new ComplianceHubConnectorError(
+        "upstream_error",
+        "Compliance Hub did not return a successful response",
+      );
+    }
+
     if (!Array.isArray(body)) {
       throw new ComplianceHubConnectorError(
         "invalid_response",
         "Compliance Hub response was not an array",
       );
     }
+
     const policies: ComplianceHubPolicyReference[] = [];
     for (const item of body) {
       const parsed = ComplianceHubPolicyReferenceSchema.safeParse(item);

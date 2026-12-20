@@ -138,7 +138,7 @@ export const AiUsageRecordSchema = z.object({
   agentIterations: z.number().int().nonnegative().default(0),
   retries: z.number().int().nonnegative().default(0),
   latencyMs: z.number().int().nonnegative(),
-  providerReportedUsage: z.record(z.unknown()).optional(),
+  providerReportedUsage: z.record(z.string(), z.unknown()).optional(),
   correlationId: z.string().min(8).max(128),
   occurredAt: TimestampSchema,
 });

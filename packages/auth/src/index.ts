@@ -36,7 +36,7 @@ export const VerifiedPrincipalSchema = z.object({
   /** Roles granted to this principal (RBAC). */
   roles: z.array(z.string().min(1).max(128)).default([]),
   /** Attribute claims used for ABAC decisions. */
-  attributes: z.record(z.string()).default({}),
+  attributes: z.record(z.string(), z.string()).default({}),
   /** Issuer that vouched for this identity. */
   issuer: z.string().min(1).max(256),
   /** Expiry of the verified session, ISO-8601. */
