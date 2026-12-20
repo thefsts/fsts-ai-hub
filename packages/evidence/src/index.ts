@@ -9,10 +9,13 @@
  */
 
 import { createHash } from "node:crypto";
-import type {
-  EvidenceReference,
-  QaRegulatoryAuditEvent,
-  QaRegulatoryAuditEventType,
+import {
+  AuditEventSchema,
+  canonicalJson,
+  type AuditEvent,
+  type EvidenceReference,
+  type QaRegulatoryAuditEvent,
+  type QaRegulatoryAuditEventType,
 } from "@fsts/contracts";
 import { containsSensitiveData, redact } from "@fsts/redaction";
 
@@ -25,31 +28,16 @@ export class EvidenceError extends Error {
   }
 }
 
-/** Deterministic JSON serialization with sorted object keys. */
+/**
+ * Deterministic JSON serialization with sorted object keys.
+ *
+ * Delegates to the shared `canonicalJson` from `@fsts/contracts` (the same
+ * serializer used by the Hub integration boundary) so that QA/regulatory
+ * evidence hashes and integration hashes are byte-compatible for the same
+ * logical value. Kept as an alias for callers that predate the shared module.
+ */
 export function canonicalize(value: unknown): string {
-  if (value === null) return "null";
-  if (value === undefined) return "null";
-  if (typeof value === "number") {
-    return Number.isFinite(value) ? JSON.stringify(value) : "null";
-  }
-  if (typeof value === "boolean" || typeof value === "string") {
-    return JSON.stringify(value);
-  }
-  if (Array.isArray(value)) {
-    return `[${value.map((item) => canonicalize(item)).join(",")}]`;
-  }
-  if (typeof value === "object") {
-    const entries = Object.entries(value as Record<string, unknown>)
-      .filter(([, entryValue]) => entryValue !== undefined)
-      .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
-    return `{${entries
-      .map(
-        ([key, entryValue]) =>
-          `${JSON.stringify(key)}:${canonicalize(entryValue)}`,
-      )
-      .join(",")}}`;
-  }
-  return "null";
+  return canonicalJson(value);
 }
 
 /** Lowercase SHA-256 hex digest of a string or byte array. */
@@ -234,4 +222,40 @@ export function verifyQaRegulatoryAuditChain(
     previousHash = integrityHash;
   }
   return -1;
+}
+
+/**
+ * Map a QA/regulatory audit event onto the shared normalized `AuditEvent`
+ * contract from `@fsts/contracts` where the two are compatible.
+ *
+ * The shared audit contract is the common envelope consumed by the Hub's audit
+ * pipeline. QA/regulatory events carry a few additional reference-only fields
+ * (eventType, payloadMode, evidenceRefs); those are folded into the shared
+ * payload so the event validates against `AuditEventSchema` without losing the
+ * QA/regulatory classification. The mapping is deterministic and does not
+ * mutate the source event.
+ */
+export function toSharedAuditEvent(event: QaRegulatoryAuditEvent): AuditEvent {
+  return AuditEventSchema.parse({
+    contractVersion: event.contractVersion,
+    id: event.id,
+    type: "security_event",
+    tenantId: event.tenantId,
+    organizationId: event.organizationId,
+    environmentId: event.environmentId,
+    connectedSystemId: event.connectedSystemId,
+    actorIdentityId: event.actor.actorIdentityId,
+    correlationId: event.correlationId,
+    traceId: event.traceId,
+    dataClassification: event.dataClassification,
+    payload: {
+      eventType: event.eventType,
+      payloadMode: event.payloadMode,
+      payload: event.payload,
+      evidenceRefs: event.evidenceRefs,
+    },
+    integrityHash: event.integrityHash,
+    retentionClass: "long",
+    occurredAt: event.occurredAt,
+  });
 }

@@ -31,6 +31,8 @@ export default defineConfig({
       "@fsts/regulatory-handoff": src(
         "./services/regulatory-handoff/src/index.ts",
       ),
+      "@fsts/qa-certification": src("./services/qa-certification/src/index.ts"),
+      "@fsts/evidence": src("./packages/evidence/src/index.ts"),
     },
   },
   test: {

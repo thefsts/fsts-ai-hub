@@ -18,10 +18,13 @@ import {
   RegulatoryApprovalSchema,
   RegulatoryHandoffEnvelopeSchema,
   RegulatoryHandoffStatusRecordSchema,
+  isRegivantaReceiptProvenanceWellFormed,
+  isRegivantaReceiptSignerTrusted,
   isRegulatoryApprovalExpired,
   isRegulatoryApprovalPresent,
   isRegulatorySelfApproval,
   isValidHandoffStatusTransition,
+  regivantaReceiptSigningPayload,
   type ActorReference,
   type CertificationResult,
   type HandoffActorRole,
@@ -32,6 +35,7 @@ import {
   type RegulatoryExecutionCondition,
   type RegulatoryExecutionDecision,
   type RegulatoryHandoffEnvelope,
+  type RegulatoryHandoffReceipt,
   type RegulatoryHandoffStatus,
   type RegulatoryHandoffStatusRecord,
 } from "@fsts/contracts";
@@ -44,6 +48,7 @@ import { containsSensitiveData, redact } from "@fsts/redaction";
 import {
   computeArtifactFingerprint,
   evaluateCertification,
+  type SignatureVerifier,
 } from "@fsts/qa-certification";
 
 export { EvidenceError };
@@ -380,6 +385,155 @@ export function verifyHandoffStatusHistory(
     previousHash = recordHash;
   }
   return -1;
+}
+
+/** Trust inputs required to accept a REGIVANTA receipt. */
+export interface RegivantaTrust {
+  trustedSignerKeyIds: readonly string[];
+  verifySignature?: SignatureVerifier;
+}
+
+export interface ReceiptProvenanceResult {
+  ok: boolean;
+  reasonCode?: string;
+  reason?: string;
+}
+
+/**
+ * Verify that a REGIVANTA receipt carries valid provenance from a trusted
+ * REGIVANTA signer. Fails closed on a malformed provenance, an untrusted
+ * signer key, a missing verifier, or an invalid signature.
+ */
+export function verifyRegivantaReceiptProvenance(
+  receipt: RegulatoryHandoffReceipt,
+  trust: RegivantaTrust,
+): ReceiptProvenanceResult {
+  if (!isRegivantaReceiptProvenanceWellFormed(receipt.provenance)) {
+    return {
+      ok: false,
+      reasonCode: "receipt_provenance_untrusted",
+      reason: "REGIVANTA receipt provenance is not well-formed",
+    };
+  }
+  if (
+    !isRegivantaReceiptSignerTrusted(
+      receipt.provenance,
+      trust.trustedSignerKeyIds,
+    )
+  ) {
+    return {
+      ok: false,
+      reasonCode: "receipt_provenance_untrusted",
+      reason: `REGIVANTA receipt signer key is not trusted: ${receipt.provenance.signerKeyId}`,
+    };
+  }
+  if (typeof trust.verifySignature !== "function") {
+    return {
+      ok: false,
+      reasonCode: "receipt_provenance_untrusted",
+      reason: "no signature verifier was supplied; receipt cannot be verified",
+    };
+  }
+  let verified = false;
+  try {
+    verified = trust.verifySignature({
+      signerKeyId: receipt.provenance.signerKeyId,
+      payload: regivantaReceiptSigningPayload(receipt),
+      signature: receipt.provenance.signature,
+    });
+  } catch {
+    verified = false;
+  }
+  if (!verified) {
+    return {
+      ok: false,
+      reasonCode: "receipt_signature_invalid",
+      reason: "REGIVANTA receipt signature failed verification",
+    };
+  }
+  return { ok: true };
+}
+
+function receiptStatusToHandoffStatus(
+  status: RegulatoryHandoffReceipt["status"],
+): RegulatoryHandoffStatus {
+  switch (status) {
+    case "acknowledged":
+    case "rejected":
+    case "revision_requested":
+    case "submission_failed":
+      return status;
+    case "received":
+      throw new EvidenceError(
+        "receipt_not_a_decision",
+        "REGIVANTA receipt status is not an external decision: received",
+      );
+  }
+}
+
+export interface ExternalHandoffStatusInput {
+  id: string;
+  handoff: RegulatoryHandoffEnvelope;
+  fromStatus: RegulatoryHandoffStatus;
+  receipt: RegulatoryHandoffReceipt;
+  trust: RegivantaTrust;
+  previousRecordHash: string;
+  occurredAt?: string;
+}
+
+/**
+ * Record an external (REGIVANTA) handoff status from a receipt.
+ *
+ * The receipt's scope, correlation ID, and cryptographic provenance are
+ * verified BEFORE any status record is produced. Only a receipt that carries a
+ * decision status (acknowledged/rejected/revision_requested/submission_failed)
+ * can be recorded; a bare `received` receipt is not an external decision. The
+ * status record is then built through the standard tamper-evident path, which
+ * also enforces that only an external, non-AI actor may assert the status.
+ */
+export function recordExternalHandoffStatus(
+  input: ExternalHandoffStatusInput,
+): RegulatoryHandoffStatusRecord {
+  const { receipt, handoff, trust } = input;
+  if (receipt.handoffId !== handoff.id) {
+    throw new EvidenceError(
+      "receipt_scope_mismatch",
+      "REGIVANTA receipt does not reference the handoff",
+    );
+  }
+  if (receipt.correlationId !== handoff.correlationId) {
+    throw new EvidenceError(
+      "receipt_correlation_mismatch",
+      "REGIVANTA receipt correlation ID does not match the handoff",
+    );
+  }
+  const provenance = verifyRegivantaReceiptProvenance(receipt, trust);
+  if (!provenance.ok) {
+    throw new EvidenceError(
+      provenance.reasonCode ?? "receipt_provenance_untrusted",
+      provenance.reason ?? "REGIVANTA receipt provenance could not be verified",
+    );
+  }
+  const toStatus = receiptStatusToHandoffStatus(receipt.status);
+  const actorRole: HandoffActorRole =
+    receipt.provenance.actor.actorType === "human"
+      ? "human_reviewer"
+      : "regivanta";
+  return buildHandoffStatusRecord({
+    id: input.id,
+    handoffId: handoff.id,
+    fromStatus: input.fromStatus,
+    toStatus,
+    actor: receipt.provenance.actor,
+    actorRole,
+    ...(receipt.reason !== undefined ? { reason: receipt.reason } : {}),
+    ...(receipt.externalReference !== undefined
+      ? { externalReference: receipt.externalReference }
+      : {}),
+    correlationId: receipt.correlationId,
+    occurredAt: input.occurredAt ?? receipt.receivedAt,
+    previousRecordHash: input.previousRecordHash,
+  });
 }
 
 /**

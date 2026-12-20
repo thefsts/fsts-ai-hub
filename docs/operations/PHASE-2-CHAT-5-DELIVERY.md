@@ -44,23 +44,40 @@ either external system is integrated.
 
 | Suite                         | Tests |
 | ----------------------------- | ----- |
-| `packages/evidence`           | 15    |
-| `services/qa-certification`   | 35    |
-| `services/regulatory-handoff` | 37    |
-| `connectors/qualivanta`       | 12    |
-| `connectors/regivanta`        | 11    |
+| `packages/evidence`           | 17    |
+| `services/qa-certification`   | 44    |
+| `services/regulatory-handoff` | 48    |
+| `connectors/qualivanta`       | 14    |
+| `connectors/regivanta`        | 13    |
 
 All fifteen required behaviors are covered (see the compatibility matrix,
 section 4).
 
+## 2a. Hardening follow-up
+
+- Release eligibility requires a verified QUALIVANTA decision from a trusted
+  signer, bound to the exact commit SHA, artifact versions, tenant, system, and
+  environment. Unknown signers, revoked/superseded certifications, and
+  wrong-release results block promotion (mocked tests).
+- REGIVANTA receipt provenance is verified before an external status is
+  recorded; a bare `received` receipt is not a decision; an acknowledgement
+  cannot satisfy an approval-required gate (proven in tests).
+- Shared canonical serialization (`canonicalJson`) and the shared `AuditEvent`
+  contract are reused from `@fsts/contracts`, coordinated with Chat 4.
+- Both connectors are disabled by default and refuse to construct unless
+  explicitly enabled.
+
 ## 3. Access blocker (exact)
 
-Read access to the QUALIVANTA and REGIVANTA repositories was **not available**
-during this phase: both repositories returned HTTP 404 with no credentials
-provisioned for them. Consequently only AI Hub-side contracts, services,
-adapters, fixtures, and documentation were implemented. Endpoint paths, signer
-keys, receipt schemas, and status vocabularies are AI Hub-side placeholders and
-must be reconciled once access is granted.
+Scoped read-only access could **not** confirm the real QUALIVANTA or REGIVANTA
+producer contracts. `gh repo view thefsts/qualivanta` and
+`gh repo view thefsts/regivanta` both return
+`GraphQL: Could not resolve to a Repository`, and `git ls-remote` for either
+returns `remote: Repository not found.` Both connectors therefore stay
+disabled. Consequently only AI Hub-side contracts, services, adapters,
+fixtures, and documentation were implemented. Endpoint paths, signer keys,
+receipt schemas, and status vocabularies are AI Hub-side placeholders and must
+be reconciled once access is granted. No repository needs to be made public.
 
 ## 4. What is implemented, contract-tested, blocked, and owner/legal
 
@@ -88,5 +105,7 @@ frontend, or production deployment/credentials.
 ## 6. Validation
 
 Full validation is run with `pnpm verify` (format:check, lint, typecheck, test,
-build, scan:secrets). The draft PR is opened against `main` and is **not
-merged** and **not deployed**.
+build, scan:secrets). The draft PR (#7) is opened against `main` and is **not
+merged**, **not deployed**, and no live gate is enabled. Exact HEAD, CI run,
+full `pnpm verify` output, and the secret-scan result are reported on the PR
+and in the handoff message.

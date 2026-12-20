@@ -70,3 +70,23 @@ connectors, fixtures, and documentation, and classify every capability honestly.
   AI Hub-side and explicitly marked as unverified against the real systems.
 - **Derive regulatory approval from a QA pass.** Rejected: a QA certification
   pass is not regulatory approval and must never be treated as such.
+
+## Addendum — release-eligibility hardening and receipt provenance
+
+- **Verified decision, not a status field.** Release eligibility now requires a
+  QUALIVANTA decision from a signer in the gate's `trustedSignerKeyIds` and a
+  signature that verifies over the canonical signing payload
+  (`certificationSigningPayload`, signature removed). A missing verifier fails
+  closed. The decision is bound to the exact commit SHA, artifact versions,
+  tenant, organization, system, and environment.
+- **Receipt provenance.** A REGIVANTA receipt must carry well-formed provenance
+  from a trusted signer; provenance is verified before an external status is
+  recorded, and a bare `received` receipt is not a decision. An acknowledgement
+  never satisfies an approval-required gate.
+- **Shared canonicalization and audit contracts.** Canonical JSON is reused from
+  `@fsts/contracts` (coordinated with Chat 4) and QA/regulatory audit events map
+  onto the shared `AuditEvent` contract, so both branches converge on one
+  serialization and audit contract.
+- **Connectors stay disabled.** Both connectors refuse to construct unless
+  explicitly enabled; the real producer contracts remain unverified because the
+  external repositories are not accessible with scoped read-only access.

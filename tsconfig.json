@@ -18,7 +18,9 @@
       "@fsts/connector-compliance-hub": [
         "./connectors/compliance-hub/src/index.ts"
       ],
-      "@fsts/regulatory-handoff": ["./services/regulatory-handoff/src/index.ts"]
+      "@fsts/regulatory-handoff": ["./services/regulatory-handoff/src/index.ts"],
+      "@fsts/qa-certification": ["./services/qa-certification/src/index.ts"],
+      "@fsts/evidence": ["./packages/evidence/src/index.ts"]
     }
   },
   "include": ["convex/**/*.ts"],

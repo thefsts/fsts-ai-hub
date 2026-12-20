@@ -16,6 +16,10 @@ import {
   buildRegulatoryEvidenceReference,
   buildRegulatoryExecutionCondition,
   buildRegulatoryHandoffEnvelope,
+  buildRegulatoryHandoffReceipt,
+  signRegivantaReceipt,
+  testSignatureVerifier,
+  TEST_REGIVANTA_SIGNER_KEY_ID,
 } from "@fsts/testing";
 import {
   assertMinimumRegulatoryEvidence,
@@ -26,9 +30,11 @@ import {
   deriveRegulatoryApprovalState,
   evaluateHandoffScope,
   evaluateRegulatoryExecutionGate,
+  recordExternalHandoffStatus,
   recordRegulatoryApproval,
   validateRegulatoryHandoffEnvelope,
   verifyHandoffStatusHistory,
+  verifyRegivantaReceiptProvenance,
   type RegulatoryHandoffState,
 } from "./index.js";
 
@@ -617,5 +623,170 @@ describe("Regulatory handoff — correlation and audit propagation", () => {
     expect(JSON.stringify(summary)).not.toContain(
       "sk-aaaaaaaaaaaaaaaaaaaaaaaa",
     );
+  });
+});
+
+describe("Regulatory handoff — REGIVANTA receipt provenance", () => {
+  const TRUST = {
+    trustedSignerKeyIds: [TEST_REGIVANTA_SIGNER_KEY_ID],
+    verifySignature: testSignatureVerifier,
+  };
+
+  function recordReceipt(
+    receiptOverrides: Parameters<typeof buildRegulatoryHandoffReceipt>[0] = {},
+    trust: typeof TRUST = TRUST,
+  ) {
+    return recordExternalHandoffStatus({
+      id: "handoffstatus-ext-1",
+      handoff: buildRegulatoryHandoffEnvelope(),
+      fromStatus: "submitted",
+      receipt: buildRegulatoryHandoffReceipt(receiptOverrides),
+      trust,
+      previousRecordHash: "GENESIS",
+    });
+  }
+
+  it("records an external status from a valid signed receipt", () => {
+    const record = recordReceipt();
+    expect(record.toStatus).toBe("acknowledged");
+    expect(record.actorRole).toBe("regivanta");
+    expect(record.correlationId).toBe(CORRELATION_ID);
+    expect(record.previousRecordHash).toBe("GENESIS");
+    expect(verifyHandoffStatusHistory([record])).toBe(-1);
+  });
+
+  it("verifies a well-formed signed receipt from a trusted signer", () => {
+    const receipt = buildRegulatoryHandoffReceipt();
+    expect(verifyRegivantaReceiptProvenance(receipt, TRUST)).toEqual({
+      ok: true,
+    });
+  });
+
+  it("rejects a receipt from an unknown signer", () => {
+    const receipt = buildRegulatoryHandoffReceipt({
+      provenance: {
+        system: "regivanta",
+        signerKeyId: "signerkey-unknown-1",
+        signature: "test-sig:signerkey-unknown-1:deadbeef",
+        actor: { actorType: "service", actorIdentityId: "svc-regivanta-test" },
+      },
+    });
+    const result = verifyRegivantaReceiptProvenance(receipt, TRUST);
+    expect(result.ok).toBe(false);
+    expect(result.reasonCode).toBe("receipt_provenance_untrusted");
+    expect(() => recordReceipt({ provenance: receipt.provenance })).toThrow(
+      /receipt_provenance_untrusted|not trusted/,
+    );
+  });
+
+  it("rejects a receipt with an invalid signature", () => {
+    const valid = buildRegulatoryHandoffReceipt();
+    const tampered = {
+      ...valid,
+      provenance: { ...valid.provenance, signature: "test-sig:tampered" },
+    };
+    const result = verifyRegivantaReceiptProvenance(tampered, TRUST);
+    expect(result.ok).toBe(false);
+    expect(result.reasonCode).toBe("receipt_signature_invalid");
+    expect(() => recordReceipt({ provenance: tampered.provenance })).toThrow(
+      /signature/i,
+    );
+  });
+
+  it("rejects a receipt whose signed content was modified after signing", () => {
+    const signed = buildRegulatoryHandoffReceipt();
+    const modified = { ...signed, externalReference: "regivanta-ref-other" };
+    expect(verifyRegivantaReceiptProvenance(modified, TRUST).ok).toBe(false);
+  });
+
+  it("fails closed when no signature verifier is supplied", () => {
+    const receipt = buildRegulatoryHandoffReceipt();
+    const result = verifyRegivantaReceiptProvenance(receipt, {
+      trustedSignerKeyIds: [TEST_REGIVANTA_SIGNER_KEY_ID],
+    });
+    expect(result.ok).toBe(false);
+    expect(result.reasonCode).toBe("receipt_provenance_untrusted");
+  });
+
+  it("rejects a receipt for a different handoff or correlation ID", () => {
+    expect(() => recordReceipt({ handoffId: "handoff-other" })).toThrow(
+      /receipt_scope_mismatch|does not reference/,
+    );
+    expect(() =>
+      recordReceipt({ correlationId: "corr-other-00000001" }),
+    ).toThrow(/receipt_correlation_mismatch|correlation/i);
+  });
+
+  it("does not treat a bare received receipt as an external decision", () => {
+    const receipt = buildRegulatoryHandoffReceipt({ status: "received" });
+    expect(() => recordReceipt({ status: "received" })).toThrow(
+      /receipt_not_a_decision|not an external decision/,
+    );
+    expect(verifyRegivantaReceiptProvenance(receipt, TRUST).ok).toBe(true);
+  });
+
+  it("rejects a receipt re-signed by an unknown signer even when the signature matches", () => {
+    const unsigned = buildRegulatoryHandoffReceipt({
+      provenance: {
+        system: "regivanta",
+        signerKeyId: "signerkey-unknown-1",
+        signature: "placeholder",
+        actor: { actorType: "service", actorIdentityId: "svc-regivanta-test" },
+      },
+    });
+    const resigned = signRegivantaReceipt(unsigned);
+    expect(verifyRegivantaReceiptProvenance(resigned, TRUST).ok).toBe(false);
+  });
+});
+
+describe("Regulatory handoff — acknowledgement cannot satisfy an approval-required gate", () => {
+  it("denies execution when only an acknowledgement exists and approval is required", () => {
+    const decision = evaluateRegulatoryExecutionGate(
+      buildRegulatoryExecutionCondition({ requireApproval: true }),
+      handoffState({ status: "acknowledged", approvals: [] }),
+      NOW,
+    );
+    expect(decision.allowed).toBe(false);
+    expect(decision.reasonCode).toBe("qa_pass_is_not_regulatory_approval");
+    expect(decision.approvalState).toBe("pending");
+  });
+
+  it("still denies after recording an acknowledged receipt when approval is required", () => {
+    const handoff = buildRegulatoryHandoffEnvelope();
+    const submitted = buildHandoffStatusRecord({
+      id: "handoffstatus-submit-1",
+      handoffId: handoff.id,
+      fromStatus: null,
+      toStatus: "submitted",
+      actor: { actorType: "service", actorIdentityId: "svc-aihub-test" },
+      actorRole: "ai_hub",
+      correlationId: CORRELATION_ID,
+      occurredAt: "2026-01-02T00:00:00.000Z",
+      previousRecordHash: "GENESIS",
+    });
+    const acknowledged = recordExternalHandoffStatus({
+      id: "handoffstatus-ack-1",
+      handoff,
+      fromStatus: "submitted",
+      receipt: buildRegulatoryHandoffReceipt({ status: "acknowledged" }),
+      trust: {
+        trustedSignerKeyIds: [TEST_REGIVANTA_SIGNER_KEY_ID],
+        verifySignature: testSignatureVerifier,
+      },
+      previousRecordHash: submitted.recordHash,
+    });
+    const decision = evaluateRegulatoryExecutionGate(
+      buildRegulatoryExecutionCondition({ requireApproval: true }),
+      handoffState({
+        envelope: handoff,
+        status: "acknowledged",
+        statusRecords: [submitted, acknowledged],
+        approvals: [],
+      }),
+      NOW,
+    );
+    expect(decision.allowed).toBe(false);
+    expect(decision.reasonCode).toBe("qa_pass_is_not_regulatory_approval");
+    expect(decision.approvalState).toBe("pending");
   });
 });

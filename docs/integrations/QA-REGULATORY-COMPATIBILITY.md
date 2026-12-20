@@ -30,8 +30,8 @@ live external integration.
 | Prevent AI self-certification / evidence alteration                            | Yes         | Yes             | —                 | —           |
 | Regression-triggered recertification                                           | Yes         | Yes             | —                 | —           |
 | Ownership and expiration rules                                                 | Yes         | Yes             | —                 | Yes         |
-| QUALIVANTA connector (submit/get)                                              | Yes         | Yes             | Yes (endpoints)   | Yes (creds) |
-| Live signature verification against real signer keys                           | No          | No              | Yes               | Yes         |
+| Commit-SHA binding on governed artifact + equivalence                          | Yes         | Yes             | \u2014            | \u2014      |
+| Trusted-signer verification of certification decision (injected verifier)      | Yes         | Yes             | \u2014            | Yes         |
 | Live promotion-pipeline enforcement                                            | No          | No              | Yes               | Yes         |
 
 ## 3. REGIVANTA capabilities
@@ -46,7 +46,9 @@ live external integration.
 | No AI self-approval of regulatory submission                           | Yes         | Yes             | —                 | —           |
 | Tamper-evident status history and audit chain                          | Yes         | Yes             | —                 | —           |
 | Fail closed where regulatory acknowledgement is required               | Yes         | Yes             | —                 | Yes         |
-| REGIVANTA connector (submit/get receipt)                               | Yes         | Yes             | Yes (endpoints)   | Yes (creds) |
+| Receipt provenance verified before recording an external status        | Yes         | Yes             | \u2014            | \u2014      |
+| Acknowledgement cannot satisfy an approval-required gate               | Yes         | Yes             | \u2014            | \u2014      |
+| REGIVANTA connector (submit/get receipt), disabled by default          | Yes         | Yes             | Yes (endpoints)   | Yes (creds) |
 | Live regulator-facing approval                                         | No          | No              | Yes               | Yes         |
 
 ## 4. Required test coverage (15 behaviors)
@@ -81,12 +83,26 @@ All fifteen required behaviors are covered across the AI Hub test suites:
 
 ## 6. Access blocker (exact)
 
-Read access to the QUALIVANTA and REGIVANTA repositories was **not available**
-during Phase 2 (Chat 5): both repositories returned HTTP 404 with no credentials
-provisioned for them. As a result, the AI Hub implements only its own contracts,
-services, adapters, fixtures, and documentation. Endpoint paths, signer keys,
-receipt schemas, and status vocabularies are AI Hub-side placeholders and must
-be reconciled with the real systems once access is granted.
+Scoped read-only access could **not** confirm the real QUALIVANTA or REGIVANTA
+producer contracts. `gh repo view thefsts/qualivanta` and
+`gh repo view thefsts/regivanta` both return
+`GraphQL: Could not resolve to a Repository`, and `git ls-remote` for either
+returns `remote: Repository not found.` Both connectors therefore stay
+**disabled by default** (`QUALIVANTA_CONNECTOR_BLOCKER` /
+`REGIVANTA_CONNECTOR_BLOCKER`, status `disabled`). The AI Hub implements only
+its own contracts, services, adapters, fixtures, and documentation. Endpoint
+paths, signer keys, receipt schemas, and status vocabularies are AI Hub-side
+placeholders and must be reconciled with the real systems once access is
+granted. No repository needs to be made public for this work.
+
+## 6a. Shared contract reuse (Chat 4 coordination)
+
+- `@fsts/contracts` now exports `canonicalJson` / `CanonicalJsonError`, matching
+  Chat 4's `phase2/chat4-hub-integrations` implementation (sorted keys, omit
+  undefined, reject non-finite/bigint/function/symbol, depth limit 32).
+- `@fsts/evidence` routes its canonicalization through `canonicalJson` and
+  exposes `toSharedAuditEvent` to map QA/regulatory audit events onto the shared
+  `AuditEvent` contract (type `security_event`, retention `long`).
 
 ## 7. What is deliberately not implemented
 

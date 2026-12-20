@@ -23,10 +23,12 @@ import {
   CertificationStatusRecordSchema,
   MAX_CERTIFICATION_VALIDITY_DAYS,
   areArtifactsEquivalent,
+  certificationSigningPayload,
   isCertificationExpired,
   isCertificationIssuerTrusted,
   isCertificationRevoked,
   isCertificationScopeMatch,
+  isCertificationSignerTrusted,
   isCertificationStatusPassed,
   isCertificationSuperseded,
   isSelfCertification,
@@ -85,6 +87,88 @@ export function parseCertificationResult(input: unknown): CertificationResult {
   return parsed.data;
 }
 
+/**
+ * Injected signature verifier. The service never holds private keys; the
+ * deployment supplies a verifier bound to the trusted QUALIVANTA key set. It
+ * must return true only when `signature` is a valid signature over `payload`
+ * produced by `signerKeyId`.
+ */
+export type SignatureVerifier = (input: {
+  signerKeyId: string;
+  payload: string;
+  signature: string;
+}) => boolean;
+
+/** Trust inputs required to accept a QUALIVANTA certification decision. */
+export interface CertificationTrust {
+  verifySignature?: SignatureVerifier;
+}
+
+export interface CertificationSignatureResult {
+  ok: boolean;
+  reasonCode?: CertificationReasonCode;
+  reason?: string;
+}
+
+/**
+ * Verify that a certification decision was issued by a trusted QUALIVANTA
+ * signer and that its signature is valid over the canonical decision payload.
+ *
+ * Fails closed when the issuer is structurally untrusted, when the signer key
+ * id is not in the trusted set, when no verifier is supplied, or when the
+ * verifier rejects the signature.
+ */
+export function verifyCertificationSignature(
+  result: CertificationResult,
+  trust: {
+    trustedSignerKeyIds: readonly string[];
+    verifySignature?: SignatureVerifier;
+  },
+): CertificationSignatureResult {
+  if (!isCertificationIssuerTrusted(result.certifier)) {
+    return {
+      ok: false,
+      reasonCode: "certifier_untrusted",
+      reason: "certification issuer is not a trusted QUALIVANTA signer",
+    };
+  }
+  if (
+    !isCertificationSignerTrusted(result.certifier, trust.trustedSignerKeyIds)
+  ) {
+    return {
+      ok: false,
+      reasonCode: "certifier_untrusted",
+      reason: `certification signer key is not trusted: ${result.certifier.signerKeyId}`,
+    };
+  }
+  if (typeof trust.verifySignature !== "function") {
+    return {
+      ok: false,
+      reasonCode: "certifier_untrusted",
+      reason:
+        "no signature verifier was supplied; certification cannot be verified",
+    };
+  }
+  let verified = false;
+  try {
+    verified = trust.verifySignature({
+      signerKeyId: result.certifier.signerKeyId,
+      payload: certificationSigningPayload(result),
+      signature: result.certifier.signature,
+    });
+  } catch {
+    verified = false;
+  }
+  if (!verified) {
+    return {
+      ok: false,
+      reasonCode: "certification_signature_invalid",
+      reason: "certification signature failed verification",
+    };
+  }
+  return { ok: true };
+}
+
 export interface EvidenceIntegrityResult {
   ok: boolean;
   reasonCode?: CertificationReasonCode;
@@ -140,6 +224,14 @@ export interface CertificationExpectation {
   requiredEvidenceKinds?: EvidenceKind[];
   /** Require this much remaining validity at evaluation time. */
   minimumRemainingValiditySeconds?: number;
+  /**
+   * Trusted signer key ids. When provided (or when `verifySignature` is
+   * provided), the certification signature is verified and any untrusted signer
+   * or invalid signature fails evaluation closed.
+   */
+  trustedSignerKeyIds?: readonly string[];
+  /** Injected signature verifier used with `trustedSignerKeyIds`. */
+  verifySignature?: SignatureVerifier;
 }
 
 export interface CertificationEvaluation {
@@ -214,6 +306,13 @@ export function evaluateCertification(
     }
   }
 
+  if (result.artifact.commitSha !== expectation.artifact.commitSha) {
+    fail(
+      "commit_mismatch",
+      "certification commit does not match the release commit",
+    );
+  }
+
   if (!areArtifactsEquivalent(result.artifact, expectation.artifact)) {
     fail(
       "artifact_mismatch",
@@ -226,6 +325,22 @@ export function evaluateCertification(
       "certifier_untrusted",
       "certification issuer is not a trusted QUALIVANTA signer",
     );
+  } else if (
+    expectation.trustedSignerKeyIds !== undefined ||
+    expectation.verifySignature !== undefined
+  ) {
+    const signature = verifyCertificationSignature(result, {
+      trustedSignerKeyIds: expectation.trustedSignerKeyIds ?? [],
+      ...(expectation.verifySignature !== undefined
+        ? { verifySignature: expectation.verifySignature }
+        : {}),
+    });
+    if (!signature.ok) {
+      fail(
+        signature.reasonCode ?? "certifier_untrusted",
+        signature.reason ?? "certification signature could not be verified",
+      );
+    }
   }
 
   if (
@@ -319,6 +434,7 @@ export function evaluateCertification(
 export function evaluateReleaseGate(
   requirement: ReleaseGateRequirement,
   certification: CertificationResult | null,
+  trust: CertificationTrust,
   now: Date = new Date(),
 ): ReleaseGateDecision {
   const artifactFingerprint = computeArtifactFingerprint(requirement.artifact);
@@ -360,6 +476,10 @@ export function evaluateReleaseGate(
       requiredEvidenceKinds: requirement.requiredEvidenceKinds,
       minimumRemainingValiditySeconds:
         requirement.minimumRemainingValiditySeconds,
+      trustedSignerKeyIds: requirement.trustedSignerKeyIds,
+      ...(trust?.verifySignature !== undefined
+        ? { verifySignature: trust.verifySignature }
+        : {}),
     },
     now,
   );

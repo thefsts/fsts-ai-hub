@@ -101,9 +101,34 @@ injected so all tests run against a mock transport.
   transport client for `submitCertificationRequest` and
   `getCertificationResult`. It validates every response against the contract,
   verifies evidence integrity, and fails closed on unavailable, non-2xx,
-  malformed, or scope-mismatched responses.
+  malformed, or scope-mismatched responses. The connector is **disabled by
+  default** (`enabled?: boolean`, default `false`); construction throws
+  `connector_disabled` until a live transport is explicitly enabled and the
+  producer contract is verified.
 - **Fixtures** (`packages/testing/src/qa-regulatory.ts`): deterministic,
   contract-conformant certification fixtures.
+
+### Release-eligibility hardening (verified decision from a trusted signer)
+
+- `GovernedArtifact` now requires a 40-hex lowercase `commitSha`, and
+  `areArtifactsEquivalent` compares it, so a certification is bound to the exact
+  commit as well as the artifact version, model/provider config, prompt version,
+  workflow, and policy versions.
+- `ReleaseGateRequirement` requires a non-empty `trustedSignerKeyIds` list.
+- `certificationSigningPayload(result)` produces the canonical JSON (sorted
+  keys, undefined omitted) of the certification result with the signature
+  removed; `isCertificationSignerTrusted` checks structural signer trust.
+- `evaluateReleaseGate(requirement, certification, trust, now)` requires a
+  verified decision: the certifier must be a trusted signer and an injected
+  `verifySignature` must return true. A missing verifier fails closed.
+  `evaluateCertification` adds `commit_mismatch` and
+  `certification_signature_invalid` reason codes.
+- Mocked tests prove unknown signers, revoked or superseded certifications, and
+  wrong-release results (different commit or artifact version) block promotion.
+- Shared canonical serialization is reused from `@fsts/contracts`
+  (`canonicalJson`, coordinated with Chat 4's `phase2/chat4-hub-integrations`
+  branch) and `@fsts/evidence` maps QA/regulatory audit events onto the shared
+  `AuditEvent` contract via `toSharedAuditEvent`.
 
 ### Contract-tested, not live-integrated
 
@@ -113,14 +138,19 @@ injected so all tests run against a mock transport.
   contract boundary with a mock transport; they do not exercise a real
   QUALIVANTA deployment.
 
-### Waiting on QUALIVANTA access
+### Waiting on QUALIVANTA access (exact blocker)
 
-- Read access to the QUALIVANTA repository was **not available** during this
-  phase (the repository returned 404 with no credentials for it). The exact
-  wire contract, endpoint paths, signer-key provisioning, and signature format
-  are therefore **assumed by the AI Hub contract** and must be reconciled with
-  the real QUALIVANTA implementation once access is granted. Endpoint paths
-  (`/v1/certifications`, `/v1/certifications/{id}`) are AI Hub-side placeholders.
+- Scoped read-only access could **not** confirm the real QUALIVANTA producer
+  contract. `gh repo view thefsts/qualivanta` returns
+  `GraphQL: Could not resolve to a Repository`, and
+  `git ls-remote https://github.com/thefsts/qualivanta` returns
+  `remote: Repository not found.` The connector therefore stays **disabled**
+  (`QUALIVANTA_CONNECTOR_BLOCKER.code = "qualivanta_endpoint_unavailable"`).
+- The exact wire contract, endpoint paths, signer-key provisioning, and
+  signature format are **assumed by the AI Hub contract** and must be reconciled
+  with the real QUALIVANTA implementation once access is granted. Endpoint
+  paths (`/v1/certifications`, `/v1/certifications/{id}`) are AI Hub-side
+  placeholders.
 
 ### Requires owner or legal approval
 

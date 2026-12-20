@@ -9,6 +9,7 @@
  */
 
 export * from "./primitives.js";
+export * from "./canonical.js";
 export * from "./organizations.js";
 export * from "./ai-identity.js";
 export * from "./models.js";

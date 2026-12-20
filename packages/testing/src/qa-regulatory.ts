@@ -8,20 +8,50 @@
  * Owner: Full Stack Tech & Solutions LLC
  */
 
-import type {
-  CertificationRequest,
-  CertificationResult,
-  EvidenceReference,
-  GovernedArtifact,
-  RegulatoryApproval,
-  RegulatoryEvidenceReference,
-  RegulatoryExecutionCondition,
-  RegulatoryHandoffEnvelope,
-  ReleaseGateRequirement,
+import {
+  certificationSigningPayload,
+  regivantaReceiptSigningPayload,
+  type CertificationRequest,
+  type CertificationResult,
+  type EvidenceReference,
+  type GovernedArtifact,
+  type RegulatoryApproval,
+  type RegulatoryEvidenceReference,
+  type RegulatoryExecutionCondition,
+  type RegulatoryHandoffEnvelope,
+  type RegulatoryHandoffReceipt,
+  type ReleaseGateRequirement,
 } from "@fsts/contracts";
-import { computeEvidenceManifestHash } from "@fsts/evidence";
+import { computeEvidenceManifestHash, sha256Hex } from "@fsts/evidence";
 
 const FIXED_TIMESTAMP = "2026-01-01T00:00:00.000Z";
+
+/** Deterministic synthetic commit SHA used by governed artifact fixtures. */
+export const TEST_COMMIT_SHA = "0123456789abcdef0123456789abcdef01234567";
+
+/** Default signer key id trusted by QA certification fixtures. */
+export const TEST_QUALIVANTA_SIGNER_KEY_ID = "signerkey-test-1";
+
+/** Default signer key id trusted by REGIVANTA receipt fixtures. */
+export const TEST_REGIVANTA_SIGNER_KEY_ID = "signerkey-regivanta-test-1";
+
+/**
+ * Deterministic, non-cryptographic test signature. This is a stand-in for a
+ * real signature verifier in mocked tests only; it is never a production
+ * signing primitive.
+ */
+export function testSignature(payload: string, signerKeyId: string): string {
+  return `test-sig:${signerKeyId}:${sha256Hex(`${signerKeyId}:${payload}`)}`;
+}
+
+/** Mocked signature verifier matching `testSignature`. */
+export function testSignatureVerifier(input: {
+  signerKeyId: string;
+  payload: string;
+  signature: string;
+}): boolean {
+  return input.signature === testSignature(input.payload, input.signerKeyId);
+}
 
 /** A deterministic, well-formed lowercase SHA-256 hex digest. */
 function hashOf(seed: string): string {
@@ -36,6 +66,7 @@ export function buildGovernedArtifact(
   return {
     artifactId: "artifact-test-1",
     artifactVersion: "1.0.0",
+    commitSha: TEST_COMMIT_SHA,
     modelProvider: {
       providerKey: "provider-test-1",
       modelKey: "model-test-1",
@@ -113,14 +144,33 @@ export function buildCertificationRequest(
 }
 
 /**
+ * Re-sign a certification result with the deterministic test signature. Used by
+ * mocked tests to produce a result whose signature matches its contents.
+ */
+export function signCertificationResult(
+  result: CertificationResult,
+): CertificationResult {
+  const payload = certificationSigningPayload(result);
+  return {
+    ...result,
+    certifier: {
+      ...result.certifier,
+      signature: testSignature(payload, result.certifier.signerKeyId),
+    },
+  };
+}
+
+/**
  * Build a passed certification result fixture. The evidence manifest hash is
- * computed from the evidence set unless explicitly overridden.
+ * computed from the evidence set unless explicitly overridden. Unless the
+ * caller supplies a custom certifier, the result is signed with the
+ * deterministic test signature so it verifies against `testSignatureVerifier`.
  */
 export function buildCertificationResult(
   overrides: Partial<CertificationResult> = {},
 ): CertificationResult {
   const evidence = overrides.evidence ?? [buildEvidenceReference()];
-  return {
+  const base: CertificationResult = {
     contractVersion: "v1",
     id: "certres-test-1",
     requestId: "certreq-test-1",
@@ -135,7 +185,7 @@ export function buildCertificationResult(
     evidenceManifestHash: computeEvidenceManifestHash(evidence),
     certifier: {
       system: "qualivanta",
-      signerKeyId: "signerkey-test-1",
+      signerKeyId: TEST_QUALIVANTA_SIGNER_KEY_ID,
       signature: "test-signature-not-a-real-signature",
       actor: { actorType: "service", actorIdentityId: "svc-qualivanta-test" },
     },
@@ -152,6 +202,10 @@ export function buildCertificationResult(
     traceId: "trace-test-00000001",
     ...overrides,
   };
+  if (overrides.certifier === undefined) {
+    return signCertificationResult(base);
+  }
+  return base;
 }
 
 /** Build a release gate requirement fixture. */
@@ -167,6 +221,7 @@ export function buildReleaseGateRequirement(
     connectedSystemId: "sys-test-1",
     artifact: buildGovernedArtifact(),
     requireCertification: true,
+    trustedSignerKeyIds: [TEST_QUALIVANTA_SIGNER_KEY_ID],
     requiredEvidenceKinds: [],
     minimumRemainingValiditySeconds: 0,
     evaluatedAt: FIXED_TIMESTAMP,
@@ -273,4 +328,50 @@ export function buildRegulatoryExecutionCondition(
     evaluatedAt: FIXED_TIMESTAMP,
     ...overrides,
   };
+}
+
+/**
+ * Re-sign a REGIVANTA receipt with the deterministic test signature. Used by
+ * mocked tests to produce a receipt whose provenance matches its contents.
+ */
+export function signRegivantaReceipt(
+  receipt: RegulatoryHandoffReceipt,
+): RegulatoryHandoffReceipt {
+  const payload = regivantaReceiptSigningPayload(receipt);
+  return {
+    ...receipt,
+    provenance: {
+      ...receipt.provenance,
+      signature: testSignature(payload, receipt.provenance.signerKeyId),
+    },
+  };
+}
+
+/**
+ * Build a signed REGIVANTA receipt fixture. Unless the caller supplies custom
+ * provenance, the receipt is signed with the deterministic test signature so
+ * it verifies against `testSignatureVerifier`.
+ */
+export function buildRegulatoryHandoffReceipt(
+  overrides: Partial<RegulatoryHandoffReceipt> = {},
+): RegulatoryHandoffReceipt {
+  const base: RegulatoryHandoffReceipt = {
+    contractVersion: "v1",
+    handoffId: "handoff-test-1",
+    status: "acknowledged",
+    externalReference: "regivanta-ref-test-1",
+    correlationId: "corr-test-00000001",
+    receivedAt: FIXED_TIMESTAMP,
+    provenance: {
+      system: "regivanta",
+      signerKeyId: TEST_REGIVANTA_SIGNER_KEY_ID,
+      signature: "test-signature-not-a-real-signature",
+      actor: { actorType: "service", actorIdentityId: "svc-regivanta-test" },
+    },
+    ...overrides,
+  };
+  if (overrides.provenance === undefined) {
+    return signRegivantaReceipt(base);
+  }
+  return base;
 }

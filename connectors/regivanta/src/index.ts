@@ -45,7 +45,29 @@ export interface RegivantaConnectorOptions {
   transport: RegivantaTransport;
   /** Returns a short-lived service token. Never a hard-coded credential. */
   getServiceToken: () => Promise<string>;
+  /**
+   * Explicit enablement gate. Defaults to `false` (disabled). A connector that
+   * has not been explicitly enabled refuses to construct, so no live REGIVANTA
+   * call can be made by accident.
+   */
+  enabled?: boolean;
 }
+
+/**
+ * Recorded blocker for the live REGIVANTA producer contract.
+ *
+ * As of this change, the REGIVANTA producer repository/endpoint could not be
+ * confirmed with scoped read-only access: `thefsts/regivanta` does not resolve
+ * for the scoped GitHub token and `git ls-remote` returns "Repository not
+ * found". The connector therefore stays disabled until the real producer
+ * contract is confirmed and an owner approves a live transport.
+ */
+export const REGIVANTA_CONNECTOR_BLOCKER = {
+  code: "regivanta_endpoint_unavailable",
+  status: "disabled",
+  reason:
+    "REGIVANTA producer contract could not be confirmed with scoped read-only access: thefsts/regivanta is not resolvable and git ls-remote returns 'Repository not found'.",
+} as const;
 
 export class RegivantaConnectorError extends Error {
   readonly code: string;
@@ -64,6 +86,12 @@ export class RegivantaConnector {
   private readonly options: RegivantaConnectorOptions;
 
   constructor(options: RegivantaConnectorOptions) {
+    if (options.enabled !== true) {
+      throw new RegivantaConnectorError(
+        "connector_disabled",
+        `${REGIVANTA_CONNECTOR_BLOCKER.reason} The REGIVANTA connector is disabled by default; set enabled: true only after the producer contract is verified and a live transport is approved.`,
+      );
+    }
     this.options = options;
   }
 

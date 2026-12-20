@@ -14,6 +14,7 @@ import {
   buildCertificationResult,
 } from "@fsts/testing";
 import {
+  QUALIVANTA_CONNECTOR_BLOCKER,
   QualivantaConnector,
   QualivantaConnectorError,
   type QualivantaTransport,
@@ -24,8 +25,30 @@ function makeConnector(transport: QualivantaTransport) {
     baseUrl: "https://qualivanta.internal",
     transport,
     getServiceToken: async () => "service-token",
+    enabled: true,
   });
 }
+
+describe("QualivantaConnector enablement gate", () => {
+  it("is disabled by default and refuses to construct", () => {
+    expect(
+      () =>
+        new QualivantaConnector({
+          baseUrl: "https://qualivanta.internal",
+          transport: { get: vi.fn(), post: vi.fn() },
+          getServiceToken: async () => "service-token",
+        }),
+    ).toThrow(/connector_disabled|disabled by default/);
+  });
+
+  it("records the exact access blocker while the connector stays disabled", () => {
+    expect(QUALIVANTA_CONNECTOR_BLOCKER.status).toBe("disabled");
+    expect(QUALIVANTA_CONNECTOR_BLOCKER.code).toBe(
+      "qualivanta_endpoint_unavailable",
+    );
+    expect(QUALIVANTA_CONNECTOR_BLOCKER.reason).toContain("thefsts/qualivanta");
+  });
+});
 
 describe("QualivantaConnector.submitCertificationRequest", () => {
   it("submits a valid request and returns a validated result", async () => {
