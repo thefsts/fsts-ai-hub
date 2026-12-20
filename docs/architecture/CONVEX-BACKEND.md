@@ -43,19 +43,19 @@ Every read path is backed by an index; there are no unbounded scans and no
 
 ### 3.1 Tables and indexes
 
-| Table                    | Purpose                                                      | Indexes                                                                                                                           |
-| ------------------------ | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `organizations`          | Top-level owning organization                                | `by_external_key`                                                                                                                 |
-| `tenants`                | Tenant within an organization, with ownership classification | `by_organization_id`, `by_organization_id_and_external_key`                                                                       |
-| `connectedSystems`       | A connected product/system within a tenant                   | `by_tenant_id`, `by_tenant_id_and_external_key`                                                                                   |
-| `serviceIdentities`      | Machine-to-machine identities (key ID + secret digest)       | `by_key_id`, `by_connected_system_id`                                                                                             |
-| `providerPriceVersions`  | Versioned provider/model pricing                             | `by_provider_key_and_model_key_and_effective_at`                                                                                  |
-| `budgetPolicies`         | Budget limits and enforcement actions                        | `by_tenant_id`, `by_tenant_id_and_scope_kind_and_scope_key`                                                                       |
-| `aiUsageRecords`         | Per-call AI usage and cost attribution                       | `by_tenant_id_and_occurred_at`, `by_connected_system_id_and_occurred_at`, `by_tenant_id_and_idempotency_key`, `by_correlation_id` |
-| `budgetReservations`     | Durable budget reservation lifecycle                         | `by_tenant_id_and_idempotency_key`, `by_tenant_id_and_created_at`, `by_status_and_expires_at`, `by_correlation_id`                |
-| `costAnomalies`          | Cost Guard and ingestion anomaly findings                    | `by_tenant_id_and_detected_at`, `by_tenant_id_and_type`, `by_correlation_id`                                                      |
-| `billingReconciliations` | Estimated-versus-reported reconciliation records             | `by_tenant_id_and_period_start`, `by_correlation_id`                                                                              |
-| `auditEvents`            | Tamper-evident decision records                              | `by_correlation_id`, `by_tenant_id_and_occurred_at`                                                                               |
+| Table                    | Purpose                                                      | Indexes                                                                                                                                                                              |
+| ------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `organizations`          | Top-level owning organization                                | `by_external_key`                                                                                                                                                                    |
+| `tenants`                | Tenant within an organization, with ownership classification | `by_organization_id`, `by_organization_id_and_external_key`                                                                                                                          |
+| `connectedSystems`       | A connected product/system within a tenant                   | `by_tenant_id`, `by_tenant_id_and_external_key`                                                                                                                                      |
+| `serviceIdentities`      | Machine-to-machine identities (key ID + secret digest)       | `by_key_id`, `by_connected_system_id`                                                                                                                                                |
+| `providerPriceVersions`  | Versioned provider/model pricing                             | `by_provider_key_and_model_key_and_effective_at`                                                                                                                                     |
+| `budgetPolicies`         | Budget limits and enforcement actions                        | `by_tenant_id`, `by_tenant_id_and_scope_kind_and_scope_key`                                                                                                                          |
+| `aiUsageRecords`         | Per-call AI usage and cost attribution                       | `by_tenant_id_and_occurred_at`, `by_connected_system_id_and_occurred_at`, `by_tenant_id_and_idempotency_key`, `by_correlation_id`                                                    |
+| `budgetReservations`     | Durable budget reservation lifecycle                         | `by_tenant_id_and_idempotency_key`, `by_tenant_id_and_attempt_key`, `by_tenant_id_and_execution_key`, `by_tenant_id_and_created_at`, `by_status_and_expires_at`, `by_correlation_id` |
+| `costAnomalies`          | Cost Guard and ingestion anomaly findings                    | `by_tenant_id_and_detected_at`, `by_tenant_id_and_type`, `by_correlation_id`                                                                                                         |
+| `billingReconciliations` | Estimated-versus-reported reconciliation records             | `by_tenant_id_and_period_start`, `by_correlation_id`                                                                                                                                 |
+| `auditEvents`            | Tamper-evident decision records                              | `by_correlation_id`, `by_tenant_id_and_occurred_at`                                                                                                                                  |
 
 ### 3.2 Ownership classification
 
@@ -171,6 +171,20 @@ Phase 2, Chat 3 connects the Cost Optimization Engine to Convex persistence:
   after it. Reservations are serializable, so concurrent requests cannot both
   overspend a hard budget. Abandoned reservations expire (default fifteen
   minutes, capped at twenty-four hours) and stop consuming budget.
+- **Per-attempt handoff** (Chat 2 ↔ Chat 3): every initial call, retry, and
+  fallback must be covered by its own reservation before dispatch. An attempt
+  identity is `executionKey` + `attemptKey` + `attemptKind` + `attemptIndex`,
+  and a reservation cannot be reused across attempts. Chat 2 dispatches only on
+  `allowed`/`allowed_with_warning` and makes zero provider calls on `denied`.
+  `signatureVerified: true` is a data field, not proof of authentication;
+  caller-asserted scopes may only narrow the persisted grant.
+- **Late settlement**: real usage that arrives after a reservation expired or was
+  released settles exactly once (transitioning it to `consumed` and emitting
+  `cost.late_usage_settled`). An ambiguous timeout never releases the reserved
+  spend prematurely.
+- **Spend-cap caveat**: the reservation is a pre-dispatch gate, not a guaranteed
+  hard spend cap. Actual provider charges can exceed the reserved estimate; the
+  pipeline records the overage rather than clawing back a completed charge.
 - **Self-modification** is denied: an AI agent can never modify a budget or a
   price, and a service cannot raise the budget of the agent it runs.
 - **Attribution** separates FSTS-owned from client-owned cost; PlayRaise is
@@ -215,6 +229,11 @@ runtime:
   attribution, PlayRaise ownership, cached-token pricing, fail-closed missing
   price and budget, billing mismatch and reconciliation, redaction, and audit
   events.
+- `convex/cost-attempt-integration.test.ts` — mocked Chat 2 ↔ Chat 3
+  per-attempt dispatch tests using a credential-free provider gateway that
+  counts invocations: a budget denial triggers zero provider calls, an ambiguous
+  timeout does not free the reserved spend prematurely, and duplicate or late
+  usage settles exactly once.
 
 The root test command runs the workspace suites and the Convex suite:
 

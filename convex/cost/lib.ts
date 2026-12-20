@@ -64,6 +64,12 @@ export const budgetActionValidator = v.union(
   v.literal("block"),
 );
 
+export const attemptKindValidator = v.union(
+  v.literal("initial"),
+  v.literal("retry"),
+  v.literal("fallback"),
+);
+
 export const anomalyTypeValidator = v.union(
   v.literal("sudden_spike"),
   v.literal("unexpected_high_cost_model"),
@@ -100,6 +106,14 @@ export const reportedUsageValidator = v.record(
  * Chat 3 does not verify signatures; it binds this context to persisted state.
  * `verifiedAt` is an ISO-8601 string, matching the contract in
  * `packages/contracts/src/usage-ingestion.ts`.
+ *
+ * `signatureVerified: true` is a DATA FIELD, not proof of authentication. It
+ * only records that an authenticator produced this shape. The authority for
+ * authorization is the persisted service identity that `resolveAuthContext`
+ * re-reads from Convex: its status, expiry, key binding, connected system,
+ * environment, tenant, organization, and persisted `scopes`. Caller-asserted
+ * `scopes` are never treated as authority and may only narrow, never widen,
+ * the persisted grant.
  */
 export const authContextValidator = v.object({
   contractVersion: v.string(),
@@ -560,6 +574,20 @@ export async function resolveAuthContext(
       tenantId: auth.tenantId,
       connectedSystemId: auth.connectedSystemId,
     };
+  }
+  // Caller-asserted scopes are never authority: they may only narrow the
+  // persisted grant, never widen it. Any scope the handoff claims that the
+  // persisted identity does not hold fails closed.
+  for (const assertedScope of auth.scopes) {
+    if (!identity.scopes.includes(assertedScope)) {
+      return {
+        ok: false,
+        reasonCode: "caller_scope_not_granted",
+        actorKey,
+        tenantId: auth.tenantId,
+        connectedSystemId: auth.connectedSystemId,
+      };
+    }
   }
   if (identity.connectedSystemId !== auth.connectedSystemId) {
     return {

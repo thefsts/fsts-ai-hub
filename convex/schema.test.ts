@@ -95,6 +95,8 @@ describe("convex schema availability", () => {
     expect(indexNames("budgetReservations")).toEqual(
       expect.arrayContaining([
         "by_tenant_id_and_idempotency_key",
+        "by_tenant_id_and_attempt_key",
+        "by_tenant_id_and_execution_key",
         "by_tenant_id_and_created_at",
         "by_status_and_expires_at",
         "by_correlation_id",
