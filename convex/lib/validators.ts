@@ -46,6 +46,61 @@ export const signingAlgorithmValidator = v.union(
   v.literal("ecdsa-p256-sha256"),
 );
 
+// --- Cost-enforcement validators (Phase 2 Chat 3) -------------------------
+
+export const budgetScopeKindValidator = v.union(
+  v.literal("tenant"),
+  v.literal("system"),
+  v.literal("agent"),
+  v.literal("workflow"),
+);
+
+export const budgetPeriodValidator = v.union(
+  v.literal("request"),
+  v.literal("daily"),
+  v.literal("weekly"),
+  v.literal("monthly"),
+);
+
+export const reservationStatusValidator = v.union(
+  v.literal("reserved"),
+  v.literal("consumed"),
+  v.literal("released"),
+  v.literal("expired"),
+);
+
+export const anomalyTypeValidator = v.union(
+  v.literal("sudden_spike"),
+  v.literal("unexpected_high_cost_model"),
+  v.literal("excessive_agent_loops"),
+  v.literal("excessive_retries"),
+  v.literal("abnormal_token_growth"),
+  v.literal("cache_hit_decline"),
+  v.literal("provider_price_change"),
+  v.literal("provider_billing_mismatch"),
+  v.literal("unattributed_usage"),
+  v.literal("direct_provider_bypass"),
+  v.literal("cost_per_outcome_increase"),
+  v.literal("customer_margin_risk"),
+  v.literal("forecasted_overrun"),
+  v.literal("budget_threshold_reached"),
+  v.literal("budget_overage"),
+);
+
+export const anomalySeverityValidator = v.union(
+  v.literal("info"),
+  v.literal("low"),
+  v.literal("medium"),
+  v.literal("high"),
+  v.literal("critical"),
+);
+
+export const reportedUsageValueValidator = v.union(
+  v.string(),
+  v.number(),
+  v.boolean(),
+);
+
 export const rateLimitScopeValidator = v.union(
   v.literal("global"),
   v.literal("service_identity"),

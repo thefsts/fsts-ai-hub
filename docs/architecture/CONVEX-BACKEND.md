@@ -57,6 +57,9 @@ Every read path is backed by an index; there are no unbounded scans and no
 | `providerPriceVersions`     | Versioned provider/model pricing                                 | `by_provider_key_and_model_key_and_effective_at`                                                                                        |
 | `budgetPolicies`            | Budget limits and enforcement actions                            | `by_tenant_id`, `by_tenant_id_and_scope_kind_and_scope_key`                                                                             |
 | `aiUsageRecords`            | Per-call AI usage and cost attribution                           | `by_tenant_id_and_occurred_at`, `by_connected_system_id_and_occurred_at`, `by_tenant_id_and_idempotency_key`, `by_correlation_id`       |
+| `budgetReservations`        | Durable budget reservation lifecycle                             | `by_tenant_id_and_idempotency_key`, `by_tenant_id_and_created_at`, `by_status_and_expires_at`, `by_correlation_id`                      |
+| `costAnomalies`             | Cost Guard and ingestion anomaly findings                        | `by_tenant_id_and_detected_at`, `by_tenant_id_and_type`, `by_correlation_id`                                                            |
+| `billingReconciliations`    | Estimated-versus-reported reconciliation records                 | `by_tenant_id_and_period_start`, `by_correlation_id`                                                                                    |
 | `auditEvents`               | Tamper-evident decision records with per-tenant integrity chain  | `by_correlation_id`, `by_tenant_id_and_occurred_at`                                                                                     |
 
 ### 3.2 Ownership classification
@@ -98,6 +101,23 @@ is reachable only through the HTTP router.
   `getActive`, `listActive`.
 - `convex/rateLimits.ts` — internal rate-limit policy administration:
   `setPolicy`, `clearPolicy`, `getPolicy`.
+
+- `convex/cost/` — the durable cost enforcement pipeline. All functions are
+  internal; there is no public ingestion endpoint.
+
+  | Module                        | Functions                                                                                    |
+  | ----------------------------- | -------------------------------------------------------------------------------------------- |
+  | `convex/cost/pricing.ts`      | `addPriceVersion`, `resolvePrice`                                                            |
+  | `convex/cost/budgets.ts`      | `setBudgetPolicy`, `getBudgetStatus`                                                         |
+  | `convex/cost/reservations.ts` | `reserveBudget`, `releaseReservation`, `expireReservations`, `getReservation`                |
+  | `convex/cost/usage.ts`        | `ingestUsage`, `getUsageRecord`                                                              |
+  | `convex/cost/anomalies.ts`    | `recordAnomaly`, `recordReconciliation`, `listAnomalies`, `listReconciliations`              |
+  | `convex/cost/attribution.ts`  | `getCostAttribution`                                                                         |
+  | `convex/cost/lib.ts`          | Shared validators, digests, period math, redaction, auth binding, pricing, and spend helpers |
+
+  See `docs/architecture/COST-ENFORCEMENT.md` for the pipeline, the Chat 1
+  authentication handoff contract, the reservation lifecycle, and the
+  capability truth table.
 
 ### 4.2 HTTP actions
 
@@ -165,6 +185,41 @@ provider, model, environment, and correlation ID.
 
 Security, compliance, classification, capability, quality, and reliability take
 priority over cost. Cost is the last consideration in routing, never the first.
+
+### 6.1 Durable cost enforcement
+
+Phase 2, Chat 3 connects the Cost Optimization Engine to Convex persistence:
+
+- **Usage ingestion** is an internal mutation (`convex/cost/usage.ts`). It
+  consumes an `AuthenticatedUsageContext` produced by the Chat 1 authenticator
+  through `packages/contracts/src/usage-ingestion.ts`, re-binds the identifiers
+  to persisted rows, and never verifies a signature itself.
+- **Idempotency** is enforced per tenant through
+  `by_tenant_id_and_idempotency_key`. A repeated key with the same payload is a
+  duplicate with no second charge; a repeated key with a different payload is a
+  conflict.
+- **Pricing** is append-only and versioned. The price version and its effective
+  time are copied onto the reservation and the usage record, so historical cost
+  is reproducible after a price change.
+- **Budget enforcement** reserves estimated cost before execution and finalizes
+  after it. Reservations are serializable, so concurrent requests cannot both
+  overspend a hard budget. Abandoned reservations expire (default fifteen
+  minutes, capped at twenty-four hours) and stop consuming budget.
+- **Self-modification** is denied: an AI agent can never modify a budget or a
+  price, and a service cannot raise the budget of the agent it runs.
+- **Attribution** separates FSTS-owned from client-owned cost; PlayRaise is
+  `client_owned`.
+- **Anomalies and reconciliation** persist Cost Guard findings and
+  estimated-versus-reported comparisons. Live billing-provider ingestion is not
+  implemented; reconciliation accepts only manual or imported reports.
+- **Redaction** replaces secret-bearing and content-bearing values before
+  persistence, and the usage record schema has no prompt or response field.
+- **Audit** events are written for accepted usage, duplicates, conflicts,
+  reservations, finalization, release, expiry, denial, and anomaly.
+
+All currency math is integer micros; no floating-point currency arithmetic is
+used. Missing pricing, a missing budget policy, a currency mismatch, or an
+inactive identity fails closed with an audit event.
 
 ## 7. Isolation and fail-closed behavior
 
@@ -252,6 +307,13 @@ runtime:
   audit integrity and redaction, request framing, and bounded cleanup.
 - `convex/lib/handler.test.ts` — fail-closed database-error behavior and
   verification order using injected dependencies.
+- `convex/cost-pipeline.test.ts` — the eighteen required cost pipeline
+  scenarios: ingestion, duplicate, conflict, cross-tenant/system rejection,
+  historical pricing, soft warning, hard denial, concurrent reservations,
+  finalization, release and expiry, agent self-budget denial, FSTS-versus-client
+  attribution, PlayRaise ownership, cached-token pricing, fail-closed missing
+  price and budget, billing mismatch and reconciliation, redaction, and audit
+  events.
 
 The root test command runs the workspace suites and the Convex suite:
 
@@ -259,3 +321,8 @@ The root test command runs the workspace suites and the Convex suite:
 pnpm test          # turbo run test && vitest run --config vitest.config.convex.mts
 pnpm test:convex   # vitest run --config vitest.config.convex.mts
 ```
+
+The Convex cost functions reuse tested engine helpers from `services/` and
+`packages/` source. Those modules only type-import `@fsts/contracts`, so the
+root `tsconfig.json` maps `@fsts/contracts` to its source entry point and the
+Convex typecheck and tests run without a prior workspace build.

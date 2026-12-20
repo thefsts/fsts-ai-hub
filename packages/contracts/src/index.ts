@@ -24,3 +24,4 @@ export * from "./audit.js";
 export * from "./suspension.js";
 export * from "./connectors.js";
 export * from "./cost.js";
+export * from "./usage-ingestion.js";

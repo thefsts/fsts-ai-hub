@@ -137,6 +137,24 @@ second project, database, or deployment. See
 `docs/architecture/CONVEX-BACKEND.md` for the schema, function surface, service
 identity model, and cost persistence model.
 
+### Durable cost enforcement
+
+Authenticated usage ingestion and durable cost enforcement are implemented and
+tested in `convex/cost/`. All cost functions are internal; there is no public
+ingestion endpoint. Estimated cost is computed in integer micros from a
+versioned provider price, budget is reserved before execution and finalized
+after it, concurrent requests cannot both overspend a hard budget, abandoned
+reservations expire, an AI agent cannot modify its own budget, FSTS-owned and
+client-owned cost are attributed separately (PlayRaise is `client_owned`), and
+missing pricing or budget scope fails closed with an audit event.
+
+This pipeline consumes an `AuthenticatedUsageContext` from the Chat 1 request
+authenticator and a reservation/finalization pair from Chat 2 provider
+execution. Neither is wired yet, so the pipeline is currently reachable only
+through internal mutations. Live billing-provider ingestion is not implemented.
+See `docs/architecture/COST-ENFORCEMENT.md` for the exact capability truth table,
+the handoff contract, and the dependency on Chats 1 and 2.
+
 ## The mandatory priority order
 
 Every routing and optimization decision respects this order. A later

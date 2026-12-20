@@ -8,6 +8,12 @@
  * @module
  */
 
+import type * as cost_anomalies from "../cost/anomalies.js";
+import type * as cost_attribution from "../cost/attribution.js";
+import type * as cost_budgets from "../cost/budgets.js";
+import type * as cost_pricing from "../cost/pricing.js";
+import type * as cost_reservations from "../cost/reservations.js";
+import type * as cost_usage from "../cost/usage.js";
 import type * as emergencyControls from "../emergencyControls.js";
 import type * as health from "../health.js";
 import type * as http from "../http.js";
@@ -22,6 +28,12 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  "cost/anomalies": typeof cost_anomalies;
+  "cost/attribution": typeof cost_attribution;
+  "cost/budgets": typeof cost_budgets;
+  "cost/pricing": typeof cost_pricing;
+  "cost/reservations": typeof cost_reservations;
+  "cost/usage": typeof cost_usage;
   emergencyControls: typeof emergencyControls;
   health: typeof health;
   http: typeof http;
