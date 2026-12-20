@@ -23,3 +23,6 @@ export * from "./audit.js";
 export * from "./suspension.js";
 export * from "./connectors.js";
 export * from "./cost.js";
+export * from "./qa-certification.js";
+export * from "./regulatory-handoff.js";
+export * from "./qa-regulatory-audit.js";

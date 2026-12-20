@@ -1,0 +1,145 @@
+# FSTS AI Hub — REGIVANTA Integration Boundary
+
+Owner: Full Stack Tech & Solutions LLC
+Status: Contract and integration design only — not connected
+
+## 1. Purpose
+
+REGIVANTA owns post-release production health and continuous assurance for FSTS
+products, and receives the regulatory handoff for a governed AI release. The AI
+Hub is the runtime governance and orchestration control plane for approved AI.
+The two systems are independently deployed and **never share databases**.
+
+This document defines the AI Hub side of the REGIVANTA regulatory-handoff
+boundary: what the AI Hub produces, what it validates, what it refuses to claim,
+and what remains blocked on REGIVANTA access.
+
+## 2. Division of responsibility
+
+| Concern                                                                      | System of record      |
+| ---------------------------------------------------------------------------- | --------------------- |
+| Regulatory applicability, controls, policy decisions, evidence requirements  | Compliance Hub / Core |
+| Release certification and test evidence                                      | QUALIVANTA            |
+| AI identities, model/provider routing, prompts, tools, runtime authorization | AI Hub                |
+| Regulatory handoff envelope and minimum-evidence assembly                    | AI Hub                |
+| Post-release production health and continuous assurance                      | REGIVANTA             |
+| Regulatory acknowledgement, approval, and regulator-facing status            | REGIVANTA / regulator |
+
+The AI Hub **does not** decide regulatory approval. A QA certification pass is
+**not** regulatory approval.
+
+## 3. Regulatory handoff envelope
+
+The AI Hub produces a versioned `RegulatoryHandoffEnvelope`
+(`packages/contracts/src/regulatory-handoff.ts`) that carries only the minimum
+required evidence and binds the handoff to:
+
+- tenant, organization, environment, and connected-system identifiers;
+- jurisdiction (`JurisdictionSchema`, e.g. `US`, `EU-DE`) and optional regulatory
+  framework;
+- policy version ID and policy hash;
+- the certification binding: certification ID, status, artifact fingerprint,
+  evidence-manifest hash, issued and expiry timestamps;
+- a minimum evidence set (`certification_result` and `policy_reference` are
+  mandatory) of **reference-only** evidence items with integrity hashes;
+- correlation ID, trace ID, and idempotency key.
+
+Evidence items are **references and hashes**, never duplicated regulated or
+customer information. Every evidence item uses `payloadMode: "reference_only"`,
+and the schema is `.strict()` so unknown or inline fields are rejected.
+
+## 4. Handoff lifecycle
+
+`RegulatoryHandoffStatus` is one of: `draft`, `submitted`, `acknowledged`,
+`rejected`, `revision_requested`, `submission_failed`.
+
+Valid transitions (`isValidHandoffStatusTransition`):
+
+- `draft → submitted | submission_failed`
+- `submitted → acknowledged | rejected | revision_requested | submission_failed`
+- `revision_requested → submitted`
+- `submission_failed → submitted`
+- `acknowledged` and `rejected` are terminal.
+
+Every status change is recorded as a chained `RegulatoryHandoffStatusRecord`
+with `previousRecordHash` / `recordHash` for a tamper-evident status history.
+`acknowledged`, `rejected`, and `revision_requested` require an **external**
+actor role (`regivanta`, `human_reviewer`, or `regulator`) — the AI Hub or an
+AI actor cannot assert an external regulatory status.
+
+## 5. Approval and execution conditions
+
+- `recordRegulatoryApproval` rejects AI actors and self-approval
+  (`isRegulatorySelfApproval`), requires an acknowledged handoff, and requires
+  an approving authority and reference.
+- `deriveRegulatoryApprovalState` derives approval state from regulatory
+  approvals only — it never derives approval from a QA certification.
+- `evaluateRegulatoryExecutionGate` fails closed when a regulatory
+  acknowledgement or approval is a required execution condition. It returns
+  `qa_pass_is_not_regulatory_approval` when approval is required but only a
+  passed QA certification exists, and fails closed on missing handoff,
+  scope mismatch, invalid audit chain, awaiting acknowledgement, rejection,
+  revision request, submission failure, or missing/expired approval.
+
+## 6. Connector
+
+`connectors/regivanta` is a versioned, injected-transport client:
+
+- `submitHandoff(envelope)` validates the envelope (including minimum-data
+  enforcement) **before** sending, then `POST /v1/handoffs` and validates the
+  returned receipt (handoff ID and correlation ID must match).
+- `getHandoffReceipt(handoffId, correlationId)` performs
+  `GET /v1/handoffs/{id}` and maps 404 to `handoff_not_found`.
+
+The connector fails closed on unavailable, non-2xx, malformed, or
+scope/correlation-mismatched responses.
+
+## 7. Audit trail
+
+`packages/evidence` provides `buildQaRegulatoryAuditEvent` and
+`verifyQaRegulatoryAuditChain`: redacted, reference-only QA/regulatory audit
+events chained with `previousEventHash` / `integrityHash` (`GENESIS` for the
+first event). `services/regulatory-handoff` provides `buildHandoffAuditSummary`
+for a redacted handoff audit summary.
+
+## 8. Current implementation status
+
+### Implemented and tested in the AI Hub
+
+- Regulatory-handoff contracts (`packages/contracts/src/regulatory-handoff.ts`).
+- Regulatory-handoff service (`services/regulatory-handoff`): minimum-evidence
+  enforcement, envelope build/validate, scope evaluation, tamper-evident status
+  history, approval derivation, approval recording, execution gate, audit
+  summary.
+- REGIVANTA connector (`connectors/regivanta`).
+- QA/regulatory audit events and chain verification (`packages/evidence`).
+- Fixtures (`packages/testing/src/qa-regulatory.ts`).
+
+### Contract-tested, not live-integrated
+
+- All handoff, minimum-data, scope, approval, execution-gate, and connector
+  behaviors are covered by unit tests
+  (`services/regulatory-handoff/src/regulatory-handoff.test.ts`,
+  `connectors/regivanta/src/regivanta.test.ts`) against a mock transport.
+
+### Waiting on REGIVANTA access
+
+- Read access to the REGIVANTA repository was **not available** during this
+  phase (404 with no credentials for it). The exact handoff endpoint paths
+  (`/v1/handoffs`, `/v1/handoffs/{id}`), receipt schema, and regulator-facing
+  status vocabulary are AI Hub-side placeholders and must be reconciled with the
+  real REGIVANTA implementation once access is granted.
+
+### Requires owner or legal approval
+
+- Confirming jurisdiction and regulatory-framework values, evidence retention,
+  and minimum-evidence rules with the owner and legal.
+- Provisioning REGIVANTA service credentials.
+- Any decision to make regulatory acknowledgement a hard execution condition in
+  a live pipeline.
+
+### Not implemented here (by ownership boundary)
+
+- Live REGIVANTA connection and regulator-facing approval.
+- Any REGIVANTA frontend.
+- Production deployment or credentials.

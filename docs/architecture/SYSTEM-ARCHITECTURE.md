@@ -58,14 +58,15 @@ default is deny.
 |  Orchestration & Services (services/*)                         |
 |  orchestration | model-gateway | agent-runtime | policy-engine |
 |  approval-engine | audit-service | memory-service |            |
-|  cost-optimization | integration-gateway                      |
+|  cost-optimization | integration-gateway | qa-certification |  |
+|  regulatory-handoff                                           |
 +---------------------------------------------------------------+
 |  Shared Packages (packages/*)                                  |
-|  contracts | security | policy | auth | redaction | telemetry  |
-|  config | testing | sdk                                        |
+|  contracts | evidence | security | policy | auth | redaction | |
+|  telemetry | config | testing | sdk                           |
 +---------------------------------------------------------------+
 |  External Connectors (connectors/*)                            |
-|  api-hub | compliance-hub                                      |
+|  api-hub | compliance-hub | qualivanta | regivanta            |
 +---------------------------------------------------------------+
 ```
 
@@ -114,6 +115,12 @@ default is deny.
   reliability, and latency.
 - **`integration-gateway`** — the governed boundary for invoking external
   operations through the API Hub and Compliance Hub.
+- **`qa-certification`** — evaluates QUALIVANTA certification results, enforces
+  the fail-closed release gate, maintains tamper-evident certification status
+  history, and triggers recertification on regression.
+- **`regulatory-handoff`** — builds and validates the minimum-evidence
+  regulatory handoff envelope, evaluates handoff scope, records regulatory
+  approval, and enforces the fail-closed regulatory execution gate.
 
 ### 3.3 Connectors
 
@@ -123,6 +130,12 @@ default is deny.
 - **`connectors/compliance-hub`** — consumes applicable policies and control
   references from the Compliance Hub. The Compliance Hub supplies policy; the
   Hub enforces it.
+- **`connectors/qualivanta`** — versioned, injected-transport client for
+  submitting certification requests and retrieving certification results from
+  QUALIVANTA. Not live-integrated.
+- **`connectors/regivanta`** — versioned, injected-transport client for
+  submitting regulatory handoffs and retrieving receipts from REGIVANTA. Not
+  live-integrated.
 - **`connectors/systems`** — the product-side adapter boundary. Product systems
   connect through versioned adapters and must revalidate actions before applying
   them.
