@@ -22,4 +22,7 @@ export * from "./approvals.js";
 export * from "./audit.js";
 export * from "./suspension.js";
 export * from "./connectors.js";
+export * from "./compliance-hub.js";
+export * from "./api-hub.js";
+export * from "./canonical.js";
 export * from "./cost.js";

@@ -1,82 +1,169 @@
 # FSTS AI Hub — API Hub Integration
 
 Owner: Full Stack Tech & Solutions LLC
-Status: Foundation (Phase 1)
+Status: Phase 2 — envelope delivery client implemented and tested; live connection pending
 
 ## 1. Purpose
 
-This document defines the boundary between the FSTS AI Hub and the API Hub. The
-AI Hub does **not** recreate the API Hub. External connectivity, provider
-credentials, and outbound integrations are owned by the API Hub. The AI Hub is a
-governed client of the API Hub.
+This document defines the boundary between the FSTS AI Hub and the ARMA API Hub.
+The AI Hub does **not** recreate the API Hub. External connectivity, request
+signing, replay protection, idempotency, receipts, connector health, and provider
+credentials are owned by the API Hub. The AI Hub is a governed client of the
+API Hub and treats it as the controlled service-to-service delivery boundary.
 
 ## 2. Division of Responsibility
 
-| Concern                 | Owner   |
-| ----------------------- | ------- |
-| External connectivity   | API Hub |
-| Provider credentials    | API Hub |
-| Outbound integrations   | API Hub |
-| Governance and policy   | AI Hub  |
-| Approval and audit      | AI Hub  |
-| Model routing decisions | AI Hub  |
-| Cost accounting         | AI Hub  |
+| Concern                  | Owner   |
+| ------------------------ | ------- |
+| External connectivity    | API Hub |
+| Request signing / nonce  | API Hub |
+| Replay protection        | API Hub |
+| Idempotency and receipts | API Hub |
+| Connector health         | API Hub |
+| Provider credentials     | API Hub |
+| Governance and policy    | AI Hub  |
+| Compliance decision gate | AI Hub  |
+| Approval and audit       | AI Hub  |
+| Model routing decisions  | AI Hub  |
+| Cost accounting          | AI Hub  |
 
-## 3. The Connector
+## 3. Contract Source
 
-The AI Hub consumes the API Hub through `connectors/api-hub`. The connector:
+The consumer-side contract mirror in `packages/contracts/src/api-hub.ts` is
+aligned with `@arma/contracts` at pinned commit
+`0d4a9405b900f6370b4506b60e165c38324fd55e` of `thefsts/arma-api-hub`:
 
-- validates the operation request against `ApiHubOperationRequestSchema`,
-- obtains a short-lived service token,
-- submits the request to the API Hub,
-- validates the response against `ApiHubOperationResponseSchema`,
-- fails closed on any contract violation.
+- `API_HUB_ENVELOPE_SCHEMA_VERSION = "1.0.0"`
+- `API_HUB_ACCEPTED_SCHEMA_VERSIONS = ["1.0.0"]`
+- contracts: `API_HUB_SERVICE_REQUEST_CONTRACT`, `API_HUB_SIGNED_RECEIPT_CONTRACT`,
+  `API_HUB_ERROR_CONTRACT`, `API_HUB_HEALTH_CONTRACT`
+- `API_HUB_OUTBOUND_DELIVERY_DISABLED` defaults to `true` in the API Hub.
 
-## 4. Request Contract
+Any envelope, receipt, error, or health report whose `schemaVersion` is not in
+the accepted list is rejected.
 
-An API Hub operation request carries:
+## 4. Classification Mapping
 
-- contract version
-- operation ID
-- tenant, organization, environment, connected system
-- a **credential reference** (never a value)
-- validated operation parameters
-- data classification
-- correlation ID and idempotency key
-- timeout
-- request timestamp
+The AI Hub uses lower-case classifications; the API Hub uses upper-case. The
+mapping is explicit and fails closed on unknown values:
 
-## 5. Response Contract
+| AI Hub         | API Hub        |
+| -------------- | -------------- |
+| `public`       | `PUBLIC`       |
+| `internal`     | `INTERNAL`     |
+| `confidential` | `CONFIDENTIAL` |
+| `restricted`   | `PROTECTED`    |
+| `regulated`    | `REGULATED`    |
 
-An API Hub operation response carries:
+`toApiHubClassification()` and `fromApiHubClassification()` throw on unknown
+values.
 
-- contract version
-- correlation ID
-- outcome (success, error, timeout, rate_limited)
-- status code
-- redacted payload
-- error code
-- retryable flag
-- completion timestamp
+## 5. Service Request Envelope (`1.0.0`)
 
-## 6. Security Properties
+`ApiHubServiceRequestEnvelopeSchema` (strict) carries:
+
+- `schemaVersion`, `contract`, `requestId`
+- `service`: `serviceId`, `operation`, `requestedAt`
+- `correlation`: `correlationId`, optional `traceId`, `causationId`
+- `tenant`: `tenantId`, optional `organizationId`, `environmentId`
+- `idempotency`: `idempotencyKey`, optional `replayWindowSeconds`
+- `routing`: `destination`, optional `region`, `priority`
+- `classification`
+- `bodyHash` (SHA-256 over the canonical JSON of the body)
+- `body`
+- `signature`: `algorithm`, `keyId`, `value`, optional `signedAt`
+- `metadata` (optional)
+
+The canonical request string is:
+
+```text
+METHOD\npath\ntimestamp\nnonce\nbodyHash
+```
+
+Signing is delegated to an injected `ApiHubRequestSigner`. The AI Hub computes
+the canonical string and the body hash; it does not own signing keys. The
+gateway refuses to deliver when no signer is configured (`missing_signer`).
+
+## 6. Delivery Client
+
+`ApiHubDeliveryClient` in `connectors/api-hub/src/delivery.ts` provides:
+
+- `deliver(request)` — validates the request, builds and signs the envelope,
+  POSTs it to `/v1/service-requests` with `content-type`, `authorization`,
+  `x-correlation-id`, and `x-idempotency-key` headers, and interprets the
+  response.
+- `getConnectorHealth(correlationId?)` — fetches and validates a
+  `ApiHubConnectorHealthReport`.
+
+### Response interpretation
+
+| API Hub response                                             | Result                                   |
+| ------------------------------------------------------------ | ---------------------------------------- |
+| 2xx signed receipt, `ACCEPTED`                               | success                                  |
+| 2xx signed receipt, `DUPLICATE`                              | success with `duplicate: true`           |
+| 2xx signed receipt, `REJECTED` + conflict/idempotency reason | `idempotency_conflict` (fail closed)     |
+| 2xx signed receipt, other `REJECTED`                         | `rejected` (fail closed)                 |
+| 2xx acceptance ack                                           | success                                  |
+| 2xx invalid / unsupported schema version                     | `invalid_response` (fail closed)         |
+| non-2xx with `apiError`                                      | `upstream_error` (retryable for 5xx/429) |
+| non-2xx with `IDEMPOTENCY` error class                       | `idempotency_conflict` (fail closed)     |
+| non-2xx with invalid error body                              | `invalid_response` (fail closed)         |
+
+Receipt correlation IDs are checked against the request; a mismatch is
+rejected.
+
+### Outbound delivery kill switch
+
+`outboundDeliveryEnabled` defaults to **false**. Unless it is explicitly set to
+`true` (config `API_HUB_OUTBOUND_DELIVERY_ENABLED`), `deliver()` throws
+`outbound_disabled`. This mirrors the API Hub's own
+`API_HUB_OUTBOUND_DELIVERY_DISABLED=true` default: both sides must opt in.
+
+## 7. Resilience
+
+Delivery calls are wrapped by `@fsts/resilience`:
+
+- **Timeout** — per-attempt timeout (default 10 s, `API_HUB_TIMEOUT_MS`).
+- **Retry** — bounded exponential backoff with jitter; default 2 attempts, hard
+  ceiling 5 (`API_HUB_MAX_ATTEMPTS`). Only retryable failures are retried.
+- **Circuit breaker** — opens after consecutive failures
+  (`API_HUB_CIRCUIT_FAILURE_THRESHOLD`, default 5), cools down
+  (`API_HUB_CIRCUIT_COOLDOWN_MS`, default 30 s), then allows a half-open probe.
+
+## 8. Correlation, Idempotency, and Audit
+
+- The correlation ID propagates from the gateway into the compliance decision
+  request, the API Hub envelope, the HTTP headers, and every audit event.
+- The idempotency key propagates into the envelope and the `x-idempotency-key`
+  header; a duplicate delivery is reported as success, a conflicting duplicate
+  is rejected.
+- The gateway emits `integration_delivery` on success and `integration_failure`
+  on failure, both redacted.
+
+## 9. Security Properties
 
 - The AI Hub never holds provider credentials; it holds references.
-- The AI Hub never sends an unvalidated request.
-- The AI Hub never trusts an unvalidated response.
-- Correlation IDs propagate end to end.
-- Idempotency keys prevent duplicate operations.
+- The AI Hub never sends an unvalidated envelope and never trusts an unvalidated
+  response.
+- Contract versions are validated on every external envelope; incompatible
+  versions are rejected.
+- Outbound delivery is disabled unless explicitly configured.
+- No API keys, webhook secrets, private keys, or deployment credentials are
+  committed or stored in the AI Hub.
 
-## 7. Current Implementation Status
+## 10. Current Implementation Status
 
-The connector interface and contract validation are **implemented and tested**.
-The connector is **not yet integrated** with a live API Hub; the transport is
-injected, so tests use a mock transport. A live integration requires API Hub
-endpoint configuration and service credentials.
+- **Implemented and tested** — envelope contracts, classification mapping,
+  delivery client, idempotency handling, receipts, connector health, resilience,
+  gateway integration.
+- **Tested, not connected** — all delivery behavior is exercised against an
+  injected transport and signer; no live API Hub connection exists.
+- **Not started / out of scope** — live signing keys, live service tokens, and
+  production endpoint configuration (owned by deployment, never committed).
 
-## 8. Dependencies on the API Hub
+## 11. Dependencies on the API Hub
 
-- A stable `/v1/operations` endpoint.
-- Service-to-service authentication.
-- Credential reference resolution.
-- Response redaction guarantees.
+- A stable `/v1/service-requests` endpoint and `/v1/connectors/health` endpoint.
+- Service-to-service authentication (bearer service token).
+- Signed receipts and structured `apiError` responses.
+- Connector health reports.

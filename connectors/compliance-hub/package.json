@@ -25,6 +25,8 @@
   },
   "dependencies": {
     "@fsts/contracts": "workspace:*",
+    "@fsts/resilience": "workspace:*",
+    "@fsts/security": "workspace:*",
     "zod": "^3.23.8"
   },
   "devDependencies": {
