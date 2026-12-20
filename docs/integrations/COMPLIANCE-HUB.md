@@ -123,6 +123,43 @@ Every denial carries a machine-readable code:
 `malformed_response`, `invalid_signature`, `scope_mismatch`, `stale_decision`,
 `policy_version_mismatch`, `missing_policy`, `ambiguous_decision`.
 
+### 6.1 `require_approval` Enforcement
+
+`require_approval` is a **denial for execution**. The gate returns
+`authorized: false`, `code: "require_approval"`, and — so the caller can bind an
+approval to the exact action — the validated `decision` on the denial result.
+No provider call is dispatched on this path.
+
+The single governed provider path (`services/integration-gateway/src/provider-execution.ts`)
+treats a `require_approval` denial as follows:
+
+1. If no approval is supplied, the call fails closed with failure code
+   `require_approval` (audited at stage `approval_verification`). Zero provider
+   calls.
+2. If an approval is supplied, `verifyApprovalForRequireApproval()` (in
+   `connectors/compliance-hub/src/approval.ts`) must return `verified`. It
+   requires that the decision outcome is `require_approval`, the approval state
+   is `approved`, the approver is independent of the requesting AI identity, the
+   approval is not expired, the approval's `parametersIntegrityHash` equals the
+   decision's `actionFingerprint`, the tenant/organization/environment/connected
+   system match, and the approval's `requiredByPolicyVersionId` equals the
+   decision's `policyVersionId`. Any failure yields failure code
+   `approval_not_verified` and zero provider calls.
+3. A **verified approval is not permission**. It permits exactly **one**
+   re-evaluation of the decision gate, with a fresh `decisionRequestId` and
+   `idempotencyKey` derived from the original and the same action material. Only
+   a subsequent signed `allow` / `allow_with_redaction` bound to the same
+   `actionFingerprint` authorizes dispatch. If the re-evaluation still returns
+   `require_approval` or `deny`, the call fails closed with zero provider calls.
+
+The re-evaluation request is the object the final `authorizationMatchesRequest()`
+binding check is performed against, so an authorization can never be replayed
+against the pre-approval request.
+
+The producer does not yet expose a verdict operation with these semantics; the
+Core-owned proposal for one is in
+[`COMPLIANCE-CORE-VERDICT-PROPOSAL.md`](./COMPLIANCE-CORE-VERDICT-PROPOSAL.md).
+
 ## 7. Policy-Version Compatibility
 
 `checkPolicyVersionCompatibility(actual, expectation)` is explicit by design:

@@ -41,6 +41,38 @@ zero API Hub deliveries**. No service may call a provider adapter directly.
 Operators must not add a second provider path, and must not route around this
 function.
 
+### 0.1 `require_approval` and approval verification
+
+A `require_approval` decision **never** dispatches a provider call. The gateway
+fails closed with `failureCode: "require_approval"` unless an approval is
+supplied, in which case `verifyApprovalForRequireApproval()` must return
+`verified` — the approval must be `approved`, from an independent approver, not
+expired, bound to the same `actionFingerprint` (via `parametersIntegrityHash`),
+same tenant/organization/environment/connected system, and the same
+`policyVersionId` as the decision. Otherwise the call fails with
+`failureCode: "approval_not_verified"`.
+
+A verified approval is **not** permission. It allows exactly **one**
+re-evaluation of the decision gate with a fresh decision request id and
+idempotency key; only a subsequent signed `allow` bound to the same
+`actionFingerprint` authorizes dispatch. If the re-evaluation returns
+`require_approval` or `deny`, execution fails closed with zero provider calls.
+
+**Operator procedure for `approval_not_verified`:**
+
+1. Inspect the audit event at stage `approval_verification` for the specific
+   rejection code (`approval_not_approved`, `approval_self_approved`,
+   `approval_expired`, `approval_scope_mismatch`, `approval_policy_mismatch`,
+   `decision_not_require_approval`).
+2. Do **not** hand-edit or bypass the approval record. Re-request approval
+   through the approval engine with the correct action parameters.
+3. If the re-evaluation still requires approval, escalate to the Compliance Core
+   owner — the policy is not satisfied by the supplied approval.
+
+The producer does not yet expose a verdict operation with these semantics; the
+Core-owned proposal is in
+[`../integrations/COMPLIANCE-CORE-VERDICT-PROPOSAL.md`](../integrations/COMPLIANCE-CORE-VERDICT-PROPOSAL.md).
+
 ## 1. Health Signals
 
 | Signal                      | Where                                                      | Healthy                                     | Degraded                                                  |

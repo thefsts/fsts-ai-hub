@@ -10,7 +10,13 @@ Base: `main` @ `3fe0944594533685d1bd1786d42f076ae86d67d3` (PR #3 merged, main CI
 > **mismatch**; the current producer is **not independently verified**. Live
 > compliance-dependent execution and API Hub outbound delivery are **disabled**.
 > The contract confirmation package and PM-approval proposal are in
-> `docs/integrations/COMPLIANCE-CORE-CONTRACT-CONFIRMATION.md`.
+> `docs/integrations/COMPLIANCE-CORE-CONTRACT-CONFIRMATION.md`. No supported
+> verdict operation exists in the producer registry; the Core-owned proposal is
+> in `docs/integrations/COMPLIANCE-CORE-VERDICT-PROPOSAL.md`. Neither producer
+> contract has been changed. `require_approval` is enforced as a denial for
+> execution: zero provider calls until an independent, unexpired, action-bound
+> approval is verified, and a verified approval permits exactly one
+> re-evaluation of the gate.
 
 The AI Hub is now interoperable with the FSTS Compliance Hub and the ARMA API Hub
 through secure, versioned, fail-closed contracts:
@@ -171,26 +177,27 @@ environment:
 
 ## 5. Required Test Scenarios
 
-| #   | Scenario                                                                        | Where covered                                                                                                    |
-| --- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 1   | Compliance allow                                                                | `connectors/compliance-hub/src/decision.test.ts`, `services/integration-gateway/src/integration-gateway.test.ts` |
-| 2   | Compliance deny                                                                 | same                                                                                                             |
-| 3   | Compliance timeout / unavailable                                                | same                                                                                                             |
-| 4   | Malformed or unsigned response rejection                                        | same                                                                                                             |
-| 5   | Wrong tenant / system / environment rejection                                   | same                                                                                                             |
-| 6   | Stale or mismatched decision rejection                                          | same                                                                                                             |
-| 7   | Policy-version mismatch                                                         | same                                                                                                             |
-| 8   | API Hub successful delivery                                                     | `connectors/api-hub/src/delivery.test.ts`, gateway tests                                                         |
-| 9   | Duplicate idempotent delivery                                                   | same                                                                                                             |
-| 10  | Conflicting duplicate rejection                                                 | same                                                                                                             |
-| 11  | Non-2xx handling                                                                | same                                                                                                             |
-| 12  | Retry / circuit-breaker limits                                                  | `packages/resilience/src/resilience.test.ts`, connector tests                                                    |
-| 13  | Correlation propagation                                                         | connector and gateway tests                                                                                      |
-| 14  | Redaction                                                                       | gateway tests, `packages/redaction`                                                                              |
-| 15  | No bypass when a dependency is unavailable                                      | gateway tests                                                                                                    |
-| 16  | Receipt signature + trusted key + binding                                       | `connectors/api-hub/src/delivery.test.ts`                                                                        |
-| 17  | Accepted delivery ≠ completed delivery                                          | `services/integration-gateway/src/integration-gateway.test.ts`                                                   |
-| 18  | Denial/timeout/invalid decision → zero provider calls + zero API Hub deliveries | `services/integration-gateway/src/provider-execution.test.ts`                                                    |
+| #   | Scenario                                                                                                | Where covered                                                                                                    |
+| --- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 1   | Compliance allow                                                                                        | `connectors/compliance-hub/src/decision.test.ts`, `services/integration-gateway/src/integration-gateway.test.ts` |
+| 2   | Compliance deny                                                                                         | same                                                                                                             |
+| 3   | Compliance timeout / unavailable                                                                        | same                                                                                                             |
+| 4   | Malformed or unsigned response rejection                                                                | same                                                                                                             |
+| 5   | Wrong tenant / system / environment rejection                                                           | same                                                                                                             |
+| 6   | Stale or mismatched decision rejection                                                                  | same                                                                                                             |
+| 7   | Policy-version mismatch                                                                                 | same                                                                                                             |
+| 8   | API Hub successful delivery                                                                             | `connectors/api-hub/src/delivery.test.ts`, gateway tests                                                         |
+| 9   | Duplicate idempotent delivery                                                                           | same                                                                                                             |
+| 10  | Conflicting duplicate rejection                                                                         | same                                                                                                             |
+| 11  | Non-2xx handling                                                                                        | same                                                                                                             |
+| 12  | Retry / circuit-breaker limits                                                                          | `packages/resilience/src/resilience.test.ts`, connector tests                                                    |
+| 13  | Correlation propagation                                                                                 | connector and gateway tests                                                                                      |
+| 14  | Redaction                                                                                               | gateway tests, `packages/redaction`                                                                              |
+| 15  | No bypass when a dependency is unavailable                                                              | gateway tests                                                                                                    |
+| 16  | Receipt signature + trusted key + binding                                                               | `connectors/api-hub/src/delivery.test.ts`                                                                        |
+| 17  | Accepted delivery ≠ completed delivery                                                                  | `services/integration-gateway/src/integration-gateway.test.ts`                                                   |
+| 18  | Denial/timeout/invalid decision → zero provider calls + zero API Hub deliveries                         | `services/integration-gateway/src/provider-execution.test.ts`                                                    |
+| 19  | `require_approval` → zero provider calls until approval verified; verified approval → one re-evaluation | `connectors/compliance-hub/src/approval.test.ts`, `services/integration-gateway/src/provider-execution.test.ts`  |
 
 ## 6. Out of Scope (Ownership Boundary)
 

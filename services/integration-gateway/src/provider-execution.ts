@@ -45,11 +45,13 @@ import {
   authorizeComplianceDecision,
   computeActionFingerprint,
   isIssuedComplianceAuthorization,
+  verifyApprovalForRequireApproval,
   type ComplianceAuthorization,
   type ComplianceDecisionClient,
   type ComplianceGateDenialCode,
   type ComplianceSignatureVerifier,
 } from "@fsts/connector-compliance-hub";
+import type { ApprovalRequest } from "@fsts/contracts";
 import {
   assertCredentialReferenceOnly,
   makeAuditEvent,
@@ -119,6 +121,16 @@ export interface GovernedProviderCallOptions {
   maxDecisionAgeMs?: number;
   /** Issuer recorded on decision receipts. */
   receiptIssuer?: string;
+  /**
+   * Human approval presented when the Compliance Hub returns
+   * `require_approval`. A verified approval only permits ONE re-evaluation of
+   * the decision; it never authorizes a provider call by itself. Without a
+   * verified approval, `require_approval` produces zero provider calls.
+   */
+  approval?: {
+    readonly request: ApprovalRequest;
+    readonly approverIdentityId: string;
+  };
 }
 
 export type GovernedProviderFailureCode =
@@ -127,6 +139,7 @@ export type GovernedProviderFailureCode =
   | "agent_action_denied"
   | "model_route_denied"
   | "authorization_binding_mismatch"
+  | "approval_not_verified"
   | "provider_execution_failed";
 
 export interface GovernedProviderCallResult {
@@ -309,7 +322,7 @@ export async function executeGovernedProviderCall(
     }),
   );
 
-  const gate = await authorizeComplianceDecision(decisionRequest, {
+  const gateOptions = {
     client: options.compliance,
     ...(options.verifySignature === undefined
       ? {}
@@ -322,7 +335,117 @@ export async function executeGovernedProviderCall(
     ...(options.receiptIssuer === undefined
       ? {}
       : { receiptIssuer: options.receiptIssuer }),
-  });
+  };
+
+  let gate = await authorizeComplianceDecision(decisionRequest, gateOptions);
+  let effectiveRequest: ComplianceDecisionRequest = decisionRequest;
+
+  // 4a. `require_approval` never authorizes execution. A verified human
+  // approval permits exactly ONE re-evaluation; only a subsequent signed
+  // `allow` bound to the same action fingerprint authorizes dispatch.
+  if (!gate.authorized && gate.code === "require_approval") {
+    const requireApprovalGate = gate;
+    if (options.approval === undefined) {
+      await options.audit.record(
+        makeAuditEvent({
+          id: nextId(),
+          type: "integration_failure",
+          request: operation,
+          actorIdentityId: options.actorIdentityId,
+          now: now(),
+          payload: {
+            stage: "approval_verification",
+            failureCode: "require_approval",
+            reason: "no approval presented for a require_approval decision",
+          },
+        }),
+      );
+    } else {
+      const verification =
+        requireApprovalGate.decision === undefined
+          ? {
+              verified: false,
+              reason:
+                "require_approval decision was not retained for approval binding (fail closed)",
+            }
+          : verifyApprovalForRequireApproval({
+              decision: requireApprovalGate.decision,
+              approval: options.approval.request,
+              approverIdentityId: options.approval.approverIdentityId,
+              now: now(),
+            });
+      if (!verification.verified) {
+        await options.audit.record(
+          makeAuditEvent({
+            id: nextId(),
+            type: "integration_failure",
+            request: operation,
+            actorIdentityId: options.actorIdentityId,
+            now: now(),
+            payload: {
+              stage: "approval_verification",
+              failureCode: "approval_not_verified",
+              reason: verification.reason,
+            },
+          }),
+        );
+        return fail({
+          stage: "approval_verification",
+          failureCode: "approval_not_verified",
+          reason: verification.reason,
+          appliedPolicies: requireApprovalGate.receipt
+            ? [requireApprovalGate.receipt.policyVersionId]
+            : [],
+          ...(requireApprovalGate.decisionId === undefined
+            ? {}
+            : { decisionId: requireApprovalGate.decisionId }),
+          ...(requireApprovalGate.receipt === undefined
+            ? {}
+            : { receipt: requireApprovalGate.receipt }),
+        });
+      }
+
+      // Verified approval → exactly one re-evaluation, bound to the approval.
+      effectiveRequest = {
+        ...decisionRequest,
+        decisionRequestId: `dr_${operation.correlationId}_approval`.slice(
+          0,
+          128,
+        ),
+        idempotencyKey: `${operation.idempotencyKey}:approval`.slice(0, 256),
+        requestedAt: now().toISOString(),
+      };
+      gate = await authorizeComplianceDecision(effectiveRequest, gateOptions);
+      if (!gate.authorized && gate.code === "require_approval") {
+        await options.audit.record(
+          makeAuditEvent({
+            id: nextId(),
+            type: "integration_failure",
+            request: operation,
+            actorIdentityId: options.actorIdentityId,
+            now: now(),
+            payload: {
+              stage: "approval_verification",
+              failureCode: "approval_not_verified",
+              reason:
+                "Compliance Hub still requires approval after a verified approval (fail closed)",
+            },
+          }),
+        );
+        return fail({
+          stage: "approval_verification",
+          failureCode: "approval_not_verified",
+          reason:
+            "Compliance Hub still requires approval after a verified approval (fail closed)",
+          appliedPolicies: gate.receipt ? [gate.receipt.policyVersionId] : [],
+          ...(gate.decisionId === undefined
+            ? {}
+            : { decisionId: gate.decisionId }),
+          ...(gate.receipt === undefined ? {} : { receipt: gate.receipt }),
+        });
+      }
+    }
+  }
 
   if (!gate.authorized) {
     await options.audit.record(
@@ -379,7 +502,7 @@ export async function executeGovernedProviderCall(
   // this exact request before the provider boundary may be invoked.
   if (
     !isIssuedComplianceAuthorization(authorization) ||
-    !authorizationMatchesRequest(authorization, decisionRequest)
+    !authorizationMatchesRequest(authorization, effectiveRequest)
   ) {
     return fail({
       stage: "authorization_binding",

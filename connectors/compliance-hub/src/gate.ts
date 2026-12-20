@@ -69,6 +69,12 @@ export interface ComplianceGateDenial {
   /** Present when a valid, signed decision was received and rejected on outcome. */
   readonly receipt?: ComplianceDecisionReceipt;
   readonly decisionId?: string;
+  /**
+   * The validated, signed decision that was rejected on outcome. Present for
+   * `require_approval` so a verified approval can be bound to the exact
+   * decision (and its `actionFingerprint`) before any re-evaluation.
+   */
+  readonly decision?: ComplianceDecision;
 }
 
 /**
@@ -427,6 +433,7 @@ export async function authorizeComplianceDecision(
         "Compliance Hub requires approval before execution (fail closed until approved)",
       receipt,
       decisionId: decision.decisionId,
+      decision,
     };
   }
   if (
