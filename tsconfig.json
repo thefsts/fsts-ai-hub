@@ -7,7 +7,23 @@
     "noEmit": true,
     "declaration": false,
     "declarationMap": false,
-    "types": ["node", "vite/client"]
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@fsts/contracts": ["./packages/contracts/src/index.ts"],
+      "@fsts/security": ["./packages/security/src/index.ts"],
+      "@fsts/resilience": ["./packages/resilience/src/index.ts"],
+      "@fsts/redaction": ["./packages/redaction/src/index.ts"],
+      "@fsts/cost-optimization": ["./services/cost-optimization/src/index.ts"],
+      "@fsts/model-gateway": ["./services/model-gateway/src/index.ts"],
+      "@fsts/connector-compliance-hub": [
+        "./connectors/compliance-hub/src/index.ts"
+      ],
+      "@fsts/regulatory-handoff": [
+        "./services/regulatory-handoff/src/index.ts"
+      ],
+      "@fsts/qa-certification": ["./services/qa-certification/src/index.ts"],
+      "@fsts/evidence": ["./packages/evidence/src/index.ts"]
+    }
   },
   "include": ["convex/**/*.ts"],
   "exclude": ["node_modules", "dist"]

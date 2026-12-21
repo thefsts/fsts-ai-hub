@@ -30,11 +30,19 @@ describe("convex schema availability", () => {
       [
         "aiUsageRecords",
         "auditEvents",
+        "billingReconciliations",
         "budgetPolicies",
+        "budgetReservations",
         "connectedSystems",
+        "costAnomalies",
+        "emergencyControls",
+        "ingressIdempotencyRecords",
+        "ingressRateLimits",
         "organizations",
         "providerPriceVersions",
+        "rateLimitPolicies",
         "serviceIdentities",
+        "serviceRequestNonces",
         "tenants",
       ].sort(),
     );
@@ -62,6 +70,37 @@ describe("convex schema availability", () => {
     );
   });
 
+  it("indexes the secure-ingress boundary tables for every read path", () => {
+    expect(indexNames("serviceIdentities")).toEqual(
+      expect.arrayContaining([
+        "by_tenant_id_and_key_id",
+        "by_tenant_id_and_status",
+        "by_status_and_expires_at",
+      ]),
+    );
+    expect(indexNames("serviceRequestNonces")).toEqual(
+      expect.arrayContaining(["by_scope_key_and_nonce", "by_expires_at"]),
+    );
+    expect(indexNames("ingressIdempotencyRecords")).toEqual(
+      expect.arrayContaining([
+        "by_scope_key_and_idempotency_key",
+        "by_expires_at",
+      ]),
+    );
+    expect(indexNames("ingressRateLimits")).toEqual(
+      expect.arrayContaining(["by_bucket_key", "by_expires_at"]),
+    );
+    expect(indexNames("rateLimitPolicies")).toContain(
+      "by_scope_and_target_key",
+    );
+    expect(indexNames("emergencyControls")).toEqual(
+      expect.arrayContaining([
+        "by_scope_and_target_key",
+        "by_scope_and_target_key_and_active",
+      ]),
+    );
+  });
+
   it("indexes provider price versions by provider, model, and effective time", () => {
     expect(indexNames("providerPriceVersions")).toContain(
       "by_provider_key_and_model_key_and_effective_at",
@@ -83,6 +122,35 @@ describe("convex schema availability", () => {
         "by_tenant_id_and_occurred_at",
         "by_connected_system_id_and_occurred_at",
         "by_tenant_id_and_idempotency_key",
+        "by_correlation_id",
+      ]),
+    );
+  });
+
+  it("indexes budget reservations for idempotency, spend, expiry, and correlation", () => {
+    expect(indexNames("budgetReservations")).toEqual(
+      expect.arrayContaining([
+        "by_tenant_id_and_idempotency_key",
+        "by_tenant_id_and_attempt_key",
+        "by_tenant_id_and_execution_key",
+        "by_tenant_id_and_created_at",
+        "by_status_and_expires_at",
+        "by_correlation_id",
+      ]),
+    );
+  });
+
+  it("indexes cost anomalies and billing reconciliations", () => {
+    expect(indexNames("costAnomalies")).toEqual(
+      expect.arrayContaining([
+        "by_tenant_id_and_detected_at",
+        "by_tenant_id_and_type",
+        "by_correlation_id",
+      ]),
+    );
+    expect(indexNames("billingReconciliations")).toEqual(
+      expect.arrayContaining([
+        "by_tenant_id_and_period_start",
         "by_correlation_id",
       ]),
     );

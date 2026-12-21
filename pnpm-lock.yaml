@@ -45,6 +45,12 @@ importers:
       "@fsts/contracts":
         specifier: workspace:*
         version: link:../../packages/contracts
+      "@fsts/resilience":
+        specifier: workspace:*
+        version: link:../../packages/resilience
+      "@fsts/security":
+        specifier: workspace:*
+        version: link:../../packages/security
       zod:
         specifier: ">=4.6.6"
         version: 4.6.7
@@ -61,6 +67,12 @@ importers:
       "@fsts/contracts":
         specifier: workspace:*
         version: link:../../packages/contracts
+      "@fsts/resilience":
+        specifier: workspace:*
+        version: link:../../packages/resilience
+      "@fsts/security":
+        specifier: workspace:*
+        version: link:../../packages/security
       zod:
         specifier: ">=4.6.6"
         version: 4.6.7
@@ -71,6 +83,50 @@ importers:
       vitest:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@24.13.6)(vite@8.4.4(@types/node@24.13.6)(esbuild@0.27.0))
+
+  connectors/qualivanta:
+    dependencies:
+      "@fsts/contracts":
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      "@fsts/evidence":
+        specifier: workspace:*
+        version: link:../../packages/evidence
+      "@fsts/qa-certification":
+        specifier: workspace:*
+        version: link:../../services/qa-certification
+    devDependencies:
+      "@fsts/testing":
+        specifier: workspace:*
+        version: link:../../packages/testing
+      typescript:
+        specifier: ^5.6.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.11
+        version: 4.1.11(@types/node@24.13.6)(vite@8.4.4(@types/node@24.13.6)(esbuild@0.27.0))
+
+  connectors/regivanta:
+    dependencies:
+      "@fsts/contracts":
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      "@fsts/evidence":
+        specifier: workspace:*
+        version: link:../../packages/evidence
+      "@fsts/regulatory-handoff":
+        specifier: workspace:*
+        version: link:../../services/regulatory-handoff
+    devDependencies:
+      "@fsts/testing":
+        specifier: workspace:*
+        version: link:../../packages/testing
+      typescript:
+        specifier: ^5.6.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.11
+        version: 4.1.11(@types/node@24.13.6)(vite@8.4.4(@types/node@24.13.6)(esbuild@0.27.0))
 
   connectors/systems:
     dependencies:
@@ -133,6 +189,22 @@ importers:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@24.13.6)(vite@8.4.4(@types/node@24.13.6)(esbuild@0.27.0))
 
+  packages/evidence:
+    dependencies:
+      "@fsts/contracts":
+        specifier: workspace:*
+        version: link:../contracts
+      "@fsts/redaction":
+        specifier: workspace:*
+        version: link:../redaction
+    devDependencies:
+      typescript:
+        specifier: ^5.6.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.11
+        version: 4.1.11(@types/node@24.13.6)(vite@8.4.4(@types/node@24.13.6)(esbuild@0.27.0))
+
   packages/policy:
     dependencies:
       "@fsts/contracts":
@@ -160,6 +232,15 @@ importers:
       vitest:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@24.13.6)(vite@8.4.4(@types/node@24.13.6)(esbuild@0.27.0))
+
+  packages/resilience:
+    devDependencies:
+      typescript:
+        specifier: ^5.6.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.11
+        version: 4.1.11(@types/node@24.13.6)(vite@8.4.4(@types/node@24.13.6)(esbuild@0.27.0))
 
   packages/sdk:
     dependencies:
@@ -214,6 +295,9 @@ importers:
       "@fsts/contracts":
         specifier: workspace:*
         version: link:../contracts
+      "@fsts/evidence":
+        specifier: workspace:*
+        version: link:../evidence
     devDependencies:
       typescript:
         specifier: ^5.6.3
@@ -300,9 +384,24 @@ importers:
 
   services/integration-gateway:
     dependencies:
+      "@fsts/agent-runtime":
+        specifier: workspace:*
+        version: link:../agent-runtime
+      "@fsts/connector-api-hub":
+        specifier: workspace:*
+        version: link:../../connectors/api-hub
+      "@fsts/connector-compliance-hub":
+        specifier: workspace:*
+        version: link:../../connectors/compliance-hub
       "@fsts/contracts":
         specifier: workspace:*
         version: link:../../packages/contracts
+      "@fsts/model-gateway":
+        specifier: workspace:*
+        version: link:../model-gateway
+      "@fsts/redaction":
+        specifier: workspace:*
+        version: link:../../packages/redaction
       "@fsts/security":
         specifier: workspace:*
         version: link:../../packages/security
@@ -404,6 +503,50 @@ importers:
       vitest:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@24.13.6)(vite@8.4.4(@types/node@24.13.6)(esbuild@0.27.0))
+
+  services/qa-certification:
+    dependencies:
+      "@fsts/contracts":
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      "@fsts/evidence":
+        specifier: workspace:*
+        version: link:../../packages/evidence
+    devDependencies:
+      "@fsts/testing":
+        specifier: workspace:*
+        version: link:../../packages/testing
+      typescript:
+        specifier: ^5.6.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.11
+        version: 4.1.11(@types/node@24.13.6)(vite@8.4.4(@types/node@24.13.6)(esbuild@0.27.0))
+
+  services/regulatory-handoff:
+    dependencies:
+      "@fsts/contracts":
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      "@fsts/evidence":
+        specifier: workspace:*
+        version: link:../../packages/evidence
+      "@fsts/qa-certification":
+        specifier: workspace:*
+        version: link:../qa-certification
+      "@fsts/redaction":
+        specifier: workspace:*
+        version: link:../../packages/redaction
+    devDependencies:
+      "@fsts/testing":
+        specifier: workspace:*
+        version: link:../../packages/testing
+      typescript:
+        specifier: ^5.6.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.11
+        version: 4.1.11(@types/node@24.13.6)(vite@8.4.4(@types/node@24.13.6)(esbuild@0.27.0))
 
 packages:
   "@esbuild/aix-ppc64@0.27.0":
