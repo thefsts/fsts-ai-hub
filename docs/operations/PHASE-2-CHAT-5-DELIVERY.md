@@ -50,8 +50,8 @@ either external system is integrated.
 | `connectors/qualivanta`       | 14    |
 | `connectors/regivanta`        | 13    |
 
-`packages/contracts` adds 15 QA-operations ownership/retest/acknowledgement
-tests (`src/qa-operations.test.ts`).
+`packages/contracts` adds 18 QA-operations ownership/retest/acknowledgement and
+Bridge V1 freeze tests (`src/qa-operations.test.ts`).
 
 All fifteen required behaviors are covered (see the compatibility matrix,
 section 4).

@@ -12,17 +12,21 @@
 import { describe, expect, it } from "vitest";
 import {
   BRIDGE_V1_RECONCILIATION_BLOCKER,
+  BRIDGE_V1_REQUESTED_ARTIFACTS,
   OPERATIONAL_ACKNOWLEDGEMENT_IS_NOT_REGULATORY_APPROVAL,
   QA_OPERATIONS_CONTRACT_VERSION,
   QUALIVANTA_OWNED_CAPABILITIES,
   REGIVANTA_OWNED_CAPABILITIES,
   REGIVANTA_REQUESTABLE_CAPABILITIES,
+  REGULATORY_HANDOFF_FROZEN_VERSION,
   assertGoldDesignationOwnedByQualivanta,
+  assertRegulatoryHandoffFrozenAtV1,
   canSatisfyRegulatoryApproval,
   evaluateQualivantaRetestRequest,
   isGoldDesignationOwnedByQualivanta,
   isOperationalAcknowledgement,
   isOperationalAcknowledgementWellFormed,
+  isRegulatoryHandoffFrozenAtV1,
   type OperationalAcknowledgement,
   type QualivantaRetestRequest,
 } from "./index.js";
@@ -144,6 +148,35 @@ describe("QA operations ownership boundary", () => {
     expect(BRIDGE_V1_RECONCILIATION_BLOCKER.code).toBe("bridge_v1_unavailable");
     expect(BRIDGE_V1_RECONCILIATION_BLOCKER.status).toBe("unreconciled");
     expect(BRIDGE_V1_RECONCILIATION_BLOCKER.reason).toContain("Bridge V1");
+  });
+
+  it("requests the versioned Bridge V1 contract and fixtures from the owners", () => {
+    expect(BRIDGE_V1_REQUESTED_ARTIFACTS.length).toBeGreaterThan(0);
+    expect(
+      BRIDGE_V1_REQUESTED_ARTIFACTS.some((artifact) =>
+        artifact.includes("versioned Bridge V1 producer contract"),
+      ),
+    ).toBe(true);
+    expect(
+      BRIDGE_V1_REQUESTED_ARTIFACTS.some((artifact) =>
+        artifact.includes("producer-owned fixtures"),
+      ),
+    ).toBe(true);
+  });
+});
+
+describe("Regulatory handoff frozen at v1", () => {
+  it("accepts v1 as the frozen handoff version", () => {
+    expect(REGULATORY_HANDOFF_FROZEN_VERSION).toBe("v1");
+    expect(isRegulatoryHandoffFrozenAtV1("v1")).toBe(true);
+    expect(() => assertRegulatoryHandoffFrozenAtV1("v1")).not.toThrow();
+  });
+
+  it("fails closed when a caller tries to advance past v1", () => {
+    expect(isRegulatoryHandoffFrozenAtV1("v2")).toBe(false);
+    expect(() => assertRegulatoryHandoffFrozenAtV1("v2")).toThrow(
+      /frozen at v1 until Bridge V1 is reconciled/,
+    );
   });
 });
 

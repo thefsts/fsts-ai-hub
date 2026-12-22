@@ -100,6 +100,28 @@ counterpart contract is unavailable, the regulatory handoff contract is
 **frozen at v1** — no handoff field or state change is made — and the blocker
 is reported rather than inventing a counterpart contract.
 
+The freeze is enforced in code: `REGULATORY_HANDOFF_FROZEN_VERSION = "v1"`,
+`isRegulatoryHandoffFrozenAtV1(version)`, and
+`assertRegulatoryHandoffFrozenAtV1(version)` (throws
+`regulatory_handoff_frozen_at_v1` for any other version).
+
+### 6a. Request to the QUALIVANTA and REGIVANTA owners
+
+The versioned Bridge V1 contract and producer-owned fixtures are requested from
+the QUALIVANTA and REGIVANTA owners (also recorded as
+`BRIDGE_V1_REQUESTED_ARTIFACTS` in `packages/contracts/src/qa-operations.ts`):
+the versioned producer contract, supported operations, envelope field
+semantics, status states and transitions, receipt/provenance/signing payload
+and trusted signer keys, approval semantics and expiry, identity and scope
+requirements, version negotiation, failure mapping, and producer-owned
+fixtures.
+
+The full request, the enumerated PR #9 comparison baseline, and the exact
+difference status are in
+[`BRIDGE-V1-RECONCILIATION.md`](./BRIDGE-V1-RECONCILIATION.md). No exact
+differences can be computed until the counterpart contract is received; none
+are asserted and no counterpart contract is invented.
+
 ## 7. What this does not change
 
 - No handoff schema or state change (frozen at v1 pending Bridge V1).
