@@ -28,7 +28,7 @@
   "dependencies": {
     "@fsts/contracts": "workspace:*",
     "@fsts/security": "workspace:*",
-    "zod": "^3.23.8",
+    "zod": "4.6.7",
     "@fsts/connector-api-hub": "workspace:*",
     "@fsts/connector-compliance-hub": "workspace:*",
     "@fsts/redaction": "workspace:*",
