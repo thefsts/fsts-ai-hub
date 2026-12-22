@@ -499,6 +499,14 @@ describe("Chat 2 <-> Chat 3 per-attempt dispatch handoff", () => {
     if (reserved.status !== "reserved") return;
     const reservationId = reserved.reservationId;
 
+    // The attempt reached the provider (durable dispatch marker), so its
+    // outcome is unknown and expiry must hold the reserved micros.
+    const marked = await t.mutation(
+      internal.cost.reservations.markAttemptDispatched,
+      { auth, reservationId },
+    );
+    expect(marked.status).toBe("dispatched");
+
     // Advance past the TTL and sweep the abandoned reservation to `expired`.
     const expiredAt = NOW + 2_000;
     vi.setSystemTime(expiredAt);

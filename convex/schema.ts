@@ -346,7 +346,16 @@ export default defineSchema({
     finalizationPayloadDigest: v.optional(v.string()),
     releaseReason: v.optional(v.string()),
     /**
-     * Pending-settlement hold. When an ambiguous execution's reservation TTL
+     * Durable dispatch marker. Set by the execution gateway immediately before
+     * the provider call is issued (`markAttemptDispatched`). Once set, the
+     * attempt may have reached the provider, so its reservation can no longer
+     * be freed by TTL expiry alone: expiry turns it into a pending-settlement
+     * hold instead. A reservation that was never marked dispatched expires
+     * normally and frees its budget.
+     */
+    dispatchedAt: v.optional(v.number()),
+    /**
+     * Pending-settlement hold. When a dispatched attempt's reservation TTL
      * elapses, the reservation is `expired` but the provider may still have
      * charged. The hold keeps the reserved micros counted against every
      * applicable budget until either late usage settles the reservation

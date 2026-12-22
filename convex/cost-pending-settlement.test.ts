@@ -257,8 +257,9 @@ class MockProviderGateway {
 }
 
 /**
- * Chat 2 dispatcher: reserve before dispatch, and make zero provider calls
- * unless the reservation was granted.
+ * Chat 2 dispatcher: reserve before dispatch, mark the attempt dispatched
+ * immediately before the provider call, and make zero provider calls unless
+ * the reservation was granted.
  */
 async function dispatchAttempt(args: {
   t: TestConvex;
@@ -273,6 +274,16 @@ async function dispatchAttempt(args: {
     request: reservationRequest(attempt, requestOverrides),
   });
   if (reserved.status !== "reserved") {
+    return { reserved, dispatched: false as const };
+  }
+  if (reserved.reservationId === undefined) {
+    throw new Error("reserved result must carry a reservationId");
+  }
+  const marked = await t.mutation(
+    internal.cost.reservations.markAttemptDispatched,
+    { auth, reservationId: reserved.reservationId },
+  );
+  if (marked.status !== "dispatched") {
     return { reserved, dispatched: false as const };
   }
   const result = await gateway.invoke(attempt);
@@ -446,6 +457,14 @@ describe("Chat 3 pending-settlement hold", () => {
     if (reserved.status !== "reserved") return;
     const reservationId = reserved.reservationId;
 
+    // The attempt was dispatched before the TTL elapsed, so expiry places a
+    // pending-settlement hold.
+    const marked = await t.mutation(
+      internal.cost.reservations.markAttemptDispatched,
+      { auth, reservationId },
+    );
+    expect(marked.status).toBe("dispatched");
+
     const expiredAt = NOW + 2_000;
     vi.setSystemTime(expiredAt);
     await t.mutation(internal.cost.reservations.expireReservations, {
@@ -572,6 +591,12 @@ describe("Chat 3 pending-settlement hold", () => {
     );
     expect(reserved.status).toBe("reserved");
     if (reserved.status !== "reserved") return;
+
+    const marked = await t.mutation(
+      internal.cost.reservations.markAttemptDispatched,
+      { auth, reservationId: reserved.reservationId },
+    );
+    expect(marked.status).toBe("dispatched");
 
     const expiredAt = NOW + 2_000;
     vi.setSystemTime(expiredAt);
