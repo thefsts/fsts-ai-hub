@@ -75,11 +75,121 @@ of a commit SHA, expired certification, unknown signer, missing evidence
 integrity, or a certification for a different tenant, system, environment, or
 version.
 
-## Current status
+## Phase 2 implementation status
 
-- QUALIVANTA connector: **not implemented**.
-- Live QUALIVANTA connection: **not connected**.
-- Certification enforcement at AI Hub promotion: **not implemented**.
+Phase 2 (Chat 5) implements the **AI Hub side** of the QUALIVANTA boundary. The
+AI Hub never claims that QUALIVANTA is integrated: no live QUALIVANTA endpoint,
+credential, or signature key is configured, and the connector transport is
+injected so all tests run against a mock transport.
+
+### Implemented and tested in the AI Hub
+
+- **Certification contracts** (`packages/contracts/src/qa-certification.ts`):
+  `CertificationRequest`, `CertificationResult`, `GovernedArtifact`,
+  `EvidenceReference`, `CertificationStatusRecord`, `ReleaseGateRequirement`,
+  `ReleaseGateDecision`, status/ownership/expiry guards, and the certification
+  reason codes.
+- **Certification service** (`services/qa-certification`): artifact
+  fingerprinting, request/result parsing, evidence integrity verification,
+  certification evaluation, the fail-closed release gate, tamper-evident status
+  history, result-alteration detection, and regression-triggered
+  recertification.
+- **Evidence package** (`packages/evidence`): canonical JSON, SHA-256 hashing,
+  order-independent evidence-manifest hashing, reference-only enforcement, and
+  the tamper-evident QA/regulatory audit chain.
+- **QUALIVANTA connector** (`connectors/qualivanta`): a versioned, injected-
+  transport client for `submitCertificationRequest` and
+  `getCertificationResult`. It validates every response against the contract,
+  verifies evidence integrity, and fails closed on unavailable, non-2xx,
+  malformed, or scope-mismatched responses. The connector is **disabled by
+  default** (`enabled?: boolean`, default `false`); construction throws
+  `connector_disabled` until a live transport is explicitly enabled and the
+  producer contract is verified.
+- **Fixtures** (`packages/testing/src/qa-regulatory.ts`): deterministic,
+  contract-conformant certification fixtures.
+
+### Release-eligibility hardening (verified decision from a trusted signer)
+
+- `GovernedArtifact` now requires a 40-hex lowercase `commitSha`, and
+  `areArtifactsEquivalent` compares it, so a certification is bound to the exact
+  commit as well as the artifact version, model/provider config, prompt version,
+  workflow, and policy versions.
+- `ReleaseGateRequirement` requires a non-empty `trustedSignerKeyIds` list.
+- `certificationSigningPayload(result)` produces the canonical JSON (sorted
+  keys, undefined omitted) of the certification result with the signature
+  removed; `isCertificationSignerTrusted` checks structural signer trust.
+- `evaluateReleaseGate(requirement, certification, trust, now)` requires a
+  verified decision: the certifier must be a trusted signer and an injected
+  `verifySignature` must return true. A missing verifier fails closed.
+  `evaluateCertification` adds `commit_mismatch` and
+  `certification_signature_invalid` reason codes.
+- Mocked tests prove unknown signers, revoked or superseded certifications, and
+  wrong-release results (different commit or artifact version) block promotion.
+- Shared canonical serialization is reused from `@fsts/contracts`
+  (`canonicalJson`, coordinated with Chat 4's `phase2/chat4-hub-integrations`
+  branch) and `@fsts/evidence` maps QA/regulatory audit events onto the shared
+  `AuditEvent` contract via `toSharedAuditEvent`.
+
+### Contract-tested, not live-integrated
+
+- All certification, release-gate, recertification, and connector behaviors are
+  covered by unit tests (see `services/qa-certification/src/qa-certification.test.ts`
+  and `connectors/qualivanta/src/qualivanta.test.ts`). The tests exercise the
+  contract boundary with a mock transport; they do not exercise a real
+  QUALIVANTA deployment.
+
+### Ownership boundary and GOLD (Phase 2 P0 architecture update)
+
+- **QUALIVANTA owns QA evidence, release assurance, and GOLD.** The AI Hub
+  never claims to own, compute, or grant these; it only consumes QUALIVANTA
+  decisions. `QUALIVANTA_OWNED_CAPABILITIES` in
+  `packages/contracts/src/qa-operations.ts` records this boundary.
+- **GOLD is QUALIVANTA-owned.** `GoldDesignationSourceSchema` accepts only
+  `"qualivanta"`; `isGoldDesignationOwnedByQualivanta` /
+  `assertGoldDesignationOwnedByQualivanta` fail closed on any other source
+  (`gold_designation_not_qualivanta_owned`). The AI Hub never asserts GOLD
+  itself.
+- **Authorized retesting.** REGIVANTA owns operational monitoring and may
+  **request** authorized QUALIVANTA retesting. `QualivantaRetestRequest`
+  (`requestingSystem: "regivanta"`) requires an explicit, non-AI
+  `RetestAuthorization` (`scope: "qualivanta_retest"`), forbids
+  self-authorization, and is bound to the exact governed artifact (commit SHA
+  and versions) and tenant/system/environment scope. `buildQualivantaRetestRequest`
+  and `evaluateQualivantaRetestRequest` fail closed on an AI requester, a
+  missing/untrusted authorization, a self-authorized request, or a
+  scope/artifact mismatch. The AI Hub does not perform retesting itself.
+
+### Waiting on QUALIVANTA access (exact blocker)
+
+- Scoped read-only access could **not** confirm the real QUALIVANTA producer
+  contract. `gh repo view thefsts/qualivanta` returns
+  `GraphQL: Could not resolve to a Repository`, and
+  `git ls-remote https://github.com/thefsts/qualivanta` returns
+  `remote: Repository not found.` The connector therefore stays **disabled**
+  (`QUALIVANTA_CONNECTOR_BLOCKER.code = "qualivanta_endpoint_unavailable"`).
+- The exact wire contract, endpoint paths, signer-key provisioning, and
+  signature format are **assumed by the AI Hub contract** and must be reconciled
+  with the real QUALIVANTA implementation once access is granted. Endpoint
+  paths (`/v1/certifications`, `/v1/certifications/{id}`) are AI Hub-side
+  placeholders.
+
+### Requires owner or legal approval
+
+- Provisioning QUALIVANTA service credentials and signer keys.
+- Agreeing the canonical certification scope, retention, and evidence-hashing
+  rules with the QUALIVANTA owner.
+- Any decision to enforce the release gate in a live promotion pipeline.
+
+### Not implemented here (by ownership boundary)
+
+- Live QUALIVANTA connection and signature verification against real keys.
+- Promotion-pipeline wiring and production deployment.
+- Any QUALIVANTA frontend.
+
+### Still true from the original boundary
+
 - Shared database: **prohibited**.
-- This document defines the boundary for a future reviewed phase; it does not
-  claim that certification enforcement already exists.
+- The AI Hub never accepts an unscoped decision, a mutable branch name in place
+  of a commit SHA, an expired certification, an unknown signer, missing evidence
+  integrity, or a certification for a different tenant, system, environment, or
+  version.
