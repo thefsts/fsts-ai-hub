@@ -30,8 +30,11 @@ describe("convex schema availability", () => {
       [
         "aiUsageRecords",
         "auditEvents",
+        "billingReconciliations",
         "budgetPolicies",
+        "budgetReservations",
         "connectedSystems",
+        "costAnomalies",
         "organizations",
         "providerPriceVersions",
         "serviceIdentities",
@@ -83,6 +86,35 @@ describe("convex schema availability", () => {
         "by_tenant_id_and_occurred_at",
         "by_connected_system_id_and_occurred_at",
         "by_tenant_id_and_idempotency_key",
+        "by_correlation_id",
+      ]),
+    );
+  });
+
+  it("indexes budget reservations for idempotency, spend, expiry, and correlation", () => {
+    expect(indexNames("budgetReservations")).toEqual(
+      expect.arrayContaining([
+        "by_tenant_id_and_idempotency_key",
+        "by_tenant_id_and_attempt_key",
+        "by_tenant_id_and_execution_key",
+        "by_tenant_id_and_created_at",
+        "by_status_and_expires_at",
+        "by_correlation_id",
+      ]),
+    );
+  });
+
+  it("indexes cost anomalies and billing reconciliations", () => {
+    expect(indexNames("costAnomalies")).toEqual(
+      expect.arrayContaining([
+        "by_tenant_id_and_detected_at",
+        "by_tenant_id_and_type",
+        "by_correlation_id",
+      ]),
+    );
+    expect(indexNames("billingReconciliations")).toEqual(
+      expect.arrayContaining([
+        "by_tenant_id_and_period_start",
         "by_correlation_id",
       ]),
     );
