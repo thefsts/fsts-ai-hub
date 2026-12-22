@@ -573,4 +573,48 @@ describe("executeGovernedProviderCall — require_approval never dispatches", ()
     expect(result.providerCalled).toBe(false);
     expect(h.providerCalls).toHaveLength(0);
   });
+
+  it("require_approval with an approval requested by a different AI identity: zero provider calls and no re-evaluation", async () => {
+    let calls = 0;
+    const h = harness({
+      decision: (req) => {
+        calls += 1;
+        return decisionFor(req, { decision: "require_approval" });
+      },
+    });
+    const result = await executeGovernedProviderCall(providerRequest(), {
+      ...h.options,
+      approval: {
+        request: approvalFor({ requestingAiIdentityId: "ai-2" }),
+        approverIdentityId: "human-1",
+      },
+    });
+    expect(result.ok).toBe(false);
+    expect(result.failureCode).toBe("approval_not_verified");
+    expect(result.providerCalled).toBe(false);
+    expect(h.providerCalls).toHaveLength(0);
+    expect(calls).toBe(1);
+  });
+
+  it("require_approval with an approval for a different agent version: zero provider calls and no re-evaluation", async () => {
+    let calls = 0;
+    const h = harness({
+      decision: (req) => {
+        calls += 1;
+        return decisionFor(req, { decision: "require_approval" });
+      },
+    });
+    const result = await executeGovernedProviderCall(providerRequest(), {
+      ...h.options,
+      approval: {
+        request: approvalFor({ agentVersionId: "agent-v2" }),
+        approverIdentityId: "human-1",
+      },
+    });
+    expect(result.ok).toBe(false);
+    expect(result.failureCode).toBe("approval_not_verified");
+    expect(result.providerCalled).toBe(false);
+    expect(h.providerCalls).toHaveLength(0);
+    expect(calls).toBe(1);
+  });
 });

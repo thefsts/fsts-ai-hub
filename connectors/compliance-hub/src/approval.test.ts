@@ -81,6 +81,8 @@ describe("verifyApprovalForRequireApproval", () => {
       decision: decision(),
       approval: approval(),
       approverIdentityId: "human-1",
+      expectedAiIdentityId: "ai-1",
+      expectedAgentVersionId: "agent-v1",
       now: NOW,
     });
     expect(result.verified).toBe(true);
@@ -92,6 +94,8 @@ describe("verifyApprovalForRequireApproval", () => {
       decision: decision({ decision: "allow" }),
       approval: approval(),
       approverIdentityId: "human-1",
+      expectedAiIdentityId: "ai-1",
+      expectedAgentVersionId: "agent-v1",
       now: NOW,
     });
     expect(result.verified).toBe(false);
@@ -103,6 +107,8 @@ describe("verifyApprovalForRequireApproval", () => {
       decision: decision(),
       approval: approval({ state: "pending" }),
       approverIdentityId: "human-1",
+      expectedAiIdentityId: "ai-1",
+      expectedAgentVersionId: "agent-v1",
       now: NOW,
     });
     expect(result.verified).toBe(false);
@@ -114,6 +120,8 @@ describe("verifyApprovalForRequireApproval", () => {
       decision: decision(),
       approval: approval({ state: "rejected" }),
       approverIdentityId: "human-1",
+      expectedAiIdentityId: "ai-1",
+      expectedAgentVersionId: "agent-v1",
       now: NOW,
     });
     expect(result.verified).toBe(false);
@@ -125,6 +133,8 @@ describe("verifyApprovalForRequireApproval", () => {
       decision: decision(),
       approval: approval(),
       approverIdentityId: "ai-1",
+      expectedAiIdentityId: "ai-1",
+      expectedAgentVersionId: "agent-v1",
       now: NOW,
     });
     expect(result.verified).toBe(false);
@@ -136,6 +146,8 @@ describe("verifyApprovalForRequireApproval", () => {
       decision: decision(),
       approval: approval(),
       approverIdentityId: "human-1",
+      expectedAiIdentityId: "ai-1",
+      expectedAgentVersionId: "agent-v1",
       now: new Date(NOW.getTime() + 20 * 60_000),
     });
     expect(result.verified).toBe(false);
@@ -147,6 +159,8 @@ describe("verifyApprovalForRequireApproval", () => {
       decision: decision(),
       approval: approval({ parametersIntegrityHash: "b".repeat(64) }),
       approverIdentityId: "human-1",
+      expectedAiIdentityId: "ai-1",
+      expectedAgentVersionId: "agent-v1",
       now: NOW,
     });
     expect(result.verified).toBe(false);
@@ -158,6 +172,8 @@ describe("verifyApprovalForRequireApproval", () => {
       decision: decision(),
       approval: approval({ tenantId: "tenant-b" }),
       approverIdentityId: "human-1",
+      expectedAiIdentityId: "ai-1",
+      expectedAgentVersionId: "agent-v1",
       now: NOW,
     });
     expect(result.verified).toBe(false);
@@ -169,6 +185,8 @@ describe("verifyApprovalForRequireApproval", () => {
       decision: decision(),
       approval: approval({ environmentId: "env-2" }),
       approverIdentityId: "human-1",
+      expectedAiIdentityId: "ai-1",
+      expectedAgentVersionId: "agent-v1",
       now: NOW,
     });
     expect(result.verified).toBe(false);
@@ -180,9 +198,37 @@ describe("verifyApprovalForRequireApproval", () => {
       decision: decision(),
       approval: approval({ requiredByPolicyVersionId: "polv-2" }),
       approverIdentityId: "human-1",
+      expectedAiIdentityId: "ai-1",
+      expectedAgentVersionId: "agent-v1",
       now: NOW,
     });
     expect(result.verified).toBe(false);
     expect(result.code).toBe("approval_policy_mismatch");
+  });
+
+  it("rejects an approval requested by a different AI identity", () => {
+    const result = verifyApprovalForRequireApproval({
+      decision: decision(),
+      approval: approval({ requestingAiIdentityId: "ai-2" }),
+      approverIdentityId: "human-1",
+      expectedAiIdentityId: "ai-1",
+      expectedAgentVersionId: "agent-v1",
+      now: NOW,
+    });
+    expect(result.verified).toBe(false);
+    expect(result.code).toBe("approval_identity_mismatch");
+  });
+
+  it("rejects an approval requested for a different agent version", () => {
+    const result = verifyApprovalForRequireApproval({
+      decision: decision(),
+      approval: approval({ agentVersionId: "agent-v2" }),
+      approverIdentityId: "human-1",
+      expectedAiIdentityId: "ai-1",
+      expectedAgentVersionId: "agent-v1",
+      now: NOW,
+    });
+    expect(result.verified).toBe(false);
+    expect(result.code).toBe("approval_agent_version_mismatch");
   });
 });

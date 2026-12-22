@@ -15,6 +15,16 @@ expectation, and the honest integration status.
 > blocker by Chat 1. API Hub outbound delivery is **disabled**
 > (`API_HUB_OUTBOUND_DELIVERY_DISABLED` default `true`). See
 > `docs/integrations/COMPLIANCE-CORE-CONTRACT-CONFIRMATION.md`.
+>
+> **Issue #10 / #11 follow-up (2026-12-22):** the API Hub governed ingress and
+> receipt path is documented in
+> `docs/integrations/API-HUB-GOVERNED-INGRESS-AND-RECEIPT.md`; the Compliance
+> Core producer-contract status is in
+> `docs/integrations/COMPLIANCE-CORE-PRODUCER-CONTRACT-STATUS.md`; the
+> `require_approval` guard review is in
+> `docs/integrations/APPROVAL-GUARD-REVIEW-cc86fae.md`. The `/v1/operations` and
+> `/v1/service-requests` paths in rows 5 and 6 below are **unconfirmed** by the
+> API Hub contract record.
 
 ## Status legend
 

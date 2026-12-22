@@ -207,3 +207,35 @@ environment:
 - Durable cost pipeline (Chat 3).
 - QUALIVANTA / REGIVANTA workflows (Chat 5).
 - Production credentials or live production connections.
+
+## 7. Follow-up: unblocking live transport and compliance (issue #10 / #11)
+
+- **Issue #11 (Compliance Core producer contract and fixtures)** — the producer
+  repository `thefsts/FSTS-COMPLIANCE-CORE` still returns HTTP 404 and no
+  producer export has been received. The current contract evidence available
+  from the ARMA API Hub projection (26 operations, 22 core scopes, 8 Hub scopes,
+  11 governed actions, 19 routable / 7 unroutable, 6 Convex service-function
+  entrypoints, version negotiation, 18 failure codes, 4 `CORE-46-*` blockers),
+  the fixture list requested, and the blocked status are recorded in
+  `docs/integrations/COMPLIANCE-CORE-PRODUCER-CONTRACT-STATUS.md`. Compliance
+  Core remains **mocked**; live compliance-dependent execution remains
+  **disabled**.
+- **Issue #10 (governed ingress and receipt path)** — the agreed API Hub
+  governed ingress `POST /v1/dispatch` (`{ body, envelope }`), the 14 signed
+  envelope fields and HMAC-SHA256 signature, the validation/admission sequence,
+  the signed acceptance receipt (`signedReceiptSchema` / `verifySignedReceipt`,
+  failure reasons, freshness), the accepted-vs-completed invariant, durable
+  idempotency / `DUPLICATE` semantics, the AI Hub's current unconfirmed
+  `/v1/operations` and `/v1/service-requests` surfaces, and the
+  `AIHUB-10-*` blockers and open questions are recorded in
+  `docs/integrations/API-HUB-GOVERNED-INGRESS-AND-RECEIPT.md`. API Hub outbound
+  delivery remains **disabled**.
+- **Approval guard review (`cc86fae`)** — reviewed separately in
+  `docs/integrations/APPROVAL-GUARD-REVIEW-cc86fae.md`. A verified approval
+  permits exactly one re-evaluation of the compliance gate, never a direct
+  provider dispatch. Two binding gaps were fixed (approval `requestingAiIdentityId`
+  and `agentVersionId` were not bound to the executing operation; the approval id
+  was not recorded in audit evidence), with 2 new unit tests and 2 new gateway
+  tests. The re-evaluation request still carries no approval reference because
+  the producer contract has no such field (open question #3 for the Core PM).
+- **Verification** — `pnpm verify` EXIT 0; **466 tests / 34 files**.

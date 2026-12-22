@@ -372,6 +372,8 @@ export async function executeGovernedProviderCall(
               decision: requireApprovalGate.decision,
               approval: options.approval.request,
               approverIdentityId: options.approval.approverIdentityId,
+              expectedAiIdentityId: operation.aiIdentityId,
+              expectedAgentVersionId: operation.agentVersionId,
               now: now(),
             });
       if (!verification.verified) {
@@ -386,6 +388,7 @@ export async function executeGovernedProviderCall(
               stage: "approval_verification",
               failureCode: "approval_not_verified",
               reason: verification.reason,
+              approvalId: options.approval.request.id,
             },
           }),
         );
@@ -429,6 +432,7 @@ export async function executeGovernedProviderCall(
               failureCode: "approval_not_verified",
               reason:
                 "Compliance Hub still requires approval after a verified approval (fail closed)",
+              approvalId: options.approval.request.id,
             },
           }),
         );
@@ -494,6 +498,7 @@ export async function executeGovernedProviderCall(
         policyVersion: authorization.policyVersion,
         obligations: [...authorization.obligations],
         receipt: authorization.receipt,
+        approvalId: options.approval?.request.id ?? null,
       },
     }),
   );

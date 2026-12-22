@@ -214,3 +214,13 @@ Delivery calls are wrapped by `@fsts/resilience`:
 - Service-to-service authentication (bearer service token).
 - Signed receipts and structured `apiError` responses.
 - Connector health reports.
+
+## 12. Governed ingress and receipt path (issue #10)
+
+The API Hub's current executable governed ingress (`POST /v1/dispatch`), the
+signed acceptance receipt contract and verification order, the accepted-vs-
+completed invariant, durable idempotency semantics, and the open
+`AIHUB-10-OPERATIONS-VS-SERVICE-REQUESTS` discrepancy are documented in
+`docs/integrations/API-HUB-GOVERNED-INGRESS-AND-RECEIPT.md`. The `/v1/operations`
+and `/v1/service-requests` paths used by this repository's connector are **not
+confirmed** by the API Hub contract record; outbound delivery remains disabled.

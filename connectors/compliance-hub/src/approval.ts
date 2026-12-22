@@ -32,7 +32,9 @@ export type ApprovalVerificationCode =
   | "approval_self_approved"
   | "approval_expired"
   | "approval_scope_mismatch"
-  | "approval_policy_mismatch";
+  | "approval_policy_mismatch"
+  | "approval_identity_mismatch"
+  | "approval_agent_version_mismatch";
 
 export interface ApprovalVerificationResult {
   readonly verified: boolean;
@@ -47,6 +49,18 @@ export interface ApprovalVerificationInput {
   readonly approval: ApprovalRequest;
   /** The human approver identity. Must not be the requesting AI. */
   readonly approverIdentityId: string;
+  /**
+   * The AI identity the governed operation is executing as. The approval must
+   * have been requested by THIS identity — an approval requested by another AI
+   * identity never permits re-evaluation.
+   */
+  readonly expectedAiIdentityId: string;
+  /**
+   * The agent version the governed operation is executing as. The approval must
+   * have been requested for THIS agent version — an approval for another agent
+   * version never permits re-evaluation.
+   */
+  readonly expectedAgentVersionId: string;
   /** Injectable clock. */
   readonly now?: Date;
 }
@@ -93,6 +107,27 @@ export function verifyApprovalForRequireApproval(
       verified: false,
       code: "approval_expired",
       reason: "approval expired",
+    };
+  }
+
+  // The approval must have been requested by the AI identity and agent version
+  // that is actually executing. Neither value is part of the action
+  // fingerprint, so this binding is checked explicitly.
+  if (approval.requestingAiIdentityId !== input.expectedAiIdentityId) {
+    return {
+      verified: false,
+      code: "approval_identity_mismatch",
+      reason:
+        "approval requestingAiIdentityId does not match the executing AI identity",
+    };
+  }
+
+  if (approval.agentVersionId !== input.expectedAgentVersionId) {
+    return {
+      verified: false,
+      code: "approval_agent_version_mismatch",
+      reason:
+        "approval agentVersionId does not match the executing agent version",
     };
   }
 
