@@ -40,6 +40,8 @@ frontend, Clerk, Vercel, or production deployment.
 | Reservation finalization after execution                 | Implemented and tested               |
 | Concurrent reservation safety                            | Implemented and tested               |
 | Reservation release and expiry                           | Implemented and tested               |
+| Durable dispatch marker before provider call             | Implemented and tested               |
+| Dispatch-aware expiry (undispatched frees budget)        | Implemented and tested               |
 | Pending-settlement hold after TTL expiry                 | Implemented and tested               |
 | Authorized hold clearing with audit trail                | Implemented and tested               |
 | Soft-limit warning and hard-limit denial                 | Implemented and tested               |
@@ -109,23 +111,26 @@ There is no public Convex function, no HTTP route, and no unauthenticated
 ingestion endpoint. The only public production surface of the backend remains
 `GET /v1/health`.
 
-| Module                        | Function               | Kind             | Purpose                                                                 |
-| ----------------------------- | ---------------------- | ---------------- | ----------------------------------------------------------------------- |
-| `convex/cost/pricing.ts`      | `addPriceVersion`      | internalMutation | Append a versioned provider price; denies AI agents; audits             |
-| `convex/cost/pricing.ts`      | `resolvePrice`         | internalQuery    | Resolve the price version effective at a timestamp                      |
-| `convex/cost/budgets.ts`      | `setBudgetPolicy`      | internalMutation | Create or update a budget policy; enforces self-modification denial     |
-| `convex/cost/budgets.ts`      | `getBudgetStatus`      | internalQuery    | Current limits, spend, remaining, and decision for a scope              |
-| `convex/cost/reservations.ts` | `reserveBudget`        | internalMutation | Reserve estimated cost against every applicable budget before execution |
-| `convex/cost/reservations.ts` | `releaseReservation`   | internalMutation | Release an abandoned or failed reservation                              |
-| `convex/cost/reservations.ts` | `expireReservations`   | internalMutation | Sweep time-expired reservations                                         |
-| `convex/cost/reservations.ts` | `getReservation`       | internalQuery    | Read a reservation with its allocations                                 |
-| `convex/cost/usage.ts`        | `ingestUsage`          | internalMutation | Finalize a reservation and persist the usage record                     |
-| `convex/cost/usage.ts`        | `getUsageRecord`       | internalQuery    | Read a persisted usage record                                           |
-| `convex/cost/anomalies.ts`    | `recordAnomaly`        | internalMutation | Persist a Cost Guard or ingestion anomaly                               |
-| `convex/cost/anomalies.ts`    | `recordReconciliation` | internalMutation | Persist a manual or imported reconciliation and its variance            |
-| `convex/cost/anomalies.ts`    | `listAnomalies`        | internalQuery    | List anomalies for a tenant                                             |
-| `convex/cost/anomalies.ts`    | `listReconciliations`  | internalQuery    | List reconciliation records for a tenant                                |
-| `convex/cost/attribution.ts`  | `getCostAttribution`   | internalQuery    | Attribute cost by ownership, identity, workflow, provider, and model    |
+| Module                        | Function                | Kind             | Purpose                                                                  |
+| ----------------------------- | ----------------------- | ---------------- | ------------------------------------------------------------------------ |
+| `convex/cost/pricing.ts`      | `addPriceVersion`       | internalMutation | Append a versioned provider price; denies AI agents; audits              |
+| `convex/cost/pricing.ts`      | `resolvePrice`          | internalQuery    | Resolve the price version effective at a timestamp                       |
+| `convex/cost/budgets.ts`      | `setBudgetPolicy`       | internalMutation | Create or update a budget policy; enforces self-modification denial      |
+| `convex/cost/budgets.ts`      | `getBudgetStatus`       | internalQuery    | Current limits, spend, remaining, and decision for a scope               |
+| `convex/cost/reservations.ts` | `reserveBudget`         | internalMutation | Reserve estimated cost against every applicable budget before execution  |
+| `convex/cost/reservations.ts` | `markAttemptDispatched` | internalMutation | Durable dispatch marker set immediately before the provider call         |
+| `convex/cost/reservations.ts` | `releaseReservation`    | internalMutation | Release an undispatched abandoned or failed reservation                  |
+| `convex/cost/reservations.ts` | `expireReservations`    | internalMutation | Sweep time-expired reservations; hold only dispatched attempts           |
+| `convex/cost/reservations.ts` | `clearSettlementHold`   | internalMutation | Authorized, audited reconciliation that clears a pending-settlement hold |
+| `convex/cost/reservations.ts` | `listSettlementHolds`   | internalQuery    | List unresolved holds for a tenant                                       |
+| `convex/cost/reservations.ts` | `getReservation`        | internalQuery    | Read a reservation with its allocations                                  |
+| `convex/cost/usage.ts`        | `ingestUsage`           | internalMutation | Finalize a reservation and persist the usage record                      |
+| `convex/cost/usage.ts`        | `getUsageRecord`        | internalQuery    | Read a persisted usage record                                            |
+| `convex/cost/anomalies.ts`    | `recordAnomaly`         | internalMutation | Persist a Cost Guard or ingestion anomaly                                |
+| `convex/cost/anomalies.ts`    | `recordReconciliation`  | internalMutation | Persist a manual or imported reconciliation and its variance             |
+| `convex/cost/anomalies.ts`    | `listAnomalies`         | internalQuery    | List anomalies for a tenant                                              |
+| `convex/cost/anomalies.ts`    | `listReconciliations`   | internalQuery    | List reconciliation records for a tenant                                 |
+| `convex/cost/attribution.ts`  | `getCostAttribution`    | internalQuery    | Attribute cost by ownership, identity, workflow, provider, and model     |
 
 ## 5. Durable schema
 
@@ -161,10 +166,15 @@ kind, scope key, period, period bounds, reserved micros, and the soft and hard
 limits that applied at reservation time. This is what makes a reservation
 reproducible even after a policy later changes.
 
-Pending-settlement hold fields: `settlementHold` (boolean, set when an expired
-reservation may still be charged), `holdClearedAt`, `holdClearedBy` (the service
-identity that cleared it), `holdClearedApprover` (the named human owner who
-authorized clearing), and `holdClearReason`.
+Dispatch marker field: `dispatchedAt` (set by `markAttemptDispatched`
+immediately before the provider call). Once set, the attempt may have reached
+the provider, so expiry alone can no longer free its reserved micros.
+
+Pending-settlement hold fields: `settlementHold` (boolean, set when a
+dispatched attempt's reservation expires and may still be charged),
+`holdClearedAt`, `holdClearedBy` (the service identity that cleared it),
+`holdClearedApprover` (the named human owner who authorized clearing), and
+`holdClearReason`.
 
 Indexes: `by_tenant_id_and_idempotency_key`,
 `by_tenant_id_and_attempt_key`, `by_tenant_id_and_execution_key`,
@@ -284,13 +294,29 @@ exceed the budget. The reservation stays `reserved` and continues to hold spend
 until its TTL expires, and a retry inside the TTL is denied. If real usage
 arrives later, the late-settlement path above still records it exactly once.
 
-**Pending-settlement hold.** An elapsed TTL is still ambiguous: the provider may
-have charged even though the Hub never received a finalization. Therefore a
-reservation past its `expiresAt` — whether still `reserved` (pre-sweep) or
-`expired` with `settlementHold: true` (post-sweep) — keeps its reserved micros
-counted against every applicable budget. This is what makes a new request that
-arrives before late usage fail closed with a hard-budget denial and **zero**
-provider calls. The hold is released in exactly two ways:
+**Durable dispatch marker and dispatch-aware expiry.** The execution gateway
+calls `markAttemptDispatched` immediately before it issues the provider request
+for a granted reservation. That sets `dispatchedAt` on the reservation row and
+writes a `cost.attempt_dispatched` audit event; the call is idempotent
+(`duplicate` / `attempt_already_dispatched` on replay) and fails closed when the
+reservation is not `reserved` or is already past its TTL
+(`reservation_not_reserved`, `reservation_expired`). Expiry is then
+dispatch-aware:
+
+- A reservation that was **never dispatched** expires normally. It becomes
+  `expired` with no `settlementHold`, its budget is freed, and spend accounting
+  stops counting it as soon as `expiresAt` passes — even before the sweep runs.
+  This is the ordinary abandoned-reservation path.
+- A reservation whose attempt **was dispatched** may still have charged the
+  provider. Past its `expiresAt` it keeps its reserved micros counted whether it
+  is still `reserved` (pre-sweep) or `expired` with `settlementHold: true`
+  (post-sweep). `expireReservations` returns `heldCount` and
+  `heldReservationIds` alongside the expired IDs and writes a
+  `cost.reservation_held` audit event for each hold.
+
+This is what makes a new request that arrives before late usage fail closed with
+a hard-budget denial and **zero** provider calls. The hold is released in
+exactly two ways:
 
 1. **Late usage settles the reservation.** `ingestUsage` transitions the
    reservation to `consumed`, records the true cost once, and clears
@@ -302,7 +328,12 @@ provider calls. The hold is released in exactly two ways:
    attempt — cleared, duplicate, or denied — is audited (see §7.8).
 
 Only an explicit `releaseReservation` frees budget without settlement, and it is
-reserved for executions the provider confirmed it did not charge.
+reserved for executions the provider confirmed it did not charge. Once an
+attempt is marked dispatched, `releaseReservation` refuses with
+`dispatched_requires_reconciliation`, and a held reservation refuses with
+`pending_settlement_requires_reconciliation`: the only paths that free a
+dispatched reservation's budget are late usage settlement or the audited
+reconciliation decision below.
 
 ### 7.5 Self-modification denial
 
@@ -374,7 +405,10 @@ through the shared per-tenant integrity chain:
   `reservation_not_found`, `reservation_already_consumed`, `no_settlement_hold`).
 
 Operators can list unresolved holds for a tenant with `listSettlementHolds`,
-which reads the `by_tenant_id_and_settlement_hold` index.
+which reads the `by_tenant_id_and_settlement_hold` index and includes each
+hold's `dispatchedAt`. Only dispatched attempts can produce a hold; an
+undispatched reservation never needs a reconciliation decision because it
+expires normally.
 
 ## 8. Idempotency and conflict detection
 
@@ -444,7 +478,10 @@ types include `cost.price_version_added`, `cost.budget_policy_set`,
 `cost.budget_modification_denied`, `cost.reservation_created`,
 `cost.soft_limit_warning`, `cost.reservation_finalized`,
 `cost.reservation_released`, `cost.reservation_expired`,
-`cost.late_usage_settled`, `cost.usage_ingested`, `cost.usage_duplicate`,
+`cost.attempt_dispatched`, `cost.dispatch_marker_denied`,
+`cost.reservation_held`, `cost.settlement_hold_cleared`,
+`cost.settlement_hold_denied`, `cost.late_usage_settled`,
+`cost.usage_ingested`, `cost.usage_duplicate`,
 `cost.ingestion_conflict`, `cost.anomaly_recorded`,
 `cost.reconciliation_recorded`, and denial events with reason codes such as
 `price_missing`, `budget_policy_missing`, `currency_mismatch`,

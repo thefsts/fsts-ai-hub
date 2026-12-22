@@ -816,12 +816,17 @@ export async function resolveBudgetPolicies(
  * contribute their consumed micros; active reservations contribute their
  * reserved micros; released reservations contribute nothing.
  *
- * Pending-settlement hold: a `reserved` reservation past its `expiresAt` (not
- * yet swept) and an `expired` reservation carrying `settlementHold: true` both
- * keep their reserved micros counted. An elapsed TTL is an ambiguous outcome —
- * the provider may still have charged — so the budget stays committed until
- * late usage settles the reservation or an authorized operator clears the
- * hold. Explicit release is the only path that frees budget without settlement.
+ * Dispatch-aware expiry: a `reserved` reservation holds its reserved micros
+ * while it is inside its TTL, or after its TTL only if the attempt was marked
+ * dispatched (`dispatchedAt` set) — a dispatched attempt may still have charged
+ * the provider. A reservation that was never dispatched and is past its TTL is
+ * treated as expired and contributes nothing, even before the sweep runs.
+ *
+ * Pending-settlement hold: an `expired` reservation carrying
+ * `settlementHold: true` (a dispatched attempt whose TTL elapsed) keeps its
+ * reserved micros counted until late usage settles the reservation or an
+ * authorized operator clears the hold. Explicit release of a dispatched
+ * reservation is refused; only an audited reconciliation decision frees it.
  */
 export async function computePolicySpend(
   ctx: QueryCtx,
@@ -829,6 +834,7 @@ export async function computePolicySpend(
   periodStart: number,
   periodEnd: number,
   excludeReservationId?: Id<"budgetReservations">,
+  now: number = Date.now(),
 ): Promise<number> {
   if (policy.period === "request") return 0;
   const rows = await ctx.db
@@ -855,12 +861,18 @@ export async function computePolicySpend(
     if (!allocation) continue;
     if (row.status === "consumed") {
       spent += row.consumedMicros ?? allocation.reservedMicros;
-    } else if (row.status === "reserved" || row.settlementHold === true) {
-      // A `reserved` row is either still active or past its TTL but not yet
-      // swept; an `expired` row with `settlementHold: true` is a swept hold.
-      // In every case the provider may still have charged, so the reserved
-      // micros stay committed until late usage settles the reservation or an
-      // authorized operator clears the hold.
+    } else if (row.status === "reserved") {
+      // Inside its TTL the reservation is active. Past its TTL it still holds
+      // budget only if the attempt was marked dispatched (the provider may
+      // have charged); an undispatched reservation past TTL is treated as
+      // expired and frees its budget even before the sweep runs.
+      if (row.expiresAt > now || row.dispatchedAt !== undefined) {
+        spent += allocation.reservedMicros;
+      }
+    } else if (row.settlementHold === true) {
+      // A swept hold on a dispatched attempt: the provider may still have
+      // charged, so the reserved micros stay committed until late usage
+      // settles the reservation or an authorized operator clears the hold.
       spent += allocation.reservedMicros;
     }
   }

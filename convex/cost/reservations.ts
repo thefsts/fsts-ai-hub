@@ -541,6 +541,8 @@ export const reserveBudget = internalMutation({
         policy,
         bounds.periodStart,
         bounds.periodEnd,
+        undefined,
+        now,
       );
       const soft = softLimitMicros(policy);
       const hard = policy.limitMicros;
@@ -697,6 +699,155 @@ export const reserveBudget = internalMutation({
 });
 
 /**
+ * Durable dispatch marker. Internal only.
+ *
+ * The execution gateway calls this immediately before it issues the provider
+ * request for a granted reservation. From this point on the attempt may have
+ * reached the provider, so its reserved micros can no longer be freed by TTL
+ * expiry alone: `expireReservations` turns a dispatched reservation into a
+ * pending-settlement hold, `releaseReservation` refuses it, and only late
+ * usage or an audited reconciliation decision frees the budget.
+ *
+ * Idempotent: marking the same reservation twice returns `duplicate` without a
+ * second audit event. Fails closed when the reservation is not `reserved`
+ * (already consumed, released, expired, or past its TTL).
+ */
+export const markAttemptDispatched = internalMutation({
+  args: {
+    auth: authContextValidator,
+    reservationId: v.id("budgetReservations"),
+  },
+  returns: v.object({
+    status: v.union(
+      v.literal("dispatched"),
+      v.literal("duplicate"),
+      v.literal("denied"),
+    ),
+    reasonCode: v.string(),
+  }),
+  handler: async (ctx, args) => {
+    const now = Date.now();
+    const binding = await resolveAuthContext(
+      ctx,
+      args.auth,
+      "ai:usage:write",
+      now,
+    );
+    if (!binding.ok) {
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenantId,
+        connectedSystemId: binding.connectedSystemId,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.dispatch_marker_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: binding.reasonCode,
+        metadata: { reservationId: args.reservationId },
+        occurredAt: now,
+      });
+      return { status: "denied" as const, reasonCode: binding.reasonCode };
+    }
+
+    const reservation = await ctx.db.get(args.reservationId);
+    if (
+      !reservation ||
+      reservation.tenantId !== binding.tenant._id ||
+      reservation.connectedSystemId !== binding.system._id
+    ) {
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenant._id,
+        connectedSystemId: binding.system._id,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.dispatch_marker_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: "reservation_not_found",
+        metadata: { reservationId: args.reservationId },
+        occurredAt: now,
+      });
+      return { status: "denied" as const, reasonCode: "reservation_not_found" };
+    }
+
+    if (reservation.status !== "reserved") {
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenant._id,
+        connectedSystemId: binding.system._id,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.dispatch_marker_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: "reservation_not_reserved",
+        metadata: {
+          reservationId: reservation._id,
+          status: reservation.status,
+        },
+        occurredAt: now,
+      });
+      return {
+        status: "denied" as const,
+        reasonCode: "reservation_not_reserved",
+      };
+    }
+
+    if (reservation.expiresAt <= now) {
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenant._id,
+        connectedSystemId: binding.system._id,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.dispatch_marker_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: "reservation_expired",
+        metadata: {
+          reservationId: reservation._id,
+          expiresAt: reservation.expiresAt,
+        },
+        occurredAt: now,
+      });
+      return { status: "denied" as const, reasonCode: "reservation_expired" };
+    }
+
+    if (reservation.dispatchedAt !== undefined) {
+      return {
+        status: "duplicate" as const,
+        reasonCode: "attempt_already_dispatched",
+      };
+    }
+
+    await ctx.db.patch(reservation._id, { dispatchedAt: now });
+    await writeAuditEvent(ctx, {
+      tenantId: binding.tenant._id,
+      connectedSystemId: binding.system._id,
+      correlationId: args.auth.correlationId,
+      eventType: "cost.attempt_dispatched",
+      actorType: "service",
+      actorKey: binding.actorKey,
+      outcome: "allowed",
+      reasonCode: "attempt_dispatched",
+      metadata: {
+        reservationId: reservation._id,
+        executionKey: reservation.executionKey ?? "unattributed",
+        attemptKey: reservation.attemptKey ?? "unattributed",
+        attemptKind: reservation.attemptKind ?? "unattributed",
+        attemptIndex:
+          reservation.attemptIndex !== undefined
+            ? String(reservation.attemptIndex)
+            : "unattributed",
+        estimatedCostMicros: reservation.estimatedCostMicros,
+        expiresAt: reservation.expiresAt,
+        dispatchedAt: now,
+      },
+      occurredAt: now,
+    });
+    return { status: "dispatched" as const, reasonCode: "attempt_dispatched" };
+  },
+});
+
+/**
  * Release an abandoned or cancelled reservation. Internal only. Releasing a
  * reservation frees its reserved micros from every applicable budget period.
  */
@@ -777,6 +928,51 @@ export const releaseReservation = internalMutation({
       };
     }
 
+    if (reservation.settlementHold === true) {
+      // A held reservation is a dispatched attempt with an unknown outcome.
+      // Releasing it would free budget that the provider may already have
+      // charged; only late usage or an audited reconciliation decision
+      // (`clearSettlementHold`) may free it.
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenant._id,
+        connectedSystemId: binding.system._id,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.reservation_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: "pending_settlement_requires_reconciliation",
+        metadata: { reservationId: reservation._id },
+        occurredAt: now,
+      });
+      return {
+        status: "denied" as const,
+        reasonCode: "pending_settlement_requires_reconciliation",
+      };
+    }
+
+    if (reservation.dispatchedAt !== undefined) {
+      // The attempt may have reached the provider. Freeing the reservation
+      // without settlement is not allowed; it must expire into a hold and be
+      // settled by late usage or cleared by an audited reconciliation.
+      await writeAuditEvent(ctx, {
+        tenantId: binding.tenant._id,
+        connectedSystemId: binding.system._id,
+        correlationId: args.auth.correlationId,
+        eventType: "cost.reservation_denied",
+        actorType: "service",
+        actorKey: binding.actorKey,
+        outcome: "denied",
+        reasonCode: "dispatched_requires_reconciliation",
+        metadata: { reservationId: reservation._id },
+        occurredAt: now,
+      });
+      return {
+        status: "denied" as const,
+        reasonCode: "dispatched_requires_reconciliation",
+      };
+    }
+
     if (reservation.status !== "reserved") {
       return {
         status: "duplicate" as const,
@@ -811,12 +1007,21 @@ export const releaseReservation = internalMutation({
 });
 
 /**
- * Expire abandoned reservations whose `expiresAt` has passed. Internal system
- * sweep. Each expired reservation is marked with a pending-settlement hold so
- * its reserved micros stay counted against the budget until late usage settles
- * it or an authorized operator clears the hold. Spend accounting already holds
- * time-expired `reserved` rows before the sweep runs, so this sweep is for
- * durable state and audit completeness.
+ * Expire reservations whose `expiresAt` has passed. Internal system sweep.
+ *
+ * Dispatch-aware:
+ * - A reservation that was NEVER marked dispatched (`dispatchedAt` unset)
+ *   expires normally: it becomes `expired`, its budget is freed, and no
+ *   settlement hold is placed.
+ * - A reservation whose attempt WAS marked dispatched may still have charged
+ *   the provider, so it becomes `expired` WITH `settlementHold: true`. Its
+ *   reserved micros stay counted against every applicable budget until late
+ *   usage settles it or an authorized operator clears the hold
+ *   (`clearSettlementHold`).
+ *
+ * Spend accounting is already dispatch-aware before the sweep runs, so an
+ * undispatched past-TTL reservation never holds budget and a dispatched one
+ * holds budget even before this sweep marks it.
  */
 export const expireReservations = internalMutation({
   args: {
@@ -826,6 +1031,8 @@ export const expireReservations = internalMutation({
   returns: v.object({
     expiredCount: v.number(),
     expiredReservationIds: v.array(v.id("budgetReservations")),
+    heldCount: v.number(),
+    heldReservationIds: v.array(v.id("budgetReservations")),
   }),
   handler: async (ctx, args) => {
     const now = args.now ?? Date.now();
@@ -838,16 +1045,17 @@ export const expireReservations = internalMutation({
       .take(limit);
 
     const expiredReservationIds: (typeof rows)[number]["_id"][] = [];
+    const heldReservationIds: (typeof rows)[number]["_id"][] = [];
     for (const row of rows) {
+      const dispatched = row.dispatchedAt !== undefined;
       await ctx.db.patch(row._id, {
         status: "expired",
         releasedMicros: row.estimatedCostMicros,
         releaseReason: "expired",
         finalizedAt: now,
-        // An expired reservation may still be followed by real provider usage.
-        // Hold its reserved micros against the budget until late usage settles
-        // it or an authorized operator clears the hold.
-        settlementHold: true,
+        // Only a dispatched attempt can have reached the provider. An
+        // undispatched reservation expires normally and frees its budget.
+        ...(dispatched ? { settlementHold: true } : {}),
       });
       await writeAuditEvent(ctx, {
         tenantId: row.tenantId,
@@ -857,21 +1065,46 @@ export const expireReservations = internalMutation({
         actorType: "system",
         actorKey: "cost_pipeline_sweeper",
         outcome: "allowed",
-        reasonCode: "reservation_expired",
+        reasonCode: dispatched ? "reservation_held" : "reservation_expired",
         metadata: {
           reservationId: row._id,
           releasedMicros: row.estimatedCostMicros,
           expiresAt: row.expiresAt,
-          settlementHold: "true",
+          dispatched: dispatched ? "true" : "false",
+          settlementHold: dispatched ? "true" : "false",
         },
         occurredAt: now,
       });
+      if (dispatched) {
+        await writeAuditEvent(ctx, {
+          tenantId: row.tenantId,
+          connectedSystemId: row.connectedSystemId,
+          correlationId: row.correlationId,
+          eventType: "cost.reservation_held",
+          actorType: "system",
+          actorKey: "cost_pipeline_sweeper",
+          outcome: "allowed",
+          reasonCode: "pending_settlement_hold",
+          metadata: {
+            reservationId: row._id,
+            executionKey: row.executionKey ?? "unattributed",
+            attemptKey: row.attemptKey ?? "unattributed",
+            dispatchedAt: row.dispatchedAt ?? 0,
+            estimatedCostMicros: row.estimatedCostMicros,
+            expiresAt: row.expiresAt,
+          },
+          occurredAt: now,
+        });
+        heldReservationIds.push(row._id);
+      }
       expiredReservationIds.push(row._id);
     }
 
     return {
       expiredCount: expiredReservationIds.length,
       expiredReservationIds,
+      heldCount: heldReservationIds.length,
+      heldReservationIds,
     };
   },
 });
@@ -1055,6 +1288,7 @@ export const listSettlementHolds = internalQuery({
       status: v.string(),
       estimatedCostMicros: v.number(),
       expiresAt: v.number(),
+      dispatchedAt: v.optional(v.number()),
       executionKey: v.optional(v.string()),
       attemptKey: v.optional(v.string()),
     }),
@@ -1072,6 +1306,9 @@ export const listSettlementHolds = internalQuery({
       status: row.status,
       estimatedCostMicros: row.estimatedCostMicros,
       expiresAt: row.expiresAt,
+      ...(row.dispatchedAt !== undefined
+        ? { dispatchedAt: row.dispatchedAt }
+        : {}),
       ...(row.executionKey !== undefined
         ? { executionKey: row.executionKey }
         : {}),
@@ -1112,6 +1349,7 @@ export const getReservation = internalQuery({
       finalizedAt: v.optional(v.number()),
       usageRecordId: v.optional(v.id("aiUsageRecords")),
       allocationCount: v.number(),
+      dispatchedAt: v.optional(v.number()),
       settlementHold: v.optional(v.boolean()),
       holdClearedAt: v.optional(v.number()),
       holdClearedBy: v.optional(v.string()),
@@ -1143,6 +1381,7 @@ export const getReservation = internalQuery({
       finalizedAt?: number;
       usageRecordId?: typeof row.usageRecordId;
       allocationCount: number;
+      dispatchedAt?: number;
       settlementHold?: boolean;
       holdClearedAt?: number;
       holdClearedBy?: string;
@@ -1160,6 +1399,9 @@ export const getReservation = internalQuery({
       createdAt: row.createdAt,
       expiresAt: row.expiresAt,
       allocationCount: row.allocations.length,
+      ...(row.dispatchedAt !== undefined
+        ? { dispatchedAt: row.dispatchedAt }
+        : {}),
       ...(row.settlementHold !== undefined
         ? { settlementHold: row.settlementHold }
         : {}),

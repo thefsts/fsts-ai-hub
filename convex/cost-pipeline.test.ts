@@ -753,7 +753,7 @@ describe("cost pipeline: budgets", () => {
     expect(status?.spentMicros).toBe(7_500);
   });
 
-  it("10. releases abandoned reservations and holds time-expired ones as pending settlement", async () => {
+  it("10. releases abandoned reservations and holds time-expired dispatched ones as pending settlement", async () => {
     const t = convexTest(schema, modules);
     const s = await seed(t);
     await seedPrice(t);
@@ -790,9 +790,10 @@ describe("cost pipeline: budgets", () => {
     });
     expect(afterRelease?.spentMicros).toBe(0);
 
-    // Expiry path: reserve with a short TTL, then advance past it. An elapsed
-    // TTL is ambiguous (the provider may still charge), so the reservation
-    // keeps holding its reserved micros even before the sweep runs.
+    // Expiry path: reserve with a short TTL, mark the attempt dispatched (the
+    // provider may have been called), then advance past the TTL. The
+    // dispatched reservation keeps holding its reserved micros even before the
+    // sweep runs.
     const toExpire = await t.mutation(
       internal.cost.reservations.reserveBudget,
       {
@@ -801,6 +802,14 @@ describe("cost pipeline: budgets", () => {
       },
     );
     expect(toExpire.status).toBe("reserved");
+    const marked = await t.mutation(
+      internal.cost.reservations.markAttemptDispatched,
+      {
+        auth: authFor(s, { idempotencyKey: "idem_expire_0002" }),
+        reservationId: toExpire.reservationId!,
+      },
+    );
+    expect(marked.status).toBe("dispatched");
 
     vi.setSystemTime(NOW + 61_000);
     const preSweep = await t.query(internal.cost.budgets.getBudgetStatus, {
