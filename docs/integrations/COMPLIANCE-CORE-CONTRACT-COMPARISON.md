@@ -182,3 +182,13 @@ compatibility matrix.
 | Connection to real `FSTS-COMPLIANCE-CORE` producer                          | **Blocked by repository access** (HTTP 404)      |
 | Connection to live ARMA API Hub                                             | **Not connected** (outbound disabled by default) |
 | Producer contract parity (`/v1/decisions` vs LIVE SERVICE)                  | **Blocked** — reconciliation required (§6)       |
+
+## See also
+
+- `docs/integrations/COMPLIANCE-CORE-PRODUCER-CONTRACT-STATUS.md` — issue #11
+  status: access still 404, current contract evidence from the ARMA projection,
+  requested producer-owned fixtures, and blockers.
+- `docs/integrations/COMPLIANCE-CORE-VERDICT-PROPOSAL.md` — the Core-owned
+  proposal for `allow` / `deny` / `require_approval`.
+- `docs/integrations/APPROVAL-GUARD-REVIEW-cc86fae.md` — separate review of the
+  `require_approval` guard.
