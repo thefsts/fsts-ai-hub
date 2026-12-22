@@ -238,3 +238,17 @@ environment:
   tests. The re-evaluation request still carries no approval reference because
   the producer contract has no such field (open question #3 for the Core PM).
 - **Verification** — `pnpm verify` EXIT 0; **466 tests / 34 files**.
+- **Branch hygiene / CI** — commit `0721104` failed CI (run `51183479911`)
+  at the frozen-lockfile install step with
+  `ERR_PNPM_LOCKFILE_MISSING_DEPENDENCY` for
+  `vitest@4.1.11(@types/node@24.13.6)(vite@8.4.4(...))`. The cause was not
+  the branch lockfile but the **PR merge commit**: `main` (`ecec63b`) raised
+  `vitest` to `^4.1.12` across the workspace, and the automatic merge kept the
+  branch's `^4.1.11` in `packages/resilience/package.json` while taking
+  `main`'s lockfile, which no longer contains a `4.1.11` snapshot. Resolved by
+  merging `main` into the branch (merge commit `aea850e`, so the reviewed
+  `cc86fae` SHA is preserved), aligning `packages/resilience` to `^4.1.12`,
+  and regenerating `pnpm-lock.yaml` with pnpm 9.15.9 plus Prettier. CI run
+  `51184561583` on `aea850e` is **success** in all three jobs (verify, Convex
+  backend validation, dependency audit). No application code, contract, or
+  behaviour changed in that commit.
