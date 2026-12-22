@@ -6,9 +6,14 @@ FSTS systems and authorized client environments.
 
 Owner: **Full Stack Tech & Solutions LLC**  
 License: **FSTS Source-Available License v1.0** (see `LICENSE`) — not open source.  
-Status: **Foundation (Phase 1)** — a headless Convex backend: contracts, security
-primitives, services, connectors, and the Convex schema/functions. No frontend is
-implemented or deployed. Not a production deployment.
+Status: **Foundation (Phase 1) + Phase 2 Chat 1 (secure ingress, in review)** — a
+headless Convex backend: contracts, security primitives, services, connectors,
+the Convex schema/functions, and a governed machine-to-machine authorization
+ingress. No frontend is implemented or deployed. Not a production deployment.
+Phase 2 Chat 1 changes are implemented and tested in the repository but have
+**not** been pushed to the Convex deployment or independently verified live. See
+`docs/architecture/CAPABILITY-CLASSIFICATION.md` for the exact per-capability
+status.
 
 ## What this is
 
@@ -99,10 +104,26 @@ pnpm verify   # format:check + lint + typecheck + test + build + scan:secrets
 
 ## Convex backend
 
-Phase 1 is a headless Convex backend. The schema, functions, and HTTP actions
-live in `convex/`. The only public production surface is `GET /v1/health`, which
-returns the service, status, architecture, and version and sets
-`Cache-Control: no-store` and `X-Content-Type-Options: nosniff`.
+The backend is a headless Convex backend. The schema, functions, and HTTP
+actions live in `convex/`. There are two public HTTP surfaces:
+
+- `GET /v1/health` — returns the service, status, architecture, and version and
+  sets `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`.
+- `POST /v1/executions/authorize` — the governed machine-to-machine ingress
+  (Phase 2 Chat 1). It verifies a versioned, signed request envelope (ECDSA
+  P-256 / SHA-256), enforces timestamp freshness, atomically claims a nonce,
+  enforces idempotency, checks tenant/system/environment/scope authorization,
+  emergency controls, and rate limits, and returns a redacted, versioned
+  authorization receipt. Every decision is written to a tamper-evident audit
+  chain. It calls only internal Convex functions; there is no public Convex
+  function surface. An authorization receipt is **not** proof that a product
+  action executed.
+
+The ingress endpoint is **implemented and tested** in the repository against the
+real Convex schema and runtime with `convex-test`. It is **not deployed** and
+**not live-verified**; no production deployment was changed in this phase. See
+`docs/architecture/CONVEX-BACKEND.md` and
+`docs/decisions/0008-signed-request-cryptography.md`.
 
 ```bash
 pnpm convex:dev       # link and run against the dev deployment

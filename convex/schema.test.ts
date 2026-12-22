@@ -32,9 +32,14 @@ describe("convex schema availability", () => {
         "auditEvents",
         "budgetPolicies",
         "connectedSystems",
+        "emergencyControls",
+        "ingressIdempotencyRecords",
+        "ingressRateLimits",
         "organizations",
         "providerPriceVersions",
+        "rateLimitPolicies",
         "serviceIdentities",
+        "serviceRequestNonces",
         "tenants",
       ].sort(),
     );
@@ -59,6 +64,37 @@ describe("convex schema availability", () => {
   it("indexes service identities by key id and connected system", () => {
     expect(indexNames("serviceIdentities")).toEqual(
       expect.arrayContaining(["by_key_id", "by_connected_system_id"]),
+    );
+  });
+
+  it("indexes the secure-ingress boundary tables for every read path", () => {
+    expect(indexNames("serviceIdentities")).toEqual(
+      expect.arrayContaining([
+        "by_tenant_id_and_key_id",
+        "by_tenant_id_and_status",
+        "by_status_and_expires_at",
+      ]),
+    );
+    expect(indexNames("serviceRequestNonces")).toEqual(
+      expect.arrayContaining(["by_scope_key_and_nonce", "by_expires_at"]),
+    );
+    expect(indexNames("ingressIdempotencyRecords")).toEqual(
+      expect.arrayContaining([
+        "by_scope_key_and_idempotency_key",
+        "by_expires_at",
+      ]),
+    );
+    expect(indexNames("ingressRateLimits")).toEqual(
+      expect.arrayContaining(["by_bucket_key", "by_expires_at"]),
+    );
+    expect(indexNames("rateLimitPolicies")).toContain(
+      "by_scope_and_target_key",
+    );
+    expect(indexNames("emergencyControls")).toEqual(
+      expect.arrayContaining([
+        "by_scope_and_target_key",
+        "by_scope_and_target_key_and_active",
+      ]),
     );
   });
 
