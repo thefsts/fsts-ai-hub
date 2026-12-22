@@ -12,6 +12,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildCertificationResult,
+  buildOperationalAcknowledgement as buildOperationalAckFixture,
   buildRegulatoryApproval,
   buildRegulatoryEvidenceReference,
   buildRegulatoryExecutionCondition,
@@ -23,13 +24,17 @@ import {
 } from "@fsts/testing";
 import {
   assertMinimumRegulatoryEvidence,
+  assertOperationalAcknowledgementIsNotRegulatoryApproval,
   buildHandoffAuditSummary,
   buildHandoffCertificationBinding,
   buildHandoffStatusRecord,
+  buildOperationalAcknowledgement,
   buildRegulatoryHandoffEnvelope as buildEnvelope,
+  canRecordSatisfyRegulatoryApproval,
   deriveRegulatoryApprovalState,
   evaluateHandoffScope,
   evaluateRegulatoryExecutionGate,
+  operationalAcknowledgementIsNotRegulatoryApproval,
   recordExternalHandoffStatus,
   recordRegulatoryApproval,
   validateRegulatoryHandoffEnvelope,
@@ -788,5 +793,83 @@ describe("Regulatory handoff — acknowledgement cannot satisfy an approval-requ
     expect(decision.allowed).toBe(false);
     expect(decision.reasonCode).toBe("qa_pass_is_not_regulatory_approval");
     expect(decision.approvalState).toBe("pending");
+  });
+});
+
+describe("Operational acknowledgement — not regulatory approval", () => {
+  it("builds a REGIVANTA operational acknowledgement bound to the handoff", () => {
+    const handoff = buildRegulatoryHandoffEnvelope();
+    const ack = buildOperationalAcknowledgement({
+      id: "operack-test-1",
+      handoff,
+      actor: REGIVANTA_ACTOR,
+      acknowledgedAt: "2026-01-03T00:00:00.000Z",
+      correlationId: CORRELATION_ID,
+      externalReference: "regivanta-ops-ref-test-1",
+    });
+    expect(ack.source).toBe("regivanta_operational_monitoring");
+    expect(ack.handoffId).toBe(handoff.id);
+    expect(ack.tenantId).toBe(handoff.tenantId);
+  });
+
+  it("rejects an AI actor recording an operational acknowledgement", () => {
+    const handoff = buildRegulatoryHandoffEnvelope();
+    expect(() =>
+      buildOperationalAcknowledgement({
+        id: "operack-ai-1",
+        handoff,
+        actor: { actorType: "ai", actorIdentityId: "ai-agent-1" },
+        acknowledgedAt: "2026-01-03T00:00:00.000Z",
+        correlationId: CORRELATION_ID,
+      }),
+    ).toThrow(/an AI identity may not record an operational acknowledgement/);
+  });
+
+  it("never satisfies a regulatory-approval requirement", () => {
+    const ack = buildOperationalAckFixture();
+    expect(operationalAcknowledgementIsNotRegulatoryApproval).toBe(true);
+    expect(canRecordSatisfyRegulatoryApproval(ack)).toBe(false);
+    expect(() =>
+      assertOperationalAcknowledgementIsNotRegulatoryApproval(ack),
+    ).not.toThrow();
+  });
+
+  it("leaves the regulatory approval state unchanged and the gate closed", () => {
+    const handoff = buildRegulatoryHandoffEnvelope();
+    const ack = buildOperationalAcknowledgement({
+      id: "operack-test-1",
+      handoff,
+      actor: REGIVANTA_ACTOR,
+      acknowledgedAt: "2026-01-03T00:00:00.000Z",
+      correlationId: CORRELATION_ID,
+    });
+    // An operational acknowledgement is not a RegulatoryApproval and is never
+    // added to the approvals list; approval state stays pending.
+    expect(canRecordSatisfyRegulatoryApproval(ack)).toBe(false);
+    const decision = evaluateRegulatoryExecutionGate(
+      buildRegulatoryExecutionCondition({ requireApproval: true }),
+      handoffState({
+        envelope: handoff,
+        status: "acknowledged",
+        statusRecords: statusChain(
+          ["submitted", "acknowledged"],
+          ["ai_hub", "regivanta"],
+        ),
+        approvals: [],
+      }),
+      NOW,
+    );
+    expect(decision.allowed).toBe(false);
+    expect(decision.approvalState).toBe("pending");
+  });
+
+  it("only an explicit, approved, non-AI RegulatoryApproval can satisfy approval", () => {
+    const approval = buildRegulatoryApproval();
+    expect(canRecordSatisfyRegulatoryApproval(approval)).toBe(true);
+    const aiApproval = {
+      ...approval,
+      actor: { actorType: "ai" as const, actorIdentityId: "ai-agent-1" },
+    };
+    expect(canRecordSatisfyRegulatoryApproval(aiApproval)).toBe(false);
   });
 });

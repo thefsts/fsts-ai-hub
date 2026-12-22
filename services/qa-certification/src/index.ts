@@ -22,8 +22,11 @@ import {
   CertificationResultSchema,
   CertificationStatusRecordSchema,
   MAX_CERTIFICATION_VALIDITY_DAYS,
+  QA_OPERATIONS_CONTRACT_VERSION,
+  QualivantaRetestRequestSchema,
   areArtifactsEquivalent,
   certificationSigningPayload,
+  evaluateQualivantaRetestRequest as evaluateRetestRequestContract,
   isCertificationExpired,
   isCertificationIssuerTrusted,
   isCertificationRevoked,
@@ -40,9 +43,13 @@ import {
   type CertificationStatusRecord,
   type EvidenceKind,
   type EvidenceReference,
+  type ActorReference,
   type GovernedArtifact,
+  type QualivantaRetestRequest,
   type ReleaseGateDecision,
   type ReleaseGateRequirement,
+  type RetestAuthorization,
+  type RetestRequestEvaluation,
 } from "@fsts/contracts";
 import {
   EvidenceError,
@@ -761,4 +768,79 @@ export function createRecertificationRequest(
   };
 
   return CertificationRequestSchema.parse(request);
+}
+
+/**
+ * Input to build a REGIVANTA-requested, explicitly authorized QUALIVANTA retest
+ * request. The request is bound to the exact governed artifact (commit SHA +
+ * versions) and requires explicit non-AI authorization.
+ */
+export interface RetestRequestInput {
+  id: string;
+  tenantId: string;
+  organizationId: string;
+  environmentId: string;
+  connectedSystemId: string;
+  requestedBy: ActorReference;
+  authorization: RetestAuthorization;
+  targetCertificationId: string;
+  artifact: GovernedArtifact;
+  reason: string;
+  correlationId: string;
+  traceId: string;
+  idempotencyKey: string;
+  requestedAt: string;
+}
+
+/**
+ * Build a QUALIVANTA retest request requested by REGIVANTA. Fails closed when
+ * the requester is an AI identity, the authorization is missing or untrusted,
+ * the request is self-authorized, or the scope/artifact is invalid.
+ */
+export function buildQualivantaRetestRequest(
+  input: RetestRequestInput,
+): QualivantaRetestRequest {
+  const parsed = QualivantaRetestRequestSchema.safeParse({
+    contractVersion: QA_OPERATIONS_CONTRACT_VERSION,
+    requestingSystem: "regivanta",
+    ...input,
+  });
+  if (!parsed.success) {
+    throw new EvidenceError(
+      "invalid_retest_request",
+      "QUALIVANTA retest request failed contract validation",
+    );
+  }
+  const evaluation = evaluateRetestRequestContract(parsed.data, {
+    tenantId: parsed.data.tenantId,
+    organizationId: parsed.data.organizationId,
+    environmentId: parsed.data.environmentId,
+    connectedSystemId: parsed.data.connectedSystemId,
+    artifact: parsed.data.artifact,
+  });
+  if (!evaluation.ok) {
+    throw new EvidenceError(
+      evaluation.reasonCodes[0] ?? "retest_request_not_authorized",
+      `QUALIVANTA retest request is not authorized: ${evaluation.reasonCodes.join(", ")}`,
+    );
+  }
+  return parsed.data;
+}
+
+/**
+ * Evaluate a QUALIVANTA retest request against the expected scope and exact
+ * governed artifact. Delegates to the shared contract guard so the AI Hub and
+ * any future adapter apply the same fail-closed rules.
+ */
+export function evaluateQualivantaRetestRequest(
+  request: QualivantaRetestRequest,
+  expected: {
+    tenantId: string;
+    organizationId: string;
+    environmentId: string;
+    connectedSystemId: string;
+    artifact: GovernedArtifact;
+  },
+): RetestRequestEvaluation {
+  return evaluateRetestRequestContract(request, expected);
 }

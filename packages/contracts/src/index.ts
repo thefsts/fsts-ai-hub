@@ -32,3 +32,4 @@ export * from "./usage-ingestion.js";
 export * from "./qa-certification.js";
 export * from "./regulatory-handoff.js";
 export * from "./qa-regulatory-audit.js";
+export * from "./qa-operations.js";

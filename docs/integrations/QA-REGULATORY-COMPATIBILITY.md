@@ -37,19 +37,21 @@ live external integration.
 
 ## 2. QUALIVANTA capabilities
 
-| Capability                                                                     | Implemented | Contract-tested | Blocked on access | Owner/legal |
-| ------------------------------------------------------------------------------ | ----------- | --------------- | ----------------- | ----------- |
-| Versioned certification-request contract                                       | Yes         | Yes             | —                 | —           |
-| Certification result states (pending/passed/failed/expired/revoked/superseded) | Yes         | Yes             | —                 | —           |
-| Evidence references + integrity hashes, reference-only                         | Yes         | Yes             | —                 | —           |
-| Release-gate logic (governed config requires current cert)                     | Yes         | Yes             | —                 | Yes         |
-| Fail closed on missing/expired/revoked/wrong-version cert                      | Yes         | Yes             | —                 | —           |
-| Prevent AI self-certification / evidence alteration                            | Yes         | Yes             | —                 | —           |
-| Regression-triggered recertification                                           | Yes         | Yes             | —                 | —           |
-| Ownership and expiration rules                                                 | Yes         | Yes             | —                 | Yes         |
-| Commit-SHA binding on governed artifact + equivalence                          | Yes         | Yes             | \u2014            | \u2014      |
-| Trusted-signer verification of certification decision (injected verifier)      | Yes         | Yes             | \u2014            | Yes         |
-| Live promotion-pipeline enforcement                                            | No          | No              | Yes               | Yes         |
+| Capability                                                                         | Implemented | Contract-tested | Blocked on access | Owner/legal |
+| ---------------------------------------------------------------------------------- | ----------- | --------------- | ----------------- | ----------- |
+| Versioned certification-request contract                                           | Yes         | Yes             | —                 | —           |
+| Certification result states (pending/passed/failed/expired/revoked/superseded)     | Yes         | Yes             | —                 | —           |
+| Evidence references + integrity hashes, reference-only                             | Yes         | Yes             | —                 | —           |
+| Release-gate logic (governed config requires current cert)                         | Yes         | Yes             | —                 | Yes         |
+| Fail closed on missing/expired/revoked/wrong-version cert                          | Yes         | Yes             | —                 | —           |
+| Prevent AI self-certification / evidence alteration                                | Yes         | Yes             | —                 | —           |
+| Regression-triggered recertification                                               | Yes         | Yes             | —                 | —           |
+| Ownership and expiration rules                                                     | Yes         | Yes             | —                 | Yes         |
+| Commit-SHA binding on governed artifact + equivalence                              | Yes         | Yes             | \u2014            | \u2014      |
+| Trusted-signer verification of certification decision (injected verifier)          | Yes         | Yes             | \u2014            | Yes         |
+| GOLD ownership boundary (QUALIVANTA-only designation source)                       | Yes         | Yes             | \u2014            | \u2014      |
+| Authorized QUALIVANTA retest request (REGIVANTA-requested, non-AI, artifact-bound) | Yes         | Yes             | \u2014            | \u2014      |
+| Live promotion-pipeline enforcement                                                | No          | No              | Yes               | Yes         |
 
 ## 3. REGIVANTA capabilities
 
@@ -65,6 +67,9 @@ live external integration.
 | Fail closed where regulatory acknowledgement is required               | Yes         | Yes             | —                 | Yes         |
 | Receipt provenance verified before recording an external status        | Yes         | Yes             | \u2014            | \u2014      |
 | Acknowledgement cannot satisfy an approval-required gate               | Yes         | Yes             | \u2014            | \u2014      |
+| Operational monitoring ownership boundary (REGIVANTA)                  | Yes         | Yes             | \u2014            | \u2014      |
+| Operational acknowledgement is not regulatory approval                 | Yes         | Yes             | \u2014            | \u2014      |
+| Authorized QUALIVANTA retest request path (REGIVANTA may request)      | Yes         | Yes             | \u2014            | \u2014      |
 | REGIVANTA connector (submit/get receipt), disabled by default          | Yes         | Yes             | Yes (endpoints)   | Yes (creds) |
 | Live regulator-facing approval                                         | No          | No              | Yes               | Yes         |
 
@@ -92,11 +97,13 @@ All fifteen required behaviors are covered across the AI Hub test suites:
 
 ## 5. Cross-system compatibility
 
-| AI Hub contract version        | Expected external counterpart             | Status                                              |
-| ------------------------------ | ----------------------------------------- | --------------------------------------------------- |
-| QA certification `v1`          | QUALIVANTA certification API (unverified) | Contract-tested; wire format unverified (no access) |
-| Regulatory handoff `v1`        | REGIVANTA handoff API (unverified)        | Contract-tested; wire format unverified (no access) |
-| QA/regulatory audit event `v1` | AI Hub internal audit                     | Implemented and tested                              |
+| AI Hub contract version        | Expected external counterpart             | Status                                               |
+| ------------------------------ | ----------------------------------------- | ---------------------------------------------------- |
+| QA certification `v1`          | QUALIVANTA certification API (unverified) | Contract-tested; wire format unverified (no access)  |
+| Regulatory handoff `v1`        | REGIVANTA handoff API (unverified)        | Contract-tested; wire format unverified (no access)  |
+| QA/regulatory audit event `v1` | AI Hub internal audit                     | Implemented and tested                               |
+| QA operations ownership `v1`   | QUALIVANTA / REGIVANTA (unverified)       | Contract-tested; ownership boundary recorded         |
+| Bridge V1 reconciliation       | Bridge V1 counterpart contract            | **Blocked** \u2014 unavailable; handoff frozen at v1 |
 
 ## 6. Access blocker (exact)
 
@@ -120,6 +127,18 @@ granted. No repository needs to be made public for this work.
 - `@fsts/evidence` routes its canonicalization through `canonicalJson` and
   exposes `toSharedAuditEvent` to map QA/regulatory audit events onto the shared
   `AuditEvent` contract (type `security_event`, retention `long`).
+
+## 6b. Bridge V1 reconciliation blocker (Phase 2 P0)
+
+The regulatory handoff must be reconciled against **Bridge V1** before any
+handoff change. Bridge V1 is **unavailable** with scoped read-only access: no
+Bridge V1 document or contract exists in `thefsts/fsts-ai-hub`, and the Bridge
+V1 repository is not resolvable. This is recorded as
+`BRIDGE_V1_RECONCILIATION_BLOCKER` (`code: "bridge_v1_unavailable"`,
+`status: "unreconciled"`, in `packages/contracts/src/qa-operations.ts`). The
+regulatory handoff contract is therefore **frozen at v1**: no handoff field or
+state change is made until Bridge V1 is reconciled. The blocker is reported
+rather than inventing a counterpart contract.
 
 ## 7. What is deliberately not implemented
 

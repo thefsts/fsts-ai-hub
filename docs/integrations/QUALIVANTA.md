@@ -146,6 +146,27 @@ injected so all tests run against a mock transport.
   contract boundary with a mock transport; they do not exercise a real
   QUALIVANTA deployment.
 
+### Ownership boundary and GOLD (Phase 2 P0 architecture update)
+
+- **QUALIVANTA owns QA evidence, release assurance, and GOLD.** The AI Hub
+  never claims to own, compute, or grant these; it only consumes QUALIVANTA
+  decisions. `QUALIVANTA_OWNED_CAPABILITIES` in
+  `packages/contracts/src/qa-operations.ts` records this boundary.
+- **GOLD is QUALIVANTA-owned.** `GoldDesignationSourceSchema` accepts only
+  `"qualivanta"`; `isGoldDesignationOwnedByQualivanta` /
+  `assertGoldDesignationOwnedByQualivanta` fail closed on any other source
+  (`gold_designation_not_qualivanta_owned`). The AI Hub never asserts GOLD
+  itself.
+- **Authorized retesting.** REGIVANTA owns operational monitoring and may
+  **request** authorized QUALIVANTA retesting. `QualivantaRetestRequest`
+  (`requestingSystem: "regivanta"`) requires an explicit, non-AI
+  `RetestAuthorization` (`scope: "qualivanta_retest"`), forbids
+  self-authorization, and is bound to the exact governed artifact (commit SHA
+  and versions) and tenant/system/environment scope. `buildQualivantaRetestRequest`
+  and `evaluateQualivantaRetestRequest` fail closed on an AI requester, a
+  missing/untrusted authorization, a self-authorized request, or a
+  scope/artifact mismatch. The AI Hub does not perform retesting itself.
+
 ### Waiting on QUALIVANTA access (exact blocker)
 
 - Scoped read-only access could **not** confirm the real QUALIVANTA producer

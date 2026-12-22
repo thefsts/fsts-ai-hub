@@ -45,10 +45,13 @@ either external system is integrated.
 | Suite                         | Tests |
 | ----------------------------- | ----- |
 | `packages/evidence`           | 17    |
-| `services/qa-certification`   | 44    |
-| `services/regulatory-handoff` | 48    |
+| `services/qa-certification`   | 52    |
+| `services/regulatory-handoff` | 53    |
 | `connectors/qualivanta`       | 14    |
 | `connectors/regivanta`        | 13    |
+
+`packages/contracts` adds 15 QA-operations ownership/retest/acknowledgement
+tests (`src/qa-operations.test.ts`).
 
 All fifteen required behaviors are covered (see the compatibility matrix,
 section 4).
@@ -66,6 +69,38 @@ section 4).
   contract are reused from `@fsts/contracts`, coordinated with Chat 4.
 - Both connectors are disabled by default and refuse to construct unless
   explicitly enabled.
+
+## 2b. P0 architecture update — QA and operations ownership
+
+- **Ownership boundary contracts** (`packages/contracts/src/qa-operations.ts`,
+  `QA_OPERATIONS_CONTRACT_VERSION = "v1"`): QUALIVANTA owns QA evidence,
+  release assurance, and GOLD (`QUALIVANTA_OWNED_CAPABILITIES`); REGIVANTA owns
+  operational monitoring (`REGIVANTA_OWNED_CAPABILITIES`) and may request
+  authorized QUALIVANTA retesting (`REGIVANTA_REQUESTABLE_CAPABILITIES`).
+- **GOLD ownership guard**: `GoldDesignationSourceSchema` accepts only
+  `"qualivanta"`; `isGoldDesignationOwnedByQualivanta` /
+  `assertGoldDesignationOwnedByQualivanta` fail closed on any other source.
+- **Authorized QUALIVANTA retest request** (`QualivantaRetestRequest`): a
+  REGIVANTA-requested retest must carry an explicit, non-AI `RetestAuthorization`
+  (`scope: "qualivanta_retest"`), cannot be self-authorized, and is bound to the
+  exact governed artifact (commit SHA + versions) and scope. Guards:
+  `evaluateQualivantaRetestRequest` in contracts and
+  `buildQualivantaRetestRequest` / `evaluateQualivantaRetestRequest` in
+  `services/qa-certification`.
+- **Operational acknowledgement is not regulatory approval**
+  (`OperationalAcknowledgementSchema`): a REGIVANTA operational-monitoring
+  acknowledgement is explicitly not a `RegulatoryApproval`;
+  `canSatisfyRegulatoryApproval` returns `false` for it, and
+  `buildOperationalAcknowledgement` /
+  `assertOperationalAcknowledgementIsNotRegulatoryApproval` in
+  `services/regulatory-handoff` keep the execution gate's approval state
+  unchanged.
+- **Bridge V1 blocker**: `BRIDGE_V1_RECONCILIATION_BLOCKER`
+  (`code: "bridge_v1_unavailable"`, `status: "unreconciled"`) records that
+  Bridge V1 is unavailable with scoped read-only access. The regulatory handoff
+  contract is frozen at v1; no handoff field or state change is made until
+  Bridge V1 is reconciled. The blocker is reported rather than inventing a
+  counterpart contract.
 
 ## 3. Access blocker (exact)
 
