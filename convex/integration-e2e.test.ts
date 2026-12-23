@@ -32,11 +32,6 @@ import type {
 } from "@fsts/contracts";
 import type { ExecutionContext } from "@fsts/contracts";
 import {
-  ATTEMPT_HANDOFF_CONTRACT_VERSION,
-  type AttemptDispatchAuthorization,
-  type AttemptIdentity,
-} from "@fsts/contracts";
-import {
   authorizeComplianceDecision,
   isIssuedComplianceAuthorization,
   type ComplianceDecisionClient,
@@ -44,12 +39,12 @@ import {
   type ComplianceGateOutcome,
 } from "@fsts/connector-compliance-hub";
 import {
+  CostPipelineDispatchGate,
   ModelGateway,
   ModelRegistry,
   ProviderInvocationError,
   type AttemptDispatchGate,
-  type AttemptGateRequest,
-  type AttemptGateReservation,
+  type CostPipelineClient,
   type ModelExecutionRequest,
   type ModelExecutionResult,
   type ModelRegistration,
@@ -65,6 +60,7 @@ import schema from "./schema";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { AUDIT_CHAIN_GENESIS, computeAuditIntegrityHash } from "./lib/audit";
+import type { AuthContextInput } from "./cost/lib";
 import {
   defaultPayload,
   generateServiceKeyPair,
@@ -162,95 +158,40 @@ function modelRegistration(): ModelRegistration {
 }
 
 /**
- * Real Convex-backed per-attempt dispatch gate.
+ * Transport binding for the PRODUCTION Chat 3-backed dispatch gate.
  *
- * This is the production handoff contract (Chat 2 <-> Chat 3) backed by the
- * durable cost pipeline: `reserveBudget` for the attempt's trusted
- * authorization + reservation, and `markAttemptDispatched` for the durable
- * dispatch write. The gateway calls these itself for every initial, retry, and
- * fallback attempt; the test never reserves budget on the gateway's behalf.
+ * `CostPipelineDispatchGate` (from `@fsts/model-gateway`) is the runtime gate
+ * the Model Gateway requires. Here its transport client is backed by the real
+ * Convex internal mutations `reserveBudget` and `markAttemptDispatched`, so the
+ * real gateway exercises the real durable cost pipeline. The gateway calls the
+ * gate itself for every initial, retry, and fallback attempt; the test never
+ * reserves budget on the gateway's behalf.
  */
-class ConvexDispatchGate implements AttemptDispatchGate {
-  constructor(
-    private readonly t: TestConvex,
-    private readonly seed: TenantSeed,
-  ) {}
+function convexCostClient(t: TestConvex): CostPipelineClient<AuthContextInput> {
+  return {
+    reserveBudget: ({ auth, request }) =>
+      t.mutation(internal.cost.reservations.reserveBudget, { auth, request }),
+    markAttemptDispatched: ({ auth, reservationId }) =>
+      t.mutation(internal.cost.reservations.markAttemptDispatched, {
+        auth,
+        reservationId: reservationId as Id<"budgetReservations">,
+      }),
+  };
+}
 
-  async reserveAttempt(
-    request: AttemptGateRequest,
-  ): Promise<AttemptGateReservation> {
-    const reserved = await this.t.mutation(
-      internal.cost.reservations.reserveBudget,
-      {
-        auth: costAuth(this.seed, {
-          correlationId: request.correlationId,
-          idempotencyKey: newIdempotencyKey(),
-        }),
-        request: {
-          executionKey: request.identity.executionKey,
-          attemptKey: request.identity.attemptKey,
-          attemptKind: request.identity.attemptKind,
-          attemptIndex: request.identity.attemptIndex,
-          aiIdentityKey: request.aiIdentityKey,
-          agentVersion: request.agentVersion,
-          providerKey: request.providerId,
-          modelKey: request.modelId,
-          routingTier: request.routingTier,
-          inputTokens: request.inputTokens,
-          outputTokens: request.outputTokens,
-          occurredAt: Date.now(),
-        },
-      },
-    );
-    if (reserved.status !== "reserved" && reserved.status !== "duplicate") {
-      return { authorized: false, reason: reserved.reasonCode };
-    }
-    if (
-      reserved.reservationId === undefined ||
-      reserved.estimatedCostMicros === undefined ||
-      reserved.priceVersionId === undefined ||
-      reserved.expiresAt === undefined
-    ) {
-      return { authorized: false, reason: "reservation_incomplete" };
-    }
-    const authorization: AttemptDispatchAuthorization = {
-      contractVersion: ATTEMPT_HANDOFF_CONTRACT_VERSION,
-      executionKey: request.identity.executionKey,
-      attemptKey: request.identity.attemptKey,
-      attemptKind: request.identity.attemptKind,
-      attemptIndex: request.identity.attemptIndex,
-      reservationId: reserved.reservationId,
-      decision: reserved.softLimitWarning ? "allowed_with_warning" : "allowed",
-      estimatedCostMicros: reserved.estimatedCostMicros,
-      priceVersionId: reserved.priceVersionId,
-      expiresAt: reserved.expiresAt,
-    };
-    return { authorized: true, authorization };
-  }
-
-  async markDispatched(request: {
-    identity: AttemptIdentity;
-    authorization: AttemptDispatchAuthorization;
-  }): Promise<{ ok: boolean; reason?: string }> {
-    const dispatched = await this.t.mutation(
-      internal.cost.reservations.markAttemptDispatched,
-      {
-        auth: costAuth(this.seed, {
-          correlationId: request.identity.executionKey,
-          idempotencyKey: newIdempotencyKey(),
-        }),
-        reservationId: request.authorization
-          .reservationId as Id<"budgetReservations">,
-      },
-    );
-    if (
-      dispatched.status === "dispatched" ||
-      dispatched.status === "duplicate"
-    ) {
-      return { ok: true };
-    }
-    return { ok: false, reason: dispatched.reasonCode };
-  }
+/**
+ * Build the production dispatch gate backed by the real Convex cost pipeline.
+ * The trusted authorization handoff is the test's verified service identity.
+ */
+function convexDispatchGate(
+  t: TestConvex,
+  seed: TenantSeed,
+): AttemptDispatchGate {
+  return new CostPipelineDispatchGate<AuthContextInput>({
+    client: convexCostClient(t),
+    authorize: ({ correlationId }) =>
+      costAuth(seed, { correlationId, idempotencyKey: newIdempotencyKey() }),
+  });
 }
 
 function buildGateway(
@@ -651,10 +592,7 @@ describe("Phase 2 integration: governed end-to-end execution (mocked)", () => {
       finishReason: "stop",
       usage: { inputTokens: 1_000, outputTokens: 500 },
     }));
-    const gateway = buildGateway(
-      adapter,
-      new ConvexDispatchGate(t, harness.seed),
-    );
+    const gateway = buildGateway(adapter, convexDispatchGate(t, harness.seed));
 
     // 1. Signed ingress — real ECDSA P-256 signature through the HTTP router.
     const ingress = await signedAuthorize(t, harness.keys);
@@ -748,10 +686,7 @@ describe("Phase 2 integration: governed end-to-end execution (mocked)", () => {
       content: "should never be called",
       usage: { inputTokens: 1_000, outputTokens: 500 },
     }));
-    const gateway = buildGateway(
-      adapter,
-      new ConvexDispatchGate(t, harness.seed),
-    );
+    const gateway = buildGateway(adapter, convexDispatchGate(t, harness.seed));
 
     const nonce = newNonce();
     const first = await signedAuthorize(t, harness.keys, { nonce });
@@ -779,10 +714,7 @@ describe("Phase 2 integration: governed end-to-end execution (mocked)", () => {
       content: "should never be called",
       usage: { inputTokens: 1_000, outputTokens: 500 },
     }));
-    const gateway = buildGateway(
-      adapter,
-      new ConvexDispatchGate(t, harness.seed),
-    );
+    const gateway = buildGateway(adapter, convexDispatchGate(t, harness.seed));
 
     await t.mutation(internal.emergencyControls.engage, {
       scope: "global",
@@ -809,10 +741,7 @@ describe("Phase 2 integration: governed end-to-end execution (mocked)", () => {
       content: "should never be called",
       usage: { inputTokens: 1_000, outputTokens: 500 },
     }));
-    const gateway = buildGateway(
-      adapter,
-      new ConvexDispatchGate(t, harness.seed),
-    );
+    const gateway = buildGateway(adapter, convexDispatchGate(t, harness.seed));
 
     const request = complianceRequest(harness.seed);
     const denied = complianceDecision(request, {
@@ -839,10 +768,7 @@ describe("Phase 2 integration: governed end-to-end execution (mocked)", () => {
       content: "should never be called",
       usage: { inputTokens: 1_000, outputTokens: 500 },
     }));
-    const gateway = buildGateway(
-      adapter,
-      new ConvexDispatchGate(t, harness.seed),
-    );
+    const gateway = buildGateway(adapter, convexDispatchGate(t, harness.seed));
 
     // The governed gateway itself attempts the reservation and is denied.
     const result = await gateway.execute(modelRequest(harness.seed));
@@ -857,6 +783,79 @@ describe("Phase 2 integration: governed end-to-end execution (mocked)", () => {
       ctx.db.query("budgetReservations").collect(),
     );
     expect(reservations).toHaveLength(0);
+  });
+
+  it("makes ZERO provider calls when the trusted authorization is missing", async () => {
+    const t = convexTest(schema, modules);
+    const harness = await setupHarness(t);
+    const adapter = new MockAdapter(async () => ({
+      content: "should never be called",
+      usage: { inputTokens: 1_000, outputTokens: 500 },
+    }));
+    // The Chat 1 authorization handoff is absent. The production gate must
+    // fail closed before reserving or dispatching anything.
+    const gate = new CostPipelineDispatchGate<AuthContextInput>({
+      client: convexCostClient(t),
+      authorize: () => undefined,
+    });
+    const gateway = buildGateway(adapter, gate);
+
+    const result = await gateway.execute(modelRequest(harness.seed));
+    expect(result.ok).toBe(false);
+    expect(result.status).toBe("blocked");
+    expect(result.executed).toBe(false);
+    expect(result.error?.code).toBe("dispatch_not_authorized");
+    expect(result.dispatchDenial?.reason).toBe("reservation_denied");
+    expect(adapter.calls).toHaveLength(0);
+
+    // No reservation row and no dispatch marker were created.
+    const reservations = await t.run((ctx) =>
+      ctx.db.query("budgetReservations").collect(),
+    );
+    expect(reservations).toHaveLength(0);
+  });
+
+  it("makes ZERO provider calls when the durable dispatch record fails", async () => {
+    const t = convexTest(schema, modules);
+    const harness = await setupHarness(t);
+    const adapter = new MockAdapter(async () => ({
+      content: "should never be called",
+      usage: { inputTokens: 1_000, outputTokens: 500 },
+    }));
+    // Reserve through the real durable pipeline, but make the durable dispatch
+    // write fail closed (Chat 3 returns a denied dispatch result). The gateway
+    // must stop before the provider call.
+    const realClient = convexCostClient(t);
+    const gate = new CostPipelineDispatchGate<AuthContextInput>({
+      client: {
+        reserveBudget: realClient.reserveBudget,
+        markAttemptDispatched: async () => ({
+          status: "denied",
+          reasonCode: "reservation_not_reserved",
+        }),
+      },
+      authorize: ({ correlationId }) =>
+        costAuth(harness.seed, {
+          correlationId,
+          idempotencyKey: newIdempotencyKey(),
+        }),
+    });
+    const gateway = buildGateway(adapter, gate);
+
+    const result = await gateway.execute(modelRequest(harness.seed));
+    expect(result.ok).toBe(false);
+    expect(result.status).toBe("blocked");
+    expect(result.executed).toBe(false);
+    expect(result.error?.code).toBe("dispatch_not_recorded");
+    expect(result.dispatchDenial?.reason).toBe("dispatch_not_recorded");
+    expect(adapter.calls).toHaveLength(0);
+
+    // The reservation was created, but it was never durably marked dispatched.
+    const reservations = await t.run((ctx) =>
+      ctx.db.query("budgetReservations").collect(),
+    );
+    expect(reservations).toHaveLength(1);
+    expect(reservations[0]!.dispatchedAt).toBeUndefined();
   });
 
   it("reserves and marks dispatch for each retry attempt through the durable pipeline", async () => {
@@ -876,11 +875,11 @@ describe("Phase 2 integration: governed end-to-end execution (mocked)", () => {
         usage: { inputTokens: 1_000, outputTokens: 500 },
       };
     });
-    const gateway = buildGateway(
-      adapter,
-      new ConvexDispatchGate(t, harness.seed),
-      { allowRetries: true, maxRetriesPerModel: 1, maxTotalAttempts: 2 },
-    );
+    const gateway = buildGateway(adapter, convexDispatchGate(t, harness.seed), {
+      allowRetries: true,
+      maxRetriesPerModel: 1,
+      maxTotalAttempts: 2,
+    });
 
     const result = await gateway.execute(modelRequest(harness.seed));
     expect(result.ok).toBe(true);
@@ -980,10 +979,7 @@ describe("Phase 2 integration: governed end-to-end execution (mocked)", () => {
           });
         }),
     );
-    const gateway = buildGateway(
-      adapter,
-      new ConvexDispatchGate(t, harness.seed),
-    );
+    const gateway = buildGateway(adapter, convexDispatchGate(t, harness.seed));
 
     const result = await gateway.execute(
       modelRequest(harness.seed, {
