@@ -18,6 +18,9 @@
 import { randomUUID } from "node:crypto";
 import type {
   AiUsageRecord,
+  AttemptDispatchAuthorization,
+  AttemptIdentity,
+  AttemptKind,
   DataRegion,
   ExecutionContext,
   RoutingReason,
@@ -37,6 +40,13 @@ import {
 } from "@fsts/security";
 import type { ProviderAdapter, ProviderMessage } from "./contracts.js";
 import { resolveCredential, type SecretResolver } from "./credentials.js";
+import {
+  buildAttemptIdentity,
+  validateAttemptAuthorization,
+  type AttemptDispatchGate,
+  type AttemptGateFailureReason,
+  type AttemptGateReservation,
+} from "./dispatch-gate.js";
 import {
   classifyProviderError,
   createNormalizedError,
@@ -61,6 +71,7 @@ import {
 } from "./registry.js";
 import {
   buildAiUsageRecord,
+  estimateInputTokens,
   normalizeUsage,
   type NormalizedUsage,
   type UsageAttribution,
@@ -170,6 +181,30 @@ export interface ModelExecutionResult {
   attempts: AttemptRecord[];
   fallbackUsed: boolean;
   fallbackRejections: FallbackRejection[];
+  /**
+   * Present only when an attempt was refused by the per-attempt dispatch gate.
+   * No provider call was made for the refused attempt.
+   */
+  dispatchDenial?: AttemptDispatchDenial;
+  /**
+   * Settlement outcome for the attempt that produced this result. `held`
+   * means the attempt was dispatched but its outcome was ambiguous, so the
+   * reservation was deliberately left open (budget hold retained).
+   */
+  settlement?: AttemptSettlementRecord;
+}
+
+/** Safe, non-secret description of how an attempt's usage was settled. */
+export interface AttemptSettlementRecord {
+  status: "settled" | "duplicate" | "held" | "failed";
+  reason?: string;
+  usageRecordId?: string;
+}
+
+/** Safe, non-secret description of a refused dispatch attempt. */
+export interface AttemptDispatchDenial {
+  reason: AttemptGateFailureReason;
+  detail: string;
 }
 
 /**
@@ -189,6 +224,12 @@ export interface ModelGatewayOptions {
   registry: ModelRegistry;
   adapters: ProviderAdapter[];
   secretResolver: SecretResolver;
+  /**
+   * REQUIRED per-attempt dispatch gate (trusted authorization + budget
+   * reservation + durable dispatch write). The gateway will not invoke any
+   * provider without it: there is no second execution path.
+   */
+  dispatchGate: AttemptDispatchGate;
   defaultTimeoutMs?: number;
   maxTimeoutMs?: number;
   maxTotalAttempts?: number;
@@ -221,6 +262,15 @@ export const DEFAULT_MAX_OUTPUT_TOKENS = 1_024;
 export const MIN_TEMPERATURE = 0;
 export const MAX_TEMPERATURE = 2;
 export const MAX_CORRELATION_ID_LENGTH = 128;
+
+/** Numeric routing tier used by the durable cost pipeline (1..5). */
+const ROUTING_TIER_NUMBERS: Record<RoutingTier, number> = {
+  tier_1_deterministic: 1,
+  tier_2_small: 2,
+  tier_3_standard: 3,
+  tier_4_advanced: 4,
+  tier_5_specialized: 5,
+};
 
 const textEncoder = new TextEncoder();
 
@@ -405,6 +455,7 @@ export class ModelGateway {
   private readonly maxTimeoutMs: number;
   private readonly maxTotalAttempts: number;
   private readonly retryPolicy: TrustedRetryPolicy;
+  private readonly dispatchGate: AttemptDispatchGate;
   private readonly now: () => Date;
 
   constructor(options: ModelGatewayOptions) {
@@ -415,6 +466,7 @@ export class ModelGateway {
     this.maxTimeoutMs = options.maxTimeoutMs ?? MAX_TIMEOUT_MS;
     this.maxTotalAttempts = options.maxTotalAttempts ?? MAX_TOTAL_ATTEMPTS;
     this.retryPolicy = options.retryPolicy ?? {};
+    this.dispatchGate = options.dispatchGate;
     this.now = options.now ?? (() => new Date());
   }
 
@@ -574,6 +626,8 @@ export class ModelGateway {
     );
 
     const attempts: AttemptRecord[] = [];
+    /** Settlement outcome of the most recent dispatched attempt. */
+    let lastSettlement: AttemptSettlementRecord | undefined;
     const attemptedKeys = new Set<string>();
     let totalAttempts = 0;
     let retries = 0;
@@ -677,9 +731,59 @@ export class ModelGateway {
           break;
         }
 
+        // Per-attempt identity: 0 is the initial call; every later attempt is
+        // a retry on the same model or a fallback to another model.
+        const attemptIndex = totalAttempts;
+        const attemptKind: AttemptKind =
+          attemptIndex === 0
+            ? "initial"
+            : modelAttempts === 0
+              ? "fallback"
+              : "retry";
         totalAttempts++;
         modelAttempts++;
         const attemptStart = this.now().getTime();
+
+        // Per-attempt dispatch gate. Trusted authorization, a reservation for
+        // THIS attempt, and a successful durable dispatch write must all be in
+        // place BEFORE the provider is invoked. Any failure stops the
+        // execution with zero additional provider calls: a denied attempt is
+        // never retried and never falls back.
+        const gateOutcome = await this.authorizeAttempt({
+          executionId,
+          attemptIndex,
+          attemptKind,
+          provider,
+          model,
+          request,
+          outputTokens: effectiveMaxOutputTokens,
+        });
+        if (gateOutcome.denied) {
+          lastError = createNormalizedError(gateOutcome.errorCode, {
+            providerId: provider.providerId,
+            modelId: model.modelId,
+          });
+          return this.failureResult({
+            request,
+            executionId,
+            startedAt,
+            status: "blocked",
+            routing,
+            attempts,
+            fallbackUsed,
+            fallbackRejections: fallbackPlan.rejections,
+            retries,
+            error: lastError,
+            providerId: provider.providerId,
+            modelId: model.modelId,
+            routingTier: model.tier,
+            routingReason: fallbackUsed ? "fallback_provider" : routing.reason,
+            dispatchDenial: gateOutcome.denial,
+          });
+        }
+        const attemptIdentity = gateOutcome.identity;
+        const attemptAuthorization = gateOutcome.authorization;
+
         const attemptSignal = this.createAttemptSignal(
           request.signal,
           timeoutMs,
@@ -739,6 +843,23 @@ export class ModelGateway {
           });
           const usageRecord = this.maybeBuildUsageRecord(request, usage);
 
+          // Settle exactly once against the reservation that authorized this
+          // attempt. A definitive success is always settled.
+          const settlement = await this.settleAttempt({
+            identity: attemptIdentity,
+            authorization: attemptAuthorization,
+            providerId: provider.providerId,
+            modelId: model.modelId,
+            request,
+            inputTokens: usage.inputTokens,
+            outputTokens: usage.outputTokens,
+            retryCount: retries,
+            toolCallCount: 0,
+            latencyMs: this.now().getTime() - attemptStart,
+            outcome: "succeeded",
+            occurredAtMs: this.now().getTime(),
+          });
+
           return {
             ok: true,
             status: "succeeded",
@@ -759,6 +880,7 @@ export class ModelGateway {
             attempts,
             fallbackUsed,
             fallbackRejections: fallbackPlan.rejections,
+            settlement,
           };
         } catch (error) {
           attemptSignal.cleanup();
@@ -819,6 +941,40 @@ export class ModelGateway {
             }),
           );
 
+          // Settlement. Only a definitively-known failure is settled. A
+          // timeout, a cancellation, or a provider failure with no definitive
+          // answer (no HTTP status, or a 5xx) is AMBIGUOUS: the provider may
+          // have processed the request, so the reservation is left
+          // dispatched-but-unsettled and the budget hold survives.
+          const ambiguousFailure =
+            cancelled ||
+            timedOut ||
+            classification.httpStatus === undefined ||
+            classification.httpStatus >= 500;
+          lastSettlement = ambiguousFailure
+            ? {
+                status: "held",
+                reason: timedOut
+                  ? "timeout_ambiguous"
+                  : cancelled
+                    ? "cancelled_ambiguous"
+                    : "provider_outcome_ambiguous",
+              }
+            : await this.settleAttempt({
+                identity: attemptIdentity,
+                authorization: attemptAuthorization,
+                providerId: provider.providerId,
+                modelId: model.modelId,
+                request,
+                inputTokens: estimateInputTokens(request.messages),
+                outputTokens: 0,
+                retryCount: retries,
+                toolCallCount: 0,
+                latencyMs: completedAtMs - attemptStart,
+                outcome: "failed",
+                occurredAtMs: completedAtMs,
+              });
+
           if (cancelled) {
             return this.failureResult({
               request,
@@ -835,6 +991,7 @@ export class ModelGateway {
               modelId: lastModelId,
               routingTier: lastTier,
               routingReason: lastReason,
+              settlement: lastSettlement,
             });
           }
 
@@ -870,6 +1027,7 @@ export class ModelGateway {
               modelId: model.modelId,
               routingTier: model.tier,
               routingReason: lastReason,
+              settlement: lastSettlement,
             });
           }
           moveToNextCandidate = true;
@@ -906,6 +1064,7 @@ export class ModelGateway {
       ...(lastModelId !== undefined ? { modelId: lastModelId } : {}),
       ...(lastTier !== undefined ? { routingTier: lastTier } : {}),
       routingReason: lastReason ?? routing.reason,
+      ...(lastSettlement !== undefined ? { settlement: lastSettlement } : {}),
     });
   }
 
@@ -1096,6 +1255,179 @@ export class ModelGateway {
     };
   }
 
+  /**
+   * Enforce the per-attempt dispatch gate for exactly one attempt.
+   *
+   * Returns `{ denied: false, identity, authorization }` only when the attempt
+   * is authorized, reserved, and durably marked as dispatched. Otherwise
+   * returns the denial that must stop the execution before any provider call.
+   */
+  private async authorizeAttempt(params: {
+    executionId: string;
+    attemptIndex: number;
+    attemptKind: AttemptKind;
+    provider: ProviderRegistration;
+    model: ModelRegistration;
+    request: ModelExecutionRequest;
+    outputTokens: number;
+  }): Promise<
+    | {
+        denied: true;
+        errorCode: "dispatch_not_authorized" | "dispatch_not_recorded";
+        denial: AttemptDispatchDenial;
+      }
+    | {
+        denied: false;
+        identity: AttemptIdentity;
+        authorization: AttemptDispatchAuthorization;
+      }
+  > {
+    const identity = buildAttemptIdentity({
+      executionId: params.executionId,
+      attemptIndex: params.attemptIndex,
+      attemptKind: params.attemptKind,
+    });
+    const deny = (
+      errorCode: "dispatch_not_authorized" | "dispatch_not_recorded",
+      reason: AttemptGateFailureReason,
+      detail: string,
+    ) => ({ denied: true as const, errorCode, denial: { reason, detail } });
+
+    const gate = this.dispatchGate as AttemptDispatchGate | undefined;
+    if (!gate) {
+      return deny(
+        "dispatch_not_authorized",
+        "gate_missing",
+        "no dispatch gate is configured; provider dispatch is disabled",
+      );
+    }
+
+    let reservation: AttemptGateReservation;
+    try {
+      reservation = await gate.reserveAttempt({
+        identity,
+        providerId: params.provider.providerId,
+        modelId: params.model.modelId,
+        aiIdentityKey: params.request.context.aiIdentityId,
+        agentVersion: params.request.context.agentVersionId,
+        routingTier: ROUTING_TIER_NUMBERS[params.model.tier],
+        inputTokens: estimateInputTokens(params.request.messages),
+        outputTokens: params.outputTokens,
+        correlationId: params.request.context.correlationId,
+      });
+    } catch {
+      return deny(
+        "dispatch_not_authorized",
+        "gate_error",
+        "dispatch gate failed while reserving the attempt",
+      );
+    }
+    if (!reservation || reservation.authorized !== true) {
+      return deny(
+        "dispatch_not_authorized",
+        "reservation_denied",
+        "budget reservation was not granted for this attempt",
+      );
+    }
+
+    // Never trust a bare boolean: re-validate the authorization against the
+    // handoff contract and bind it to THIS attempt.
+    const validation = validateAttemptAuthorization({
+      identity,
+      authorization: reservation.authorization,
+    });
+    if (!validation.ok) {
+      return deny(
+        "dispatch_not_authorized",
+        validation.reason,
+        validation.detail,
+      );
+    }
+
+    let dispatch: { ok: boolean; reason?: string };
+    try {
+      dispatch = await gate.markDispatched({
+        identity,
+        authorization: validation.authorization,
+      });
+    } catch {
+      return deny(
+        "dispatch_not_recorded",
+        "gate_error",
+        "dispatch gate failed while recording the durable dispatch",
+      );
+    }
+    if (!dispatch || dispatch.ok !== true) {
+      return deny(
+        "dispatch_not_recorded",
+        "dispatch_not_recorded",
+        "durable dispatch record was not written for this attempt",
+      );
+    }
+
+    return {
+      denied: false,
+      identity,
+      authorization: validation.authorization,
+    };
+  }
+
+  /**
+   * Settle the usage of one dispatched attempt against its reservation.
+   *
+   * Called at most once per attempt and only for outcomes that are
+   * definitively known. A settlement failure never re-invokes the provider and
+   * never re-reserves: the reservation simply stays dispatched-but-unsettled,
+   * which keeps the budget hold in place until the expiry sweep marks it.
+   */
+  private async settleAttempt(params: {
+    identity: AttemptIdentity;
+    authorization: AttemptDispatchAuthorization;
+    providerId: string;
+    modelId: string;
+    request: ModelExecutionRequest;
+    inputTokens: number;
+    outputTokens: number;
+    retryCount: number;
+    toolCallCount: number;
+    latencyMs: number;
+    outcome: "succeeded" | "failed";
+    occurredAtMs: number;
+  }): Promise<AttemptSettlementRecord> {
+    const gate = this.dispatchGate as AttemptDispatchGate | undefined;
+    if (!gate || typeof gate.settleAttempt !== "function") {
+      return { status: "failed", reason: "gate_missing" };
+    }
+    try {
+      const result = await gate.settleAttempt({
+        identity: params.identity,
+        authorization: params.authorization,
+        providerId: params.providerId,
+        modelId: params.modelId,
+        aiIdentityKey: params.request.context.aiIdentityId,
+        agentVersion: params.request.context.agentVersionId,
+        inputTokens: params.inputTokens,
+        outputTokens: params.outputTokens,
+        retryCount: params.retryCount,
+        toolCallCount: params.toolCallCount,
+        latencyMs: params.latencyMs,
+        outcome: params.outcome,
+        occurredAt: params.occurredAtMs,
+      });
+      if (result.settled) {
+        return {
+          status: result.status === "duplicate" ? "duplicate" : "settled",
+          ...(result.usageRecordId !== undefined
+            ? { usageRecordId: result.usageRecordId }
+            : {}),
+        };
+      }
+      return { status: "failed", reason: result.reason };
+    } catch {
+      return { status: "failed", reason: "settlement_error" };
+    }
+  }
+
   private maybeBuildUsageRecord(
     request: ModelExecutionRequest,
     usage: NormalizedUsage,
@@ -1198,6 +1530,8 @@ export class ModelGateway {
     modelId?: string;
     routingTier?: RoutingTier;
     routingReason: RoutingReason;
+    dispatchDenial?: AttemptDispatchDenial;
+    settlement?: AttemptSettlementRecord;
   }): ModelExecutionResult {
     const occurredAt = this.now().toISOString();
     const usage = normalizeUsage({
@@ -1238,6 +1572,12 @@ export class ModelGateway {
       attempts: params.attempts,
       fallbackUsed: params.fallbackUsed,
       fallbackRejections: params.fallbackRejections,
+      ...(params.dispatchDenial !== undefined
+        ? { dispatchDenial: params.dispatchDenial }
+        : {}),
+      ...(params.settlement !== undefined
+        ? { settlement: params.settlement }
+        : {}),
     };
   }
 }

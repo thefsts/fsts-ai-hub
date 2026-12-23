@@ -6,12 +6,23 @@
  */
 
 import { describe, expect, it, vi } from "vitest";
-import { AiUsageRecordSchema, type ExecutionContext } from "@fsts/contracts";
+import {
+  ATTEMPT_HANDOFF_CONTRACT_VERSION,
+  AiUsageRecordSchema,
+  type AttemptDispatchAuthorization,
+  type AttemptIdentity,
+  type ExecutionContext,
+} from "@fsts/contracts";
 import {
   EnvSecretResolver,
   ModelGateway,
   ModelRegistry,
   ProviderInvocationError,
+  type AttemptDispatchGate,
+  type AttemptGateRequest,
+  type AttemptGateReservation,
+  type AttemptSettlementRequest,
+  type AttemptSettlementResult,
   type FallbackPolicyRegistration,
   type ModelExecutionRequest,
   type ModelRegistration,
@@ -53,6 +64,59 @@ class FakeAdapter implements ProviderAdapter {
   ): Promise<ProviderCallResponse> {
     this.calls.push({ request, credential: context.credential });
     return this.handler(request, context.credential, this.calls.length - 1);
+  }
+}
+
+/**
+ * Mock of the Chat 3 durable cost pipeline (reserveBudget +
+ * markAttemptDispatched). The gateway calls this gate itself; the test never
+ * reserves budget on the gateway's behalf.
+ */
+class FakeDispatchGate implements AttemptDispatchGate {
+  readonly reservations: AttemptGateRequest[] = [];
+  readonly dispatches: Array<{
+    identity: AttemptIdentity;
+    authorization: AttemptDispatchAuthorization;
+  }> = [];
+  private counter = 0;
+
+  async reserveAttempt(
+    request: AttemptGateRequest,
+  ): Promise<AttemptGateReservation> {
+    this.reservations.push(request);
+    this.counter += 1;
+    return {
+      authorized: true,
+      authorization: {
+        contractVersion: ATTEMPT_HANDOFF_CONTRACT_VERSION,
+        executionKey: request.identity.executionKey,
+        attemptKey: request.identity.attemptKey,
+        attemptKind: request.identity.attemptKind,
+        attemptIndex: request.identity.attemptIndex,
+        reservationId: `res_fake_${this.counter}`,
+        decision: "allowed",
+        estimatedCostMicros: 1_000,
+        priceVersionId: "price_fake_v1",
+        expiresAt: Date.now() + 60_000,
+      },
+    };
+  }
+
+  async markDispatched(request: {
+    identity: AttemptIdentity;
+    authorization: AttemptDispatchAuthorization;
+  }): Promise<{ ok: boolean; reason?: string }> {
+    this.dispatches.push(request);
+    return { ok: true };
+  }
+
+  readonly settlements: AttemptSettlementRequest[] = [];
+
+  async settleAttempt(
+    request: AttemptSettlementRequest,
+  ): Promise<AttemptSettlementResult> {
+    this.settlements.push(request);
+    return { settled: true, status: "ingested", usageRecordId: "usage_fake_1" };
   }
 }
 
@@ -131,6 +195,7 @@ function setup(
     fallbackPolicies?: FallbackPolicyRegistration[];
     adapter?: ProviderAdapter;
     env?: Record<string, string | undefined>;
+    dispatchGate?: AttemptDispatchGate;
     gatewayOptions?: Partial<ConstructorParameters<typeof ModelGateway>[0]>;
   } = {},
 ) {
@@ -145,15 +210,17 @@ function setup(
       content: "ok",
       usage: { inputTokens: 4, outputTokens: 2 },
     }));
+  const dispatchGate = options.dispatchGate ?? new FakeDispatchGate();
   const gateway = new ModelGateway({
     registry,
     adapters: [adapter],
     secretResolver: new EnvSecretResolver(
       options.env ?? { MODEL_GATEWAY_TEST_KEY: FAKE_SECRET },
     ),
+    dispatchGate,
     ...options.gatewayOptions,
   });
-  return { registry, adapter, gateway };
+  return { registry, adapter, gateway, dispatchGate };
 }
 
 describe("ModelGateway execution", () => {
