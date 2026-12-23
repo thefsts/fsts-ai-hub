@@ -77,6 +77,32 @@ export const BRIDGE_V1_RECONCILIATION_BLOCKER = {
     "Bridge V1 counterpart contract is unavailable: no Bridge V1 document or contract exists in thefsts/fsts-ai-hub and the Bridge V1 repository is not resolvable with scoped read-only access. The regulatory handoff contract is frozen at v1 until Bridge V1 is reconciled.",
 } as const;
 
+/**
+ * The regulatory handoff contract version is frozen at v1 while Bridge V1 is
+ * unreconciled. No handoff field or state change may be made until the
+ * versioned Bridge V1 contract and producer-owned fixtures have been received
+ * and compared against the PR #9 handoff surface.
+ */
+export const REGULATORY_HANDOFF_FROZEN_VERSION = "v1" as const;
+
+/**
+ * Artifacts requested from the QUALIVANTA and REGIVANTA owners so the Bridge V1
+ * comparison can be completed. Until every item is received, the handoff stays
+ * frozen at v1 and no counterpart contract is invented.
+ */
+export const BRIDGE_V1_REQUESTED_ARTIFACTS = [
+  "versioned Bridge V1 producer contract (version identifier and change history)",
+  "supported operations and operation identifiers",
+  "handoff envelope field semantics and required/optional fields",
+  "handoff status states and allowed transitions",
+  "receipt shape, provenance, signing payload, and trusted signer keys",
+  "regulatory approval semantics and expiry rules",
+  "identity and scope requirements (tenant/organization/environment/system/jurisdiction)",
+  "version negotiation rules (supported versions and failure behavior)",
+  "failure mapping (producer failure codes to AI Hub denials)",
+  "producer-owned fixtures (valid, invalid, and boundary cases)",
+] as const;
+
 /** Error raised when an ownership boundary is violated. */
 export class QaOperationsOwnershipError extends Error {
   readonly code: string;
@@ -84,6 +110,24 @@ export class QaOperationsOwnershipError extends Error {
     super(message);
     this.name = "QaOperationsOwnershipError";
     this.code = code;
+  }
+}
+
+/** Guard: the regulatory handoff is frozen at v1 while Bridge V1 is unreconciled. */
+export function isRegulatoryHandoffFrozenAtV1(version: string): boolean {
+  return version === REGULATORY_HANDOFF_FROZEN_VERSION;
+}
+
+/**
+ * Fail closed if a caller tries to advance the regulatory handoff contract
+ * version past v1 while Bridge V1 is unreconciled.
+ */
+export function assertRegulatoryHandoffFrozenAtV1(version: string): void {
+  if (!isRegulatoryHandoffFrozenAtV1(version)) {
+    throw new QaOperationsOwnershipError(
+      "regulatory_handoff_frozen_at_v1",
+      `The regulatory handoff contract is frozen at v1 until Bridge V1 is reconciled; refusing version "${version}"`,
+    );
   }
 }
 
