@@ -18,6 +18,7 @@
 import { randomUUID } from "node:crypto";
 import type {
   AiUsageRecord,
+  AttemptKind,
   DataRegion,
   ExecutionContext,
   RoutingReason,
@@ -37,6 +38,13 @@ import {
 } from "@fsts/security";
 import type { ProviderAdapter, ProviderMessage } from "./contracts.js";
 import { resolveCredential, type SecretResolver } from "./credentials.js";
+import {
+  buildAttemptIdentity,
+  validateAttemptAuthorization,
+  type AttemptDispatchGate,
+  type AttemptGateFailureReason,
+  type AttemptGateReservation,
+} from "./dispatch-gate.js";
 import {
   classifyProviderError,
   createNormalizedError,
@@ -61,6 +69,7 @@ import {
 } from "./registry.js";
 import {
   buildAiUsageRecord,
+  estimateInputTokens,
   normalizeUsage,
   type NormalizedUsage,
   type UsageAttribution,
@@ -170,6 +179,17 @@ export interface ModelExecutionResult {
   attempts: AttemptRecord[];
   fallbackUsed: boolean;
   fallbackRejections: FallbackRejection[];
+  /**
+   * Present only when an attempt was refused by the per-attempt dispatch gate.
+   * No provider call was made for the refused attempt.
+   */
+  dispatchDenial?: AttemptDispatchDenial;
+}
+
+/** Safe, non-secret description of a refused dispatch attempt. */
+export interface AttemptDispatchDenial {
+  reason: AttemptGateFailureReason;
+  detail: string;
 }
 
 /**
@@ -189,6 +209,12 @@ export interface ModelGatewayOptions {
   registry: ModelRegistry;
   adapters: ProviderAdapter[];
   secretResolver: SecretResolver;
+  /**
+   * REQUIRED per-attempt dispatch gate (trusted authorization + budget
+   * reservation + durable dispatch write). The gateway will not invoke any
+   * provider without it: there is no second execution path.
+   */
+  dispatchGate: AttemptDispatchGate;
   defaultTimeoutMs?: number;
   maxTimeoutMs?: number;
   maxTotalAttempts?: number;
@@ -221,6 +247,15 @@ export const DEFAULT_MAX_OUTPUT_TOKENS = 1_024;
 export const MIN_TEMPERATURE = 0;
 export const MAX_TEMPERATURE = 2;
 export const MAX_CORRELATION_ID_LENGTH = 128;
+
+/** Numeric routing tier used by the durable cost pipeline (1..5). */
+const ROUTING_TIER_NUMBERS: Record<RoutingTier, number> = {
+  tier_1_deterministic: 1,
+  tier_2_small: 2,
+  tier_3_standard: 3,
+  tier_4_advanced: 4,
+  tier_5_specialized: 5,
+};
 
 const textEncoder = new TextEncoder();
 
@@ -405,6 +440,7 @@ export class ModelGateway {
   private readonly maxTimeoutMs: number;
   private readonly maxTotalAttempts: number;
   private readonly retryPolicy: TrustedRetryPolicy;
+  private readonly dispatchGate: AttemptDispatchGate;
   private readonly now: () => Date;
 
   constructor(options: ModelGatewayOptions) {
@@ -415,6 +451,7 @@ export class ModelGateway {
     this.maxTimeoutMs = options.maxTimeoutMs ?? MAX_TIMEOUT_MS;
     this.maxTotalAttempts = options.maxTotalAttempts ?? MAX_TOTAL_ATTEMPTS;
     this.retryPolicy = options.retryPolicy ?? {};
+    this.dispatchGate = options.dispatchGate;
     this.now = options.now ?? (() => new Date());
   }
 
@@ -677,9 +714,57 @@ export class ModelGateway {
           break;
         }
 
+        // Per-attempt identity: 0 is the initial call; every later attempt is
+        // a retry on the same model or a fallback to another model.
+        const attemptIndex = totalAttempts;
+        const attemptKind: AttemptKind =
+          attemptIndex === 0
+            ? "initial"
+            : modelAttempts === 0
+              ? "fallback"
+              : "retry";
         totalAttempts++;
         modelAttempts++;
         const attemptStart = this.now().getTime();
+
+        // Per-attempt dispatch gate. Trusted authorization, a reservation for
+        // THIS attempt, and a successful durable dispatch write must all be in
+        // place BEFORE the provider is invoked. Any failure stops the
+        // execution with zero additional provider calls: a denied attempt is
+        // never retried and never falls back.
+        const denial = await this.authorizeAttempt({
+          executionId,
+          attemptIndex,
+          attemptKind,
+          provider,
+          model,
+          request,
+          outputTokens: effectiveMaxOutputTokens,
+        });
+        if (denial) {
+          lastError = createNormalizedError(denial.errorCode, {
+            providerId: provider.providerId,
+            modelId: model.modelId,
+          });
+          return this.failureResult({
+            request,
+            executionId,
+            startedAt,
+            status: "blocked",
+            routing,
+            attempts,
+            fallbackUsed,
+            fallbackRejections: fallbackPlan.rejections,
+            retries,
+            error: lastError,
+            providerId: provider.providerId,
+            modelId: model.modelId,
+            routingTier: model.tier,
+            routingReason: fallbackUsed ? "fallback_provider" : routing.reason,
+            dispatchDenial: denial.denial,
+          });
+        }
+
         const attemptSignal = this.createAttemptSignal(
           request.signal,
           timeoutMs,
@@ -1096,6 +1181,114 @@ export class ModelGateway {
     };
   }
 
+  /**
+   * Enforce the per-attempt dispatch gate for exactly one attempt.
+   *
+   * Returns `undefined` only when the attempt is authorized, reserved, and
+   * durably marked as dispatched. Otherwise returns the denial that must stop
+   * the execution before any provider call.
+   */
+  private async authorizeAttempt(params: {
+    executionId: string;
+    attemptIndex: number;
+    attemptKind: AttemptKind;
+    provider: ProviderRegistration;
+    model: ModelRegistration;
+    request: ModelExecutionRequest;
+    outputTokens: number;
+  }): Promise<
+    | {
+        errorCode: "dispatch_not_authorized" | "dispatch_not_recorded";
+        denial: AttemptDispatchDenial;
+      }
+    | undefined
+  > {
+    const identity = buildAttemptIdentity({
+      executionId: params.executionId,
+      attemptIndex: params.attemptIndex,
+      attemptKind: params.attemptKind,
+    });
+    const deny = (
+      errorCode: "dispatch_not_authorized" | "dispatch_not_recorded",
+      reason: AttemptGateFailureReason,
+      detail: string,
+    ) => ({ errorCode, denial: { reason, detail } });
+
+    const gate = this.dispatchGate as AttemptDispatchGate | undefined;
+    if (!gate) {
+      return deny(
+        "dispatch_not_authorized",
+        "gate_missing",
+        "no dispatch gate is configured; provider dispatch is disabled",
+      );
+    }
+
+    let reservation: AttemptGateReservation;
+    try {
+      reservation = await gate.reserveAttempt({
+        identity,
+        providerId: params.provider.providerId,
+        modelId: params.model.modelId,
+        aiIdentityKey: params.request.context.aiIdentityId,
+        agentVersion: params.request.context.agentVersionId,
+        routingTier: ROUTING_TIER_NUMBERS[params.model.tier],
+        inputTokens: estimateInputTokens(params.request.messages),
+        outputTokens: params.outputTokens,
+        correlationId: params.request.context.correlationId,
+      });
+    } catch {
+      return deny(
+        "dispatch_not_authorized",
+        "gate_error",
+        "dispatch gate failed while reserving the attempt",
+      );
+    }
+    if (!reservation || reservation.authorized !== true) {
+      return deny(
+        "dispatch_not_authorized",
+        "reservation_denied",
+        "budget reservation was not granted for this attempt",
+      );
+    }
+
+    // Never trust a bare boolean: re-validate the authorization against the
+    // handoff contract and bind it to THIS attempt.
+    const validation = validateAttemptAuthorization({
+      identity,
+      authorization: reservation.authorization,
+    });
+    if (!validation.ok) {
+      return deny(
+        "dispatch_not_authorized",
+        validation.reason,
+        validation.detail,
+      );
+    }
+
+    let dispatch: { ok: boolean; reason?: string };
+    try {
+      dispatch = await gate.markDispatched({
+        identity,
+        authorization: validation.authorization,
+      });
+    } catch {
+      return deny(
+        "dispatch_not_recorded",
+        "gate_error",
+        "dispatch gate failed while recording the durable dispatch",
+      );
+    }
+    if (!dispatch || dispatch.ok !== true) {
+      return deny(
+        "dispatch_not_recorded",
+        "dispatch_not_recorded",
+        "durable dispatch record was not written for this attempt",
+      );
+    }
+
+    return undefined;
+  }
+
   private maybeBuildUsageRecord(
     request: ModelExecutionRequest,
     usage: NormalizedUsage,
@@ -1198,6 +1391,7 @@ export class ModelGateway {
     modelId?: string;
     routingTier?: RoutingTier;
     routingReason: RoutingReason;
+    dispatchDenial?: AttemptDispatchDenial;
   }): ModelExecutionResult {
     const occurredAt = this.now().toISOString();
     const usage = normalizeUsage({
@@ -1238,6 +1432,9 @@ export class ModelGateway {
       attempts: params.attempts,
       fallbackUsed: params.fallbackUsed,
       fallbackRejections: params.fallbackRejections,
+      ...(params.dispatchDenial !== undefined
+        ? { dispatchDenial: params.dispatchDenial }
+        : {}),
     };
   }
 }
