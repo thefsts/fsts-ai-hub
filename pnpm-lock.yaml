@@ -45,6 +45,12 @@ importers:
       "@fsts/contracts":
         specifier: workspace:*
         version: link:../../packages/contracts
+      "@fsts/resilience":
+        specifier: workspace:*
+        version: link:../../packages/resilience
+      "@fsts/security":
+        specifier: workspace:*
+        version: link:../../packages/security
       zod:
         specifier: ">=4.6.6"
         version: 4.6.7
@@ -61,6 +67,12 @@ importers:
       "@fsts/contracts":
         specifier: workspace:*
         version: link:../../packages/contracts
+      "@fsts/resilience":
+        specifier: workspace:*
+        version: link:../../packages/resilience
+      "@fsts/security":
+        specifier: workspace:*
+        version: link:../../packages/security
       zod:
         specifier: ">=4.6.6"
         version: 4.6.7
@@ -153,6 +165,15 @@ importers:
         version: 4.1.12(@types/node@24.13.6)(vite@8.4.4(@types/node@24.13.6)(esbuild@0.27.0))
 
   packages/redaction:
+    devDependencies:
+      typescript:
+        specifier: ^5.6.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@24.13.6)(vite@8.4.4(@types/node@24.13.6)(esbuild@0.27.0))
+
+  packages/resilience:
     devDependencies:
       typescript:
         specifier: ^5.6.3
@@ -300,9 +321,24 @@ importers:
 
   services/integration-gateway:
     dependencies:
+      "@fsts/agent-runtime":
+        specifier: workspace:*
+        version: link:../agent-runtime
+      "@fsts/connector-api-hub":
+        specifier: workspace:*
+        version: link:../../connectors/api-hub
+      "@fsts/connector-compliance-hub":
+        specifier: workspace:*
+        version: link:../../connectors/compliance-hub
       "@fsts/contracts":
         specifier: workspace:*
         version: link:../../packages/contracts
+      "@fsts/model-gateway":
+        specifier: workspace:*
+        version: link:../model-gateway
+      "@fsts/redaction":
+        specifier: workspace:*
+        version: link:../../packages/redaction
       "@fsts/security":
         specifier: workspace:*
         version: link:../../packages/security

@@ -209,3 +209,4 @@ export function combineDecisions(decisions: AuthzDecision[]): AuthzDecision {
 }
 
 export * from "./service-identity.js";
+export * from "./hashing.js";
