@@ -32,7 +32,9 @@ export type GatewayFailureCode =
   | "isolation_violation"
   | "missing_configuration"
   | "fallback_not_allowed"
-  | "max_attempts_exceeded";
+  | "max_attempts_exceeded"
+  | "dispatch_not_authorized"
+  | "dispatch_not_recorded";
 
 /** Fixed, safe messages. No provider-supplied text is ever interpolated. */
 const SAFE_MESSAGES: Record<GatewayFailureCode, string> = {
@@ -55,6 +57,8 @@ const SAFE_MESSAGES: Record<GatewayFailureCode, string> = {
   missing_configuration: "required gateway configuration is missing",
   fallback_not_allowed: "fallback is not permitted for this request",
   max_attempts_exceeded: "maximum provider attempts exceeded",
+  dispatch_not_authorized: "attempt was not authorized for provider dispatch",
+  dispatch_not_recorded: "durable dispatch record was not written",
 };
 
 /** Default retryability per code. Only transient conditions are retryable. */
@@ -77,6 +81,8 @@ const DEFAULT_RETRYABLE: Record<GatewayFailureCode, boolean> = {
   missing_configuration: false,
   fallback_not_allowed: false,
   max_attempts_exceeded: false,
+  dispatch_not_authorized: false,
+  dispatch_not_recorded: false,
 };
 
 export interface ProviderErrorClassification {
