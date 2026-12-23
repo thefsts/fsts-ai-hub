@@ -64,10 +64,6 @@ const okApiHub: ApiHubClient = {
   }),
 };
 
-const okComplianceHub: ComplianceHubClient = {
-  getApplicablePolicies: async () => [],
-};
-
 describe("invokeExternalOperation", () => {
   it("fails closed when policy resolution fails", async () => {
     const failing: ComplianceHubClient = {

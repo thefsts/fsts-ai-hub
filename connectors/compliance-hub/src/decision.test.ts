@@ -30,7 +30,6 @@ import {
   authorizeComplianceDecision,
   computeActionFingerprint,
   isIssuedComplianceAuthorization,
-  type ComplianceDecisionClient,
   type ComplianceGateOptions,
 } from "./gate.js";
 
