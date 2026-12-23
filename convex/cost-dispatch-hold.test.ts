@@ -421,6 +421,90 @@ describe("Chat 3 dispatch-aware expiry and pending-settlement hold", () => {
     expect(gateway.calls).toHaveLength(1);
   });
 
+  it("prevents the provider call when the durable dispatch marker is denied", async () => {
+    const t = convexTest(schema, modules);
+    const s = await seed(t);
+    await seedPrice(t);
+    await seedBudget(t, {
+      tenantId: s.tenantFsts,
+      scopeKey: "tenant_fsts",
+      limitMicros: 10_000,
+      action: "block",
+    });
+
+    const auth = authFor(s, {
+      idempotencyKey: "idem_dispatch_denied_0",
+      correlationId: "corr_dispatch_denied_0",
+    });
+    // Reserve with a short TTL, then let it lapse BEFORE the attempt is
+    // dispatched. The durable dispatch marker is therefore refused, and a
+    // dispatcher that gates the provider call on the marker must not reach
+    // the provider.
+    const reserved = await t.mutation(
+      internal.cost.reservations.reserveBudget,
+      {
+        auth,
+        request: reservationRequest(
+          {
+            executionKey: "exec_dispatch_denied",
+            attemptKey: "attempt_dispatch_denied_0",
+            attemptKind: "initial",
+            attemptIndex: 0,
+          },
+          { reservationTtlMs: 1_000 },
+        ),
+      },
+    );
+    expect(reserved.status).toBe("reserved");
+    if (reserved.status !== "reserved") return;
+    const reservationId = reserved.reservationId;
+
+    const expiredAt = NOW + 2_000;
+    vi.setSystemTime(expiredAt);
+    await t.mutation(internal.cost.reservations.expireReservations, {
+      now: expiredAt,
+    });
+
+    // Dispatch recording fails closed on an expired reservation.
+    const marked = await t.mutation(
+      internal.cost.reservations.markAttemptDispatched,
+      { auth, reservationId },
+    );
+    expect(marked.status).toBe("denied");
+    expect(marked.reasonCode).toBe("reservation_not_reserved");
+
+    // A dispatcher that gates the provider call on the marker makes ZERO
+    // provider calls when the marker is refused.
+    const gateway = new MockProviderGateway();
+    const attempt: AttemptIdentity = {
+      executionKey: "exec_dispatch_denied",
+      attemptKey: "attempt_dispatch_denied_0",
+      attemptKind: "initial",
+      attemptIndex: 0,
+    };
+    const dispatched = marked.status === "dispatched";
+    if (dispatched) {
+      await gateway.invoke(attempt);
+    }
+    expect(dispatched).toBe(false);
+    expect(gateway.calls).toHaveLength(0);
+
+    // The refusal is audited.
+    const events = await t.run((ctx) =>
+      ctx.db
+        .query("auditEvents")
+        .withIndex("by_tenant_id_and_occurred_at", (q) =>
+          q.eq("tenantId", s.tenantFsts),
+        )
+        .collect(),
+    );
+    const deniedEvents = events.filter(
+      (e) => e.eventType === "cost.dispatch_marker_denied",
+    );
+    expect(deniedEvents.length).toBeGreaterThanOrEqual(1);
+    expect(deniedEvents[0]?.reasonCode).toBe("reservation_not_reserved");
+  });
+
   it("holds budget after TTL for a dispatched attempt with an unknown outcome, and no additional provider call occurs when the hold exhausts the budget", async () => {
     const t = convexTest(schema, modules);
     const s = await seed(t);
