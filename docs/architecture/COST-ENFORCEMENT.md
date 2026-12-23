@@ -30,37 +30,38 @@ frontend, Clerk, Vercel, or production deployment.
 
 ## 2. Capability truth
 
-| Capability                                               | Status                               |
-| -------------------------------------------------------- | ------------------------------------ |
-| Usage persistence to `aiUsageRecords`                    | Implemented and tested               |
-| Idempotent ingestion and conflict detection              | Implemented and tested               |
-| Versioned provider pricing and historical lookup         | Implemented and tested               |
-| Estimated cost computed in integer micros                | Implemented and tested               |
-| Durable budget reservation before execution              | Implemented and tested               |
-| Reservation finalization after execution                 | Implemented and tested               |
-| Concurrent reservation safety                            | Implemented and tested               |
-| Reservation release and expiry                           | Implemented and tested               |
-| Durable dispatch marker before provider call             | Implemented and tested               |
-| Dispatch-aware expiry (undispatched frees budget)        | Implemented and tested               |
-| Pending-settlement hold after TTL expiry                 | Implemented and tested               |
-| Authorized hold clearing with audit trail                | Implemented and tested               |
-| Soft-limit warning and hard-limit denial                 | Implemented and tested               |
-| AI-agent and self-budget modification denial             | Implemented and tested               |
-| FSTS-owned versus client-owned attribution               | Implemented and tested               |
-| PlayRaise classified `client_owned`                      | Implemented and tested               |
-| Cached-token pricing                                     | Implemented and tested               |
-| Fail-closed on missing price or budget policy            | Implemented and tested               |
-| Billing-mismatch anomaly recording                       | Implemented and tested               |
-| Manual and imported reconciliation records               | Implemented and tested               |
-| Prompt, secret, and credential redaction                 | Implemented and tested               |
-| Cost audit-event generation                              | Implemented and tested               |
-| Per-attempt reservation handoff (initial/retry/fallback) | Implemented and tested               |
-| Late usage settlement after expiry/release               | Implemented and tested               |
-| Guaranteed hard spend cap                                | **Not guaranteed** — see §7.7        |
-| Cryptographic request authentication                     | Not integrated (owned by Chat 1)     |
-| Provider execution and real token accounting             | Not integrated (owned by Chat 2)     |
-| Live billing-provider ingestion                          | Not implemented (not authorized)     |
-| Public HTTP ingestion endpoint                           | Not implemented (intentionally none) |
+| Capability                                                            | Status                               |
+| --------------------------------------------------------------------- | ------------------------------------ |
+| Usage persistence to `aiUsageRecords`                                 | Implemented and tested               |
+| Idempotent ingestion and conflict detection                           | Implemented and tested               |
+| Versioned provider pricing and historical lookup                      | Implemented and tested               |
+| Estimated cost computed in integer micros                             | Implemented and tested               |
+| Durable budget reservation before execution                           | Implemented and tested               |
+| Reservation finalization after execution                              | Implemented and tested               |
+| Concurrent reservation safety                                         | Implemented and tested               |
+| Reservation release and expiry                                        | Implemented and tested               |
+| Durable dispatch marker before provider call                          | Implemented and tested               |
+| Dispatch-aware expiry (undispatched frees budget)                     | Implemented and tested               |
+| Pending-settlement hold after TTL expiry                              | Implemented and tested               |
+| Authorized hold clearing with audit trail                             | Implemented and tested               |
+| Soft-limit warning and hard-limit denial                              | Implemented and tested               |
+| AI-agent and self-budget modification denial                          | Implemented and tested               |
+| FSTS-owned versus client-owned attribution                            | Implemented and tested               |
+| PlayRaise classified `client_owned`                                   | Implemented and tested               |
+| Cached-token pricing                                                  | Implemented and tested               |
+| Fail-closed on missing price or budget policy                         | Implemented and tested               |
+| Billing-mismatch anomaly recording                                    | Implemented and tested               |
+| Manual and imported reconciliation records                            | Implemented and tested               |
+| Prompt, secret, and credential redaction                              | Implemented and tested               |
+| Cost audit-event generation                                           | Implemented and tested               |
+| Per-attempt reservation handoff (initial/retry/fallback)              | Implemented and tested               |
+| Convex-backed per-attempt dispatch gate (`ConvexAttemptDispatchGate`) | Implemented and tested               |
+| Late usage settlement after expiry/release                            | Implemented and tested               |
+| Guaranteed hard spend cap                                             | **Not guaranteed** — see §7.7        |
+| Cryptographic request authentication                                  | Not integrated (owned by Chat 1)     |
+| Provider execution and real token accounting                          | Not integrated (owned by Chat 2)     |
+| Live billing-provider ingestion                                       | Not implemented (not authorized)     |
+| Public HTTP ingestion endpoint                                        | Not implemented (intentionally none) |
 
 ## 3. Authentication handoff contract
 
@@ -410,61 +411,87 @@ hold's `dispatchedAt`. Only dispatched attempts can produce a hold; an
 undispatched reservation never needs a reconciliation decision because it
 expires normally.
 
-### 7.9 Gateway-to-cost handoff port (`GovernedCostHandoff`)
+### 7.9 Per-attempt dispatch gate (`AttemptDispatchGate` → `ConvexAttemptDispatchGate`)
 
 `packages/contracts/src/usage-ingestion.ts` defines the per-attempt DATA that
-crosses the Chat 2 ↔ Chat 3 boundary. `packages/contracts/src/cost-handoff.ts`
-defines the OPERATIONS the governed provider execution path must perform, in
-order, around every dispatch attempt. The port is versioned
-(`COST_HANDOFF_CONTRACT_VERSION = "v1"`) and exposes three calls:
+crosses the Chat 2 ↔ Chat 3 boundary (`AttemptIdentity`,
+`AttemptDispatchAuthorization`, `isDispatchAuthorized`). Chat 2 owns the
+callable boundary: `services/model-gateway/src/dispatch-gate.ts` defines the
+`AttemptDispatchGate` interface that the mandatory `ModelGateway` invokes for
+every initial, retry, and fallback attempt. The gate has three operations:
 
-1. `reserve(input)` — called **before** the provider is called. Returns
-   `{ status: "reserved", reservationId, estimatedCostMicros, expiresAt }` or
-   `{ status: "denied", reasonCode }`. Only `reserved` authorizes a dispatch
-   (`isReservationGranted`).
-2. `markDispatched({ reservationId })` — called after `reserve` succeeds and
-   **immediately before** the provider call is issued. Returns `dispatched`,
-   `duplicate`, or `denied`. Only `dispatched` authorizes the call
-   (`isDispatchMarked`); a `duplicate` marker means the attempt was already
-   marked dispatched by an earlier call, so the provider must NOT be called a
-   second time.
-3. `settle(input)` — called **after** the provider returns (or its outcome
-   becomes known). Returns `ingested`, `duplicate`, or `denied`. Settlement is
-   idempotent: replaying the same settlement charges exactly once.
+1. `reserveAttempt(request)` — called **before** the provider is called.
+   Returns `{ authorized: true, authorization }` or
+   `{ authorized: false, reason }`. Only an authorized reservation permits a
+   dispatch.
+2. `markDispatched({ identity, authorization })` — called **immediately before**
+   the provider call. Returns `{ ok: true }` or `{ ok: false, reason }`. A
+   duplicate marker means the reservation was already marked dispatched (the
+   attempt may already have reached the provider), so the gate refuses a second
+   provider call.
+3. `settleAttempt(request)` (optional on the interface, implemented by the
+   production gate) — called **after** the provider returns, with the SAME
+   `AttemptIdentity` and `AttemptDispatchAuthorization` used to reserve and mark
+   dispatch. Settlement is idempotent: replaying the same settlement charges
+   exactly once.
 
-`services/integration-gateway/src/provider-execution.ts` wires this port into
-the single governed provider path (`executeGovernedProviderCall`) as step 5b
-(reserve + markDispatched, before `provider.execute`) and step 6a (settle,
-after `provider.execute`). When a `cost` handoff is configured, the gateway
-fails closed with **zero provider calls** on any of:
+Chat 3 owns the durable implementation:
+`services/model-gateway/src/convex-dispatch-gate.ts` exports
+`ConvexAttemptDispatchGate`, which binds the gate to the minimal
+`ConvexCostPipeline` surface — in production the internal Convex mutations
+`internal.cost.reservations.reserveBudget`,
+`internal.cost.reservations.markAttemptDispatched`, and
+`internal.cost.usage.ingestUsage`. The SAME attempt identity is used across all
+three steps: `reserveBudget` binds the reservation to the attempt key,
+`markAttemptDispatched` marks that reservation, and `ingestUsage` receives the
+same `reservationId` **and** `attemptKey` (which Convex cross-checks, denying
+with `attempt_mismatch` on any divergence).
 
-- `cost_attempt_identity_missing` — cost enforcement is configured but the
-  attempt identity (`costAttempt`) is absent;
-- `budget_denied` — `reserve` returned `denied`;
-- `dispatch_marker_denied` — `markDispatched` returned `denied` or `duplicate`.
+Idempotency keys are derived deterministically from the attempt identity and
+reservation id, so a retried operation can never create a second reservation or
+a second usage charge:
 
-If `settle` is denied the provider has already been called, so the gateway
-records an `integration_failure` audit event (`stage: "cost_settlement"`,
-`failureCode: "cost_settlement_denied"`) and leaves the reservation dispatched;
-TTL expiry then turns it into a pending-settlement hold (§7.8) rather than
-freeing the budget. When no `cost` handoff is supplied the path performs no cost
-enforcement, which is acceptable only in tests or in deployments that enforce
-cost upstream.
+- reserve: `reserve:<executionKey>:<attemptKey>`
+- dispatch: `dispatch:<reservationId>`
+- settle: `settle:<reservationId>`
 
-The Convex-backed implementation binds the port to
-`internal.cost.reservations.reserveBudget`, `internal.cost.reservations.
-markAttemptDispatched`, and `internal.cost.usage.ingestUsage`. The integrated
-proof in `convex/cost-gateway-handoff.test.ts` drives the real
-`executeGovernedProviderCall` with a mocked provider boundary that counts calls
-and proves: budget denial and dispatch-marker denial each produce zero provider
-calls; an undispatched reservation expires normally and frees budget; an
-ambiguous dispatched attempt still counts against budget after TTL and a retry
-is denied with zero additional provider calls; late usage settles exactly once;
-and clearing a hold requires authorized, audited reconciliation.
+Fail-closed rules:
 
-**Estimate versus actual, restated for the port.** `reserve` returns an
-ESTIMATE. A granted reservation is a budget control, not a guaranteed spend cap
-— the provider's actual charge can exceed it (see §7.7).
+- A `denied` or `conflict` reservation returns `authorized: false`; the
+  `ModelGateway` records `dispatch_not_authorized` and makes **zero** provider
+  calls.
+- A `duplicate` dispatch marker is refused (`attempt_already_dispatched`); the
+  `ModelGateway` records `dispatch_not_recorded` and makes **zero** provider
+  calls.
+- An authorization bound to a different attempt is refused
+  (`authorization_attempt_mismatch`) before dispatch and before settlement.
+- Settlement that is denied or conflicts leaves the reservation dispatched; TTL
+  expiry turns it into a pending-settlement hold (§7.8) rather than freeing the
+  budget. Ambiguous outcomes (timeouts, thrown provider errors) are deliberately
+  NOT settled because the provider may have processed the request.
+
+**There is only one cost-enforcement path.** Chat 2's `ModelGateway` requires a
+`dispatchGate` and performs reserve → markDispatched → settle for every attempt.
+Chat 3 removed the earlier, overlapping optional `cost?: GovernedCostHandoff`
+option from `services/integration-gateway/src/provider-execution.ts` (and the
+`packages/contracts/src/cost-handoff.ts` port it depended on). That optional
+path allowed an attempt to skip the check when the option was omitted and was a
+second, parallel reservation path; with it gone, an attempt can neither skip the
+cost check nor reserve twice.
+
+The integrated proof in `convex/integration-e2e.test.ts` drives the real
+`ModelGateway` + `ConvexAttemptDispatchGate` (bound to the internal mutations
+through `convex-test`) with a mocked provider adapter. `convex/
+cost-dispatch-gate-convex.test.ts` drives the production gate directly and
+proves: one attempt ID across reservation, dispatch recording, and settlement;
+exactly-once settlement under replay; idempotent reserve and duplicate-marker
+refusal; attempt-mismatch denial; release of expired undispatched reservations;
+continued budget hold after TTL for ambiguous dispatched attempts; and
+authorized, audited hold clearing.
+
+**Estimate versus actual, restated for the gate.** `reserveAttempt` returns an
+ESTIMATE-based budget control, not a guaranteed spend cap — the provider's
+actual charge can exceed it (see §7.7).
 
 ## 8. Idempotency and conflict detection
 
@@ -561,10 +588,11 @@ The pipeline denies rather than guesses when context is missing:
   deny.
 - Reconciliation with a live billing source → deny with
   `live_billing_reconciliation_not_supported`.
-- On the gateway path, cost enforcement configured without an attempt identity
-  → `cost_attempt_identity_missing`; a denied reservation → `budget_denied`; a
-  denied or duplicate dispatch marker → `dispatch_marker_denied`. Each returns
-  before the provider boundary (zero provider calls).
+- On the Model Gateway path, a missing dispatch gate → `dispatch_not_authorized`;
+  a denied reservation → `dispatch_not_authorized`; a denied or duplicate
+  dispatch marker → `dispatch_not_recorded`; an authorization bound to a
+  different attempt is refused before dispatch and settlement. Each pre-dispatch
+  failure returns before the provider boundary (zero provider calls).
 
 Each denial writes an audit event so the refusal is durable and inspectable.
 
@@ -587,17 +615,21 @@ context, malformed digests and short nonces, unknown environments and empty
 scopes, payload defaults, invalid token counts, the outcome and decision
 vocabularies, and the absence of prompt, response, or credential fields.
 
-`convex/cost-gateway-handoff.test.ts` drives the real governed provider
-execution path (`executeGovernedProviderCall`) with a Convex-backed
-`GovernedCostHandoff` and a mocked provider boundary that counts calls. It
-proves the integrated handoff: budget denial and dispatch-marker denial each
-produce zero provider calls, an undispatched reservation expires normally and
-frees budget, an ambiguous dispatched attempt still counts against budget after
-TTL and a retry is denied with zero additional provider calls, late usage
-settles exactly once, and clearing an unresolved hold requires authorized,
-audited reconciliation. `convex/cost-dispatch-hold.test.ts` proves the durable
-dispatch marker and the pending-settlement hold directly against the internal
-mutations.
+`convex/integration-e2e.test.ts` drives the real `ModelGateway` with the
+production `ConvexAttemptDispatchGate` (bound to the internal mutations through
+`convex-test`) and a mocked provider adapter. It proves the integrated path:
+signed ingress, compliance allow, per-attempt reservation + dispatch marker +
+automatic settlement with the same attempt ID, exactly-once settlement under
+replay, zero provider calls on a budget denial, one reservation per retry
+attempt, and an ambiguous timeout that leaves the reservation dispatched and
+counted against budget. `convex/cost-dispatch-gate-convex.test.ts` drives the
+production gate directly and proves one attempt ID across reserve → dispatch →
+settle, exactly-once settlement, idempotent reserve, duplicate-marker refusal,
+attempt-mismatch denial, release of expired undispatched reservations, the
+continued budget hold after TTL for ambiguous dispatched attempts, and
+authorized, audited hold clearing. `convex/cost-dispatch-hold.test.ts` proves
+the durable dispatch marker and the pending-settlement hold directly against the
+internal mutations.
 
 `convex/schema.test.ts` asserts the new tables and their index coverage.
 
@@ -615,10 +647,13 @@ pnpm verify        # format:check + lint + typecheck + test + build + scan:secre
   and internal queries. No crypto is duplicated here.
 - **Chat 2 (provider execution).** The pipeline reserves budget before execution
   and finalizes after execution, but it does not call a provider or count real
-  tokens. Chat 2 owns the call sites: it must implement the `GovernedCostHandoff`
-  port (§7.9) and call `reserve` → `markDispatched` before the provider call and
-  `settle` after it. The port is wired into `executeGovernedProviderCall`; any
-  provider dispatch path that bypasses it is not cost-enforced.
+  tokens. Chat 2 owns the call sites: the mandatory `ModelGateway` requires an
+  `AttemptDispatchGate` and calls `reserveAttempt` → `markDispatched` before
+  every provider call and `settleAttempt` after it, with the same attempt ID.
+  Chat 3 supplies the durable `ConvexAttemptDispatchGate` implementation
+  (§7.9). The earlier optional `cost` path was removed, so there is no second,
+  skippable cost-enforcement route; any provider dispatch path that bypasses the
+  `ModelGateway` gate is not cost-enforced.
 - **Chat 4 (cross-system connectors).** Attribution and reconciliation records
   are ready to be consumed by connectors, but no connector is wired.
 - **Chat 5 (QA and certification).** No certification workflow is implemented.

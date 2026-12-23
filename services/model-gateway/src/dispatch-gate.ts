@@ -31,6 +31,7 @@ import {
   type AttemptDispatchAuthorization,
   type AttemptIdentity,
   type AttemptKind,
+  type UsageOutcome,
 } from "@fsts/contracts";
 
 /**
@@ -61,13 +62,40 @@ export type AttemptGateReservation =
   | { authorized: false; reason: string };
 
 /**
+ * Observed outcome of one dispatched attempt, settled with the SAME attempt
+ * identity and reservation that were used to reserve and mark dispatch.
+ */
+export interface AttemptSettlementRequest {
+  identity: AttemptIdentity;
+  authorization: AttemptDispatchAuthorization;
+  providerId: string;
+  modelId: string;
+  aiIdentityKey: string;
+  agentVersion: string;
+  inputTokens: number;
+  outputTokens: number;
+  cachedInputTokens?: number;
+  retryCount?: number;
+  toolCallCount?: number;
+  latencyMs?: number;
+  outcome: UsageOutcome;
+  occurredAt?: number;
+}
+
+/** Result of settling one attempt. Settlement is idempotent. */
+export type AttemptSettlementResult =
+  | { status: "ingested" | "duplicate"; usageRecordId?: string }
+  | { status: "denied" | "conflict"; reasonCode: string };
+
+/**
  * Durable per-attempt dispatch gate (Chat 2 <-> Chat 3 handoff contract).
  *
  * Implementations MUST be backed by the durable cost pipeline:
  *   - `reserveAttempt` -> `internal.cost.reservations.reserveBudget`
  *   - `markDispatched` -> `internal.cost.reservations.markAttemptDispatched`
+ *   - `settleAttempt`  -> `internal.cost.usage.ingestUsage`
  *
- * Both must fail closed.
+ * All must fail closed.
  */
 export interface AttemptDispatchGate {
   /**
@@ -83,6 +111,19 @@ export interface AttemptDispatchGate {
     identity: AttemptIdentity;
     authorization: AttemptDispatchAuthorization;
   }): Promise<{ ok: boolean; reason?: string }>;
+  /**
+   * OPTIONAL settlement hook. When implemented, the gateway calls it after a
+   * provider response with the SAME attempt identity and reservation used to
+   * reserve and mark dispatch, so usage is charged against exactly that
+   * attempt. A settlement failure is fail-safe: the reservation stays
+   * dispatched and TTL expiry turns it into a pending-settlement hold rather
+   * than freeing the budget. Ambiguous outcomes (timeouts, thrown provider
+   * errors) are NOT settled here because the provider may have processed the
+   * request; they remain dispatched holds until late usage or reconciliation.
+   */
+  settleAttempt?(
+    request: AttemptSettlementRequest,
+  ): Promise<AttemptSettlementResult>;
 }
 
 /** Why an attempt was refused before any provider call was made. */

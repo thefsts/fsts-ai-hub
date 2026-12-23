@@ -23,17 +23,12 @@
  * Owner: Full Stack Tech & Solutions LLC
  */
 
-import {
-  COST_HANDOFF_CONTRACT_VERSION,
-  isDispatchMarked,
-  isReservationGranted,
-  type AgentVersion,
-  type AttemptKind,
-  type AuditEvent,
-  type ComplianceDecisionReceipt,
-  type ComplianceDecisionRequest,
-  type GovernedCostHandoff,
-  type PolicyVersionCompatibility,
+import type {
+  AgentVersion,
+  AuditEvent,
+  ComplianceDecisionReceipt,
+  ComplianceDecisionRequest,
+  PolicyVersionCompatibility,
 } from "@fsts/contracts";
 import {
   authorizeAgentAction,
@@ -103,21 +98,6 @@ export interface GovernedProviderCallRequest {
   providerInput: Record<string, unknown>;
   /** Optional override for the model gateway decision id. */
   gatewayDecisionId?: string;
-  /**
-   * Per-attempt cost identity and token estimate (Chat 3 contract). Required
-   * when a cost handoff is configured on the options: the gateway cannot
-   * reserve budget for an attempt it cannot identify. One attempt — initial,
-   * retry, or fallback — is one reservation.
-   */
-  costAttempt?: {
-    readonly executionKey: string;
-    readonly attemptKey: string;
-    readonly attemptKind: AttemptKind;
-    readonly attemptIndex: number;
-    readonly inputTokens: number;
-    readonly outputTokens: number;
-    readonly cachedInputTokens?: number;
-  };
 }
 
 export interface GovernedProviderCallOptions {
@@ -151,14 +131,6 @@ export interface GovernedProviderCallOptions {
     readonly request: ApprovalRequest;
     readonly approverIdentityId: string;
   };
-  /**
-   * Durable cost enforcement port (Chat 3). When supplied, the gateway MUST
-   * reserve budget for the attempt and durably mark it dispatched before the
-   * provider boundary is invoked; either denial returns with ZERO provider
-   * calls. When omitted, no cost enforcement is performed by this path — which
-   * is only acceptable in tests or in deployments that enforce cost upstream.
-   */
-  cost?: GovernedCostHandoff;
 }
 
 export type GovernedProviderFailureCode =
@@ -168,9 +140,6 @@ export type GovernedProviderFailureCode =
   | "model_route_denied"
   | "authorization_binding_mismatch"
   | "approval_not_verified"
-  | "cost_attempt_identity_missing"
-  | "budget_denied"
-  | "dispatch_marker_denied"
   | "provider_execution_failed";
 
 export interface GovernedProviderCallResult {
@@ -575,76 +544,12 @@ export async function executeGovernedProviderCall(
     });
   }
 
-  // 5b. Durable cost enforcement (Chat 3). Reserve budget for this attempt,
-  // then durably mark it dispatched immediately before the provider call. A
-  // denial at either step returns BEFORE the provider boundary: zero provider
-  // calls. The reservation is an ESTIMATE-based budget control, not a
-  // guaranteed spend cap.
-  let reservationId: string | undefined;
-  if (options.cost !== undefined) {
-    const costAttempt = request.costAttempt;
-    if (costAttempt === undefined) {
-      return fail({
-        stage: "cost_reservation",
-        failureCode: "cost_attempt_identity_missing",
-        reason:
-          "cost enforcement is configured but the attempt identity is missing (fail closed)",
-        appliedPolicies: [authorization.policyVersionId],
-        decisionId: authorization.decisionId,
-        receipt: authorization.receipt,
-        providerId: selected.providerId,
-        modelId: selected.modelId,
-        gatewayDecisionId,
-      });
-    }
-    const reserved = await options.cost.reserve({
-      contractVersion: COST_HANDOFF_CONTRACT_VERSION,
-      executionKey: costAttempt.executionKey,
-      attemptKey: costAttempt.attemptKey,
-      attemptKind: costAttempt.attemptKind,
-      attemptIndex: costAttempt.attemptIndex,
-      providerKey: selected.providerId,
-      modelKey: selected.modelId,
-      inputTokens: costAttempt.inputTokens,
-      outputTokens: costAttempt.outputTokens,
-      ...(costAttempt.cachedInputTokens === undefined
-        ? {}
-        : { cachedInputTokens: costAttempt.cachedInputTokens }),
-      occurredAt: now().getTime(),
-    });
-    if (!isReservationGranted(reserved)) {
-      return fail({
-        stage: "cost_reservation",
-        failureCode: "budget_denied",
-        reason: `budget denied for attempt (${reserved.reasonCode})`,
-        appliedPolicies: [authorization.policyVersionId],
-        decisionId: authorization.decisionId,
-        receipt: authorization.receipt,
-        providerId: selected.providerId,
-        modelId: selected.modelId,
-        gatewayDecisionId,
-      });
-    }
-    reservationId = reserved.reservationId;
-    const marked = await options.cost.markDispatched({ reservationId });
-    if (!isDispatchMarked(marked)) {
-      return fail({
-        stage: "cost_dispatch",
-        failureCode: "dispatch_marker_denied",
-        reason:
-          marked.status === "denied"
-            ? `durable dispatch marker denied (${marked.reasonCode})`
-            : "attempt was already marked dispatched; refusing a second provider call",
-        appliedPolicies: [authorization.policyVersionId],
-        decisionId: authorization.decisionId,
-        receipt: authorization.receipt,
-        providerId: selected.providerId,
-        modelId: selected.modelId,
-        gatewayDecisionId,
-      });
-    }
-  }
-
+  // Durable cost enforcement is owned by the single provider execution
+  // boundary itself: the Chat 2 `ModelGateway` requires a per-attempt
+  // `AttemptDispatchGate` and calls reserve -> markDispatched -> settle for
+  // EVERY attempt before and after the provider call. This wrapper does NOT
+  // carry a second, optional cost path: an attempt can neither skip the check
+  // nor reserve twice.
   try {
     const outcome = await options.provider.execute({
       providerId: selected.providerId,
@@ -654,47 +559,6 @@ export async function executeGovernedProviderCall(
       authorization,
       input: request.providerInput,
     });
-    // 6a. Settle the reservation with the observed outcome. A settlement
-    // denial is recorded but cannot un-call the provider: the reservation is
-    // left dispatched, so TTL expiry turns it into a pending-settlement hold
-    // rather than freeing the budget.
-    if (
-      options.cost !== undefined &&
-      reservationId !== undefined &&
-      request.costAttempt !== undefined
-    ) {
-      const settled = await options.cost.settle({
-        contractVersion: COST_HANDOFF_CONTRACT_VERSION,
-        reservationId,
-        attemptKey: request.costAttempt.attemptKey,
-        providerKey: selected.providerId,
-        modelKey: selected.modelId,
-        inputTokens: request.costAttempt.inputTokens,
-        outputTokens: request.costAttempt.outputTokens,
-        ...(request.costAttempt.cachedInputTokens === undefined
-          ? {}
-          : { cachedInputTokens: request.costAttempt.cachedInputTokens }),
-        outcome: outcome.ok ? "succeeded" : "failed",
-        occurredAt: now().getTime(),
-      });
-      if (settled.status === "denied") {
-        await options.audit.record(
-          makeAuditEvent({
-            id: nextId(),
-            type: "integration_failure",
-            request: operation,
-            actorIdentityId: options.actorIdentityId,
-            now: now(),
-            payload: {
-              stage: "cost_settlement",
-              failureCode: "cost_settlement_denied",
-              reason: settled.reasonCode,
-              reservationId,
-            },
-          }),
-        );
-      }
-    }
     await options.audit.record(
       makeAuditEvent({
         id: nextId(),
