@@ -9,6 +9,7 @@
  */
 
 export * from "./primitives.js";
+export * from "./canonical.js";
 export * from "./organizations.js";
 export * from "./ai-identity.js";
 export * from "./models.js";
@@ -18,8 +19,17 @@ export * from "./memory.js";
 export * from "./execution.js";
 export * from "./execution-authorization.js";
 export * from "./service-auth.js";
+export * from "./signed-request.js";
 export * from "./approvals.js";
 export * from "./audit.js";
 export * from "./suspension.js";
 export * from "./connectors.js";
+export * from "./compliance-hub.js";
+export * from "./api-hub.js";
+export * from "./canonical.js";
 export * from "./cost.js";
+export * from "./usage-ingestion.js";
+export * from "./qa-certification.js";
+export * from "./regulatory-handoff.js";
+export * from "./qa-regulatory-audit.js";
+export * from "./qa-operations.js";

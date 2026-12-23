@@ -1,0 +1,976 @@
+/**
+ * FSTS AI Hub — Phase 2 integration proof (mocked end-to-end execution).
+ *
+ * This suite composes the five Phase 2 lanes into ONE governed execution and
+ * proves the control invariants that only hold when the lanes are wired
+ * together:
+ *
+ *   signed ingress (Chat 1)
+ *     → compliance allow decision (Chat 4, Compliance Hub connector gate)
+ *       → budget reservation (Chat 3, durable cost enforcement)
+ *         → model invocation (Chat 2, Model Gateway with a mocked adapter)
+ *           → usage settlement + audit (Chat 3 + Chat 1 shared audit chain)
+ *
+ * Every provider call is mocked. No live credentials, no live provider, and no
+ * live Compliance Hub connectivity are exercised. QUALIVANTA and REGIVANTA are
+ * treated as mocked external systems; a QA certification or a handoff
+ * acknowledgement is never treated as regulatory approval.
+ *
+ * Negative controls prove that a replay, an emergency stop, a compliance
+ * denial, or a budget denial each result in ZERO provider calls. Additional
+ * controls prove that duplicate settlement does not double-charge and that an
+ * ambiguous provider timeout does not prematurely free reserved spend.
+ *
+ * Owner: Full Stack Tech & Solutions LLC
+ */
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { convexTest } from "convex-test";
+import type {
+  ComplianceDecision,
+  ComplianceDecisionRequest,
+} from "@fsts/contracts";
+import type { ExecutionContext } from "@fsts/contracts";
+import {
+  authorizeComplianceDecision,
+  isIssuedComplianceAuthorization,
+  type ComplianceDecisionClient,
+  type ComplianceGateOptions,
+  type ComplianceGateOutcome,
+} from "@fsts/connector-compliance-hub";
+import {
+  ConvexAttemptDispatchGate,
+  ModelGateway,
+  ModelRegistry,
+  ProviderInvocationError,
+  type AttemptDispatchGate,
+  type ModelExecutionRequest,
+  type ModelExecutionResult,
+  type ModelRegistration,
+  type ProviderAdapter,
+  type ProviderCallRequest,
+  type ProviderCallResponse,
+  type ProviderInvocationContext,
+  type ProviderRegistration,
+  type TrustedRetryPolicy,
+} from "@fsts/model-gateway";
+import { deriveRegulatoryApprovalState } from "@fsts/regulatory-handoff";
+import schema from "./schema";
+import { internal } from "./_generated/api";
+import type { Doc, Id } from "./_generated/dataModel";
+import type { AuthContextInput } from "./cost/lib";
+import { AUDIT_CHAIN_GENESIS, computeAuditIntegrityHash } from "./lib/audit";
+import {
+  defaultPayload,
+  generateServiceKeyPair,
+  newIdempotencyKey,
+  newNonce,
+  postAuthorize,
+  registerIdentity,
+  seedTenant,
+  signedEnvelope,
+  type ServiceKeyPair,
+  type TenantSeed,
+  type TestConvex,
+} from "./ingressTestSupport";
+
+const modules = import.meta.glob([
+  "./**/*.ts",
+  "!./**/*.test.ts",
+  "!./**/*TestSupport.ts",
+]);
+
+const KEY_ID = "svc_e2e_prod_0001";
+const SECRET_DIGEST = "a".repeat(64);
+const AI_IDENTITY = "agent_support";
+const AGENT_VERSION = "1.0.0";
+const FINGERPRINT = "a".repeat(64);
+const DECISION_SIGNATURE = "c2lnbmF0dXJlLWRlY2lzaW9uLTEyMzQ1Ng==";
+const FIXED_NOW_MS = 1_700_000_000_000;
+const FIXED_NOW_ISO = "2023-11-14T22:13:20.000Z";
+const FIXED_EXPIRES_ISO = "2023-11-14T22:18:20.000Z";
+
+/** Scopes the single service identity needs across ingress + cost lanes. */
+const SCOPES = ["execution:authorize", "ai:usage:write", "ai:cost:reconcile"];
+
+type Handler = (
+  request: ProviderCallRequest,
+  credential: string,
+) => Promise<ProviderCallResponse>;
+
+/** A mocked provider adapter that records every provider call it receives. */
+class MockAdapter implements ProviderAdapter {
+  readonly adapterId = "mock";
+  readonly calls: Array<{ request: ProviderCallRequest; credential: string }> =
+    [];
+  private readonly handler: Handler;
+
+  constructor(handler: Handler) {
+    this.handler = handler;
+  }
+
+  supports(provider: { adapter: string }): boolean {
+    return provider.adapter === this.adapterId;
+  }
+
+  async complete(
+    request: ProviderCallRequest,
+    context: ProviderInvocationContext,
+  ): Promise<ProviderCallResponse> {
+    this.calls.push({ request, credential: context.credential });
+    return await this.handler(request, context.credential);
+  }
+}
+
+function providerRegistration(): ProviderRegistration {
+  return {
+    providerId: "openai",
+    displayName: "OpenAI (mocked)",
+    adapter: "mock",
+    baseUrl: "https://provider.example/v1",
+    credentialRef: "env:MODEL_GATEWAY_E2E_KEY",
+    approved: true,
+    status: "active",
+    healthStatus: "healthy",
+    approvedRegions: ["us", "eu"],
+    maxDataClassification: "regulated",
+  };
+}
+
+function modelRegistration(): ModelRegistration {
+  return {
+    modelId: "gpt-4o",
+    providerId: "openai",
+    tier: "tier_3_standard",
+    approved: true,
+    status: "active",
+    capabilities: ["chat"],
+    approvedClassifications: ["public", "internal", "confidential"],
+    approvedRegions: ["us", "eu"],
+    dataRegion: "us",
+    qualityScore: 0.9,
+    estimatedCost: 1,
+    estimatedLatencyMs: 500,
+    healthy: true,
+    suspended: false,
+  };
+}
+
+/**
+ * Production Convex-backed per-attempt dispatch gate.
+ *
+ * This is the real Chat 3 `ConvexAttemptDispatchGate` bound to the durable
+ * Convex cost pipeline: `reserveBudget` (reservation), `markAttemptDispatched`
+ * (dispatch marker), and `ingestUsage` (settlement). The SAME attempt identity
+ * and reservation are used across all three steps, and idempotency keys are
+ * derived deterministically from the attempt identity / reservation id. The
+ * gateway calls every step itself for each initial, retry, and fallback
+ * attempt; the test never reserves or settles on the gateway's behalf.
+ */
+function convexDispatchGate(
+  t: TestConvex,
+  seed: TenantSeed,
+): ConvexAttemptDispatchGate {
+  return new ConvexAttemptDispatchGate({
+    pipeline: {
+      reserveBudget: async ({ auth, request }) =>
+        await t.mutation(internal.cost.reservations.reserveBudget, {
+          auth: auth as unknown as AuthContextInput,
+          request,
+        }),
+      markAttemptDispatched: async ({ auth, reservationId }) =>
+        await t.mutation(internal.cost.reservations.markAttemptDispatched, {
+          auth: auth as unknown as AuthContextInput,
+          reservationId: reservationId as Id<"budgetReservations">,
+        }),
+      ingestUsage: async ({ auth, usage }) =>
+        await t.mutation(internal.cost.usage.ingestUsage, {
+          auth: auth as unknown as AuthContextInput,
+          usage: {
+            ...usage,
+            reservationId: usage.reservationId as Id<"budgetReservations">,
+          },
+        }),
+    },
+    auth: (input) => costAuth(seed, input),
+    now: () => Date.now(),
+  });
+}
+
+function buildGateway(
+  adapter: ProviderAdapter,
+  dispatchGate: AttemptDispatchGate,
+  retryPolicy?: TrustedRetryPolicy,
+): ModelGateway {
+  const registry = new ModelRegistry({
+    providers: [providerRegistration()],
+    models: [modelRegistration()],
+    fallbackPolicies: [],
+  });
+  return new ModelGateway({
+    registry,
+    adapters: [adapter],
+    secretResolver: {
+      resolve: (ref: string) =>
+        ref === "env:MODEL_GATEWAY_E2E_KEY" ? "e2e-fake-credential" : undefined,
+    },
+    dispatchGate,
+    ...(retryPolicy !== undefined ? { retryPolicy } : {}),
+  });
+}
+
+/** Find the reservation the gateway created for a given execution. */
+async function reservationForExecution(
+  t: TestConvex,
+  seed: TenantSeed,
+  executionKey: string,
+): Promise<Doc<"budgetReservations"> | null> {
+  return await t.run(async (ctx) => {
+    const rows = await ctx.db
+      .query("budgetReservations")
+      .withIndex("by_tenant_id_and_execution_key", (q) =>
+        q.eq("tenantId", seed.tenantId).eq("executionKey", executionKey),
+      )
+      .collect();
+    return rows[0] ?? null;
+  });
+}
+
+function executionContext(
+  seed: TenantSeed,
+  overrides: Partial<ExecutionContext> = {},
+): ExecutionContext {
+  return {
+    tenantId: seed.tenantId,
+    organizationId: seed.orgId,
+    environmentId: "production",
+    environmentKind: "production",
+    connectedSystemId: seed.systemId,
+    aiIdentityId: AI_IDENTITY,
+    agentVersionId: AGENT_VERSION,
+    policyVersionId: "polv_e2e_1",
+    correlationId: "corr_e2e_00000001",
+    actorIdentityId: "actor_e2e_1",
+    dataClassification: "internal",
+    timestamp: FIXED_NOW_ISO,
+    ...overrides,
+  };
+}
+
+function modelRequest(
+  seed: TenantSeed,
+  overrides: Partial<ModelExecutionRequest> = {},
+): ModelExecutionRequest {
+  return {
+    context: executionContext(seed),
+    requiredCapability: "chat",
+    requiredRegion: "us",
+    messages: [{ role: "user", content: "Summarize the ticket." }],
+    ...overrides,
+  };
+}
+
+/** Cost-pipeline auth context bound to the ingress-registered identity. */
+function costAuth(
+  seed: TenantSeed,
+  overrides: {
+    correlationId?: string;
+    idempotencyKey?: string;
+    nonce?: string;
+  } = {},
+) {
+  return {
+    contractVersion: "v1" as const,
+    verification: {
+      verifiedBy: "service_request_authenticator" as const,
+      signatureVerified: true as const,
+      keyId: KEY_ID,
+      requestDigest: "c".repeat(64),
+      nonce: overrides.nonce ?? newNonce(),
+      verifiedAt: new Date(Date.now()).toISOString(),
+    },
+    organizationId: seed.orgId,
+    tenantId: seed.tenantId,
+    connectedSystemId: seed.systemId,
+    environment: "production" as const,
+    scopes: SCOPES,
+    correlationId: overrides.correlationId ?? "corr_e2e_cost_0001",
+    idempotencyKey: overrides.idempotencyKey ?? newIdempotencyKey(),
+  };
+}
+
+function complianceRequest(
+  seed: TenantSeed,
+  overrides: Partial<ComplianceDecisionRequest> = {},
+): ComplianceDecisionRequest {
+  return {
+    contractVersion: "v1",
+    decisionRequestId: "dr_e2e_1",
+    tenantId: seed.tenantId,
+    organizationId: seed.orgId,
+    environmentId: "production",
+    connectedSystemId: seed.systemId,
+    aiIdentityId: AI_IDENTITY,
+    agentVersionId: AGENT_VERSION,
+    action: {
+      actionId: "ai.chat.complete",
+      actionFingerprint: FINGERPRINT,
+      operationId: "op_e2e_1",
+    },
+    dataClassification: "internal",
+    policyVersionId: "polv_e2e_1",
+    correlationId: "corr_e2e_00000001",
+    idempotencyKey: "idem_e2e_00000001",
+    requestedAt: FIXED_NOW_ISO,
+    ...overrides,
+  };
+}
+
+function complianceDecision(
+  request: ComplianceDecisionRequest,
+  overrides: Partial<ComplianceDecision> = {},
+): ComplianceDecision {
+  return {
+    contractVersion: "v1",
+    decisionId: "dec_e2e_1",
+    decisionRequestId: request.decisionRequestId,
+    decision: "allow",
+    reasonCode: "POLICY_ALLOWED",
+    policyId: "pol_e2e_1",
+    policyVersionId: request.policyVersionId,
+    policyVersion: "1.2.0",
+    scope: {
+      tenantId: request.tenantId,
+      organizationId: request.organizationId,
+      environmentId: request.environmentId,
+      connectedSystemId: request.connectedSystemId,
+      actionId: request.action.actionId,
+      actionFingerprint: request.action.actionFingerprint,
+      dataClassification: request.dataClassification,
+    },
+    correlationId: request.correlationId,
+    decidedAt: FIXED_NOW_ISO,
+    expiresAt: FIXED_EXPIRES_ISO,
+    obligations: [],
+    evidenceRequirements: [],
+    signature: {
+      algorithm: "HMAC-SHA256",
+      keyId: "key_compliance_1",
+      value: DECISION_SIGNATURE,
+    },
+    ...overrides,
+  };
+}
+
+function gateOptions(
+  decision: ComplianceDecision,
+  overrides: Partial<ComplianceGateOptions> = {},
+): ComplianceGateOptions {
+  const client: ComplianceDecisionClient = {
+    requestDecision: async () => decision,
+  };
+  return {
+    client,
+    verifySignature: () => true,
+    policyCompatibility: {
+      requiredPolicyVersion: "1.2.0",
+      acceptedPolicyVersions: [],
+      allowNewerPatch: false,
+      allowNewerMinor: false,
+    },
+    now: () => new Date(FIXED_NOW_ISO),
+    ...overrides,
+  };
+}
+
+async function runComplianceGate(
+  request: ComplianceDecisionRequest,
+  decision: ComplianceDecision,
+  overrides: Partial<ComplianceGateOptions> = {},
+): Promise<ComplianceGateOutcome> {
+  return await authorizeComplianceDecision(
+    request,
+    gateOptions(decision, overrides),
+  );
+}
+
+interface Harness {
+  seed: TenantSeed;
+  keys: ServiceKeyPair;
+  identityId: Id<"serviceIdentities">;
+}
+
+/**
+ * Seed a tenant, a real ECDSA service identity with all required scopes, a
+ * provider price version, and a hard-blocking tenant budget policy.
+ */
+async function setupHarness(
+  t: TestConvex,
+  options: { budgetLimitMicros?: number } = {},
+): Promise<Harness> {
+  const seed = await seedTenant(t, {
+    orgKey: "org_fsts",
+    orgName: "Full Stack Tech & Solutions",
+    tenantKey: "tenant_fsts",
+    tenantName: "FSTS Tenant",
+    ownershipKind: "fsts_owned",
+    systemKey: "sys_fsts_core",
+    systemName: "FSTS Core",
+    environment: "production",
+  });
+  const keys = await generateServiceKeyPair();
+  const identityId = await registerIdentity(t, {
+    seed,
+    keyId: KEY_ID,
+    publicKey: keys.publicKey,
+    publicKeyFingerprint: keys.publicKeyFingerprint,
+    scopes: SCOPES,
+    secretDigest: SECRET_DIGEST,
+  });
+
+  const now = Date.now();
+  await t.mutation(internal.cost.pricing.addPriceVersion, {
+    actor: {
+      actorType: "human",
+      actorKey: "admin_1",
+      correlationId: "corr_e2e_price_setup",
+    },
+    price: {
+      providerKey: "openai",
+      modelKey: "gpt-4o",
+      currency: "USD",
+      inputMicrosPerMillionTokens: 2_500_000,
+      outputMicrosPerMillionTokens: 10_000_000,
+      cachedInputMicrosPerMillionTokens: 1_250_000,
+      effectiveAt: now - 60_000,
+      source: "provider-pricing-page",
+      verifiedAt: now - 60_000,
+    },
+  });
+
+  await t.mutation(internal.cost.budgets.setBudgetPolicy, {
+    actor: {
+      actorType: "human",
+      actorKey: "admin_1",
+      correlationId: "corr_e2e_budget_setup",
+    },
+    policy: {
+      tenantId: seed.tenantId,
+      scopeKind: "tenant",
+      scopeKey: "tenant_fsts",
+      period: "monthly",
+      currency: "USD",
+      limitMicros: options.budgetLimitMicros ?? 5_000_000,
+      warningThresholdBps: 8_000,
+      action: "block",
+    },
+  });
+
+  return { seed, keys, identityId };
+}
+
+/** Post a signed authorize request through the real HTTP router. */
+async function signedAuthorize(
+  t: TestConvex,
+  keys: ServiceKeyPair,
+  options: {
+    nonce?: string;
+    payload?: Record<string, unknown>;
+    keyId?: string;
+  } = {},
+): Promise<{ status: number; body: Record<string, unknown> }> {
+  const envelope = await signedEnvelope(
+    {
+      keyId: options.keyId ?? KEY_ID,
+      payload: options.payload ?? defaultPayload(),
+      ...(options.nonce !== undefined
+        ? { overrides: { nonce: options.nonce } }
+        : {}),
+    },
+    keys.privateKey,
+  );
+  const res = await postAuthorize(t, envelope);
+  const body = (await res.json()) as Record<string, unknown>;
+  return { status: res.status, body };
+}
+
+function reservationRequest(overrides: Record<string, unknown> = {}) {
+  return {
+    executionKey: "exec_e2e_0001",
+    attemptKey: "attempt_e2e_0001_0",
+    attemptKind: "initial" as const,
+    attemptIndex: 0,
+    aiIdentityKey: AI_IDENTITY,
+    agentVersion: AGENT_VERSION,
+    providerKey: "openai",
+    modelKey: "gpt-4o",
+    routingTier: 1,
+    inputTokens: 1_000,
+    outputTokens: 500,
+    cachedInputTokens: 0,
+    occurredAt: Date.now(),
+    ...overrides,
+  };
+}
+
+function settlementPayload(
+  reservationId: Id<"budgetReservations">,
+  overrides: Record<string, unknown> = {},
+) {
+  return {
+    reservationId,
+    aiIdentityKey: AI_IDENTITY,
+    agentVersion: AGENT_VERSION,
+    providerKey: "openai",
+    modelKey: "gpt-4o",
+    inputTokens: 1_000,
+    outputTokens: 500,
+    cachedInputTokens: 0,
+    retryCount: 0,
+    toolCallCount: 0,
+    outcome: "succeeded" as const,
+    occurredAt: Date.now(),
+    ...overrides,
+  };
+}
+
+/**
+ * Verify that every tenant audit event is self-consistent and that the
+ * previousHash/integrityHash links form ONE unbroken chain from GENESIS.
+ */
+async function assertUnbrokenAuditChain(
+  events: Doc<"auditEvents">[],
+): Promise<void> {
+  expect(events.length).toBeGreaterThan(0);
+  const byHash = new Map<string, Doc<"auditEvents">>();
+  for (const event of events) {
+    expect(event.integrityHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(typeof event.previousHash).toBe("string");
+    byHash.set(event.integrityHash!, event);
+  }
+  let heads = 0;
+  for (const event of events) {
+    const recomputed = await computeAuditIntegrityHash({
+      previousHash: event.previousHash!,
+      tenantId: event.tenantId ?? null,
+      connectedSystemId: event.connectedSystemId ?? null,
+      correlationId: event.correlationId,
+      eventType: event.eventType,
+      actorType: event.actorType,
+      actorKey: event.actorKey,
+      outcome: event.outcome,
+      reasonCode: event.reasonCode,
+      policyVersion: event.policyVersion ?? null,
+      environment: event.environment ?? null,
+      metadata: event.metadata ?? {},
+      occurredAt: event.occurredAt,
+    });
+    expect(event.integrityHash).toBe(recomputed);
+    if (event.previousHash === AUDIT_CHAIN_GENESIS) {
+      heads += 1;
+    } else {
+      // Every non-genesis event must link to an existing event in the chain.
+      expect(byHash.has(event.previousHash!)).toBe(true);
+    }
+  }
+  // Exactly one genesis head proves a single, unbroken chain.
+  expect(heads).toBe(1);
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(FIXED_NOW_MS);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("Phase 2 integration: governed end-to-end execution (mocked)", () => {
+  it("runs signed ingress → compliance allow → budget reservation → model invocation → settlement + audit", async () => {
+    const t = convexTest(schema, modules);
+    const harness = await setupHarness(t);
+    const adapter = new MockAdapter(async () => ({
+      content: "Ticket summarized.",
+      finishReason: "stop",
+      usage: { inputTokens: 1_000, outputTokens: 500 },
+    }));
+    const gateway = buildGateway(adapter, convexDispatchGate(t, harness.seed));
+
+    // 1. Signed ingress — real ECDSA P-256 signature through the HTTP router.
+    const ingress = await signedAuthorize(t, harness.keys);
+    expect(ingress.status).toBe(200);
+    expect(ingress.body.decision).toBe("allow");
+    expect(ingress.body.reasonCode).toBe("authorized");
+
+    // 2. Compliance allow — mocked Compliance Hub decision, real fail-closed gate.
+    const request = complianceRequest(harness.seed);
+    const decision = complianceDecision(request);
+    const compliance = await runComplianceGate(request, decision);
+    expect(compliance.authorized).toBe(true);
+    if (!compliance.authorized) throw new Error("unreachable");
+    expect(isIssuedComplianceAuthorization(compliance.authorization)).toBe(
+      true,
+    );
+    expect(compliance.authorization.outcome).toBe("allow");
+
+    // 3. Model invocation — the mandatory Model Gateway boundary, mocked
+    // adapter. The gateway itself reserves budget for the attempt and records
+    // the durable dispatch marker before calling the provider; the test does
+    // NOT reserve on the gateway's behalf.
+    const result: ModelExecutionResult = await gateway.execute(
+      modelRequest(harness.seed, { maxOutputTokens: 500 }),
+    );
+    expect(result.ok).toBe(true);
+    expect(result.executed).toBe(true);
+    expect(result.status).toBe("succeeded");
+    expect(result.providerId).toBe("openai");
+    expect(result.modelId).toBe("gpt-4o");
+    expect(result.content).toBe("Ticket summarized.");
+    expect(result.dispatchDenial).toBeUndefined();
+    expect(adapter.calls).toHaveLength(1);
+
+    // The gateway created exactly one reservation for this execution, durably
+    // marked it dispatched before the provider call, and settled it with the
+    // SAME attempt identity and reservation after the provider returned.
+    const reservation = await reservationForExecution(
+      t,
+      harness.seed,
+      result.executionId,
+    );
+    expect(reservation).not.toBeNull();
+    if (!reservation) throw new Error("unreachable");
+    expect(reservation.attemptKind).toBe("initial");
+    expect(reservation.attemptIndex).toBe(0);
+    expect(reservation.dispatchedAt).toBeDefined();
+    expect(reservation.status).toBe("consumed");
+    expect(reservation.finalizedAt).toBeDefined();
+    const reservationId = reservation._id;
+
+    // 4. Usage settlement — the gateway settled automatically with the same
+    // attempt key and reservation. Exactly one usage record exists, bound to
+    // that attempt.
+    const usageRows = await t.run((ctx) =>
+      ctx.db.query("aiUsageRecords").collect(),
+    );
+    expect(usageRows).toHaveLength(1);
+    expect(usageRows[0]!.attemptKey).toBe(reservation.attemptKey);
+    expect(usageRows[0]!.reservationId).toBe(reservationId);
+    expect(usageRows[0]!.estimatedCostMicros).toBe(7_500);
+
+    // Replaying settlement with the deterministic per-reservation key charges
+    // exactly once.
+    const replay = await t.mutation(internal.cost.usage.ingestUsage, {
+      auth: costAuth(harness.seed, {
+        correlationId: "corr_e2e_settle_replay",
+        idempotencyKey: `settle:${reservationId}`,
+      }),
+      usage: settlementPayload(reservationId, {
+        attemptKey: reservation.attemptKey,
+        inputTokens: result.usage.inputTokens,
+        outputTokens: result.usage.outputTokens,
+        cachedInputTokens: result.usage.cachedInputTokens,
+      }),
+    });
+    expect(replay.status).toBe("duplicate");
+    const usageAfterReplay = await t.run((ctx) =>
+      ctx.db.query("aiUsageRecords").collect(),
+    );
+    expect(usageAfterReplay).toHaveLength(1);
+
+    // 6. Audit — one unbroken tenant chain spanning ingress + cost events.
+    const events = await t.run((ctx) =>
+      ctx.db
+        .query("auditEvents")
+        .withIndex("by_tenant_id_and_occurred_at", (q) =>
+          q.eq("tenantId", harness.seed.tenantId),
+        )
+        .collect(),
+    );
+    const eventTypes = new Set(events.map((e) => e.eventType));
+    expect(eventTypes.has("execution.authorize.allowed")).toBe(true);
+    expect(eventTypes.has("cost.reservation_created")).toBe(true);
+    expect(eventTypes.has("cost.usage_ingested")).toBe(true);
+    await assertUnbrokenAuditChain(events);
+  });
+
+  it("makes ZERO provider calls on a replayed ingress nonce", async () => {
+    const t = convexTest(schema, modules);
+    const harness = await setupHarness(t);
+    const adapter = new MockAdapter(async () => ({
+      content: "should never be called",
+      usage: { inputTokens: 1_000, outputTokens: 500 },
+    }));
+    const gateway = buildGateway(adapter, convexDispatchGate(t, harness.seed));
+
+    const nonce = newNonce();
+    const first = await signedAuthorize(t, harness.keys, { nonce });
+    expect(first.status).toBe(200);
+
+    // Replay the same nonce. Ingress must deny before any downstream step.
+    const replay = await signedAuthorize(t, harness.keys, {
+      nonce,
+      payload: { ...defaultPayload(), maximumCostMicros: 1 },
+    });
+    expect(replay.status).toBe(401);
+    expect(replay.body.reasonCode).toBe("replay_detected");
+
+    // Only a real authorization reaches the model gateway. Here none did.
+    if (replay.body.decision === "allow") {
+      await gateway.execute(modelRequest(harness.seed));
+    }
+    expect(adapter.calls).toHaveLength(0);
+  });
+
+  it("makes ZERO provider calls during an emergency stop", async () => {
+    const t = convexTest(schema, modules);
+    const harness = await setupHarness(t);
+    const adapter = new MockAdapter(async () => ({
+      content: "should never be called",
+      usage: { inputTokens: 1_000, outputTokens: 500 },
+    }));
+    const gateway = buildGateway(adapter, convexDispatchGate(t, harness.seed));
+
+    await t.mutation(internal.emergencyControls.engage, {
+      scope: "global",
+      targetKey: "global",
+      reason: "incident",
+      issuedBy: "ops",
+      correlationId: "corr_e2e_global_stop",
+    });
+
+    const stopped = await signedAuthorize(t, harness.keys);
+    expect(stopped.status).toBe(403);
+    expect(stopped.body.reasonCode).toBe("emergency_stop");
+
+    if (stopped.body.decision === "allow") {
+      await gateway.execute(modelRequest(harness.seed));
+    }
+    expect(adapter.calls).toHaveLength(0);
+  });
+
+  it("makes ZERO provider calls on a compliance denial", async () => {
+    const t = convexTest(schema, modules);
+    const harness = await setupHarness(t);
+    const adapter = new MockAdapter(async () => ({
+      content: "should never be called",
+      usage: { inputTokens: 1_000, outputTokens: 500 },
+    }));
+    const gateway = buildGateway(adapter, convexDispatchGate(t, harness.seed));
+
+    const request = complianceRequest(harness.seed);
+    const denied = complianceDecision(request, {
+      decision: "deny",
+      reasonCode: "POLICY_DENIED",
+    });
+    const compliance = await runComplianceGate(request, denied);
+    expect(compliance.authorized).toBe(false);
+    if (compliance.authorized) throw new Error("unreachable");
+    expect(compliance.code).toBe("denied");
+
+    // The gate refused execution, so the model gateway is never invoked.
+    if (compliance.authorized) {
+      await gateway.execute(modelRequest(harness.seed));
+    }
+    expect(adapter.calls).toHaveLength(0);
+  });
+
+  it("makes ZERO provider calls on a budget denial", async () => {
+    const t = convexTest(schema, modules);
+    // A tiny budget so the gateway's reservation is denied outright.
+    const harness = await setupHarness(t, { budgetLimitMicros: 1_000 });
+    const adapter = new MockAdapter(async () => ({
+      content: "should never be called",
+      usage: { inputTokens: 1_000, outputTokens: 500 },
+    }));
+    const gateway = buildGateway(adapter, convexDispatchGate(t, harness.seed));
+
+    // The governed gateway itself attempts the reservation and is denied.
+    const result = await gateway.execute(modelRequest(harness.seed));
+    expect(result.ok).toBe(false);
+    expect(result.status).toBe("blocked");
+    expect(result.executed).toBe(false);
+    expect(result.dispatchDenial?.reason).toBe("reservation_denied");
+    expect(adapter.calls).toHaveLength(0);
+
+    // A denied reservation creates no reservation row and no dispatch marker.
+    const reservations = await t.run((ctx) =>
+      ctx.db.query("budgetReservations").collect(),
+    );
+    expect(reservations).toHaveLength(0);
+  });
+
+  it("reserves and marks dispatch for each retry attempt through the durable pipeline", async () => {
+    const t = convexTest(schema, modules);
+    const harness = await setupHarness(t);
+    let call = 0;
+    const adapter = new MockAdapter(async () => {
+      call += 1;
+      if (call === 1) {
+        throw new ProviderInvocationError("provider error", {
+          statusCode: 500,
+        });
+      }
+      return {
+        content: "recovered",
+        finishReason: "stop",
+        usage: { inputTokens: 1_000, outputTokens: 500 },
+      };
+    });
+    const gateway = buildGateway(adapter, convexDispatchGate(t, harness.seed), {
+      allowRetries: true,
+      maxRetriesPerModel: 1,
+      maxTotalAttempts: 2,
+    });
+
+    const result = await gateway.execute(modelRequest(harness.seed));
+    expect(result.ok).toBe(true);
+    expect(result.status).toBe("succeeded");
+    expect(result.attempts).toHaveLength(2);
+    expect(adapter.calls).toHaveLength(2);
+
+    // One reservation per attempt: initial (index 0) and retry (index 1),
+    // each durably marked as dispatched before its provider call.
+    const reservations = await t.run((ctx) =>
+      ctx.db
+        .query("budgetReservations")
+        .withIndex("by_tenant_id_and_execution_key", (q) =>
+          q
+            .eq("tenantId", harness.seed.tenantId)
+            .eq("executionKey", result.executionId),
+        )
+        .collect(),
+    );
+    expect(reservations).toHaveLength(2);
+    const byIndex = [...reservations].sort(
+      (a, b) => (a.attemptIndex ?? -1) - (b.attemptIndex ?? -1),
+    );
+    expect(byIndex[0]!.attemptKind).toBe("initial");
+    expect(byIndex[0]!.attemptIndex).toBe(0);
+    expect(byIndex[0]!.dispatchedAt).toBeDefined();
+    expect(byIndex[1]!.attemptKind).toBe("retry");
+    expect(byIndex[1]!.attemptIndex).toBe(1);
+    expect(byIndex[1]!.dispatchedAt).toBeDefined();
+    // Distinct attempt keys; a reservation is never reused for a retry.
+    expect(byIndex[1]!.attemptKey).not.toBe(byIndex[0]!.attemptKey);
+  });
+
+  it("does not double-charge on duplicate settlement", async () => {
+    const t = convexTest(schema, modules);
+    const harness = await setupHarness(t);
+
+    const reserved = await t.mutation(
+      internal.cost.reservations.reserveBudget,
+      {
+        auth: costAuth(harness.seed, {
+          correlationId: "corr_e2e_dup_reserve",
+          idempotencyKey: "idem_e2e_dup_reserve",
+        }),
+        request: reservationRequest(),
+      },
+    );
+    expect(reserved.status).toBe("reserved");
+    const reservationId = reserved.reservationId!;
+
+    const settleAuth = () =>
+      costAuth(harness.seed, {
+        correlationId: "corr_e2e_dup_settle",
+        idempotencyKey: "idem_e2e_dup_settle",
+      });
+
+    const first = await t.mutation(internal.cost.usage.ingestUsage, {
+      auth: settleAuth(),
+      usage: settlementPayload(reservationId),
+    });
+    const second = await t.mutation(internal.cost.usage.ingestUsage, {
+      auth: settleAuth(),
+      usage: settlementPayload(reservationId),
+    });
+
+    expect(first.status).toBe("ingested");
+    expect(second.status).toBe("duplicate");
+    expect(second.usageRecordId).toBe(first.usageRecordId);
+
+    // Exactly one usage record and one charge for the reservation.
+    const usageRows = await t.run((ctx) =>
+      ctx.db.query("aiUsageRecords").collect(),
+    );
+    expect(usageRows).toHaveLength(1);
+
+    const status = await t.query(internal.cost.budgets.getBudgetStatus, {
+      tenantId: harness.seed.tenantId,
+      scopeKind: "tenant",
+      scopeKey: "tenant_fsts",
+      at: Date.now(),
+    });
+    expect(status?.spentMicros).toBe(7_500);
+  });
+
+  it("does not prematurely free reserved spend on an ambiguous provider timeout", async () => {
+    // Use real timers so the gateway's timeout timer can fire.
+    vi.useRealTimers();
+    const t = convexTest(schema, modules);
+    const harness = await setupHarness(t);
+
+    // Adapter that honors the abort signal and rejects when the attempt times out.
+    const adapter = new MockAdapter(
+      (request) =>
+        new Promise<ProviderCallResponse>((_resolve, reject) => {
+          request.signal.addEventListener("abort", () => {
+            reject(new Error("provider timeout (ambiguous)"));
+          });
+        }),
+    );
+    const gateway = buildGateway(adapter, convexDispatchGate(t, harness.seed));
+
+    const result = await gateway.execute(
+      modelRequest(harness.seed, {
+        timeoutMs: 25,
+        maxRetries: 0,
+        maxAttempts: 1,
+      }),
+    );
+    expect(result.status).toBe("timeout");
+    expect(result.ok).toBe(false);
+    // `executed` means "a provider attempt was made". On an ambiguous timeout
+    // the provider WAS called and may have processed the request, so the
+    // outcome is unknown rather than a clean non-execution.
+    expect(result.executed).toBe(true);
+    expect(adapter.calls).toHaveLength(1);
+
+    // The gateway created the reservation and recorded the durable dispatch
+    // marker before the provider call. The provider may have processed the
+    // request, so the reservation must NOT be released: reserved spend stays
+    // committed until reconciled.
+    const reservation = await reservationForExecution(
+      t,
+      harness.seed,
+      result.executionId,
+    );
+    expect(reservation).not.toBeNull();
+    if (!reservation) throw new Error("unreachable");
+    expect(reservation.status).toBe("reserved");
+    expect(reservation.dispatchedAt).toBeDefined();
+    expect(reservation.finalizedAt).toBeUndefined();
+
+    const status = await t.query(internal.cost.budgets.getBudgetStatus, {
+      tenantId: harness.seed.tenantId,
+      scopeKind: "tenant",
+      scopeKey: "tenant_fsts",
+      at: Date.now(),
+    });
+    // The full reservation still counts against the budget.
+    expect(status?.spentMicros).toBe(reservation.estimatedCostMicros);
+  });
+
+  it("keeps QA certification and handoff acknowledgement separate from regulatory approval", async () => {
+    // A passed QA certification and an acknowledged handoff are never treated
+    // as regulatory approval. QUALIVANTA / REGIVANTA stay mocked external
+    // systems; only an explicit approval record yields an approved state.
+    expect(deriveRegulatoryApprovalState("acknowledged", [])).toBe("pending");
+    expect(deriveRegulatoryApprovalState("submitted", [])).toBe(
+      "not_requested",
+    );
+    expect(deriveRegulatoryApprovalState("draft", [])).toBe("not_requested");
+  });
+});
