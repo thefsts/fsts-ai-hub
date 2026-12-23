@@ -19,7 +19,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "echo \"lint: testing (no-op)\"",
+    "lint": "node ../../scripts/lint.mjs .",
     "test": "echo \"testing: no tests (fixtures only)\"",
     "clean": "rm -rf dist .turbo"
   },

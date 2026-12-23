@@ -19,7 +19,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "echo \"lint: connector-systems (no-op)\"",
+    "lint": "node ../../scripts/lint.mjs .",
     "test": "vitest run",
     "clean": "rm -rf dist .turbo"
   },

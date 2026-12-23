@@ -2,7 +2,7 @@
   "name": "@fsts/connector-regivanta",
   "version": "0.1.0",
   "private": true,
-  "description": "REGIVANTA connector \u2014 the AI Hub's governed client for regulatory handoff envelopes and receipts. Holds credential references only; no live integration is claimed.",
+  "description": "REGIVANTA connector — the AI Hub's governed client for regulatory handoff envelopes and receipts. Holds credential references only; no live integration is claimed.",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "main": "./dist/index.js",
@@ -19,7 +19,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "echo \"lint: connector-regivanta (no-op)\"",
+    "lint": "node ../../scripts/lint.mjs .",
     "test": "vitest run",
     "test:contract": "vitest run",
     "clean": "rm -rf dist .turbo"

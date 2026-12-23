@@ -19,7 +19,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "echo \"lint: orchestration (no-op)\"",
+    "lint": "node ../../scripts/lint.mjs .",
     "test": "vitest run",
     "test:security": "vitest run",
     "test:isolation": "vitest run",

@@ -2,7 +2,7 @@
   "name": "@fsts/connector-qualivanta",
   "version": "0.1.0",
   "private": true,
-  "description": "QUALIVANTA connector \u2014 the AI Hub's governed client for QA certification requests and results. Holds credential references only; no live integration is claimed.",
+  "description": "QUALIVANTA connector — the AI Hub's governed client for QA certification requests and results. Holds credential references only; no live integration is claimed.",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "main": "./dist/index.js",
@@ -19,7 +19,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "echo \"lint: connector-qualivanta (no-op)\"",
+    "lint": "node ../../scripts/lint.mjs .",
     "test": "vitest run",
     "test:contract": "vitest run",
     "clean": "rm -rf dist .turbo"
