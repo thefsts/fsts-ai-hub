@@ -201,3 +201,14 @@ The next step is a Core PM response to issue #11: either scoped read-only access
 to `thefsts/FSTS-COMPLIANCE-CORE` or a versioned producer export containing the
 contract files and fixtures above, plus answers to the five open questions in
 `docs/integrations/COMPLIANCE-CORE-VERDICT-PROPOSAL.md` §7.
+
+## 7. Re-check — 2026-12-23 (later in session)
+
+- `thefsts/FSTS-COMPLIANCE-CORE` still returns HTTP 404 to this chat; access
+  remains blocked (#11).
+- ARMA PR #10 head `62b8f5d7` republishes the Compliance Core invocation
+  projection unchanged from `4b089260`: `confirmationStatus`
+  `PARTIALLY_CONFIRMED_FAIL_CLOSED`, `liveInteroperability: NOT PROVEN`,
+  Core main `71221103`, no HTTP endpoint, six Convex service-function
+  entrypoints, and the four `CORE-46-*` blockers still open.
+- Compliance Core remains **mocked**; no contract field was invented.

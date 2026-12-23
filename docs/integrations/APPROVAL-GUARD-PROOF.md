@@ -1,10 +1,10 @@
 # Approval Guard — Exact Commits and Proof Status
 
 This record identifies the exact commits in draft PR #9
-(`phase2/integration-candidate`, head `27ac904e66dc2d361b22fb0f27b999f35f97f359`)
-that implement the `require_approval` approval guard, and states, claim by
-claim, what is proven by the committed source and tests and what is **not**
-proven.
+(`phase2/integration-candidate`, head `27ac904e66dc2d361b22fb0f27b999f35f97f359`;
+later advanced to `1c352df` with the guard files unchanged) that implement the
+`require_approval` approval guard, and states, claim by claim, what is proven
+by the committed source and tests and what is **not** proven.
 
 Nothing here changes a producer contract, enables live outbound delivery, or
 invents a verdict operation or an approval-reference field.
@@ -52,11 +52,13 @@ Files that carry the guard:
 
 ## 2. Claim A — a caller cannot assert a human approver identity
 
-**Status: NOT PROVEN. This is an open defect (R3), not a satisfied property.**
+**Status on candidate `27ac904` / `1c352df`: NOT PROVEN (open defect R3).
+Status on the Chat 4 branch `phase2/chat4-hub-integrations`: REMEDIATED — see
+§6.**
 
-The guard cannot establish that `approverIdentityId` belongs to an
-authenticated human. It receives the value from its caller and can only compare
-strings:
+On the candidate, the guard cannot establish that `approverIdentityId` belongs
+to an authenticated human. It receives the value from its caller and can only
+compare strings:
 
 - `packages/contracts/src/approvals.ts:51` `ApprovalRequestSchema` has **no
   signature / attestation field**.
@@ -135,11 +137,54 @@ returns `providerCalled: false`.
 
 ## 5. What remains open
 
-- **R3** — approver provenance is caller-supplied (Claim A is not provable
-  today).
+- **R3** — on the candidate, approver provenance is caller-supplied (Claim A is
+  not provable there). Remediated on `phase2/chat4-hub-integrations` — see §6.
 - **R4** — the re-evaluation request carries no approval reference; the contract
   has no such field and none is invented here.
 - **R5** — consumer-side receipt verification lacks freshness and `receiptHash`
   recomputation (see `API-HUB-GOVERNED-INGRESS-AND-RECEIPT.md`).
 - Compliance Core remains **mocked**; live outbound delivery remains
   **disabled** (`API_HUB_OUTBOUND_DELIVERY_ENABLED` default `false`).
+
+## 6. R3 remediation — trusted approver-identity source (Chat 4 branch)
+
+Implemented on `phase2/chat4-hub-integrations` (not yet in the candidate). No
+contract field is invented: `ApprovalRequest` and `ApprovalDecision` in
+`packages/contracts/src/approvals.ts` are unchanged and still carry no
+signature/attestation field.
+
+The caller-supplied `approverIdentityId` is **removed** from both the guard
+input and the gateway option. The identity can now only come from an injected
+trusted source:
+
+- `connectors/compliance-hub/src/approval.ts` — new
+  `ApproverIdentityVerifier` interface (`verify({ approval, decision })` →
+  `{ verified: true, approverIdentityId, source }` or `{ verified: false,
+reason }`). `ApprovalVerificationInput` no longer has an `approverIdentityId`
+  field; it requires `approverIdentityVerifier`. `verifyApprovalForRequireApproval`
+  is now async and resolves the approver identity from the verifier before the
+  independence / expiry / binding checks. A missing verifier, a thrown error, a
+  `verified: false` result, or an empty/malformed identity all fail closed with
+  the new code `approver_identity_untrusted`. The resolved identity and source
+  are returned on the result (`approverIdentityId`, `approverSource`) so the
+  audit trail records provenance.
+- `services/integration-gateway/src/provider-execution.ts` —
+  `GovernedProviderCallOptions.approval` no longer accepts `approverIdentityId`;
+  it accepts `approverIdentityVerifier`. If the verifier is absent, the gateway
+  fails closed with `approval_not_verified` **before** any re-evaluation: zero
+  compliance re-evaluations and zero provider calls. The authorized audit event
+  records `approverIdentityId` and `approverSource` from the verified result.
+- Tests: `connectors/compliance-hub/src/approval.test.ts` (20 tests, +8) covers
+  unverified source, throwing source, empty identity, missing source id,
+  malformed result, a spoofed `approverIdentityId` smuggled onto the approval
+  payload being ignored, and async sources.
+  `services/integration-gateway/src/provider-execution.test.ts` (25 tests, +5)
+  asserts `calls === 1` (no re-evaluation) and `providerCalls` length 0 when the
+  trusted source is absent, returns unverified, throws, or resolves the
+  requesting AI as approver, and asserts approver provenance in the audit trail.
+
+The trust boundary is the injected `ApproverIdentityVerifier`. In production it
+must be wired to a system that authenticates the approver (Compliance Core
+approval record or the identity provider); this repository still has no such
+live source, so the guard fails closed until one is wired. Live outbound
+delivery remains disabled.

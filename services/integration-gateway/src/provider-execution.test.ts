@@ -21,6 +21,7 @@ import type { ApprovedModel, ModelGatewayRequest } from "@fsts/model-gateway";
 import {
   computeActionFingerprint,
   isIssuedComplianceAuthorization,
+  type ApproverIdentityVerifier,
 } from "@fsts/connector-compliance-hub";
 import {
   executeGovernedProviderCall,
@@ -435,6 +436,22 @@ describe("executeGovernedProviderCall — require_approval never dispatches", ()
     };
   }
 
+  // Simulates a trusted approver-identity source (e.g. the Compliance Core
+  // approval record). The approver identity is resolved there, never supplied
+  // by the governed request.
+  function trustedSource(
+    identity: string = "human-1",
+    source: string = "compliance-core-approval-record",
+  ): ApproverIdentityVerifier {
+    return {
+      verify: () => ({
+        verified: true,
+        approverIdentityId: identity,
+        source,
+      }),
+    };
+  }
+
   it("require_approval with no approval: zero provider calls", async () => {
     const h = harness({
       decision: (req) => decisionFor(req, { decision: "require_approval" }),
@@ -458,7 +475,7 @@ describe("executeGovernedProviderCall — require_approval never dispatches", ()
       ...h.options,
       approval: {
         request: approvalFor({ state: "pending" }),
-        approverIdentityId: "human-1",
+        approverIdentityVerifier: trustedSource("human-1"),
       },
     });
     expect(result.ok).toBe(false);
@@ -474,7 +491,10 @@ describe("executeGovernedProviderCall — require_approval never dispatches", ()
     });
     const result = await executeGovernedProviderCall(providerRequest(), {
       ...h.options,
-      approval: { request: approvalFor(), approverIdentityId: "ai-1" },
+      approval: {
+        request: approvalFor(),
+        approverIdentityVerifier: trustedSource("ai-1"),
+      },
     });
     expect(result.ok).toBe(false);
     expect(result.failureCode).toBe("approval_not_verified");
@@ -492,7 +512,7 @@ describe("executeGovernedProviderCall — require_approval never dispatches", ()
         request: approvalFor({
           expiresAt: new Date(NOW.getTime() - 1000).toISOString(),
         }),
-        approverIdentityId: "human-1",
+        approverIdentityVerifier: trustedSource("human-1"),
       },
     });
     expect(result.ok).toBe(false);
@@ -509,7 +529,7 @@ describe("executeGovernedProviderCall — require_approval never dispatches", ()
       ...h.options,
       approval: {
         request: approvalFor({ parametersIntegrityHash: "a".repeat(64) }),
-        approverIdentityId: "human-1",
+        approverIdentityVerifier: trustedSource("human-1"),
       },
     });
     expect(result.ok).toBe(false);
@@ -531,7 +551,10 @@ describe("executeGovernedProviderCall — require_approval never dispatches", ()
     });
     const result = await executeGovernedProviderCall(providerRequest(), {
       ...h.options,
-      approval: { request: approvalFor(), approverIdentityId: "human-1" },
+      approval: {
+        request: approvalFor(),
+        approverIdentityVerifier: trustedSource("human-1"),
+      },
     });
     expect(result.ok).toBe(true);
     expect(result.providerCalled).toBe(true);
@@ -545,7 +568,10 @@ describe("executeGovernedProviderCall — require_approval never dispatches", ()
     });
     const result = await executeGovernedProviderCall(providerRequest(), {
       ...h.options,
-      approval: { request: approvalFor(), approverIdentityId: "human-1" },
+      approval: {
+        request: approvalFor(),
+        approverIdentityVerifier: trustedSource("human-1"),
+      },
     });
     expect(result.ok).toBe(false);
     expect(result.failureCode).toBe("approval_not_verified");
@@ -566,7 +592,10 @@ describe("executeGovernedProviderCall — require_approval never dispatches", ()
     });
     const result = await executeGovernedProviderCall(providerRequest(), {
       ...h.options,
-      approval: { request: approvalFor(), approverIdentityId: "human-1" },
+      approval: {
+        request: approvalFor(),
+        approverIdentityVerifier: trustedSource("human-1"),
+      },
     });
     expect(result.ok).toBe(false);
     expect(result.failureCode).toBe("denied");
@@ -586,7 +615,7 @@ describe("executeGovernedProviderCall — require_approval never dispatches", ()
       ...h.options,
       approval: {
         request: approvalFor({ requestingAiIdentityId: "ai-2" }),
-        approverIdentityId: "human-1",
+        approverIdentityVerifier: trustedSource("human-1"),
       },
     });
     expect(result.ok).toBe(false);
@@ -608,7 +637,7 @@ describe("executeGovernedProviderCall — require_approval never dispatches", ()
       ...h.options,
       approval: {
         request: approvalFor({ agentVersionId: "agent-v2" }),
-        approverIdentityId: "human-1",
+        approverIdentityVerifier: trustedSource("human-1"),
       },
     });
     expect(result.ok).toBe(false);
@@ -616,5 +645,138 @@ describe("executeGovernedProviderCall — require_approval never dispatches", ()
     expect(result.providerCalled).toBe(false);
     expect(h.providerCalls).toHaveLength(0);
     expect(calls).toBe(1);
+  });
+
+  it("require_approval with an approval but no trusted approver-identity source: zero provider calls and no re-evaluation", async () => {
+    let calls = 0;
+    const h = harness({
+      decision: (req) => {
+        calls += 1;
+        return decisionFor(req, { decision: "require_approval" });
+      },
+    });
+    const result = await executeGovernedProviderCall(providerRequest(), {
+      ...h.options,
+      approval: { request: approvalFor() },
+    });
+    expect(result.ok).toBe(false);
+    expect(result.failureCode).toBe("approval_not_verified");
+    expect(result.providerCalled).toBe(false);
+    expect(h.providerCalls).toHaveLength(0);
+    expect(h.apiHubDeliveries).toHaveLength(0);
+    expect(calls).toBe(1);
+  });
+
+  it("require_approval with an untrusted approver identity: zero provider calls and no re-evaluation", async () => {
+    let calls = 0;
+    const h = harness({
+      decision: (req) => {
+        calls += 1;
+        return decisionFor(req, { decision: "require_approval" });
+      },
+    });
+    const result = await executeGovernedProviderCall(providerRequest(), {
+      ...h.options,
+      approval: {
+        request: approvalFor(),
+        approverIdentityVerifier: {
+          verify: () => ({
+            verified: false,
+            reason: "approval record signature not trusted",
+          }),
+        },
+      },
+    });
+    expect(result.ok).toBe(false);
+    expect(result.failureCode).toBe("approval_not_verified");
+    expect(result.providerCalled).toBe(false);
+    expect(h.providerCalls).toHaveLength(0);
+    expect(h.apiHubDeliveries).toHaveLength(0);
+    expect(calls).toBe(1);
+  });
+
+  it("require_approval when the trusted approver-identity source throws: zero provider calls and no re-evaluation", async () => {
+    let calls = 0;
+    const h = harness({
+      decision: (req) => {
+        calls += 1;
+        return decisionFor(req, { decision: "require_approval" });
+      },
+    });
+    const result = await executeGovernedProviderCall(providerRequest(), {
+      ...h.options,
+      approval: {
+        request: approvalFor(),
+        approverIdentityVerifier: {
+          verify: () => {
+            throw new Error("identity provider unreachable");
+          },
+        },
+      },
+    });
+    expect(result.ok).toBe(false);
+    expect(result.failureCode).toBe("approval_not_verified");
+    expect(result.providerCalled).toBe(false);
+    expect(h.providerCalls).toHaveLength(0);
+    expect(calls).toBe(1);
+  });
+
+  it("require_approval when the trusted source resolves the requesting AI as approver: zero provider calls and no re-evaluation", async () => {
+    let calls = 0;
+    const h = harness({
+      decision: (req) => {
+        calls += 1;
+        return decisionFor(req, { decision: "require_approval" });
+      },
+    });
+    const result = await executeGovernedProviderCall(providerRequest(), {
+      ...h.options,
+      approval: {
+        request: approvalFor(),
+        approverIdentityVerifier: trustedSource("ai-1"),
+      },
+    });
+    expect(result.ok).toBe(false);
+    expect(result.failureCode).toBe("approval_not_verified");
+    expect(result.providerCalled).toBe(false);
+    expect(h.providerCalls).toHaveLength(0);
+    expect(calls).toBe(1);
+  });
+
+  it("verified approval records the trusted approver provenance in the audit trail", async () => {
+    let calls = 0;
+    const h = harness({
+      decision: (req) => {
+        calls += 1;
+        return decisionFor(req, {
+          decision: calls === 1 ? "require_approval" : "allow",
+          decisionId: `dec_000${calls}`,
+        });
+      },
+    });
+    const result = await executeGovernedProviderCall(providerRequest(), {
+      ...h.options,
+      approval: {
+        request: approvalFor(),
+        approverIdentityVerifier: trustedSource(
+          "human-1",
+          "compliance-core-approval-record",
+        ),
+      },
+    });
+    expect(result.ok).toBe(true);
+    const authorized = h.events.find(
+      (event) =>
+        event.type === "compliance_decision" &&
+        (event.payload as { authorized?: boolean }).authorized === true,
+    );
+    expect(authorized).toBeDefined();
+    expect(
+      (authorized?.payload as { approverIdentityId?: string })
+        .approverIdentityId,
+    ).toBe("human-1");
+    expect(
+      (authorized?.payload as { approverSource?: string }).approverSource,
+    ).toBe("compliance-core-approval-record");
   });
 });

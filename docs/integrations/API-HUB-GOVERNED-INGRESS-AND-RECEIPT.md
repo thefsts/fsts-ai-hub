@@ -328,3 +328,17 @@ signature)` and `signature = HMAC-SHA256(receiptHash)`. The AI Hub's
   discrepancy is documented for the owner/PM decision.
 - Did not enable live outbound delivery; it remains disabled by default.
 - Did not invent a path, issuer, key, operation name, or service identity.
+
+## 10. Re-check — ARMA PR #10 head `62b8f5d7` (2026-12-23)
+
+The ARMA API Hub convergence branch (`phase9/final-api-hub-convergence`, draft
+PR #10) advanced from `4b089260` to `62b8f5d7` (two docs-only commits:
+`8e069c73`, `62b8f5d7`). Both producer contracts at `62b8f5d7` are
+**byte-identical** to `4b089260`:
+
+- `contracts/ai-hub/ai-hub-connector-contract.json` (22474 bytes)
+- `contracts/compliance-core/core-invocation-contract.json` (13296 bytes)
+
+So no contract field, path, or discrepancy changed since §9. The `AIHUB-10-*`
+blockers and the six proven discrepancies in §9.1 stand. No field was invented
+and live outbound delivery remains disabled.

@@ -12,6 +12,12 @@
  * signed `allow` verdict bound to the same action fingerprint authorizes
  * dispatch.
  *
+ * The approver identity is NEVER taken from the caller. It must be resolved by
+ * an injected `ApproverIdentityVerifier` (a trusted source such as the
+ * Compliance Core approval record or the identity provider) that authenticates
+ * the approver and returns the identity the trusted system recorded. A missing,
+ * failing, or unverifiable source fails closed.
+ *
  * Every check fails closed.
  *
  * Owner: Full Stack Tech & Solutions LLC
@@ -29,6 +35,7 @@ export type ApprovalVerificationCode =
   | "verified"
   | "decision_not_require_approval"
   | "approval_not_approved"
+  | "approver_identity_untrusted"
   | "approval_self_approved"
   | "approval_expired"
   | "approval_scope_mismatch"
@@ -40,6 +47,46 @@ export interface ApprovalVerificationResult {
   readonly verified: boolean;
   readonly code: ApprovalVerificationCode;
   readonly reason: string;
+  /**
+   * The approver identity resolved from the trusted source. Present only when
+   * a trusted source actually resolved one; never echoed from the caller.
+   */
+  readonly approverIdentityId?: string;
+  /** Identifier of the trusted source that authenticated the approver. */
+  readonly approverSource?: string;
+}
+
+/**
+ * Result of resolving the human approver identity from a trusted source.
+ * A `verified: false` result (or a thrown error) fails closed.
+ */
+export type TrustedApproverIdentityResult =
+  | {
+      readonly verified: true;
+      /** Identity the trusted system recorded as the approver. */
+      readonly approverIdentityId: string;
+      /** Identifier of the trusted system/record that authenticated it. */
+      readonly source: string;
+    }
+  | {
+      readonly verified: false;
+      readonly reason: string;
+    };
+
+/**
+ * A trusted source of approver identity.
+ *
+ * Implementations MUST authenticate the approver (for example by reading the
+ * signed approval record from the Compliance Core or by verifying the human's
+ * identity assertion with the identity provider) and return the identity that
+ * the trusted system recorded. They MUST NOT return an identity supplied by the
+ * governed request or its caller.
+ */
+export interface ApproverIdentityVerifier {
+  verify(input: {
+    readonly approval: ApprovalRequest;
+    readonly decision: ComplianceDecision;
+  }): Promise<TrustedApproverIdentityResult> | TrustedApproverIdentityResult;
 }
 
 export interface ApprovalVerificationInput {
@@ -47,8 +94,12 @@ export interface ApprovalVerificationInput {
   readonly decision: ComplianceDecision;
   /** The human approval request presented as evidence. */
   readonly approval: ApprovalRequest;
-  /** The human approver identity. Must not be the requesting AI. */
-  readonly approverIdentityId: string;
+  /**
+   * Trusted source that resolves and authenticates the human approver
+   * identity. Required: there is deliberately no caller-supplied
+   * `approverIdentityId` field.
+   */
+  readonly approverIdentityVerifier: ApproverIdentityVerifier;
   /**
    * The AI identity the governed operation is executing as. The approval must
    * have been requested by THIS identity — an approval requested by another AI
@@ -68,12 +119,13 @@ export interface ApprovalVerificationInput {
 /**
  * Verify that a human approval may permit re-evaluation of a
  * `require_approval` decision. Returns `verified: true` only when every
- * binding check passes.
+ * binding check passes AND the approver identity was resolved from the trusted
+ * source.
  */
-export function verifyApprovalForRequireApproval(
+export async function verifyApprovalForRequireApproval(
   input: ApprovalVerificationInput,
-): ApprovalVerificationResult {
-  const { decision, approval, approverIdentityId } = input;
+): Promise<ApprovalVerificationResult> {
+  const { decision, approval } = input;
   const now = input.now ?? new Date();
 
   if (decision.decision !== "require_approval") {
@@ -92,6 +144,57 @@ export function verifyApprovalForRequireApproval(
     };
   }
 
+  // The approver identity must come from the trusted source. Never from the
+  // caller. A missing source, a thrown error, a `verified: false` result, or a
+  // malformed/empty identity all fail closed.
+  let resolved: TrustedApproverIdentityResult;
+  try {
+    resolved = await input.approverIdentityVerifier.verify({
+      approval,
+      decision,
+    });
+  } catch {
+    return {
+      verified: false,
+      code: "approver_identity_untrusted",
+      reason:
+        "trusted approver-identity source threw while resolving the approver (fail closed)",
+    };
+  }
+
+  if (
+    resolved === null ||
+    typeof resolved !== "object" ||
+    resolved.verified !== true
+  ) {
+    return {
+      verified: false,
+      code: "approver_identity_untrusted",
+      reason:
+        resolved !== null &&
+        typeof resolved === "object" &&
+        typeof resolved.reason === "string"
+          ? `approver identity could not be verified from a trusted source: ${resolved.reason}`
+          : "approver identity could not be verified from a trusted source",
+    };
+  }
+
+  const approverIdentityId = resolved.approverIdentityId;
+  const approverSource = resolved.source;
+  if (
+    typeof approverIdentityId !== "string" ||
+    approverIdentityId.length === 0 ||
+    typeof approverSource !== "string" ||
+    approverSource.length === 0
+  ) {
+    return {
+      verified: false,
+      code: "approver_identity_untrusted",
+      reason:
+        "trusted approver-identity source returned an empty or malformed identity (fail closed)",
+    };
+  }
+
   if (
     !isApproverIndependent(approval.requestingAiIdentityId, approverIdentityId)
   ) {
@@ -99,6 +202,8 @@ export function verifyApprovalForRequireApproval(
       verified: false,
       code: "approval_self_approved",
       reason: "approver is the requesting AI (self-approval)",
+      approverIdentityId,
+      approverSource,
     };
   }
 
@@ -107,6 +212,8 @@ export function verifyApprovalForRequireApproval(
       verified: false,
       code: "approval_expired",
       reason: "approval expired",
+      approverIdentityId,
+      approverSource,
     };
   }
 
@@ -119,6 +226,8 @@ export function verifyApprovalForRequireApproval(
       code: "approval_identity_mismatch",
       reason:
         "approval requestingAiIdentityId does not match the executing AI identity",
+      approverIdentityId,
+      approverSource,
     };
   }
 
@@ -128,6 +237,8 @@ export function verifyApprovalForRequireApproval(
       code: "approval_agent_version_mismatch",
       reason:
         "approval agentVersionId does not match the executing agent version",
+      approverIdentityId,
+      approverSource,
     };
   }
 
@@ -138,6 +249,8 @@ export function verifyApprovalForRequireApproval(
       code: "approval_scope_mismatch",
       reason:
         "approval parametersIntegrityHash does not match the decision actionFingerprint",
+      approverIdentityId,
+      approverSource,
     };
   }
 
@@ -152,6 +265,8 @@ export function verifyApprovalForRequireApproval(
       verified: false,
       code: "approval_scope_mismatch",
       reason: "approval scope does not match the decision scope",
+      approverIdentityId,
+      approverSource,
     };
   }
 
@@ -162,6 +277,8 @@ export function verifyApprovalForRequireApproval(
       code: "approval_policy_mismatch",
       reason:
         "approval requiredByPolicyVersionId does not match the decision policyVersionId",
+      approverIdentityId,
+      approverSource,
     };
   }
 
@@ -169,5 +286,7 @@ export function verifyApprovalForRequireApproval(
     verified: true,
     code: "verified",
     reason: "approval is verified for re-evaluation (not for direct dispatch)",
+    approverIdentityId,
+    approverSource,
   };
 }

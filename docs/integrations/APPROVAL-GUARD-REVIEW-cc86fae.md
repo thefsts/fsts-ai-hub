@@ -141,14 +141,22 @@ trail, not an input to the Compliance Hub's decision. **This chat did not add an
 approval field to the producer contract**; the field must be defined by the
 Compliance Core owner.
 
-### 3.5 Assumption — the approver identity is caller-supplied
+### 3.5 Assumption — the approver identity is caller-supplied (REMEDIATED on `phase2/chat4-hub-integrations`)
 
-`options.approval.approverIdentityId` is supplied by the caller of
-`executeGovernedProviderCall`. The guard checks that it is independent of the
-requesting AI and that the approval is in `approved` state, but it cannot verify
-that the identity is an authenticated human. That trust comes from the caller's
-authenticated context (the approval engine / identity provider), which is
-outside this module. This is documented rather than changed.
+On the candidate, `options.approval.approverIdentityId` is supplied by the
+caller of `executeGovernedProviderCall`. The guard checks that it is
+independent of the requesting AI and that the approval is in `approved` state,
+but it cannot verify that the identity is an authenticated human.
+
+Remediation (Chat 4 branch): the caller-supplied `approverIdentityId` is
+removed from `ApprovalVerificationInput` and from
+`GovernedProviderCallOptions.approval`. The guard now requires an injected
+`ApproverIdentityVerifier` (trusted source) and fails closed with
+`approver_identity_untrusted` when the source is absent, throws, returns
+`verified: false`, or returns an empty/malformed identity. The gateway fails
+closed with `approval_not_verified` and performs no re-evaluation and no
+provider call when the trusted source is absent or does not verify. No contract
+field is invented. See `APPROVAL-GUARD-PROOF.md` §6.
 
 ### 3.6 Minor — deterministic re-evaluation identity
 

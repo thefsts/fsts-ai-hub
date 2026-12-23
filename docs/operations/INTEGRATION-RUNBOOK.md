@@ -46,11 +46,15 @@ function.
 A `require_approval` decision **never** dispatches a provider call. The gateway
 fails closed with `failureCode: "require_approval"` unless an approval is
 supplied, in which case `verifyApprovalForRequireApproval()` must return
-`verified` — the approval must be `approved`, from an independent approver, not
-expired, bound to the same `actionFingerprint` (via `parametersIntegrityHash`),
-same tenant/organization/environment/connected system, and the same
-`policyVersionId` as the decision. Otherwise the call fails with
-`failureCode: "approval_not_verified"`.
+`verified` — the approval must be `approved`, the approver identity must be
+resolved from an injected trusted source (`ApproverIdentityVerifier`, never a
+caller-supplied value), the approver must be independent of the requesting AI,
+the approval must not be expired, it must be bound to the same
+`actionFingerprint` (via `parametersIntegrityHash`), the same
+tenant/organization/environment/connected system, and the same
+`policyVersionId` as the decision. A missing or unverifiable trusted source
+fails closed with no re-evaluation. Otherwise the call fails with
+`failureCode: "approval_not_verified"` and zero provider calls.
 
 A verified approval is **not** permission. It allows exactly **one**
 re-evaluation of the decision gate with a fresh decision request id and

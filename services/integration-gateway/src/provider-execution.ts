@@ -46,6 +46,7 @@ import {
   computeActionFingerprint,
   isIssuedComplianceAuthorization,
   verifyApprovalForRequireApproval,
+  type ApproverIdentityVerifier,
   type ComplianceAuthorization,
   type ComplianceDecisionClient,
   type ComplianceGateDenialCode,
@@ -126,10 +127,19 @@ export interface GovernedProviderCallOptions {
    * `require_approval`. A verified approval only permits ONE re-evaluation of
    * the decision; it never authorizes a provider call by itself. Without a
    * verified approval, `require_approval` produces zero provider calls.
+   *
+   * The approver identity is NOT part of this option: it must be resolved by
+   * the trusted `approverIdentityVerifier`. If no trusted source is supplied,
+   * the approval fails closed with zero re-evaluation and zero provider calls.
    */
   approval?: {
     readonly request: ApprovalRequest;
-    readonly approverIdentityId: string;
+    /**
+     * Trusted source that resolves and authenticates the human approver
+     * identity (e.g. the Compliance Core approval record or the identity
+     * provider). Never a caller-supplied identity.
+     */
+    readonly approverIdentityVerifier?: ApproverIdentityVerifier;
   };
 }
 
@@ -339,6 +349,8 @@ export async function executeGovernedProviderCall(
 
   let gate = await authorizeComplianceDecision(decisionRequest, gateOptions);
   let effectiveRequest: ComplianceDecisionRequest = decisionRequest;
+  let verifiedApprover:
+    { approverIdentityId?: string; approverSource?: string } | undefined;
 
   // 4a. `require_approval` never authorizes execution. A verified human
   // approval permits exactly ONE re-evaluation; only a subsequent signed
@@ -368,14 +380,21 @@ export async function executeGovernedProviderCall(
               reason:
                 "require_approval decision was not retained for approval binding (fail closed)",
             }
-          : verifyApprovalForRequireApproval({
-              decision: requireApprovalGate.decision,
-              approval: options.approval.request,
-              approverIdentityId: options.approval.approverIdentityId,
-              expectedAiIdentityId: operation.aiIdentityId,
-              expectedAgentVersionId: operation.agentVersionId,
-              now: now(),
-            });
+          : options.approval.approverIdentityVerifier === undefined
+            ? {
+                verified: false,
+                reason:
+                  "no trusted approver-identity source configured; approver identity cannot be verified (fail closed)",
+              }
+            : await verifyApprovalForRequireApproval({
+                decision: requireApprovalGate.decision,
+                approval: options.approval.request,
+                approverIdentityVerifier:
+                  options.approval.approverIdentityVerifier,
+                expectedAiIdentityId: operation.aiIdentityId,
+                expectedAgentVersionId: operation.agentVersionId,
+                now: now(),
+              });
       if (!verification.verified) {
         await options.audit.record(
           makeAuditEvent({
@@ -389,6 +408,14 @@ export async function executeGovernedProviderCall(
               failureCode: "approval_not_verified",
               reason: verification.reason,
               approvalId: options.approval.request.id,
+              approverIdentityId:
+                "approverIdentityId" in verification
+                  ? (verification.approverIdentityId ?? null)
+                  : null,
+              approverSource:
+                "approverSource" in verification
+                  ? (verification.approverSource ?? null)
+                  : null,
             },
           }),
         );
@@ -409,6 +436,14 @@ export async function executeGovernedProviderCall(
       }
 
       // Verified approval → exactly one re-evaluation, bound to the approval.
+      verifiedApprover = {
+        ...("approverIdentityId" in verification
+          ? { approverIdentityId: verification.approverIdentityId }
+          : {}),
+        ...("approverSource" in verification
+          ? { approverSource: verification.approverSource }
+          : {}),
+      };
       effectiveRequest = {
         ...decisionRequest,
         decisionRequestId: `dr_${operation.correlationId}_approval`.slice(
@@ -499,6 +534,8 @@ export async function executeGovernedProviderCall(
         obligations: [...authorization.obligations],
         receipt: authorization.receipt,
         approvalId: options.approval?.request.id ?? null,
+        approverIdentityId: verifiedApprover?.approverIdentityId ?? null,
+        approverSource: verifiedApprover?.approverSource ?? null,
       },
     }),
   );

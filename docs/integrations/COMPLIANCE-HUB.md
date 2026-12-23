@@ -132,12 +132,15 @@ treats a `require_approval` denial as follows:
 2. If an approval is supplied, `verifyApprovalForRequireApproval()` (in
    `connectors/compliance-hub/src/approval.ts`) must return `verified`. It
    requires that the decision outcome is `require_approval`, the approval state
-   is `approved`, the approver is independent of the requesting AI identity, the
-   approval is not expired, the approval's `parametersIntegrityHash` equals the
-   decision's `actionFingerprint`, the tenant/organization/environment/connected
-   system match, and the approval's `requiredByPolicyVersionId` equals the
-   decision's `policyVersionId`. Any failure yields failure code
-   `approval_not_verified` and zero provider calls.
+   is `approved`, the approver identity is resolved from an injected trusted
+   source (`ApproverIdentityVerifier`) rather than supplied by the caller, the
+   approver is independent of the requesting AI identity, the approval is not
+   expired, the approval's `parametersIntegrityHash` equals the decision's
+   `actionFingerprint`, the tenant/organization/environment/connected system
+   match, and the approval's `requiredByPolicyVersionId` equals the decision's
+   `policyVersionId`. A missing, failing, or unverifiable trusted source yields
+   `approver_identity_untrusted`; any failure yields failure code
+   `approval_not_verified`, zero re-evaluation, and zero provider calls.
 3. A **verified approval is not permission**. It permits exactly **one**
    re-evaluation of the decision gate, with a fresh `decisionRequestId` and
    `idempotencyKey` derived from the original and the same action material. Only
