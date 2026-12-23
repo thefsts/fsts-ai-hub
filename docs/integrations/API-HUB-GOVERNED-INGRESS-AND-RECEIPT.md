@@ -261,3 +261,70 @@ Related Compliance Core blockers recorded in the API Hub's
 - Did not invent a path, issuer, key, operation name, or service identity.
 - Did not enable API Hub outbound delivery; it remains disabled by default.
 - Did not merge, deploy, request credentials, or incur new spending.
+
+## 9. Update — current API Hub connector contract obtained (2026-12-22)
+
+The ARMA API Hub PM published the AI Hub connector contract on its candidate
+`356822c8b81d073ec01d30f400fddd20cea48dd9` (issue #10 closeout comment
+`7971155693`). It was read read-only from `thefsts/arma-api-hub` and is **not**
+changed here.
+
+- **Contract:** `FSTS-ARMA-API-HUB-AI-HUB-CONNECTOR` v1.0.0, referenceDate
+  2026-12-22, `recordStatus: DERIVED_FROM_EXISTING_HUB_CONTRACTS`, authority
+  `ARMA_API_HUB`, counterpart `thefsts/fsts-ai-hub#10`.
+- **Source:** `contracts/ai-hub/ai-hub-connector-contract.json` @ `356822c8`.
+- **Fixtures:** `contracts/governed-product/fixtures/v1.0.0/` @ `356822c8`
+  (`fixture-manifest.json`, `aihub-receipt.{accepted,duplicate,rejected}.json`,
+  `signed-receipt.*.json`, `aihub-cost-reference.json`, and the
+  `core-*` fixtures).
+- **Canonical connector request:** the existing `serviceRequestEnvelopeSchema`
+  (12 required fields + optional `idempotency`, `tenant`). This matches the AI
+  Hub's `ApiHubServiceRequestEnvelopeSchema` field-for-field.
+
+The contract leaves the AI-Hub-side values as `receivingSideBlockers` owned by
+the AI Hub owner: `AIHUB-10-CONNECTOR-CONTRACT`,
+`AIHUB-10-ISSUER-KEY-ROTATION`, `AIHUB-10-SERVICE-IDENTITY`,
+`AIHUB-10-OPERATION-NAMES`, and the open
+`AIHUB-10-OPERATIONS-VS-SERVICE-REQUESTS` discrepancy.
+
+### 9.1 Proven discrepancies against the published contract and fixtures
+
+These are verified by recomputing the API Hub's own fixtures, not assumed.
+
+1. **Signed material mismatch.** The contract states the request signature is
+   HMAC-SHA256 over the "canonicalized envelope body excluding signature". The
+   AI Hub's `canonicalRequestString` signs
+   `METHOD\npath\ntimestamp\nnonce\nbodyHash` instead. The two differ.
+2. **Receipt signature algorithm mismatch.** The contract states
+   `receiptHash = SHA-256(canonical receipt body excluding receiptHash and
+signature)` and `signature = HMAC-SHA256(receiptHash)`. The AI Hub's
+   `canonicalReceiptString` verifies the signature over
+   `canonicalJson(receipt minus signature)` (which still includes
+   `receiptHash`). Recomputing the published fixture
+   `signed-receipt.accepted.json` with the manifest's test-only secret:
+   - HMAC over `receiptHash` → matches the fixture signature (`f59693e9…`);
+   - HMAC over the AI Hub's `canonicalReceiptString` → does **not** match
+     (`3c9ea9e6…`).
+     The AI Hub verifier is therefore incompatible with the published receipt
+     signature today.
+3. **Receipt freshness not enforced.** The contract requires freshness
+   (`maxAgeMs: 300000`, `futureSkewMs: 30000`, reason `RECEIPT_STALE`). The AI
+   Hub verifier has no freshness check.
+4. **Receipt hash not recomputed.** The AI Hub verifier does not recompute
+   `receiptHash` from the receipt body before checking the signature.
+5. **Path still unresolved.** The contract declares `routing.httpPath: null` and
+   `operationNames.declared: []`; the AI Hub posts to `/v1/service-requests`
+   (`delivery.ts`) and `/v1/operations` (`index.ts`). Neither is confirmed.
+6. **AI-Hub-issued receipts expected.** The `aihub-receipt.*.json` fixtures are
+   receipts the API Hub expects **from** the AI Hub (issuer
+   `aihub-synthetic-fixture`, key `aihub-fixture-key-0001`, synthetic
+   test-only). The real AI Hub receipt issuer, key id, and rotation procedure
+   remain unconfirmed (`AIHUB-10-ISSUER-KEY-ROTATION`).
+
+### 9.2 What this update did not do
+
+- Did not change either producer contract.
+- Did not edit the AI Hub verifier to match the contract in this record; the
+  discrepancy is documented for the owner/PM decision.
+- Did not enable live outbound delivery; it remains disabled by default.
+- Did not invent a path, issuer, key, operation name, or service identity.

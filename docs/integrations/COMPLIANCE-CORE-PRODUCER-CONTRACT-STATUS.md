@@ -4,6 +4,13 @@ Owner: Full Stack Tech & Solutions LLC
 Branch: `phase2/chat4-hub-integrations`
 Status: **Blocked** — producer repository still inaccessible (HTTP 404); no producer export received; Compliance Core remains **mocked**; live compliance-dependent execution **disabled**
 Reference date: 2026-12-22
+Re-checked: 2026-12-23 — `thefsts/FSTS-COMPLIANCE-CORE` still returns HTTP 404
+to this workspace's token; `gh api orgs/thefsts/repos` also 404; repository
+search returns no Compliance Core repository. No producer export or fixture
+bundle has been delivered. The ARMA API Hub's vendored projection
+(`contracts/compliance-core/core-invocation-contract.json`, blob
+`19fae1a9270d2c2fb674c2cfc19db4adaea526ed` @ `356822c8`) remains the only
+available evidence and is not independent verification.
 
 ## 1. What issue #11 asks for
 
