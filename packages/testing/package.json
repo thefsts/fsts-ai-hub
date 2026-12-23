@@ -19,14 +19,16 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "echo \"lint: testing (no-op)\"",
-    "test": "echo \"testing: no tests (fixtures only)\"",
+    "lint": "node ../../scripts/lint.mjs .",
+    "test": "vitest run",
     "clean": "rm -rf dist .turbo"
   },
   "dependencies": {
-    "@fsts/contracts": "workspace:*"
+    "@fsts/contracts": "workspace:*",
+    "@fsts/evidence": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "^5.6.3"
+    "typescript": "^5.6.3",
+    "vitest": "^4.1.12"
   }
 }

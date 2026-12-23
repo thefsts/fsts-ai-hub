@@ -196,3 +196,14 @@ export function normalizeProviderError(
   if (statusCode >= 500) return "provider_error";
   return "unknown";
 }
+
+// Phase 2 — provider-neutral execution path.
+export * from "./contracts.js";
+export * from "./credentials.js";
+export * from "./dispatch-gate.js";
+export * from "./endpoint-policy.js";
+export * from "./errors.js";
+export * from "./registry.js";
+export * from "./usage.js";
+export * from "./gateway.js";
+export * from "./adapters/openai.js";

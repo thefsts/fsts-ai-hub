@@ -8,8 +8,34 @@
  * @module
  */
 
+import type * as cost_anomalies from "../cost/anomalies.js";
+import type * as cost_attribution from "../cost/attribution.js";
+import type * as cost_budgets from "../cost/budgets.js";
+import type * as cost_lib from "../cost/lib.js";
+import type * as cost_pricing from "../cost/pricing.js";
+import type * as cost_reservations from "../cost/reservations.js";
+import type * as cost_usage from "../cost/usage.js";
+import type * as crons from "../crons.js";
+import type * as emergencyControls from "../emergencyControls.js";
 import type * as health from "../health.js";
 import type * as http from "../http.js";
+import type * as ingress from "../ingress.js";
+import type * as ingressTestSupport from "../ingressTestSupport.js";
+import type * as lib_audit from "../lib/audit.js";
+import type * as lib_canonical from "../lib/canonical.js";
+import type * as lib_config from "../lib/config.js";
+import type * as lib_dispatchGate from "../lib/dispatchGate.js";
+import type * as lib_envelope from "../lib/envelope.js";
+import type * as lib_handler from "../lib/handler.js";
+import type * as lib_identity from "../lib/identity.js";
+import type * as lib_providerRuntime from "../lib/providerRuntime.js";
+import type * as lib_rateLimit from "../lib/rateLimit.js";
+import type * as lib_reasons from "../lib/reasons.js";
+import type * as lib_signing from "../lib/signing.js";
+import type * as lib_validators from "../lib/validators.js";
+import type * as providerExecution from "../providerExecution.js";
+import type * as rateLimits from "../rateLimits.js";
+import type * as serviceIdentities from "../serviceIdentities.js";
 
 import type {
   ApiFromModules,
@@ -18,8 +44,34 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  "cost/anomalies": typeof cost_anomalies;
+  "cost/attribution": typeof cost_attribution;
+  "cost/budgets": typeof cost_budgets;
+  "cost/lib": typeof cost_lib;
+  "cost/pricing": typeof cost_pricing;
+  "cost/reservations": typeof cost_reservations;
+  "cost/usage": typeof cost_usage;
+  crons: typeof crons;
+  emergencyControls: typeof emergencyControls;
   health: typeof health;
   http: typeof http;
+  ingress: typeof ingress;
+  ingressTestSupport: typeof ingressTestSupport;
+  "lib/audit": typeof lib_audit;
+  "lib/canonical": typeof lib_canonical;
+  "lib/config": typeof lib_config;
+  "lib/dispatchGate": typeof lib_dispatchGate;
+  "lib/envelope": typeof lib_envelope;
+  "lib/handler": typeof lib_handler;
+  "lib/identity": typeof lib_identity;
+  "lib/providerRuntime": typeof lib_providerRuntime;
+  "lib/rateLimit": typeof lib_rateLimit;
+  "lib/reasons": typeof lib_reasons;
+  "lib/signing": typeof lib_signing;
+  "lib/validators": typeof lib_validators;
+  providerExecution: typeof providerExecution;
+  rateLimits: typeof rateLimits;
+  serviceIdentities: typeof serviceIdentities;
 }>;
 
 /**

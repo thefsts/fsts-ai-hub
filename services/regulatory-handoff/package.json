@@ -1,0 +1,40 @@
+{
+  "name": "@fsts/regulatory-handoff",
+  "version": "0.1.0",
+  "private": true,
+  "description": "REGIVANTA regulatory handoff envelope validation, minimum-data enforcement, status history, approval records, and fail-closed execution gates.",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "node ../../scripts/lint.mjs .",
+    "test": "vitest run",
+    "test:contract": "vitest run",
+    "test:security": "vitest run",
+    "test:isolation": "vitest run",
+    "clean": "rm -rf dist .turbo"
+  },
+  "dependencies": {
+    "@fsts/contracts": "workspace:*",
+    "@fsts/evidence": "workspace:*",
+    "@fsts/qa-certification": "workspace:*",
+    "@fsts/redaction": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^4.1.12",
+    "@fsts/testing": "workspace:*"
+  }
+}

@@ -20,6 +20,7 @@
 # Headless backend and shared contracts
 /convex/                            @thefsts
 /packages/contracts/                @thefsts
+/packages/evidence/                 @thefsts
 /packages/policy/                   @thefsts
 /packages/security/                 @thefsts
 /packages/auth/                     @thefsts
@@ -34,6 +35,8 @@
 /services/model-gateway/            @thefsts
 /services/integration-gateway/      @thefsts
 /services/cost-optimization/        @thefsts
+/services/qa-certification/         @thefsts
+/services/regulatory-handoff/       @thefsts
 
 # CI and automation
 /.github/                           @thefsts

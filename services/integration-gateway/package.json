@@ -19,7 +19,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "echo \"lint: integration-gateway (no-op)\"",
+    "lint": "node ../../scripts/lint.mjs .",
     "test": "vitest run",
     "test:security": "vitest run",
     "test:isolation": "vitest run",
@@ -28,7 +28,12 @@
   "dependencies": {
     "@fsts/contracts": "workspace:*",
     "@fsts/security": "workspace:*",
-    "zod": "^3.23.8"
+    "zod": "4.6.7",
+    "@fsts/connector-api-hub": "workspace:*",
+    "@fsts/connector-compliance-hub": "workspace:*",
+    "@fsts/redaction": "workspace:*",
+    "@fsts/agent-runtime": "workspace:*",
+    "@fsts/model-gateway": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.6.3",
