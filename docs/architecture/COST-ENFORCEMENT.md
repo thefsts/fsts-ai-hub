@@ -410,6 +410,62 @@ hold's `dispatchedAt`. Only dispatched attempts can produce a hold; an
 undispatched reservation never needs a reconciliation decision because it
 expires normally.
 
+### 7.9 Gateway-to-cost handoff port (`GovernedCostHandoff`)
+
+`packages/contracts/src/usage-ingestion.ts` defines the per-attempt DATA that
+crosses the Chat 2 ↔ Chat 3 boundary. `packages/contracts/src/cost-handoff.ts`
+defines the OPERATIONS the governed provider execution path must perform, in
+order, around every dispatch attempt. The port is versioned
+(`COST_HANDOFF_CONTRACT_VERSION = "v1"`) and exposes three calls:
+
+1. `reserve(input)` — called **before** the provider is called. Returns
+   `{ status: "reserved", reservationId, estimatedCostMicros, expiresAt }` or
+   `{ status: "denied", reasonCode }`. Only `reserved` authorizes a dispatch
+   (`isReservationGranted`).
+2. `markDispatched({ reservationId })` — called after `reserve` succeeds and
+   **immediately before** the provider call is issued. Returns `dispatched`,
+   `duplicate`, or `denied`. Only `dispatched` authorizes the call
+   (`isDispatchMarked`); a `duplicate` marker means the attempt was already
+   marked dispatched by an earlier call, so the provider must NOT be called a
+   second time.
+3. `settle(input)` — called **after** the provider returns (or its outcome
+   becomes known). Returns `ingested`, `duplicate`, or `denied`. Settlement is
+   idempotent: replaying the same settlement charges exactly once.
+
+`services/integration-gateway/src/provider-execution.ts` wires this port into
+the single governed provider path (`executeGovernedProviderCall`) as step 5b
+(reserve + markDispatched, before `provider.execute`) and step 6a (settle,
+after `provider.execute`). When a `cost` handoff is configured, the gateway
+fails closed with **zero provider calls** on any of:
+
+- `cost_attempt_identity_missing` — cost enforcement is configured but the
+  attempt identity (`costAttempt`) is absent;
+- `budget_denied` — `reserve` returned `denied`;
+- `dispatch_marker_denied` — `markDispatched` returned `denied` or `duplicate`.
+
+If `settle` is denied the provider has already been called, so the gateway
+records an `integration_failure` audit event (`stage: "cost_settlement"`,
+`failureCode: "cost_settlement_denied"`) and leaves the reservation dispatched;
+TTL expiry then turns it into a pending-settlement hold (§7.8) rather than
+freeing the budget. When no `cost` handoff is supplied the path performs no cost
+enforcement, which is acceptable only in tests or in deployments that enforce
+cost upstream.
+
+The Convex-backed implementation binds the port to
+`internal.cost.reservations.reserveBudget`, `internal.cost.reservations.
+markAttemptDispatched`, and `internal.cost.usage.ingestUsage`. The integrated
+proof in `convex/cost-gateway-handoff.test.ts` drives the real
+`executeGovernedProviderCall` with a mocked provider boundary that counts calls
+and proves: budget denial and dispatch-marker denial each produce zero provider
+calls; an undispatched reservation expires normally and frees budget; an
+ambiguous dispatched attempt still counts against budget after TTL and a retry
+is denied with zero additional provider calls; late usage settles exactly once;
+and clearing a hold requires authorized, audited reconciliation.
+
+**Estimate versus actual, restated for the port.** `reserve` returns an
+ESTIMATE. A granted reservation is a budget control, not a guaranteed spend cap
+— the provider's actual charge can exceed it (see §7.7).
+
 ## 8. Idempotency and conflict detection
 
 Idempotency is enforced with the `by_tenant_id_and_idempotency_key` index on both
@@ -505,6 +561,10 @@ The pipeline denies rather than guesses when context is missing:
   deny.
 - Reconciliation with a live billing source → deny with
   `live_billing_reconciliation_not_supported`.
+- On the gateway path, cost enforcement configured without an attempt identity
+  → `cost_attempt_identity_missing`; a denied reservation → `budget_denied`; a
+  denied or duplicate dispatch marker → `dispatch_marker_denied`. Each returns
+  before the provider boundary (zero provider calls).
 
 Each denial writes an audit event so the refusal is durable and inspectable.
 
@@ -527,6 +587,18 @@ context, malformed digests and short nonces, unknown environments and empty
 scopes, payload defaults, invalid token counts, the outcome and decision
 vocabularies, and the absence of prompt, response, or credential fields.
 
+`convex/cost-gateway-handoff.test.ts` drives the real governed provider
+execution path (`executeGovernedProviderCall`) with a Convex-backed
+`GovernedCostHandoff` and a mocked provider boundary that counts calls. It
+proves the integrated handoff: budget denial and dispatch-marker denial each
+produce zero provider calls, an undispatched reservation expires normally and
+frees budget, an ambiguous dispatched attempt still counts against budget after
+TTL and a retry is denied with zero additional provider calls, late usage
+settles exactly once, and clearing an unresolved hold requires authorized,
+audited reconciliation. `convex/cost-dispatch-hold.test.ts` proves the durable
+dispatch marker and the pending-settlement hold directly against the internal
+mutations.
+
 `convex/schema.test.ts` asserts the new tables and their index coverage.
 
 ```bash
@@ -543,8 +615,10 @@ pnpm verify        # format:check + lint + typecheck + test + build + scan:secre
   and internal queries. No crypto is duplicated here.
 - **Chat 2 (provider execution).** The pipeline reserves budget before execution
   and finalizes after execution, but it does not call a provider or count real
-  tokens. A caller in Chat 2 must call `reserveBudget` before the provider call
-  and `ingestUsage` after it, passing the reservation ID.
+  tokens. Chat 2 owns the call sites: it must implement the `GovernedCostHandoff`
+  port (§7.9) and call `reserve` → `markDispatched` before the provider call and
+  `settle` after it. The port is wired into `executeGovernedProviderCall`; any
+  provider dispatch path that bypasses it is not cost-enforced.
 - **Chat 4 (cross-system connectors).** Attribution and reconciliation records
   are ready to be consumed by connectors, but no connector is wired.
 - **Chat 5 (QA and certification).** No certification workflow is implemented.

@@ -15,6 +15,11 @@
       "@fsts/redaction": ["./packages/redaction/src/index.ts"],
       "@fsts/cost-optimization": ["./services/cost-optimization/src/index.ts"],
       "@fsts/model-gateway": ["./services/model-gateway/src/index.ts"],
+      "@fsts/agent-runtime": ["./services/agent-runtime/src/index.ts"],
+      "@fsts/connector-api-hub": ["./connectors/api-hub/src/index.ts"],
+      "@fsts/integration-gateway": [
+        "./services/integration-gateway/src/index.ts"
+      ],
       "@fsts/connector-compliance-hub": [
         "./connectors/compliance-hub/src/index.ts"
       ],
