@@ -14,7 +14,7 @@
  */
 
 import { execSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 const errors = [];
 const warnings = [];
@@ -270,6 +270,116 @@ function checkPackageJson() {
 }
 
 // ---------------------------------------------------------------------------
+// 6b. Cross-system integration manifest
+// ---------------------------------------------------------------------------
+
+const MANIFEST_PATH = "config/integrations.json";
+const MANIFEST_STATUSES = new Set([
+  "configured",
+  "configured-pending-endpoint",
+  "verified-in-source-system",
+  "missing-software-functionality",
+  "blocked-by-access",
+  "not-applicable",
+]);
+
+/** Collect the contract version constants declared in packages/contracts. */
+function contractVersions() {
+  const versions = new Set();
+  const dir = "packages/contracts/src";
+  if (!existsSync(dir)) return versions;
+  for (const name of readdirSync(dir)) {
+    if (!name.endsWith(".ts") || name.endsWith(".test.ts")) continue;
+    const content = read(`${dir}/${name}`);
+    for (const m of content.matchAll(
+      /_CONTRACT_VERSION\s*=\s*["']([^"']+)["']/g,
+    )) {
+      versions.add(m[1]);
+    }
+  }
+  return versions;
+}
+
+/** Collect the variable names declared in .env.example. */
+function envExampleNames() {
+  const names = new Set();
+  if (!existsSync(".env.example")) return names;
+  for (const raw of read(".env.example").split("\n")) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const eq = line.indexOf("=");
+    if (eq > 0) names.add(line.slice(0, eq).trim());
+  }
+  return names;
+}
+
+function checkIntegrationManifest() {
+  if (!existsSync(MANIFEST_PATH)) {
+    err("integration-manifest", `${MANIFEST_PATH} is missing`);
+    return;
+  }
+
+  const manifest = readJson(MANIFEST_PATH);
+  if (manifest === null) return;
+
+  const systems = manifest.systems ?? {};
+  const connections = manifest.connections ?? [];
+  const envNames = envExampleNames();
+  const versions = contractVersions();
+
+  if (connections.length === 0) {
+    err("integration-manifest", `${MANIFEST_PATH} declares no connections`);
+  }
+
+  const seen = new Set();
+  for (const c of connections) {
+    const id = c.id ?? "(no id)";
+    if (seen.has(id)) {
+      err("integration-manifest", `duplicate connection id: ${id}`);
+    }
+    seen.add(id);
+
+    for (const field of ["from", "to"]) {
+      if (!c[field]) {
+        err("integration-manifest", `${id} is missing \`${field}\``);
+      } else if (!systems[c[field]]) {
+        err(
+          "integration-manifest",
+          `${id} references unknown system "${c[field]}"`,
+        );
+      }
+    }
+
+    if (!MANIFEST_STATUSES.has(c.status)) {
+      err(
+        "integration-manifest",
+        `${id} has unknown status "${c.status}"; allowed: ${[...MANIFEST_STATUSES].join(", ")}`,
+      );
+    }
+
+    for (const field of ["baseUrlEnvVar", "credentialRefEnvVar"]) {
+      const value = c[field];
+      if (value === null || value === undefined) continue;
+      if (!envNames.has(value)) {
+        err(
+          "integration-manifest",
+          `${id} ${field} "${value}" is not declared in .env.example`,
+        );
+      }
+    }
+
+    if (c.contractVersion !== null && c.contractVersion !== undefined) {
+      if (versions.size > 0 && !versions.has(c.contractVersion)) {
+        err(
+          "integration-manifest",
+          `${id} contractVersion "${c.contractVersion}" does not match any contract constant in packages/contracts`,
+        );
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // 7. CI least privilege
 // ---------------------------------------------------------------------------
 
@@ -317,6 +427,7 @@ function main() {
   checkConvexBinding();
   checkVercelConfig();
   checkPackageJson();
+  checkIntegrationManifest();
   checkCiLeastPrivilege();
   checkRequiredFiles();
 
