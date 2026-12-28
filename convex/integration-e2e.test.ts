@@ -26,9 +26,10 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { convexTest } from "convex-test";
-import type {
-  ComplianceDecision,
-  ComplianceDecisionRequest,
+import {
+  ATTEMPT_HANDOFF_CONTRACT_VERSION,
+  type ComplianceDecision,
+  type ComplianceDecisionRequest,
 } from "@fsts/contracts";
 import type { ExecutionContext } from "@fsts/contracts";
 import {
@@ -1090,6 +1091,87 @@ describe("Phase 2 integration: governed end-to-end execution (mocked)", () => {
       at: Date.now(),
     });
     expect(status?.spentMicros).toBe(7_500);
+  });
+
+  it("refuses a duplicate dispatch marker and makes ZERO provider calls for a replayed attempt", async () => {
+    const t = convexTest(schema, modules);
+    const harness = await setupHarness(t);
+    const adapter = new MockAdapter(async () => ({
+      content: "should never be called",
+      usage: { inputTokens: 1_000, outputTokens: 500 },
+    }));
+    const realGate = convexGate(t, harness.seed);
+
+    // A replayed attempt (same executionKey + attemptIndex) reuses the same
+    // reservation, never a second row.
+    const attemptIdentity = {
+      contractVersion: ATTEMPT_HANDOFF_CONTRACT_VERSION,
+      executionKey: "exec_replayed_attempt",
+      attemptKey: "exec_replayed_attempt:attempt:0",
+      attemptKind: "initial" as const,
+      attemptIndex: 0,
+    };
+    const gateRequest: AttemptGateRequest = {
+      correlationId: "corr_replayed_attempt",
+      identity: attemptIdentity,
+      aiIdentityKey: AI_IDENTITY,
+      agentVersion: AGENT_VERSION,
+      providerId: "openai",
+      modelId: "gpt-4o",
+      routingTier: 2,
+      inputTokens: 1_000,
+      outputTokens: 500,
+    };
+    const first = await realGate.reserveAttempt(gateRequest);
+    const replay = await realGate.reserveAttempt(gateRequest);
+    expect(first.authorized).toBe(true);
+    expect(replay.authorized).toBe(true);
+    if (!first.authorized || !replay.authorized) return;
+    expect(replay.authorization.reservationId).toBe(
+      first.authorization.reservationId,
+    );
+    expect(
+      await t.run((ctx) => ctx.db.query("budgetReservations").collect()),
+    ).toHaveLength(1);
+
+    // The first dispatch marker succeeds; a second marker for the same
+    // reservation is REFUSED because the attempt may already have reached the
+    // provider, so a replay must not dispatch it again.
+    const marked = await realGate.markDispatched({
+      identity: attemptIdentity,
+      authorization: first.authorization,
+    });
+    expect(marked).toEqual({ ok: true });
+    const duplicateMarker = await realGate.markDispatched({
+      identity: attemptIdentity,
+      authorization: first.authorization,
+    });
+    expect(duplicateMarker).toEqual({
+      ok: false,
+      reason: "attempt_already_dispatched",
+    });
+
+    // Through the gateway: when the durable marker write comes back as a
+    // duplicate, the gateway must block with ZERO provider calls.
+    const replayedMarkerGate: AttemptDispatchGate = {
+      reserveAttempt: (request) => realGate.reserveAttempt(request),
+      markDispatched: async (request) => {
+        const firstWrite = await realGate.markDispatched(request);
+        if (!firstWrite.ok) return firstWrite;
+        // The reservation is now dispatched; replaying the marker write
+        // returns `duplicate`, which the gate must refuse.
+        return realGate.markDispatched(request);
+      },
+      settleAttempt: (request) => realGate.settleAttempt(request),
+    };
+    const gateway = buildGateway(adapter, replayedMarkerGate);
+
+    const result = await gateway.execute(modelRequest(harness.seed));
+    expect(result.ok).toBe(false);
+    expect(result.status).toBe("blocked");
+    expect(result.executed).toBe(false);
+    expect(result.dispatchDenial?.reason).toBe("dispatch_not_recorded");
+    expect(adapter.calls).toHaveLength(0);
   });
 
   it("expiry sweep releases undispatched reservations and keeps dispatched attempts held", async () => {

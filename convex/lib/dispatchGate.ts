@@ -158,12 +158,13 @@ export function createConvexDispatchGate(
             .reservationId as Id<"budgetReservations">,
         },
       );
-      if (
-        dispatched.status === "dispatched" ||
-        dispatched.status === "duplicate"
-      ) {
+      if (dispatched.status === "dispatched") {
         return { ok: true };
       }
+      // A `duplicate` marker means this reservation was ALREADY marked
+      // dispatched. The attempt may already have reached the provider, so the
+      // gate must refuse a second provider call. (`denied` fails closed for the
+      // same reason.)
       return { ok: false, reason: dispatched.reasonCode };
     },
 
