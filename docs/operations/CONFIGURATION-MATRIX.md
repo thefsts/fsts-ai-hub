@@ -458,3 +458,23 @@ The two legacy secondary-team projects already point at `wry-starling-882`, but 
 ### 13.5 Corporate website lead capture
 
 `fsts-nextjs` (`fstacktsolutions.com`) binds to `vivid-toad-57`, which holds 134 lead documents in one `leads` table. The live route `POST /api/crm/lead` validates input and writes to that deployment. `CRM_ENDPOINT` and `CRM_API_KEY` remain unset because neither OPERON CRM nor the FSTS API Hub exposes an HTTP lead-intake endpoint. Details in `docs/operations/OPERON-CRM-DATABASE-RECONCILIATION.md`.
+
+### 13.6 Dead Convex endpoint blast radius
+
+Nine Vercel projects are bound to Convex deployments that return HTTP 404 and that do not appear in the team 447824 project list.
+
+| Vercel project                      | Team                           | Bound deployment       | Last deployment  | Domains                             |
+| ----------------------------------- | ------------------------------ | ---------------------- | ---------------- | ----------------------------------- |
+| `arma-sentinel`                     | fullstacksolutions             | `joyous-jellyfish-974` | READY 2026-12-28 | `sentinel.arma360systems.com`       |
+| `arma-command-center`               | fullstacksolutions             | `joyous-jellyfish-974` | READY 2026-12-28 | `command.arma360systems.com`        |
+| `web-attorney`                      | fullstacksolutions             | `joyous-jellyfish-974` | READY 2026-03-12 | `web-attorney.vercel.app`           |
+| `web-admin`                         | fullstacksolutions             | `joyous-jellyfish-974` | READY 2026-03-12 | `web-admin-sigma-five.vercel.app`   |
+| `web-security-company`              | fullstacksolutions             | `joyous-jellyfish-974` | READY 2026-03-12 | `web-security-company.vercel.app`   |
+| `web-school`                        | fullstacksolutions             | `joyous-jellyfish-974` | READY 2026-03-12 | `web-school-omega-seven.vercel.app` |
+| `web`                               | fullstacksolutions             | `greedy-jellyfish-196` | READY 2026-03-17 | `web-kappa-woad-88.vercel.app`      |
+| `thefsts-mark-weems-rih-api-server` | fullstacksolutions             | `glad-jellyfish-51`    | READY 2026-12-28 | `rihmarkweems.com`                  |
+| `euphoric-platform`                 | fstacktsolution-3026s-projects | `mellow-canary-865`    | none             | none                                |
+
+The two ARMA projects are in scope for Batch 007 and the replacement `wry-starling-882` is verified compatible. The other seven sit outside the ten-system scope and are recorded for the owner. `thefsts-mark-weems-rih-api-server` is the most urgent of them: it serves the custom domain `rihmarkweems.com`, deployed today, against a backend that no longer exists.
+
+By contrast, `arma-domus`, `arma-attorney-portal` and `arma-alert` already point at `wry-starling-882`, so the ARMA 360 family is internally consistent apart from Sentinel and Command Center.
