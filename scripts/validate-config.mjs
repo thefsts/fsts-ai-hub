@@ -275,13 +275,29 @@ function checkPackageJson() {
 
 const MANIFEST_PATH = "config/integrations.json";
 const MANIFEST_STATUSES = new Set([
-  "configured",
+  // Lifecycle ladder (weakest -> strongest evidence)
+  "declared", // recorded in the manifest only
+  "applied", // configuration applied (env vars / identifiers set), not verified
+  "verified-in-source-system", // implementation and contract verified in source
+  "verified-at-deployment", // verified against a live deployment
+  "operational", // end-to-end verified with recorded evidence
+  // Non-ladder states
   "configured-pending-endpoint",
-  "verified-in-source-system",
   "missing-software-functionality",
-  "blocked-by-access",
+  "blocked-by-access", // provider-access blocked
+  "blocked-pending-counterpart-contract",
+  "owner-approval-required",
   "not-applicable",
 ]);
+
+/** Verification levels that must be present on every connection record. */
+const VERIFICATION_KEYS = [
+  "declared",
+  "applied",
+  "sourceVerified",
+  "deploymentVerified",
+  "operational",
+];
 
 /** Collect the contract version constants declared in packages/contracts. */
 function contractVersions() {
@@ -373,6 +389,64 @@ function checkIntegrationManifest() {
         err(
           "integration-manifest",
           `${id} contractVersion "${c.contractVersion}" does not match any contract constant in packages/contracts`,
+        );
+      }
+    }
+
+    // Every connection must carry an explicit verification block so the
+    // manifest distinguishes declared / applied / source-verified /
+    // deployment-verified / operational evidence.
+    const v = c.verification;
+    if (!v || typeof v !== "object") {
+      err(
+        "integration-manifest",
+        `${id} is missing a \`verification\` block (${VERIFICATION_KEYS.join(", ")})`,
+      );
+    } else {
+      for (const key of VERIFICATION_KEYS) {
+        if (typeof v[key] !== "boolean") {
+          err(
+            "integration-manifest",
+            `${id} verification.${key} must be a boolean`,
+          );
+        }
+      }
+      // Ladder monotonicity: stronger evidence implies the weaker levels.
+      if (v.operational && !v.deploymentVerified) {
+        err(
+          "integration-manifest",
+          `${id} cannot be operational without deploymentVerified`,
+        );
+      }
+      if (v.deploymentVerified && !v.sourceVerified) {
+        err(
+          "integration-manifest",
+          `${id} cannot be deploymentVerified without sourceVerified`,
+        );
+      }
+      if (v.sourceVerified && !v.declared) {
+        err(
+          "integration-manifest",
+          `${id} cannot be sourceVerified without declared`,
+        );
+      }
+      // Status must not overstate the evidence.
+      if (c.status === "operational" && !v.operational) {
+        err(
+          "integration-manifest",
+          `${id} status "operational" requires verification.operational = true`,
+        );
+      }
+      if (c.status === "verified-in-source-system" && !v.sourceVerified) {
+        err(
+          "integration-manifest",
+          `${id} status "verified-in-source-system" requires verification.sourceVerified = true`,
+        );
+      }
+      if (c.status === "verified-at-deployment" && !v.deploymentVerified) {
+        err(
+          "integration-manifest",
+          `${id} status "verified-at-deployment" requires verification.deploymentVerified = true`,
         );
       }
     }
