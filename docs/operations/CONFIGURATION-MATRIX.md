@@ -101,20 +101,95 @@ scaffold is added to the three headless services. The validator fails if a
 
 ## 4. Convex
 
-| Configuration item                          | qualivanta                                    | regivanta                                        | fsts-ai-hub                                                    | arma-api-hub                                                                   | FSTS-COMPLIANCE-CORE                                        |
-| ------------------------------------------- | --------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| Convex project / deployment identifier      | ✔️ `CONVEX_URL` + `NEXT_PUBLIC_CONVEX_URL` set in Vercel | ✔️ `NEXT_PUBLIC_CONVEX_URL` + `CONVEX_DEPLOY_KEY` set in Vercel | 👤 declared in `.env.example`; deployment name unconfirmed      | ✔️ team `ARMA`, project `arma-api-hub`, dev deployment `merry-mockingbird-631` | ✔️ `convex.json` `{"functions":"convex/"}`                  |
-| Declarative binding (`convex.json`)         | ➖                                            | ➖                                               | 🆕 `{"functions":"convex/"}`                                    | ✔️ present                                                                     | ✔️ present                                                  |
-| Schema deployed                             | 🙋                                            | 🙋                                               | 🙋                                                             | ✔️ dev only, 37 tables / 166 indexes                                           | 🙋                                                          |
-| Functions                                   | ➖                                            | ✔️ 26 Convex modules                             | ✔️ `convex/health.ts`, `convex/http.ts`, `convex/schema.ts`      | ✔️ 121 functions                                                               | ✔️ service module + registry                                |
-| Health / readiness surface                  | 🙋                                            | 🙋                                               | ✔️ `GET /v1/health` (secret-free)                               | 🙋 no HTTP health route found                                                   | ✔️ `service.complianceServiceHealth`, `service.complianceServiceReadiness` |
-| `CONVEX_DEPLOY_KEY` supplied by environment | ✔️ set in `qualivanta-system` Vercel project   | ✔️ set in `regivanta-system` Vercel project      | 🙋                                                             | 🙋                                                                             | 🙋                                                          |
-| Production deployment                       | 🙋                                            | 🙋                                               | 🙋 not provisioned                                             | 🙋 not provisioned                                                             | 🙋                                                          |
+**Session established in Batch 003 Addendum 001** via the owner-authorized
+Convex CLI device flow (`convex login --login-flow poll`, device name
+`fsts-ninja-config-lane`). Account: team **Full Stack Tech Solutions**
+(slug `ARMA`, id `447824`), region `aws-us-east-1`. 27 projects are visible on
+the team; the five FSTS systems map to the projects below. Environment
+variables were listed with `convex env list --names-only` — **names only, no
+values were read or printed**.
 
-**Convex dashboard session not yet established.** `dashboard.convex.dev`
-redirects to `auth.convex.dev` and no existing session was present. The
-Convex-side project names, deployment identifiers, and team membership remain
-unverified; the `fsts-ai-hub` `CONVEX_DEPLOYMENT` value is still an owner action.
+| System | Convex project (id) | Dev deployment | Prod deployment | Functions live | Env var names on dev |
+| --- | --- | --- | --- | --- | --- |
+| fsts-ai-hub | `fsts-ai-hub` (3045957) | `standing-dotterel-776` | not provisioned | 2 — `health.js:status`, `GET /v1/health` | none |
+| arma-api-hub | `arma-api-hub` (3046278) | `merry-mockingbird-631` | not provisioned | 121 | `DATA_GOV_API_KEY`, `NVD_API_KEY`, `OPENSTATES_API_KEY` |
+| FSTS-COMPLIANCE-CORE | `fsts-compliance-core` (3046274) | `dusty-kookabura-339` | not provisioned | **0** | none |
+| qualivanta | `qualivanta` (2890657) | `optimistic-caiman-593` | `helpful-woodpecker-132` | **0** | not applicable |
+| regivanta | `fsts-REGIVANTA` (2873550) | `vivid-pony-158` | `perfect-ferret-465` | **0** | not applicable |
+
+All five dev deployments are referenced `dev/amorebey` and are the project
+default. `arma-api-hub` and `fsts-ai-hub` have **no production deployment
+provisioned** — a deliberate pre-Phase-1B state, not a defect.
+
+### 4.1 Verified deployment identifiers
+
+| Item | Verified value |
+| --- | --- |
+| `fsts-ai-hub` `CONVEX_DEPLOYMENT` | `dev:standing-dotterel-776` (dev) — no prod deployment exists |
+| `fsts-ai-hub` `CONVEX_URL` | `https://standing-dotterel-776.convex.cloud` |
+| `fsts-ai-hub` `CONVEX_SITE_URL` | `https://standing-dotterel-776.convex.site` |
+| `arma-api-hub` dev deployment | `merry-mockingbird-631` (confirmed against `docs/planning/PHASE-0-CORRECTION-REPORT.md`) |
+| `FSTS-COMPLIANCE-CORE` dev deployment | `dusty-kookabura-339` |
+| `qualivanta` prod deployment | `helpful-woodpecker-132` |
+| `regivanta` prod deployment | `perfect-ferret-465` |
+
+### 4.2 Findings from the authenticated session
+
+**Compliance Core has never been pushed.** The `fsts-compliance-core` dev
+deployment `dusty-kookabura-339` reports **zero functions and zero tables** —
+`convex data` returns "There are no tables in the dusty-kookabura-339
+deployment's database" and `convex run health:health` fails with "No functions
+found". The repository carries 30 Convex modules including `convex/service.ts`,
+so the source exists but no `convex dev`/`convex deploy` has ever published it.
+This is the single largest configuration gap in the five-system set: the
+`FSTS-COMPLIANCE-CORE-LIVE-SERVICE` v1.0.0 contract, the health/readiness
+queries, the service registry, and the ten registered products are all
+**declared in source but not deployed**. Deploying them is a Phase 1B
+prerequisite and is deliberately **not** done here — it is a production
+activation step, which this batch is not authorized to perform.
+
+**Two function names in the manifest were wrong and are now corrected.**
+`config/integrations.json` recorded `service.complianceServiceContract` and
+`service.registerComplianceService`. Neither exists. The actual exports in
+`convex/service.ts` are:
+
+| Recorded (wrong) | Actual export in `convex/service.ts` |
+| --- | --- |
+| `service.complianceServiceContract` | `service.getComplianceServiceContract` |
+| `service.registerComplianceService` | `service.registerComplianceServiceContracts` |
+
+The other four recorded names (`complianceServiceHealth`,
+`complianceServiceReadiness`, `describeComplianceService`,
+`invokeComplianceService`) match the source exactly. Both errors are fixed in
+`config/integrations.json` and the validator still reports 0 errors.
+
+**QUALIVANTA and REGIVANTA have Convex projects but no Convex backend.** Both
+production deployments (`helpful-woodpecker-132`, `perfect-ferret-465`) and both
+dev deployments report zero functions. `qualivanta` has **no `convex/`
+directory at all** and neither repo declares a `convex` dependency in
+`package.json` or a `convex.json`. `regivanta` carries a 27-module `convex/`
+directory that is orphaned — it cannot be pushed because the dependency and the
+binding file are both absent. The `NEXT_PUBLIC_CONVEX_URL` /
+`CONVEX_DEPLOY_KEY` values already present in the Vercel projects therefore
+point at **empty deployments**. This is a software/functionality gap, not a
+configuration gap: wiring the values cannot fix it.
+
+**Environment variables are sparse and contain no FSTS-internal secrets.**
+`arma-api-hub` dev holds three third-party data-source keys
+(`DATA_GOV_API_KEY`, `NVD_API_KEY`, `OPENSTATES_API_KEY`). `fsts-ai-hub` and
+`FSTS-COMPLIANCE-CORE` dev hold none. No cross-system credential, no
+`FSTS_*` signing secret, and no service-identity key exists on any of the three
+deployments — consistent with the deny-by-default posture, and the reason the
+four `*-to-*` connections remain `missing-software-functionality`.
+
+### 4.3 Not done, and why
+
+No `convex env set`, no `convex deploy`, and no new deployment or project was
+created. Creating a production deployment for `fsts-ai-hub` or `arma-api-hub`
+would be new infrastructure and a production activation, both excluded by the
+batch brief. Pushing Compliance Core's 30 modules would likewise activate a
+service that has never run. The correct next step is a Phase 1B deployment
+authorization, not a configuration change.
 
 ## 5. Clerk
 

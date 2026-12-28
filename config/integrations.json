@@ -1,11 +1,16 @@
 {
-  "$comment": "FSTS cross-system integration configuration manifest. Names and references only — never credential values. Validated by scripts/validate-config.mjs (rule: integration-manifest).",
+  "$comment": "FSTS cross-system integration configuration manifest. Names and references only \u2014 never credential values. Validated by scripts/validate-config.mjs (rule: integration-manifest).",
   "standard": "docs/operations/SHARED-CONFIG-STANDARD.md",
   "contractVersion": "v1",
   "lastVerified": {
     "batch": "003-addendum-001",
-    "method": "owner-authorized provider session (GitHub device flow, Vercel CLI device flow)",
-    "scope": "configuration only — names, identifiers, and references; no credential values read"
+    "method": "owner-authorized provider sessions (GitHub device flow, Vercel CLI device flow, Convex CLI device flow)",
+    "scope": "configuration only \u2014 names, identifiers, and references; no credential values read",
+    "providers": [
+      "GitHub",
+      "Vercel",
+      "Convex"
+    ]
   },
   "systems": {
     "fsts-ai-hub": {
@@ -27,7 +32,11 @@
       },
       "ci": {
         "workflow": ".github/workflows/ci.yml",
-        "jobs": ["verify", "convex", "dependency-audit"],
+        "jobs": [
+          "verify",
+          "convex",
+          "dependency-audit"
+        ],
         "permissions": "contents: read"
       },
       "githubActions": {
@@ -38,6 +47,22 @@
       "branchProtection": {
         "state": "unprotected",
         "note": "GitHub API reports 404 Branch not protected. Private-repo branch protection requires a paid plan; no new spending is authorized."
+      },
+      "convex": {
+        "projectSlug": "fsts-ai-hub",
+        "projectId": 3045957,
+        "teamSlug": "ARMA",
+        "teamId": 447824,
+        "devDeployment": "standing-dotterel-776",
+        "prodDeployment": null,
+        "region": "aws-us-east-1",
+        "deploymentReference": "dev/amorebey",
+        "functions": [
+          "health.js:status",
+          "GET /v1/health"
+        ],
+        "envVarNames": [],
+        "verifiedBy": "convex CLI (owner-authorized device flow), Batch 003 Addendum 001"
       }
     },
     "arma-api-hub": {
@@ -46,7 +71,10 @@
       "healthPath": null,
       "healthBaseUrlEnvVar": "API_HUB_API_BASE_URL",
       "deploymentIdentifierEnvVar": "API_HUB_ENV",
-      "envVars": ["API_HUB_API_BASE_URL", "API_HUB_ENV"],
+      "envVars": [
+        "API_HUB_API_BASE_URL",
+        "API_HUB_ENV"
+      ],
       "repository": {
         "fullName": "thefsts/arma-api-hub",
         "defaultBranch": "main",
@@ -60,6 +88,23 @@
       "branchProtection": {
         "state": "unprotected",
         "note": "GitHub API reports 404 Branch not protected. Private-repo branch protection requires a paid plan; no new spending is authorized."
+      },
+      "convex": {
+        "projectSlug": "arma-api-hub",
+        "projectId": 3046278,
+        "teamSlug": "ARMA",
+        "teamId": 447824,
+        "devDeployment": "merry-mockingbird-631",
+        "prodDeployment": null,
+        "region": "aws-us-east-1",
+        "deploymentReference": "dev/amorebey",
+        "functionCount": 121,
+        "envVarNames": [
+          "DATA_GOV_API_KEY",
+          "NVD_API_KEY",
+          "OPENSTATES_API_KEY"
+        ],
+        "verifiedBy": "convex CLI (owner-authorized device flow), Batch 003 Addendum 001"
       }
     },
     "FSTS-COMPLIANCE-CORE": {
@@ -75,9 +120,20 @@
         "healthQuery": "service.complianceServiceHealth",
         "readinessQuery": "service.complianceServiceReadiness",
         "describeQuery": "service.describeComplianceService",
-        "contractQuery": "service.complianceServiceContract",
-        "registerMutation": "service.registerComplianceService",
-        "entrypoint": "service.invokeComplianceService"
+        "contractQuery": "service.getComplianceServiceContract",
+        "registerMutation": "service.registerComplianceServiceContracts",
+        "entrypoint": "service.invokeComplianceService",
+        "projectSlug": "fsts-compliance-core",
+        "projectId": 3046274,
+        "teamSlug": "ARMA",
+        "teamId": 447824,
+        "devDeployment": "dusty-kookabura-339",
+        "prodDeployment": null,
+        "region": "aws-us-east-1",
+        "deploymentReference": "dev/amorebey",
+        "functionCount": 0,
+        "envVarNames": [],
+        "note": "dev deployment has no functions or tables deployed; convex/ source exists in repo (30 modules) but has never been pushed"
       },
       "contracts": {
         "liveService": {
@@ -88,7 +144,10 @@
         "apiHub": {
           "id": "FSTS-COMPLIANCE-CORE-API-HUB",
           "version": "1.0.0",
-          "supportedApiVersions": ["1.0.0", "1.1.0"],
+          "supportedApiVersions": [
+            "1.0.0",
+            "1.1.0"
+          ],
           "defaultApiVersion": "1.1.0",
           "source": "packages/api-hub-contract/src/constants.mjs"
         }
@@ -112,7 +171,12 @@
       },
       "ci": {
         "workflow": ".github/workflows/quality.yml",
-        "jobs": ["quality", "sbom", "secret-scan", "dependency-scan"],
+        "jobs": [
+          "quality",
+          "sbom",
+          "secret-scan",
+          "dependency-scan"
+        ],
         "permissions": "contents: read"
       },
       "githubActions": {
@@ -165,7 +229,10 @@
           "rootDirectory": "apps/platform",
           "nodeVersion": "24.x",
           "productionBranch": "main",
-          "domains": ["app.qualivanta.tech", "qualivanta-system.vercel.app"],
+          "domains": [
+            "app.qualivanta.tech",
+            "qualivanta-system.vercel.app"
+          ],
           "envVarCount": 27,
           "ignoreCommand": null
         },
@@ -175,7 +242,11 @@
           "rootDirectory": "apps/website",
           "nodeVersion": "24.x",
           "productionBranch": "main",
-          "domains": ["www.qualivanta.tech", "qualivanta.tech", "qualivanta.vercel.app"],
+          "domains": [
+            "www.qualivanta.tech",
+            "qualivanta.tech",
+            "qualivanta.vercel.app"
+          ],
           "envVarCount": 0,
           "ignoreCommand": null
         },
@@ -205,19 +276,31 @@
         "variables": 0,
         "environments": [
           "CONVEX_DEPLOY_KEY",
-          "Preview – qualivanta",
-          "Preview – qualivanta-site",
-          "Preview – qualivanta-system",
+          "Preview \u2013 qualivanta",
+          "Preview \u2013 qualivanta-site",
+          "Preview \u2013 qualivanta-system",
           "Production",
-          "Production – qualivanta",
-          "Production – qualivanta-site",
-          "Production – qualivanta-system"
+          "Production \u2013 qualivanta",
+          "Production \u2013 qualivanta-site",
+          "Production \u2013 qualivanta-system"
         ],
         "note": "All environments carry zero secrets and zero variables. The environment named CONVEX_DEPLOY_KEY is a misnamed environment created where a secret was intended."
       },
       "branchProtection": {
         "state": "unavailable-on-plan",
         "note": "403 Upgrade to GitHub Pro. Platform/plan limitation."
+      },
+      "convex": {
+        "projectSlug": "qualivanta",
+        "projectId": 2890657,
+        "teamSlug": "ARMA",
+        "teamId": 447824,
+        "devDeployment": "optimistic-caiman-593",
+        "prodDeployment": "helpful-woodpecker-132",
+        "region": "aws-us-east-1",
+        "deploymentReference": "production",
+        "functionCount": 0,
+        "note": "no convex/ directory and no convex dependency in package.json; both deployments empty"
       }
     },
     "regivanta": {
@@ -287,7 +370,10 @@
           "rootDirectory": null,
           "nodeVersion": "24.x",
           "productionBranch": "main",
-          "domains": ["www.regivanta.com", "regivanta.com"],
+          "domains": [
+            "www.regivanta.com",
+            "regivanta.com"
+          ],
           "envVarCount": 13,
           "ignoreCommand": null
         }
@@ -307,17 +393,29 @@
         "variables": 0,
         "environments": [
           "Preview",
-          "Preview – regivanta-system",
-          "Preview – regivanta-website",
+          "Preview \u2013 regivanta-system",
+          "Preview \u2013 regivanta-website",
           "Production",
-          "Production – regivanta-system",
-          "Production – regivanta-website"
+          "Production \u2013 regivanta-system",
+          "Production \u2013 regivanta-website"
         ],
         "note": "All environments carry zero secrets and zero variables. The Production environment has no protection rules."
       },
       "branchProtection": {
         "state": "unavailable-on-plan",
         "note": "403 Upgrade to GitHub Pro. Platform/plan limitation."
+      },
+      "convex": {
+        "projectSlug": "fsts-REGIVANTA",
+        "projectId": 2873550,
+        "teamSlug": "ARMA",
+        "teamId": 447824,
+        "devDeployment": "vivid-pony-158",
+        "prodDeployment": "perfect-ferret-465",
+        "region": "aws-us-east-1",
+        "deploymentReference": "production",
+        "functionCount": 0,
+        "note": "convex/ directory has 27 modules but no convex dependency in package.json and no convex.json; both deployments empty"
       }
     }
   },
