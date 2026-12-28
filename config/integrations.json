@@ -4,12 +4,13 @@
   "contractVersion": "v1",
   "lastVerified": {
     "batch": "003-addendum-001",
-    "method": "owner-authorized provider sessions (GitHub device flow, Vercel CLI device flow, Convex CLI device flow)",
+    "method": "owner-authorized provider sessions (GitHub device flow, Vercel CLI device flow, Convex CLI device flow, wrangler OAuth device flow)",
     "scope": "configuration only \u2014 names, identifiers, and references; no credential values read",
     "providers": [
       "GitHub",
       "Vercel",
-      "Convex"
+      "Convex",
+      "Cloudflare"
     ]
   },
   "systems": {
@@ -301,6 +302,21 @@
         "deploymentReference": "production",
         "functionCount": 0,
         "note": "no convex/ directory and no convex dependency in package.json; both deployments empty"
+      },
+      "cloudflare": {
+        "accountId": "e795d72e1d78e7db7be43141e19a5c47",
+        "r2Bucket": "fsts-qualivanta-production",
+        "r2Endpoint": "https://e795d72e1d78e7db7be43141e19a5c47.r2.cloudflarestorage.com",
+        "r2BucketLocation": "WNAM",
+        "r2BucketCreated": "2026-12-21",
+        "dnsManagedByCloudflare": false,
+        "envVars": [
+          "CLOUDFLARE_R2_ENDPOINT",
+          "CLOUDFLARE_R2_ACCESS_KEY_ID",
+          "CLOUDFLARE_R2_SECRET_ACCESS_KEY",
+          "CLOUDFLARE_R2_BUCKET_NAME"
+        ],
+        "verifiedBy": "wrangler OAuth device flow, Batch 003 Addendum 001"
       }
     },
     "regivanta": {
@@ -416,6 +432,21 @@
         "deploymentReference": "production",
         "functionCount": 0,
         "note": "convex/ directory has 27 modules but no convex dependency in package.json and no convex.json; both deployments empty"
+      },
+      "cloudflare": {
+        "accountId": "e795d72e1d78e7db7be43141e19a5c47",
+        "r2Bucket": "fsts-regivanta-production",
+        "r2Endpoint": "https://e795d72e1d78e7db7be43141e19a5c47.r2.cloudflarestorage.com",
+        "r2BucketLocation": "WNAM",
+        "r2BucketCreated": "2026-12-21",
+        "dnsManagedByCloudflare": false,
+        "envVars": [
+          "CLOUDFLARE_R2_ENDPOINT",
+          "CLOUDFLARE_R2_ACCESS_KEY_ID",
+          "CLOUDFLARE_R2_SECRET_ACCESS_KEY",
+          "CLOUDFLARE_R2_BUCKET_NAME"
+        ],
+        "verifiedBy": "wrangler OAuth device flow, Batch 003 Addendum 001"
       }
     }
   },

@@ -208,15 +208,70 @@ authorization, not a configuration change.
 | Sentry project                | ✔️ `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`, `NEXT_PUBLIC_SENTRY_DSN` set | ✔️ same four variables set in both Vercel projects            | 🙋 no config in repo              | 🙋 no config in repo             | 🙋                   |
 | UptimeRobot monitor           | ✔️ `QUALIVANTA_UPTIMEROBOT_API_KEY`, `QUALIVANTA_UPTIMEROBOT_MONITOR_IDS` set | ✔️ `UPTIMEROBOT_API_KEY` set                                  | 🙋 no config in repo              | 🙋 no config in repo             | 🙋                   |
 | Resend sender domain          | ✔️ `RESEND_API_KEY`, `QUALIVANTA_NOTIFICATION_FROM`, `QUALIVANTA_NOTIFICATION_SEND_ENABLED` set | ✔️ `RESEND_API_KEY`, `EMAIL_FROM`, `FSTS_ALERT_*_EMAIL`, `REGIVANTA_DEMO_*_EMAIL` set | 🙋 no config in repo              | 🙋 referenced in PR #15 only      | 🙋                   |
-| Cloudflare zone / DNS         | ✔️ R2 endpoint, access key id, secret, bucket set                 | ✔️ same four R2 variables set                                 | 🙋 no config in repo              | 🙋 no config in repo             | 🙋                   |
+| Cloudflare R2 bucket          | ✔️ `fsts-qualivanta-production` (verified in account)            | ✔️ `fsts-regivanta-production` (verified in account)             | ➖ not used                          | ➖ not used                         | ➖ not used             |
 | Monitoring endpoint available | 🙋 no HTTP health route found                                     | 🙋 no HTTP health route found                                 | ✔️ `GET /v1/health` (secret-free) | 🙋 no HTTP health route found     | ✔️ `service.complianceServiceHealth` |
 
-**Provider dashboard sessions not yet established.** Clerk, Sentry, UptimeRobot,
-Resend, and Cloudflare dashboards were not authenticated in this session, so the
-account-side state (project ownership, monitor ids, verified domains, DNS
-records) remains unverified. What is verified is the deployment-side wiring: the
-variable names above are present in the Vercel projects, which proves the
-integrations are configured for the deployed applications.
+**Cloudflare session established in Batch 003 Addendum 001** (wrangler OAuth
+device flow, RFC 8628). Clerk, Sentry, UptimeRobot and Resend dashboards were
+not authenticated, so their account-side state (project ownership, monitor ids,
+verified sending domains) remains unverified; for those four, what is verified
+is the deployment-side wiring — the variable names are present in the Vercel
+projects, and `app.regivanta.com/api/system/readiness` independently reports
+`clerkPublishableKey`, `clerkSecretKey`, `sentryDsn`, `sentryAuth` and `resend`
+as **true**.
+
+### 6.1 Cloudflare (verified)
+
+| Item | Verified value |
+| --- | --- |
+| Account | `Amorebey@gmail.com's Account` — id `e795d72e1d78e7db7be43141e19a5c47` |
+| Auth | wrangler OAuth device flow, email `amorebey@gmail.com` |
+| R2 buckets | `fsts-qualivanta-production`, `fsts-regivanta-production` (both created 2026-12-21, location `WNAM`, storage class Standard, jurisdiction default) |
+| R2 S3 endpoint | `https://e795d72e1d78e7db7be43141e19a5c47.r2.cloudflarestorage.com` |
+| Workers scripts | none |
+| Pages projects | none |
+| D1 databases | none |
+| KV namespaces | none |
+| Zones (DNS) | none on this account |
+
+**Configuration applied.** `CLOUDFLARE_R2_BUCKET_NAME` and
+`CLOUDFLARE_R2_ENDPOINT` were present but empty in both `qualivanta-system` and
+`regivanta-system` (production target). Both were written with the verified
+values above — `fsts-qualivanta-production` / `fsts-regivanta-production` and
+the account R2 endpoint — via the Vercel API, updating the existing variables
+in place rather than creating duplicates. `CLOUDFLARE_R2_ACCESS_KEY_ID` and
+`CLOUDFLARE_R2_SECRET_ACCESS_KEY` were already populated on 2026-12-21 and were
+**not** touched; Vercel never returns `sensitive`-type values, so their contents
+cannot be read back through the API by design.
+
+**R2 credentials cannot be created or listed with the current OAuth scope.**
+`GET /accounts/{id}/r2/tokens` returns `10015 No route matches this url` and
+`GET /user/tokens` returns `9109 Unauthorized to access requested resource`.
+The wrangler OAuth grant covers `workers`, `workers_kv`, `workers_routes`,
+`workers_scripts`, `d1`, `pages`, `zone (read)`, `ssl_certs`, `ai`, `queues`,
+`pipelines`, `secrets_store`, `email_routing`, `email_sending`, `browser` and
+`billing`, but not API-token administration. Rotating or re-issuing the R2 key
+pair therefore remains an owner action in the dashboard (R2 → Manage R2 API
+Tokens).
+
+**No DNS zones exist on this account.** `GET /zones` returns zero results, so
+`app.qualivanta.tech` and `app.regivanta.com` are not Cloudflare-managed here —
+their DNS lives elsewhere (both domains resolve and are verified in Vercel). No
+Cloudflare DNS record was created or changed.
+
+**No Workers, Pages, D1, KV or Vectorize resources exist.** The account is used
+solely for R2 object storage by QUALIVANTA and REGIVANTA. Nothing was created:
+new Cloudflare resources would be new infrastructure, which this batch excludes.
+
+**Agent setup instructions executed.** The owner supplied
+`https://developers.cloudflare.com/agent-setup/prompt.md`. The applicable
+"other agents" path was run — `npx -y skills add cloudflare/skills --skill '*'
+--yes --global` — installing the Cloudflare skill set (49 skills, universal,
+symlinked to Claude Code). The MCP server registration step
+(`https://mcp.cloudflare.com/mcp`) does not apply to this runtime, which has no
+agent MCP config file to write; the `cf` CLI was not installed, as that step is
+explicitly optional and the wrangler session already covers the API surface
+needed here.
 
 ## 7. Environment variables and identifiers
 
