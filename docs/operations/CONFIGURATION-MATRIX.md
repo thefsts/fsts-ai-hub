@@ -241,10 +241,10 @@ as **true**.
 
 | Item            | Verified value                                                                                                                                     |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Account         | Owner Cloudflare account — account id redacted (see `CLOUDFLARE_ACCOUNT_ID` credential reference) |
-| Auth            | wrangler OAuth device flow, owner account (email redacted) |
+| Account         | Owner Cloudflare account — account id redacted (see `CLOUDFLARE_ACCOUNT_ID` credential reference)                                                  |
+| Auth            | wrangler OAuth device flow, owner account (email redacted)                                                                                         |
 | R2 buckets      | `fsts-qualivanta-production`, `fsts-regivanta-production` (both created 2026-12-21, location `WNAM`, storage class Standard, jurisdiction default) |
-| R2 S3 endpoint  | `https://<CLOUDFLARE_ACCOUNT_ID>.r2.cloudflarestorage.com`                                                                                |
+| R2 S3 endpoint  | `https://<CLOUDFLARE_ACCOUNT_ID>.r2.cloudflarestorage.com`                                                                                         |
 | Workers scripts | none                                                                                                                                               |
 | Pages projects  | none                                                                                                                                               |
 | D1 databases    | none                                                                                                                                               |
