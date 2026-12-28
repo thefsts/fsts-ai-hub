@@ -5,7 +5,12 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { ConfigError, approvedProviders, loadConfig } from "./index.js";
+import {
+  ConfigError,
+  approvedProviders,
+  loadConfig,
+  policyVersionCompatibility,
+} from "./index.js";
 
 describe("loadConfig", () => {
   it("loads a minimal valid configuration with defaults", () => {
@@ -44,5 +49,82 @@ describe("approvedProviders", () => {
   it("returns an empty list when unset", () => {
     const cfg = loadConfig({ SERVICE_NAME: "model-gateway" });
     expect(approvedProviders(cfg)).toEqual([]);
+  });
+});
+
+describe("integration settings", () => {
+  it("defaults to outbound delivery disabled and bounded retry/breaker limits", () => {
+    const cfg = loadConfig({ SERVICE_NAME: "integration-gateway" });
+    expect(cfg.API_HUB_OUTBOUND_DELIVERY_ENABLED).toBe(false);
+    expect(cfg.API_HUB_TIMEOUT_MS).toBe(10_000);
+    expect(cfg.API_HUB_MAX_ATTEMPTS).toBe(2);
+    expect(cfg.API_HUB_CIRCUIT_FAILURE_THRESHOLD).toBe(5);
+    expect(cfg.API_HUB_CIRCUIT_COOLDOWN_MS).toBe(30_000);
+    expect(cfg.COMPLIANCE_HUB_DECISION_TIMEOUT_MS).toBe(10_000);
+    expect(cfg.COMPLIANCE_HUB_MAX_ATTEMPTS).toBe(2);
+    expect(cfg.COMPLIANCE_HUB_MAX_DECISION_AGE_MS).toBe(300_000);
+    expect(cfg.COMPLIANCE_HUB_ALLOW_NEWER_PATCH).toBe(false);
+    expect(cfg.COMPLIANCE_HUB_ALLOW_NEWER_MINOR).toBe(false);
+  });
+
+  it("requires explicit opt-in for outbound delivery", () => {
+    const cfg = loadConfig({
+      SERVICE_NAME: "integration-gateway",
+      API_HUB_OUTBOUND_DELIVERY_ENABLED: "true",
+    });
+    expect(cfg.API_HUB_OUTBOUND_DELIVERY_ENABLED).toBe(true);
+  });
+
+  it("fails closed on a non-boolean flag value", () => {
+    expect(() =>
+      loadConfig({
+        SERVICE_NAME: "integration-gateway",
+        API_HUB_OUTBOUND_DELIVERY_ENABLED: "yes",
+      }),
+    ).toThrow(ConfigError);
+  });
+
+  it("fails closed when retry attempts exceed the hard ceiling", () => {
+    expect(() =>
+      loadConfig({
+        SERVICE_NAME: "integration-gateway",
+        API_HUB_MAX_ATTEMPTS: "6",
+      }),
+    ).toThrow(ConfigError);
+    expect(() =>
+      loadConfig({
+        SERVICE_NAME: "integration-gateway",
+        COMPLIANCE_HUB_MAX_ATTEMPTS: "9",
+      }),
+    ).toThrow(ConfigError);
+  });
+
+  it("fails closed on an invalid policy version", () => {
+    expect(() =>
+      loadConfig({
+        SERVICE_NAME: "integration-gateway",
+        COMPLIANCE_HUB_REQUIRED_POLICY_VERSION: "v1.2",
+      }),
+    ).toThrow(ConfigError);
+  });
+
+  it("builds an explicit policy-version compatibility expectation", () => {
+    const cfg = loadConfig({
+      SERVICE_NAME: "integration-gateway",
+      COMPLIANCE_HUB_REQUIRED_POLICY_VERSION: "1.2.0",
+      COMPLIANCE_HUB_ACCEPTED_POLICY_VERSIONS: "1.2.1, 1.3.0",
+      COMPLIANCE_HUB_ALLOW_NEWER_PATCH: "true",
+    });
+    expect(policyVersionCompatibility(cfg)).toEqual({
+      requiredPolicyVersion: "1.2.0",
+      acceptedPolicyVersions: ["1.2.1", "1.3.0"],
+      allowNewerPatch: true,
+      allowNewerMinor: false,
+    });
+  });
+
+  it("returns undefined compatibility when no required version is configured", () => {
+    const cfg = loadConfig({ SERVICE_NAME: "integration-gateway" });
+    expect(policyVersionCompatibility(cfg)).toBeUndefined();
   });
 });

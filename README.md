@@ -6,9 +6,14 @@ FSTS systems and authorized client environments.
 
 Owner: **Full Stack Tech & Solutions LLC**  
 License: **FSTS Source-Available License v1.0** (see `LICENSE`) — not open source.  
-Status: **Foundation (Phase 1)** — a headless Convex backend: contracts, security
-primitives, services, connectors, and the Convex schema/functions. No frontend is
-implemented or deployed. Not a production deployment.
+Status: **Foundation (Phase 1) + Phase 2 Chat 1 (secure ingress, in review)** — a
+headless Convex backend: contracts, security primitives, services, connectors,
+the Convex schema/functions, and a governed machine-to-machine authorization
+ingress. No frontend is implemented or deployed. Not a production deployment.
+Phase 2 Chat 1 changes are implemented and tested in the repository but have
+**not** been pushed to the Convex deployment or independently verified live. See
+`docs/architecture/CAPABILITY-CLASSIFICATION.md` for the exact per-capability
+status.
 
 ## What this is
 
@@ -51,9 +56,13 @@ databases:
   runtime authorization, memory, AI usage, and AI cost optimization.
 
 The Compliance Hub connector is implemented and tested but not live-integrated.
-The QUALIVANTA connector and promotion gate are not yet implemented. See
-`docs/integrations/COMPLIANCE-HUB.md` and
-`docs/integrations/QUALIVANTA.md` for the exact boundaries.
+The QUALIVANTA and REGIVANTA connectors, QA-certification release gate, and
+regulatory-handoff contracts are implemented and contract-tested but not
+live-integrated (external repository access was unavailable). See
+`docs/integrations/COMPLIANCE-HUB.md`, `docs/integrations/QUALIVANTA.md`,
+`docs/integrations/REGIVANTA.md`, and
+`docs/integrations/QA-REGULATORY-COMPATIBILITY.md` for the exact boundaries and
+compatibility matrix.
 
 ## Repository layout
 
@@ -69,12 +78,17 @@ services/
   memory-service/       Memory scope authorization
   cost-optimization/    Cost measurement, governance, forecasting, reduction
   integration-gateway/  Governed external operation boundary
+  qa-certification/     QA certification evaluation and release gate
+  regulatory-handoff/   Regulatory handoff, approval, and execution gate
 connectors/
   api-hub/              Governed client to the API Hub
   compliance-hub/       Policy supply from the Compliance Hub
+  qualivanta/           QA certification client (injected transport)
+  regivanta/            Regulatory handoff client (injected transport)
   systems/              Product-side adapter boundary
 packages/
   contracts/            Versioned, runtime-validated domain model (Zod)
+  evidence/             Canonical hashing, evidence manifests, audit chains
   security/             Deny-by-default authorization and isolation
   policy/               Deterministic policy evaluation engine
   auth/                 Principal verification and context derivation
@@ -99,10 +113,26 @@ pnpm verify   # format:check + lint + typecheck + test + build + scan:secrets
 
 ## Convex backend
 
-Phase 1 is a headless Convex backend. The schema, functions, and HTTP actions
-live in `convex/`. The only public production surface is `GET /v1/health`, which
-returns the service, status, architecture, and version and sets
-`Cache-Control: no-store` and `X-Content-Type-Options: nosniff`.
+The backend is a headless Convex backend. The schema, functions, and HTTP
+actions live in `convex/`. There are two public HTTP surfaces:
+
+- `GET /v1/health` — returns the service, status, architecture, and version and
+  sets `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`.
+- `POST /v1/executions/authorize` — the governed machine-to-machine ingress
+  (Phase 2 Chat 1). It verifies a versioned, signed request envelope (ECDSA
+  P-256 / SHA-256), enforces timestamp freshness, atomically claims a nonce,
+  enforces idempotency, checks tenant/system/environment/scope authorization,
+  emergency controls, and rate limits, and returns a redacted, versioned
+  authorization receipt. Every decision is written to a tamper-evident audit
+  chain. It calls only internal Convex functions; there is no public Convex
+  function surface. An authorization receipt is **not** proof that a product
+  action executed.
+
+The ingress endpoint is **implemented and tested** in the repository against the
+real Convex schema and runtime with `convex-test`. It is **not deployed** and
+**not live-verified**; no production deployment was changed in this phase. See
+`docs/architecture/CONVEX-BACKEND.md` and
+`docs/decisions/0008-signed-request-cryptography.md`.
 
 ```bash
 pnpm convex:dev       # link and run against the dev deployment
@@ -115,6 +145,24 @@ The backend is bound to a single pre-existing deployment and never creates a
 second project, database, or deployment. See
 `docs/architecture/CONVEX-BACKEND.md` for the schema, function surface, service
 identity model, and cost persistence model.
+
+### Durable cost enforcement
+
+Authenticated usage ingestion and durable cost enforcement are implemented and
+tested in `convex/cost/`. All cost functions are internal; there is no public
+ingestion endpoint. Estimated cost is computed in integer micros from a
+versioned provider price, budget is reserved before execution and finalized
+after it, concurrent requests cannot both overspend a hard budget, abandoned
+reservations expire, an AI agent cannot modify its own budget, FSTS-owned and
+client-owned cost are attributed separately (PlayRaise is `client_owned`), and
+missing pricing or budget scope fails closed with an audit event.
+
+This pipeline consumes an `AuthenticatedUsageContext` from the Chat 1 request
+authenticator and a reservation/finalization pair from Chat 2 provider
+execution. Neither is wired yet, so the pipeline is currently reachable only
+through internal mutations. Live billing-provider ingestion is not implemented.
+See `docs/architecture/COST-ENFORCEMENT.md` for the exact capability truth table,
+the handoff contract, and the dependency on Chats 1 and 2.
 
 ## The mandatory priority order
 
@@ -137,6 +185,8 @@ consideration never overrides an earlier one.
 - Security: `docs/security/`
 - Integrations: `docs/integrations/`
 - QUALIVANTA boundary: `docs/integrations/QUALIVANTA.md`
+- REGIVANTA boundary: `docs/integrations/REGIVANTA.md`
+- QA/regulatory compatibility matrix: `docs/integrations/QA-REGULATORY-COMPATIBILITY.md`
 - Operations: `docs/operations/`
 - Decisions (ADRs): `docs/decisions/`
 
