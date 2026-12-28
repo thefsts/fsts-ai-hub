@@ -2,7 +2,7 @@
   "name": "fsts-ai-hub",
   "version": "0.1.0",
   "private": true,
-  "description": "FSTS AI Hub — centralized AI governance, orchestration, security, routing, audit, memory, cost-control, and lifecycle platform for approved AI operating throughout FSTS systems.",
+  "description": "FSTS AI Hub \u2014 centralized AI governance, orchestration, security, routing, audit, memory, cost-control, and lifecycle platform for approved AI operating throughout FSTS systems.",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Full Stack Tech & Solutions LLC",
   "packageManager": "pnpm@9.15.9",
@@ -32,6 +32,8 @@
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm scan:secrets"
   },
   "dependencies": {
+    "@fsts/contracts": "workspace:*",
+    "@fsts/model-gateway": "workspace:*",
     "convex": "^1.52.0"
   },
   "devDependencies": {

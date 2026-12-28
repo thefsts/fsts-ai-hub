@@ -14,6 +14,12 @@ overrides:
 importers:
   .:
     dependencies:
+      "@fsts/contracts":
+        specifier: workspace:*
+        version: link:packages/contracts
+      "@fsts/model-gateway":
+        specifier: workspace:*
+        version: link:services/model-gateway
       convex:
         specifier: ^1.52.0
         version: 1.52.0
