@@ -62,7 +62,16 @@
         "functions": ["health.js:status", "GET /v1/health"],
         "envVarNames": [],
         "verifiedBy": "convex CLI (owner-authorized device flow), Batch 003 Addendum 001"
-      }
+      },
+      "additionalBackends": [
+        {
+          "projectSlug": "fsts-complaince-hub",
+          "devDeployment": "tough-seahorse-444",
+          "prodDeployment": null,
+          "functionCount": 0,
+          "note": "Observed in Convex team 447824 (Batch 006). Live (HTTP 200 on /version) but carries 0 deployed functions. This is the likely backend for COMPLIANCE_HUB_BASE_URL; it is not one of the ten systems and is not configured."
+        }
+      ]
     },
     "arma-api-hub": {
       "role": "External connectivity, provider credentials, outbound integrations, connector cost",
@@ -622,9 +631,43 @@
         "devDeployment": null,
         "prodDeployment": "wry-starling-882",
         "functionCount": 1112,
-        "envVarNames": [],
-        "note": "wry-starling-882 is live (HTTP 200 on /version) and carries 1112 functions. arma-sentinel and arma-command-center Vercel projects still point VITE_CONVEX_URL at joyous-jellyfish-974, which returns HTTP 404 \u2014 a dead deployment that is not attached to any Convex project. arma-platform has no dev deployment.",
-        "verifiedBy": "Convex Platform API /v1/teams/447824/projects + convex function-spec + HTTP liveness probe"
+        "envVarNames": [
+          "ARMA_LAW_SHIELD_E2E_SEED_TOKEN",
+          "ARMA_LAW_SHIELD_GATEWAY_URL",
+          "ARMA_LAW_SHIELD_OUTBOUND_DISABLED",
+          "ARMA_MONITOR_ALERT_PHONE",
+          "ARMA_TO_LAW_SHIELD_HMAC_SECRET",
+          "CLERK_JWT_ISSUER_DOMAIN",
+          "CLERK_SECRET_KEY",
+          "INTERNAL_API_SECRET",
+          "RESEND_API_KEY",
+          "RESEND_WEBHOOK_SECRET",
+          "TWILIO_ACCOUNT_SID",
+          "TWILIO_AUTH_TOKEN",
+          "TWILIO_PHONE_NUMBER"
+        ],
+        "moduleEvidence": {
+          "commandCenter": [
+            "commandCenter/commandIntelligence.js (9 functions)"
+          ],
+          "sentinel": [
+            "sentinel/* (43 functions)",
+            "sentinel/core/* (20 functions)",
+            "sentinel/incidents.js, sentinel/panicPanel.js, sentinel/hospitalVertical.js, sentinel/hvacContainment.js, sentinel/smartDoorLockdown.js, sentinel/lockdownDisplayPolicy.js"
+          ],
+          "auth": [
+            "auth/clerkWebhook.js (6 functions)",
+            "auth/roles.js (3 functions)",
+            "auth/bootstrap.js (1 function)",
+            "security/requestAuth.js (1 function)"
+          ],
+          "tenantIsolation": [
+            "enterprise/tenantConfig.js (10 functions)",
+            "branding/tenantBranding.js (4 functions)"
+          ]
+        },
+        "note": "CONFIRMED (Batch 006): wry-starling-882 is the shared ARMA System 360 production backend. It is live (HTTP 200 on /version) and carries 1112 functions across 178 modules, including commandCenter/commandIntelligence.js (9) and sentinel/* + sentinel/core/* (63) \u2014 so both arma-sentinel and arma-command-center have real backend infrastructure on this deployment. Clerk auth (auth/clerkWebhook.js, auth/roles.js) and tenant isolation (enterprise/tenantConfig.js, branding/tenantBranding.js) are present. arma-sentinel and arma-command-center Vercel projects still point VITE_CONVEX_URL at joyous-jellyfish-974, which returns HTTP 404 and is not attached to any Convex project \u2014 a dead deployment. arma-platform has no dev deployment (devDeployment=null). No separate approved Sentinel or Command Center Convex project exists in team 447824; the 27 projects were enumerated and only arma-platform matches.",
+        "verifiedBy": "Convex Platform API /v1/teams/447824/projects + convex function-spec (1112 functions, module histogram) + convex env list --names-only + HTTP liveness probe"
       },
       "replit": {
         "status": "removed-in-open-pr",

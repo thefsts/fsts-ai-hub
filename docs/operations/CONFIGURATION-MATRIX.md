@@ -399,3 +399,17 @@ test coverage for the two new descriptors is left to the development lane.
 | `arma-api-hub` | `config/qualivanta-regivanta-registration`    | #23           |
 | `qualivanta`   | `config/env-example-and-ci`                   | #100          |
 | `regivanta`    | `config/ci-workflow`                          | #62           |
+
+### 8.2 ARMA System 360 backend confirmation (Batch 006)
+
+`wry-starling-882` (Convex project `arma-platform`, team 447824) is confirmed as
+the shared ARMA System 360 production backend: live (HTTP 200 on `/version`),
+1112 functions across 178 modules. It carries `commandCenter/commandIntelligence.js`
+(9 functions) and `sentinel/*` + `sentinel/core/*` (63 functions), so both
+`arma-sentinel` and `arma-command-center` have real backend infrastructure on
+this deployment. Clerk auth (`auth/clerkWebhook.js`, `auth/roles.js`) and tenant
+isolation (`enterprise/tenantConfig.js`, `branding/tenantBranding.js`) are
+present. `joyous-jellyfish-974`, still referenced by both Vercel projects'
+`VITE_CONVEX_URL`, returns HTTP 404 and is attached to no Convex project.
+`arma-platform` has no dev deployment. No separate approved Sentinel or Command
+Center Convex project exists in team 447824.
