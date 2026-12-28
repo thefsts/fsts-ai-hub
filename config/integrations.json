@@ -3,8 +3,8 @@
   "standard": "docs/operations/SHARED-CONFIG-STANDARD.md",
   "contractVersion": "v1",
   "lastVerified": {
-    "batch": "003-addendum-001",
-    "method": "owner-authorized provider sessions (GitHub device flow, Vercel CLI device flow, Convex CLI device flow, wrangler OAuth device flow)",
+    "batch": "005",
+    "method": "owner-authorized provider sessions (GitHub OAuth device flow, Vercel CLI device flow, Convex CLI device flow, wrangler OAuth device flow) plus GitHub code search and local repository inspection",
     "scope": "configuration only \u2014 names, identifiers, and references; no credential values read",
     "providers": [
       "GitHub",
@@ -448,6 +448,562 @@
         ],
         "verifiedBy": "wrangler OAuth device flow, Batch 003 Addendum 001"
       }
+    },
+    "arma-system-360": {
+      "role": "ARMA System 360 \u2014 multi-tenant security operations platform (platform core, public website, and sub-applications)",
+      "deployment": "vercel",
+      "healthPath": null,
+      "healthBaseUrlEnvVar": null,
+      "deploymentIdentifierEnvVar": null,
+      "envVars": [
+        "CHECKR_API_KEY",
+        "CLERK_JWT_ISSUER_DOMAIN",
+        "CLERK_SECRET_KEY",
+        "CONVEX_DEPLOY_KEY",
+        "FSTS_ALERT_FROM_EMAIL",
+        "FSTS_ALERT_TO_EMAIL",
+        "GITHUB_ACCESS_TOKEN",
+        "NEXT_PUBLIC_APP_NAME",
+        "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+        "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
+        "NEXT_PUBLIC_CLERK_SIGN_UP_URL",
+        "NEXT_PUBLIC_CONVEX_URL",
+        "NEXT_PUBLIC_ENABLE_CANVA_INTEGRATION",
+        "NEXT_PUBLIC_ENABLE_NIL_MARKETPLACE",
+        "NEXT_PUBLIC_SENTRY_DSN",
+        "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+        "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+        "NEXT_PUBLIC_SUPABASE_URL",
+        "OPENAI_API_KEY",
+        "PRIVATE_BUCKET",
+        "PUBLIC_BUCKET",
+        "REGIVANTA_DEMO_FROM_EMAIL",
+        "REGIVANTA_DEMO_TO_EMAIL",
+        "RESEND_API_KEY",
+        "SENTRY_AUTH_TOKEN",
+        "SENTRY_ORG",
+        "SENTRY_PROJECT",
+        "STRIPE_SECRET_KEY",
+        "STRIPE_WEBHOOK_SECRET",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "VITE_API_BASE_URL",
+        "VITE_CLERK_PUBLISHABLE_KEY",
+        "VITE_CONVEX_URL"
+      ],
+      "vercelProjects": [
+        {
+          "name": "arma-system-360-platform",
+          "id": "prj_c93X5xCTKleT8WGZyslGWsQ32DSH",
+          "rootDirectory": null,
+          "framework": "vite",
+          "nodeVersion": "24.x",
+          "productionBranch": "main",
+          "repo": "thefsts-arma-system-360-website",
+          "domains": [
+            "arma360systems.vercel.app"
+          ],
+          "envVarCount": 0,
+          "ignoreCommand": null,
+          "ssoProtection": "all_except_custom_domains",
+          "passwordProtection": false
+        },
+        {
+          "name": "arma-system-360-website",
+          "id": "prj_O7QeUlvDuhDvWFINSrMBPYBoImWl",
+          "rootDirectory": null,
+          "framework": "vite",
+          "nodeVersion": "24.x",
+          "productionBranch": "main",
+          "repo": "thefsts-arma-system-360-website",
+          "domains": [
+            "arma360-website.vercel.app",
+            "arma360systems.com",
+            "www.arma360systems.com"
+          ],
+          "envVarCount": 30,
+          "ignoreCommand": null,
+          "ssoProtection": "all_except_custom_domains",
+          "passwordProtection": false
+        },
+        {
+          "name": "arma-sentinel",
+          "id": "prj_5zRG6u2flNYnzs3LYHHVwCOPsFk6",
+          "rootDirectory": "apps/web-sentinel",
+          "framework": "vite",
+          "nodeVersion": "24.x",
+          "productionBranch": "main",
+          "repo": "thefsts-arma-system-360-platform",
+          "domains": [
+            "sentinel.arma360systems.com",
+            "web-sentinel-omega.vercel.app"
+          ],
+          "envVarCount": 5,
+          "ignoreCommand": null,
+          "ssoProtection": "all_except_custom_domains",
+          "passwordProtection": false
+        },
+        {
+          "name": "arma-command-center",
+          "id": "prj_f4oNvf1wqlo9brXxjflgozijAex3",
+          "rootDirectory": "apps/web-command-center",
+          "framework": "vite",
+          "nodeVersion": "24.x",
+          "productionBranch": "main",
+          "repo": "thefsts-arma-system-360-platform",
+          "domains": [
+            "command.arma360systems.com",
+            "web-command-center.vercel.app"
+          ],
+          "envVarCount": 5,
+          "ignoreCommand": null,
+          "ssoProtection": "all_except_custom_domains",
+          "passwordProtection": false
+        },
+        {
+          "name": "arma-domus",
+          "id": "prj_37biAdhE24eXaJePOmEcV4r7U7Hk",
+          "rootDirectory": "apps/web-domus",
+          "framework": "vite",
+          "nodeVersion": "24.x",
+          "productionBranch": "main",
+          "repo": "thefsts-arma-system-360-platform",
+          "domains": [
+            "domus.arma360systems.com",
+            "arma-domus.vercel.app"
+          ],
+          "envVarCount": 2,
+          "ignoreCommand": null,
+          "ssoProtection": "all_except_custom_domains",
+          "passwordProtection": false
+        },
+        {
+          "name": "arma-attorney-portal",
+          "id": "prj_EDJ6lsUFcId6oKymEobSVDWmeRdj",
+          "rootDirectory": "arma-v2-platform/apps/web-attorney",
+          "framework": "vite",
+          "nodeVersion": "24.x",
+          "productionBranch": "main",
+          "repo": "thefsts-arma-system-360-platform",
+          "domains": [
+            "arma-attorney-portal.vercel.app"
+          ],
+          "envVarCount": 5,
+          "ignoreCommand": null,
+          "ssoProtection": "all_except_custom_domains",
+          "passwordProtection": false
+        },
+        {
+          "name": "arma-alert",
+          "id": "prj_6mfxjwmAGT8Hwq1qYZHOF7GcaRzf",
+          "rootDirectory": "arma-v2-platform/apps/web-alert-arma",
+          "framework": "vite",
+          "nodeVersion": "24.x",
+          "productionBranch": "main",
+          "repo": "thefsts-arma-system-360-platform",
+          "domains": [
+            "alert.arma360systems.com",
+            "arma-alert.vercel.app"
+          ],
+          "envVarCount": 2,
+          "ignoreCommand": null,
+          "ssoProtection": "all_except_custom_domains",
+          "passwordProtection": false
+        }
+      ],
+      "vercelTeam": {
+        "slug": "fullstacksolutions",
+        "id": "team_00AzAewtangFumhXtrI6kseh",
+        "plan": "pro"
+      },
+      "repository": {
+        "fullName": "thefsts/thefsts-arma-system-360-platform",
+        "defaultBranch": "main",
+        "visibility": "private"
+      },
+      "repositories": [
+        {
+          "fullName": "thefsts/thefsts-arma-system-360-platform",
+          "defaultBranch": "main",
+          "visibility": "private"
+        },
+        {
+          "fullName": "thefsts/thefsts-arma-system-360-website",
+          "defaultBranch": "main",
+          "visibility": "private"
+        }
+      ],
+      "githubActions": {
+        "secrets": 0,
+        "variables": 0,
+        "environments": 24,
+        "note": "thefsts-arma-system-360-platform has 24 environments, thefsts-arma-system-360-website has 6; all carry zero secrets and zero variables."
+      },
+      "branchProtection": {
+        "state": "unavailable-on-plan",
+        "note": "GitHub API reports 403 Upgrade to GitHub Pro. Private-repo branch protection requires a paid plan; no new spending is authorized."
+      },
+      "convex": {
+        "projectSlug": "arma-platform",
+        "projectId": 1799071,
+        "teamSlug": "ARMA",
+        "teamId": 447824,
+        "devDeployment": null,
+        "prodDeployment": "wry-starling-882",
+        "functionCount": 1112,
+        "envVarNames": [],
+        "note": "wry-starling-882 is live (HTTP 200 on /version) and carries 1112 functions. arma-sentinel and arma-command-center Vercel projects still point VITE_CONVEX_URL at joyous-jellyfish-974, which returns HTTP 404 \u2014 a dead deployment that is not attached to any Convex project. arma-platform has no dev deployment.",
+        "verifiedBy": "Convex Platform API /v1/teams/447824/projects + convex function-spec + HTTP liveness probe"
+      },
+      "replit": {
+        "status": "removed-in-open-pr",
+        "detail": "thefsts/thefsts-arma-system-360-platform had 26 Replit paths (replit.md, .agents/memory/replit-*.md, .replit-artifact). thefsts/thefsts-arma-system-360-website had .replit-artifact. Removal PRs: thefsts-arma-system-360-platform #37, thefsts-arma-system-360-website #2 (branch chore/retire-replit)."
+      }
+    },
+    "arma-law-shield": {
+      "role": "ARMA Law Shield \u2014 legal matter intake, evidence custody and chain-of-custody assurance",
+      "deployment": "vercel",
+      "healthPath": null,
+      "healthBaseUrlEnvVar": null,
+      "deploymentIdentifierEnvVar": null,
+      "envVars": [
+        "ARMA_TO_LAW_SHIELD_HMAC_SECRET",
+        "CLERK_SECRET_KEY",
+        "LAW_SHIELD_ARMA_INTEGRATION_DISABLED",
+        "LAW_SHIELD_INTEGRATION_PROCESSOR_TOKEN",
+        "LAW_SHIELD_INTEGRATION_PROCESSOR_URL",
+        "LAW_SHIELD_TO_ARMA_HMAC_SECRET",
+        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+        "VITE_ALERT_URL",
+        "VITE_CLERK_PUBLISHABLE_KEY",
+        "VITE_COMMAND_CENTER_URL",
+        "VITE_CONVEX_URL",
+        "VITE_DOMUS_URL",
+        "VITE_SENTINEL_URL"
+      ],
+      "vercelProjects": [
+        {
+          "name": "lawshield-system",
+          "id": "prj_KxtUIBywtzeSOMtJt10FbLQnhA67",
+          "rootDirectory": null,
+          "framework": "vite",
+          "nodeVersion": "24.x",
+          "productionBranch": "main",
+          "repo": "lawshield",
+          "domains": [
+            "lawshield-system.vercel.app",
+            "app.armalawshield.com"
+          ],
+          "envVarCount": 9,
+          "ignoreCommand": null,
+          "ssoProtection": "all_except_custom_domains",
+          "passwordProtection": false
+        },
+        {
+          "name": "law-shield-website",
+          "id": "prj_EV9SdRaifUx8kHABZRxApemGnWcI",
+          "rootDirectory": null,
+          "framework": "vite",
+          "nodeVersion": "24.x",
+          "productionBranch": "main",
+          "repo": "lawshield",
+          "domains": [
+            "armalawshield.com",
+            "www.armalawshield.com",
+            "law-shield-website.vercel.app"
+          ],
+          "envVarCount": 7,
+          "ignoreCommand": null,
+          "ssoProtection": "all_except_custom_domains",
+          "passwordProtection": false
+        }
+      ],
+      "vercelTeam": {
+        "slug": "fullstacksolutions",
+        "id": "team_00AzAewtangFumhXtrI6kseh",
+        "plan": "pro"
+      },
+      "repository": {
+        "fullName": "thefsts/lawshield",
+        "defaultBranch": "main",
+        "visibility": "private"
+      },
+      "githubActions": {
+        "secrets": 0,
+        "variables": 0,
+        "environments": 6,
+        "note": "6 environments, zero secrets, zero variables."
+      },
+      "branchProtection": {
+        "state": "unavailable-on-plan",
+        "note": "GitHub API reports 403 Upgrade to GitHub Pro. Private-repo branch protection requires a paid plan; no new spending is authorized."
+      },
+      "convex": {
+        "projectSlug": "law-shield",
+        "projectId": 3095920,
+        "teamSlug": "ARMA",
+        "teamId": 447824,
+        "devDeployment": "modest-aardvark-280",
+        "prodDeployment": "perfect-capybara-241",
+        "functionCount": 54,
+        "envVarNames": [],
+        "note": "perfect-capybara-241 (prod) carries 54 functions; modest-aardvark-280 (dev) carries 0 functions and is not deployed.",
+        "verifiedBy": "Convex Platform API + convex function-spec"
+      },
+      "replit": {
+        "status": "none-found",
+        "detail": "Zero Replit paths and zero Replit content references in thefsts/lawshield."
+      }
+    },
+    "patches": {
+      "role": "PATCHES \u2014 compliance-signals and defense-entitlement product",
+      "deployment": "vercel",
+      "healthPath": null,
+      "healthBaseUrlEnvVar": null,
+      "deploymentIdentifierEnvVar": null,
+      "envVars": [
+        "ARMA_PARTNER_CLIENT_ID",
+        "ARMA_PARTNER_CLIENT_SECRET",
+        "CHECKR_API_KEY",
+        "CLERK_SECRET_KEY",
+        "CONVEX_DEPLOY_KEY",
+        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY",
+        "EXPO_PUBLIC_CONVEX_URL",
+        "FSTS_ALERT_FROM_EMAIL",
+        "FSTS_ALERT_TO_EMAIL",
+        "GITHUB_ACCESS_TOKEN",
+        "NEXT_PUBLIC_APP_NAME",
+        "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+        "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
+        "NEXT_PUBLIC_CLERK_SIGN_UP_URL",
+        "NEXT_PUBLIC_CONVEX_URL",
+        "NEXT_PUBLIC_ENABLE_CANVA_INTEGRATION",
+        "NEXT_PUBLIC_ENABLE_NIL_MARKETPLACE",
+        "NEXT_PUBLIC_SENTRY_DSN",
+        "NEXT_PUBLIC_SITE_URL",
+        "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+        "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+        "NEXT_PUBLIC_SUPABASE_URL",
+        "OPENAI_API_KEY",
+        "PRIVATE_BUCKET",
+        "PUBLIC_BUCKET",
+        "REGIVANTA_DEMO_FROM_EMAIL",
+        "REGIVANTA_DEMO_TO_EMAIL",
+        "RESEND_API_KEY",
+        "SENTRY_AUTH_TOKEN",
+        "SENTRY_ORG",
+        "SENTRY_PROJECT",
+        "STRIPE_SECRET_KEY",
+        "STRIPE_WEBHOOK_SECRET",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "VERCEL_PREVIEW_FEEDBACK_ENABLED"
+      ],
+      "vercelProjects": [
+        {
+          "name": "patches-system",
+          "id": "prj_KYgDSVjVQTnLfAECpS6tdrrfkPgu",
+          "rootDirectory": null,
+          "framework": "nextjs",
+          "nodeVersion": "24.x",
+          "productionBranch": "main",
+          "repo": "PATCHES",
+          "domains": [
+            "app.patchesdefense.com",
+            "patches-o539.vercel.app"
+          ],
+          "envVarCount": 9,
+          "ignoreCommand": null,
+          "ssoProtection": "all_except_custom_domains",
+          "passwordProtection": false
+        },
+        {
+          "name": "patches-website",
+          "id": "prj_kfLTYREOHmaWAQg5d6ZwodDqhmeD",
+          "rootDirectory": "apps/web",
+          "framework": "nextjs",
+          "nodeVersion": "24.x",
+          "productionBranch": "main",
+          "repo": "PATCHES",
+          "domains": [
+            "patches-website.vercel.app",
+            "patchesdefense.com",
+            "www.patchesdefense.com"
+          ],
+          "envVarCount": 30,
+          "ignoreCommand": null,
+          "ssoProtection": "all_except_custom_domains",
+          "passwordProtection": false
+        }
+      ],
+      "vercelTeam": {
+        "slug": "fullstacksolutions",
+        "id": "team_00AzAewtangFumhXtrI6kseh",
+        "plan": "pro"
+      },
+      "repository": {
+        "fullName": "thefsts/PATCHES",
+        "defaultBranch": "main",
+        "visibility": "private"
+      },
+      "githubActions": {
+        "secrets": 0,
+        "variables": 0,
+        "environments": 6,
+        "note": "6 environments, zero secrets, zero variables."
+      },
+      "branchProtection": {
+        "state": "unavailable-on-plan",
+        "note": "GitHub API reports 403 Upgrade to GitHub Pro. Private-repo branch protection requires a paid plan; no new spending is authorized."
+      },
+      "convex": {
+        "projectSlug": "patches",
+        "projectId": 2888066,
+        "teamSlug": "ARMA",
+        "teamId": 447824,
+        "devDeployment": "combative-peacock-959",
+        "prodDeployment": "handsome-gopher-116",
+        "functionCount": 78,
+        "envVarNames": [],
+        "note": "handsome-gopher-116 (prod) carries 78 functions; combative-peacock-959 (dev) carries 0.",
+        "verifiedBy": "Convex Platform API + convex function-spec"
+      },
+      "duplication": {
+        "finding": "patches-website and arma-system-360-website carry an identical 30-variable Vercel environment set (CHECKR_API_KEY, CLERK_SECRET_KEY, CONVEX_DEPLOY_KEY, FSTS_ALERT_*, GITHUB_ACCESS_TOKEN, NEXT_PUBLIC_*, OPENAI_API_KEY, PRIVATE_BUCKET, PUBLIC_BUCKET, REGIVANTA_DEMO_*, RESEND_API_KEY, SENTRY_*, STRIPE_*, SUPABASE_*).",
+        "action": "Flagged for reconciliation. Not modified in Batch 005 \u2014 removing variables from a live production project requires the owning development chat to confirm which values each product actually consumes."
+      },
+      "replit": {
+        "status": "none-found",
+        "detail": "Zero Replit paths and zero Replit content references in thefsts/PATCHES."
+      }
+    },
+    "operon-crm": {
+      "role": "OPERON CRM \u2014 customer relationship management and FFL compliance workspace",
+      "deployment": "vercel",
+      "healthPath": null,
+      "healthBaseUrlEnvVar": null,
+      "deploymentIdentifierEnvVar": null,
+      "envVars": [
+        "CLERK_SECRET_KEY",
+        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+        "VITE_CLERK_PUBLISHABLE_KEY",
+        "VITE_CONVEX_URL",
+        "VITE_PUBLIC_APP_NAME"
+      ],
+      "vercelProjects": [
+        {
+          "name": "operon-crm",
+          "id": "prj_bAOFwWFG4eNNCSBlt3VAvae7AHeS",
+          "rootDirectory": "crm-platform",
+          "framework": "vite",
+          "nodeVersion": "24.x",
+          "productionBranch": "main",
+          "repo": "operon-crm",
+          "domains": [
+            "app.operoncrm.com",
+            "operon-crm.vercel.app"
+          ],
+          "envVarCount": 5,
+          "ignoreCommand": null,
+          "ssoProtection": null,
+          "passwordProtection": false
+        }
+      ],
+      "vercelTeam": {
+        "slug": "fullstacksolutions",
+        "id": "team_00AzAewtangFumhXtrI6kseh",
+        "plan": "pro"
+      },
+      "repository": {
+        "fullName": "thefsts/operon-crm",
+        "defaultBranch": "main",
+        "visibility": "private"
+      },
+      "githubActions": {
+        "secrets": 1,
+        "variables": 0,
+        "environments": 7,
+        "note": "One repository-level Actions secret (CONVEX_DEPLOY_KEY) \u2014 the only GitHub Actions secret across all ten in-scope systems. 7 environments, zero variables."
+      },
+      "branchProtection": {
+        "state": "unavailable-on-plan",
+        "note": "GitHub API reports 403 Upgrade to GitHub Pro. Private-repo branch protection requires a paid plan; no new spending is authorized."
+      },
+      "convex": {
+        "projectSlug": "operon-crm",
+        "projectId": 1818848,
+        "teamSlug": "ARMA",
+        "teamId": 447824,
+        "devDeployment": "nautical-buffalo-821",
+        "prodDeployment": "groovy-mouse-304",
+        "functionCount": 2163,
+        "envVarNames": [],
+        "note": "groovy-mouse-304 (prod) carries 2163 functions; nautical-buffalo-821 (dev) carries 1136. Largest Convex deployment in the portfolio.",
+        "verifiedBy": "Convex Platform API + convex function-spec"
+      },
+      "replit": {
+        "status": "none-found",
+        "detail": "Zero Replit paths and zero Replit content references in thefsts/operon-crm."
+      }
+    },
+    "arma-cannabis-system": {
+      "role": "ARMA Cannabis \u2014 security and logistics compliance product",
+      "deployment": "vercel",
+      "healthPath": null,
+      "healthBaseUrlEnvVar": null,
+      "deploymentIdentifierEnvVar": null,
+      "envVars": [],
+      "vercelProjects": [
+        {
+          "name": "arma-cannabis-security-logistics",
+          "id": "prj_vMlRBamHJeB1OdXizWGSgH2sC0WP",
+          "rootDirectory": null,
+          "nodeVersion": null,
+          "productionBranch": null,
+          "repo": "fstechsolutions/fs-cannabis-dashboard-app",
+          "domains": [
+            "fs-cannabis-dashboard-app.vercel.app"
+          ],
+          "envVarCount": 0,
+          "ignoreCommand": null,
+          "note": "Bound to a repository in a different GitHub organization (fstechsolutions), not to thefsts/arma-cannabis-security-logistics."
+        }
+      ],
+      "vercelTeam": {
+        "slug": "fullstacksolutions",
+        "id": "team_00AzAewtangFumhXtrI6kseh",
+        "plan": "pro"
+      },
+      "repository": {
+        "fullName": "thefsts/arma-cannabis-security-logistics",
+        "defaultBranch": "main",
+        "visibility": "private"
+      },
+      "githubActions": {
+        "secrets": 0,
+        "variables": 0,
+        "environments": 0
+      },
+      "branchProtection": {
+        "state": "unavailable-on-plan",
+        "note": "GitHub API reports 403 Upgrade to GitHub Pro. Private-repo branch protection requires a paid plan; no new spending is authorized."
+      },
+      "convex": {
+        "projectSlug": "arma-cannabis-security-logistics",
+        "projectId": 3096074,
+        "teamSlug": "ARMA",
+        "teamId": 447824,
+        "devDeployment": null,
+        "prodDeployment": null,
+        "functionCount": 0,
+        "envVarNames": [],
+        "note": "Convex project exists but has no dev and no prod deployment. The thefsts repository contains only .gitignore (2165 bytes) and README.md (213 bytes).",
+        "verifiedBy": "Convex Platform API /v1/teams/447824/projects"
+      },
+      "replit": {
+        "status": "none-found",
+        "detail": "Zero Replit paths and zero Replit content references in thefsts/arma-cannabis-security-logistics."
+      }
     }
   },
   "connections": [
@@ -620,6 +1176,329 @@
       "healthCheck": null,
       "status": "missing-software-functionality",
       "notes": "Both repositories are now readable. The FSTS Assurance Bridge v1 protocol is documented in regivanta/docs/FSTS-ASSURANCE-BRIDGE-V1.md (QUALIVANTA GOLD handoff to REGIVANTA; REGIVANTA scoped retest request back to QUALIVANTA). FSTS-COMPLIANCE-CORE carries registry/bridge/qualivanta-bridge.json with EXAMPLE-state handoff records. No bridge transport implementation exists in either product repository yet."
+    },
+    {
+      "id": "lawshield-to-arma-system-360",
+      "from": "arma-law-shield",
+      "to": "arma-system-360",
+      "direction": "bidirectional",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": "v1",
+      "contractSource": "lawshield/convex/arma_receiver/contract.ts#RECEIVER_SCHEMA_VERSION",
+      "auth": "hmac-sha256-signed-request",
+      "tenantIsolation": "tenantId + matterId + correlationId + idempotencyKey on every handoff",
+      "healthCheck": null,
+      "status": "configured-pending-endpoint",
+      "notes": "Declared configuration only. lawshield-system has ARMA_TO_LAW_SHIELD_HMAC_SECRET and LAW_SHIELD_TO_ARMA_HMAC_SECRET set, plus the LAW_SHIELD_ARMA_INTEGRATION_DISABLED kill switch. LAW_SHIELD_INTEGRATION_PROCESSOR_URL and LAW_SHIELD_INTEGRATION_PROCESSOR_TOKEN are empty, so no outbound delivery is possible. The receiver (convex/arma_receiver/http.ts, receiverMutations.ts, engine.ts) is implemented and covered by tests/arma-api-hub-e2e.test.mjs. A declared endpoint is not proof of an operational connection."
+    },
+    {
+      "id": "lawshield-to-arma-api-hub",
+      "from": "arma-law-shield",
+      "to": "arma-api-hub",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": "1.0",
+      "contractSource": "lawshield/api/_complianceEvidence.js#EVIDENCE_EMISSION_CONTRACT_VERSION",
+      "auth": "connector-contract-reference-only-delivery",
+      "tenantIsolation": "connectorId + tenantId + correlationId + requestId + idempotencyKey",
+      "healthCheck": null,
+      "status": "verified-in-source-system",
+      "notes": "arma-api-hub holds contracts/products/lawshield.compliance-assurance.register.json. Law Shield implements the apiHub.connector.lawshield v1.0.0 contract as a reference-only delivery record (payload hash bound, never raw legal evidence). No live API Hub endpoint is configured in the lawshield-system Vercel environment."
+    },
+    {
+      "id": "lawshield-to-compliance-core",
+      "from": "arma-law-shield",
+      "to": "FSTS-COMPLIANCE-CORE",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": "1.0",
+      "contractSource": "lawshield/api/_complianceEvidence.js#COMPLIANCE_CORE_API_CONTRACT_VERSION",
+      "auth": "internal-emission-token-then-governed-core-envelope",
+      "tenantIsolation": "tenantId + controlId + evidenceDescriptor on every evidence.record",
+      "healthCheck": null,
+      "status": "configured-pending-endpoint",
+      "notes": "lawshield/api/compliance-evidence-emission.js builds Compliance Core evidence.record payloads and forwards them through the API Hub transport. When the Compliance Core base URL is not configured the endpoint runs in DRY-RUN mode (validates, returns the record it would emit, performs no network I/O). LAW_SHIELD_COMPLIANCE_EMISSION_TOKEN is not present in the lawshield-system Vercel environment. Compliance Core's own backend (dusty-kookabura-339) has 0 deployed functions, so there is no receiver to call."
+    },
+    {
+      "id": "patches-to-arma-api-hub",
+      "from": "patches",
+      "to": "arma-api-hub",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": "arma-api-hub/contracts/products/patches.compliance-signals.register.json",
+      "auth": "arma-partner-client-credentials",
+      "tenantIsolation": "partnerClientId + tenantId",
+      "healthCheck": null,
+      "status": "configured-pending-endpoint",
+      "notes": "patches-system has ARMA_PARTNER_CLIENT_ID and ARMA_PARTNER_CLIENT_SECRET set and the repository implements convex/partnerApi.ts. NEXT_PUBLIC_SITE_URL is empty. arma-api-hub holds contracts/products/patches.compliance-signals.register.json. No live API Hub base URL is configured in the patches-system Vercel environment."
+    },
+    {
+      "id": "arma-system-360-to-compliance-core",
+      "from": "arma-system-360",
+      "to": "FSTS-COMPLIANCE-CORE",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "missing-software-functionality",
+      "notes": "Verified absence: GitHub code search across thefsts/thefsts-arma-system-360-platform and thefsts/thefsts-arma-system-360-website returns 0 hits for compliance-core, api-hub, ai-hub, qualivanta and regivanta. No Vercel environment variable in any of the seven ARMA System 360 projects names a hub base URL. Configuration cannot create this connection \u2014 it requires a client adapter in the owning development chat."
+    },
+    {
+      "id": "arma-system-360-to-ai-hub",
+      "from": "arma-system-360",
+      "to": "fsts-ai-hub",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "missing-software-functionality",
+      "notes": "Verified absence: GitHub code search across thefsts/thefsts-arma-system-360-platform and thefsts/thefsts-arma-system-360-website returns 0 hits for compliance-core, api-hub, ai-hub, qualivanta and regivanta. No Vercel environment variable in any of the seven ARMA System 360 projects names a hub base URL. Configuration cannot create this connection \u2014 it requires a client adapter in the owning development chat."
+    },
+    {
+      "id": "arma-system-360-to-api-hub",
+      "from": "arma-system-360",
+      "to": "arma-api-hub",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "missing-software-functionality",
+      "notes": "Verified absence: GitHub code search across thefsts/thefsts-arma-system-360-platform and thefsts/thefsts-arma-system-360-website returns 0 hits for compliance-core, api-hub, ai-hub, qualivanta and regivanta. No Vercel environment variable in any of the seven ARMA System 360 projects names a hub base URL. Configuration cannot create this connection \u2014 it requires a client adapter in the owning development chat."
+    },
+    {
+      "id": "arma-system-360-to-qualivanta",
+      "from": "arma-system-360",
+      "to": "qualivanta",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "missing-software-functionality",
+      "notes": "Verified absence: GitHub code search across thefsts/thefsts-arma-system-360-platform and thefsts/thefsts-arma-system-360-website returns 0 hits for compliance-core, api-hub, ai-hub, qualivanta and regivanta. No Vercel environment variable in any of the seven ARMA System 360 projects names a hub base URL. Configuration cannot create this connection \u2014 it requires a client adapter in the owning development chat."
+    },
+    {
+      "id": "arma-system-360-to-regivanta",
+      "from": "arma-system-360",
+      "to": "regivanta",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "missing-software-functionality",
+      "notes": "Verified absence: GitHub code search across thefsts/thefsts-arma-system-360-platform and thefsts/thefsts-arma-system-360-website returns 0 hits for compliance-core, api-hub, ai-hub, qualivanta and regivanta. No Vercel environment variable in any of the seven ARMA System 360 projects names a hub base URL. Configuration cannot create this connection \u2014 it requires a client adapter in the owning development chat."
+    },
+    {
+      "id": "operon-crm-to-compliance-core",
+      "from": "operon-crm",
+      "to": "FSTS-COMPLIANCE-CORE",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "missing-software-functionality",
+      "notes": "Verified absence: the only matches for compliance/hub terms in thefsts/operon-crm are FFL compliance UI pages (FFLComplianceCenter.tsx, FFLDashboard.tsx, FFLReports.tsx) and a phase-1 compliance report. The operon-crm Vercel environment holds only Clerk and Convex variables. No hub client exists."
+    },
+    {
+      "id": "operon-crm-to-ai-hub",
+      "from": "operon-crm",
+      "to": "fsts-ai-hub",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "missing-software-functionality",
+      "notes": "Verified absence: the only matches for compliance/hub terms in thefsts/operon-crm are FFL compliance UI pages (FFLComplianceCenter.tsx, FFLDashboard.tsx, FFLReports.tsx) and a phase-1 compliance report. The operon-crm Vercel environment holds only Clerk and Convex variables. No hub client exists."
+    },
+    {
+      "id": "operon-crm-to-api-hub",
+      "from": "operon-crm",
+      "to": "arma-api-hub",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "missing-software-functionality",
+      "notes": "Verified absence: the only matches for compliance/hub terms in thefsts/operon-crm are FFL compliance UI pages (FFLComplianceCenter.tsx, FFLDashboard.tsx, FFLReports.tsx) and a phase-1 compliance report. The operon-crm Vercel environment holds only Clerk and Convex variables. No hub client exists."
+    },
+    {
+      "id": "operon-crm-to-qualivanta",
+      "from": "operon-crm",
+      "to": "qualivanta",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "missing-software-functionality",
+      "notes": "Verified absence: the only matches for compliance/hub terms in thefsts/operon-crm are FFL compliance UI pages (FFLComplianceCenter.tsx, FFLDashboard.tsx, FFLReports.tsx) and a phase-1 compliance report. The operon-crm Vercel environment holds only Clerk and Convex variables. No hub client exists."
+    },
+    {
+      "id": "operon-crm-to-regivanta",
+      "from": "operon-crm",
+      "to": "regivanta",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "missing-software-functionality",
+      "notes": "Verified absence: the only matches for compliance/hub terms in thefsts/operon-crm are FFL compliance UI pages (FFLComplianceCenter.tsx, FFLDashboard.tsx, FFLReports.tsx) and a phase-1 compliance report. The operon-crm Vercel environment holds only Clerk and Convex variables. No hub client exists."
+    },
+    {
+      "id": "arma-cannabis-system-to-compliance-core",
+      "from": "arma-cannabis-system",
+      "to": "FSTS-COMPLIANCE-CORE",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "blocked-by-access",
+      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-security-logistics is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner."
+    },
+    {
+      "id": "arma-cannabis-system-to-ai-hub",
+      "from": "arma-cannabis-system",
+      "to": "fsts-ai-hub",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "blocked-by-access",
+      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-security-logistics is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner."
+    },
+    {
+      "id": "arma-cannabis-system-to-api-hub",
+      "from": "arma-cannabis-system",
+      "to": "arma-api-hub",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "blocked-by-access",
+      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-security-logistics is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner."
+    },
+    {
+      "id": "arma-cannabis-system-to-qualivanta",
+      "from": "arma-cannabis-system",
+      "to": "qualivanta",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "blocked-by-access",
+      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-security-logistics is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner."
+    },
+    {
+      "id": "arma-cannabis-system-to-regivanta",
+      "from": "arma-cannabis-system",
+      "to": "regivanta",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "blocked-by-access",
+      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-security-logistics is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner."
     }
   ]
 }
