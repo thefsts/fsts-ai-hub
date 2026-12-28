@@ -31,6 +31,10 @@ import type {
   ComplianceDecisionRequest,
 } from "@fsts/contracts";
 import type { ExecutionContext } from "@fsts/contracts";
+import type {
+  AttemptDispatchAuthorization,
+  AttemptIdentity,
+} from "@fsts/contracts";
 import {
   authorizeComplianceDecision,
   isIssuedComplianceAuthorization,
@@ -1232,5 +1236,249 @@ describe("Phase 2 integration: governed end-to-end execution (mocked)", () => {
       "not_requested",
     );
     expect(deriveRegulatoryApprovalState("draft", [])).toBe("not_requested");
+  });
+
+  it("serializes concurrent attempts against one hard budget: one dispatch, zero for the loser", async () => {
+    const t = convexTest(schema, modules);
+    // The gateway reserves the worst-case estimate (input tokens + the 1,024
+    // default max output tokens = ~10,265 micros), so a 12,000 limit fits
+    // exactly ONE reservation and denies a second.
+    const harness = await setupHarness(t, { budgetLimitMicros: 12_000 });
+    const adapter = new MockAdapter(async () => ({
+      content: "concurrent attempt",
+      finishReason: "stop",
+      usage: { inputTokens: 1_000, outputTokens: 500 },
+    }));
+    const gateway = buildGateway(adapter, convexGate(t, harness.seed));
+
+    // Two DIFFERENT executions race for the same hard budget. Each gateway
+    // call mints its own execution/attempt identity, so this is two distinct
+    // attempts contending for one budget, not one attempt replaying itself.
+    const [first, second] = await Promise.all([
+      gateway.execute(
+        modelRequest(harness.seed, { maxRetries: 0, maxAttempts: 1 }),
+      ),
+      gateway.execute(
+        modelRequest(harness.seed, { maxRetries: 0, maxAttempts: 1 }),
+      ),
+    ]);
+
+    const results = [first, second];
+    const allowed = results.filter((r) => r.ok);
+    const blocked = results.filter((r) => !r.ok);
+    expect(allowed).toHaveLength(1);
+    expect(blocked).toHaveLength(1);
+    expect(blocked[0]?.status).toBe("blocked");
+    expect(blocked[0]?.executed).toBe(false);
+    expect(blocked[0]?.dispatchDenial?.reason).toBe("reservation_denied");
+
+    // Exactly one provider call and exactly one reservation row: the loser
+    // never reserved, and the winner reserved once.
+    expect(adapter.calls).toHaveLength(1);
+    const reservations = await t.run((ctx) =>
+      ctx.db.query("budgetReservations").collect(),
+    );
+    expect(reservations).toHaveLength(1);
+
+    const status = await t.query(internal.cost.budgets.getBudgetStatus, {
+      tenantId: harness.seed.tenantId,
+      scopeKind: "tenant",
+      scopeKey: "tenant_fsts",
+      at: Date.now(),
+    });
+    // The budget is charged exactly once and never oversubscribed.
+    expect(status?.spentMicros).toBe(7_500);
+  });
+
+  it("treats a replayed durable dispatch marker as idempotent (one marker, one dispatch)", async () => {
+    const t = convexTest(schema, modules);
+    const harness = await setupHarness(t);
+    const adapter = new MockAdapter(async () => ({
+      content: "Ticket summarized.",
+      finishReason: "stop",
+      usage: { inputTokens: 1_000, outputTokens: 500 },
+    }));
+    const realGate = convexGate(t, harness.seed);
+
+    let replayResult: { ok: boolean; reason?: string } | undefined;
+    const replayingGate: AttemptDispatchGate = {
+      reserveAttempt: (request) => realGate.reserveAttempt(request),
+      markDispatched: async (request) => {
+        const first = await realGate.markDispatched(request);
+        // Replay the exact same durable marker write while the reservation is
+        // still reserved (before settlement).
+        replayResult = await realGate.markDispatched(request);
+        return first;
+      },
+      settleAttempt: (request) => realGate.settleAttempt(request),
+    };
+    const gateway = buildGateway(adapter, replayingGate);
+
+    const result = await gateway.execute(modelRequest(harness.seed));
+    expect(result.ok).toBe(true);
+    expect(result.settlement?.status).toBe("settled");
+
+    // The replayed marker write reports success without rewriting the marker.
+    expect(replayResult?.ok).toBe(true);
+
+    const reservations = await t.run((ctx) =>
+      ctx.db.query("budgetReservations").collect(),
+    );
+    expect(reservations).toHaveLength(1);
+    expect(reservations[0]?.dispatchedAt).toBeDefined();
+    expect(reservations[0]?.status).toBe("consumed");
+
+    // Exactly one dispatch audit event: the replay did not emit a second one.
+    const events = await t.run((ctx) => ctx.db.query("auditEvents").collect());
+    const dispatchedEvents = events.filter(
+      (e) => e.eventType === "cost.attempt_dispatched",
+    );
+    expect(dispatchedEvents).toHaveLength(1);
+
+    // One provider call and one usage record: the replay changed nothing.
+    expect(adapter.calls).toHaveLength(1);
+    expect(
+      await t.run((ctx) => ctx.db.query("aiUsageRecords").collect()),
+    ).toHaveLength(1);
+  });
+
+  it("settles late usage exactly once after an ambiguous timeout and a held expiry sweep", async () => {
+    // Real timers so the gateway's timeout timer can fire.
+    vi.useRealTimers();
+    const t = convexTest(schema, modules);
+    const harness = await setupHarness(t);
+    const adapter = new MockAdapter(
+      (request) =>
+        new Promise<ProviderCallResponse>((_resolve, reject) => {
+          request.signal.addEventListener("abort", () => {
+            reject(new Error("provider timeout (ambiguous)"));
+          });
+        }),
+    );
+    const realGate = convexGate(t, harness.seed);
+    const gateway = buildGateway(adapter, realGate);
+
+    const result = await gateway.execute(
+      modelRequest(harness.seed, {
+        timeoutMs: 25,
+        maxRetries: 0,
+        maxAttempts: 1,
+      }),
+    );
+    expect(result.status).toBe("timeout");
+    expect(result.executed).toBe(true);
+
+    const reservation = await reservationForExecution(
+      t,
+      harness.seed,
+      result.executionId,
+    );
+    expect(reservation).not.toBeNull();
+    if (!reservation) throw new Error("unreachable");
+    expect(reservation.status).toBe("reserved");
+    expect(reservation.dispatchedAt).toBeDefined();
+
+    // An ambiguous timeout is NOT settled: no usage record exists yet.
+    expect(
+      await t.run((ctx) => ctx.db.query("aiUsageRecords").collect()),
+    ).toHaveLength(0);
+
+    // Sweep past the TTL: the dispatched attempt is held, not released.
+    const sweepAt = reservation.expiresAt + 1_000;
+    const sweep = await t.mutation(
+      internal.cost.reservations.expireReservations,
+      { now: sweepAt },
+    );
+    expect(sweep.heldCount).toBe(1);
+    expect(sweep.heldReservationIds).toEqual([reservation._id]);
+
+    const heldRow = await t.query(internal.cost.reservations.getReservation, {
+      reservationId: reservation._id,
+    });
+    expect(heldRow?.status).toBe("expired");
+    expect(heldRow?.settlementHold).toBe(true);
+
+    const heldBudget = await t.query(internal.cost.budgets.getBudgetStatus, {
+      tenantId: harness.seed.tenantId,
+      scopeKind: "tenant",
+      scopeKey: "tenant_fsts",
+      at: sweepAt,
+    });
+    expect(heldBudget?.spentMicros).toBe(reservation.estimatedCostMicros);
+
+    // Late usage arrives for the SAME attempt, settled through the production
+    // gate (the same attempt ID used for reserve + dispatch).
+    const identity: AttemptIdentity = {
+      contractVersion: "v1",
+      executionKey: reservation.executionKey!,
+      attemptKey: reservation.attemptKey!,
+      attemptKind: reservation.attemptKind ?? "initial",
+      attemptIndex: reservation.attemptIndex ?? 0,
+    };
+    const authorization: AttemptDispatchAuthorization = {
+      contractVersion: "v1",
+      executionKey: identity.executionKey,
+      attemptKey: identity.attemptKey,
+      attemptKind: identity.attemptKind,
+      attemptIndex: identity.attemptIndex,
+      reservationId: reservation._id,
+      decision: "allowed",
+      estimatedCostMicros: reservation.estimatedCostMicros,
+      priceVersionId: reservation.priceVersionId,
+      expiresAt: reservation.expiresAt,
+    };
+    const lateSettlement: AttemptSettlementRequest = {
+      identity,
+      authorization,
+      providerId: "openai",
+      modelId: "gpt-4o",
+      aiIdentityKey: AI_IDENTITY,
+      agentVersion: AGENT_VERSION,
+      inputTokens: 1_000,
+      outputTokens: 500,
+      retryCount: 0,
+      toolCallCount: 0,
+      latencyMs: 500,
+      outcome: "succeeded",
+      occurredAt: sweepAt + 1_000,
+    };
+
+    const settled = await realGate.settleAttempt(lateSettlement);
+    expect(settled.settled).toBe(true);
+    if (settled.settled) {
+      expect(settled.status).toBe("ingested");
+    }
+
+    // A replay of the same late settlement is a duplicate: one usage record,
+    // one charge.
+    const replay = await realGate.settleAttempt(lateSettlement);
+    expect(replay.settled).toBe(true);
+    if (replay.settled) {
+      expect(replay.status).toBe("duplicate");
+    }
+
+    const usageRows = await t.run((ctx) =>
+      ctx.db.query("aiUsageRecords").collect(),
+    );
+    expect(usageRows).toHaveLength(1);
+    expect(usageRows[0]?.attemptKey).toBe(identity.attemptKey);
+
+    const consumedRow = await t.query(
+      internal.cost.reservations.getReservation,
+      { reservationId: reservation._id },
+    );
+    expect(consumedRow?.status).toBe("consumed");
+    expect(consumedRow?.settlementHold).toBe(false);
+
+    const finalBudget = await t.query(internal.cost.budgets.getBudgetStatus, {
+      tenantId: harness.seed.tenantId,
+      scopeKind: "tenant",
+      scopeKey: "tenant_fsts",
+      at: sweepAt + 1_000,
+    });
+    // After late settlement the spend reflects the consumed ACTUAL cost
+    // (1,000 in + 500 out = 7,500 micros), not the worst-case estimate.
+    expect(finalBudget?.spentMicros).toBe(7_500);
+    expect(consumedRow?.consumedMicros).toBe(7_500);
   });
 });

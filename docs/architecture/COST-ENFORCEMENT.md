@@ -56,6 +56,7 @@ frontend, Clerk, Vercel, or production deployment.
 | Cost audit-event generation                              | Implemented and tested               |
 | Per-attempt reservation handoff (initial/retry/fallback) | Implemented and tested               |
 | Late usage settlement after expiry/release               | Implemented and tested               |
+| Reference-only REGIVANTA cost reporting fixture          | Implemented and tested               |
 | Guaranteed hard spend cap                                | **Not guaranteed** — see §7.7        |
 | Cryptographic request authentication                     | Not integrated (owned by Chat 1)     |
 | Provider execution and real token accounting             | Not integrated (owned by Chat 2)     |
@@ -437,6 +438,31 @@ ownership vocabulary and client-owned systems map to `client_owned`. PlayRaise
 is seeded as `client_owned` and its cost is reported separately from FSTS-owned
 cost; the test asserts that the two are never merged.
 
+### 9.1 Reference-only cost reporting to REGIVANTA
+
+REGIVANTA owns the enterprise financial ledger. The AI Hub reports AI cost
+evidence to REGIVANTA as a reference only: it never posts a ledger entry and
+never asserts a billed amount. The shared fixture in
+`packages/testing/src/cost-reporting.ts` models that boundary and keeps two
+values strictly separate:
+
+- `estimatedCostMicros` is the Hub's own estimate, computed in integer micros
+  from token counts at a preserved provider price version. It is not a provider
+  charge.
+- `providerConfirmed` is provider-reported usage or a reconciled provider
+  billing record. It is `null` unless a provider or a reconciled billing record
+  actually supplied it, and `costBasis` is derived from its presence
+  (`estimated_only` versus `estimated_and_provider_confirmed`) so the two fields
+  can never disagree.
+
+`assertReferenceOnlyCostReport` fails closed on any boundary breach: non
+reference-only evidence (`evidence_inline_data_prohibited`), a ledger claim
+(`ledger_ownership_violation`, `ledger_entry_prohibited`), an asserted billed
+amount (`billed_amount_assertion_prohibited`), or a basis that disagrees with
+the presence of provider confirmation (`provider_confirmation_missing`,
+`cost_basis_mismatch`). The fixture is deterministic synthetic data with no
+real credentials, customer records, or regulated information.
+
 ## 10. Redaction and secret protection
 
 Provider-reported usage is sanitized before persistence. Keys are sorted and
@@ -529,6 +555,16 @@ vocabularies, and the absence of prompt, response, or credential fields.
 
 `convex/schema.test.ts` asserts the new tables and their index coverage.
 
+`packages/testing/src/cost-reporting.test.ts` covers the reference-only
+REGIVANTA reporting fixture: evidence-reference schema conformance, the
+estimate-only default, the derived `costBasis`, determinism, and the fail-closed
+assertions for ledger claims, asserted billed amounts, and basis mismatches.
+
+`convex/integration-e2e.test.ts` covers the governed end-to-end path, including
+concurrent attempts against one hard budget (one dispatch, zero for the loser),
+an idempotent replay of the durable dispatch marker, and exactly-once late
+settlement after an ambiguous provider timeout followed by a held expiry sweep.
+
 ```bash
 pnpm test:convex   # vitest run --config vitest.config.convex.mts
 pnpm test          # workspace suites plus the Convex suite
@@ -553,4 +589,6 @@ pnpm verify        # format:check + lint + typecheck + test + build + scan:secre
 REGIVANTA; it does not duplicate REGIVANTA's enterprise financial ledger or Cost
 Guard. REGIVANTA owns operational monitoring. Any change to a cross-system
 handoff must be reconciled against Bridge V1 before it is made, and an
-operational acknowledgement is not regulatory approval.
+operational acknowledgement is not regulatory approval. The reference-only
+reporting fixture described in §9.1 is the shape of the cost evidence the Hub
+can hand to REGIVANTA; it is a reporting reference, not a ledger entry.
