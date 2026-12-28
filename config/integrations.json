@@ -3,7 +3,7 @@
   "standard": "docs/operations/SHARED-CONFIG-STANDARD.md",
   "contractVersion": "v1",
   "lastVerified": {
-    "batch": "008",
+    "batch": "009",
     "method": "Owner-authorized Convex Platform API + convex CLI (function-spec, data, env list, export); Vercel REST API across both teams; HTTP liveness probes on every Convex deployment; deployed JS bundle inspection for ARMA Sentinel and Command Center; local repository inspection for environment-variable references",
     "scope": "configuration only - names, identifiers, references and aggregate counts; no credential values read and no personal data recorded",
     "providers": ["GitHub", "Vercel", "Convex"],
@@ -13,7 +13,12 @@
     "convexProjectsDeletedByOwner": 4,
     "vercelProjectsInventoried": 64,
     "vercelDeploymentsScanned": 243,
-    "addenda": ["008", "008-001", "008-003", "008-005"]
+    "addenda": ["008", "008-001", "008-003", "008-005", "009"],
+    "qualivantaDevFunctions": 107,
+    "qualivantaProdFunctions": 0,
+    "regivantaDevFunctions": 0,
+    "regivantaProdFunctions": 0,
+    "classificationItems": 49
   },
   "systems": {
     "fsts-ai-hub": {
@@ -301,8 +306,11 @@
         "prodDeployment": "helpful-woodpecker-132",
         "region": "aws-us-east-1",
         "deploymentReference": "production",
-        "functionCount": 0,
-        "note": "no convex/ directory and no convex dependency in package.json; both deployments empty"
+        "functionCount": 107,
+        "note": "Corrected in Batch 009. Dev (optimistic-caiman-593) has 107 functions across 17 modules; prod (helpful-woodpecker-132) has 0. The 107 functions have no convex/ source in the qualivanta repository on any inspected branch, so the dev backend cannot be redeployed. Software gap, not configuration.",
+        "devFunctionCount": 107,
+        "prodFunctionCount": 0,
+        "modules": 17
       },
       "cloudflare": {
         "accountId": "<CLOUDFLARE_ACCOUNT_ID>",
@@ -2397,343 +2405,637 @@
         "item": "Convex project + database (3046274 / dusty-kookabura-339)",
         "classification": "independent-system-configuration",
         "status": "verified",
-        "note": "Own Convex project and database. Authoritative Compliance Core database. Not shared with any other system."
+        "note": "Own Convex project and database. Authoritative Compliance Core database. Not shared with any other system.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": true
+        }
       },
       {
         "system": "FSTS-COMPLIANCE-CORE",
         "item": "Contract versions (API_CONTRACT_VERSION 1.0.0, DELIVERY_API_HUB_CONTRACT_VERSION 1.0.0, SERVICE_CONTRACT_VERSION 1.0.0)",
         "classification": "shared-configuration-standard",
         "status": "verified",
-        "note": "Declared as constants in convex/lib; consumed through the shared contract standard."
+        "note": "Declared as constants in convex/lib; consumed through the shared contract standard.",
+        "states": {
+          "configured": true,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "FSTS-COMPLIANCE-CORE",
         "item": "Service handoff identity (FSTS-COMPLIANCE-CORE-LIVE-SERVICE v1.0.0)",
         "classification": "shared-configuration-standard",
         "status": "verified",
-        "note": "Shared service-identity contract used for cross-system handoff."
+        "note": "Shared service-identity contract used for cross-system handoff.",
+        "states": {
+          "configured": true,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "FSTS-COMPLIANCE-CORE",
         "item": "FSTS_API_REFERENCE_SECRET (reference-consumer key)",
         "classification": "independent-system-configuration",
         "status": "prepared",
-        "note": "Credential reference only, resolved from the deployment environment; never persisted in Convex. Fails closed with CREDENTIAL_INVALID when unset."
+        "note": "Credential reference only, resolved from the deployment environment; never persisted in Convex. Fails closed with CREDENTIAL_INVALID when unset.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "FSTS-COMPLIANCE-CORE",
         "item": "FSTS_API_SECRET_<SERVICE_IDENTITY_ID> (per-identity key)",
         "classification": "independent-system-configuration",
         "status": "prepared",
-        "note": "Per-identity key looked up before the shared reference key. Enables per-consumer isolation."
+        "note": "Per-identity key looked up before the shared reference key. Enables per-consumer isolation.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "FSTS-COMPLIANCE-CORE",
         "item": "Service health/readiness/describe queries (service.complianceServiceHealth etc.)",
         "classification": "centralized-service-configuration",
         "status": "verified",
-        "note": "Centralized compliance capability surface consumed by other systems."
+        "note": "Centralized compliance capability surface consumed by other systems.",
+        "states": {
+          "configured": true,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "FSTS-COMPLIANCE-CORE",
         "item": "Authorization / identity provider",
         "classification": "blocked",
         "status": "blocked",
-        "note": "No human identity provider approved for Phase 0 (ADR-0005). Authorization fails closed."
+        "note": "No human identity provider approved for Phase 0 (ADR-0005). Authorization fails closed.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "FSTS-COMPLIANCE-CORE",
         "item": "Production Convex deployment",
         "classification": "blocked",
         "status": "blocked",
-        "note": "No production deployment exists. 33 Convex modules in repo never pushed (0 functions on dev). Requires approved backend candidate deployment."
+        "note": "No production deployment exists. 33 Convex modules in repo never pushed (0 functions on dev). Requires approved backend candidate deployment.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "FSTS-COMPLIANCE-CORE",
         "item": "Sentry / UptimeRobot monitoring",
         "classification": "not-applicable",
         "status": "not-applicable",
-        "note": "No production deployment yet; monitoring identification applies once production exists. Pattern reusable from QUALIVANTA/REGIVANTA."
+        "note": "No production deployment yet; monitoring identification applies once production exists. Pattern reusable from QUALIVANTA/REGIVANTA.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "FSTS-COMPLIANCE-CORE",
         "item": "Resend email",
         "classification": "not-applicable",
         "status": "deferred",
-        "note": "Resend remains deferred to the owner and master PM."
+        "note": "Resend remains deferred to the owner and master PM.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "fsts-ai-hub",
         "item": "Convex project + database (3045957 / standing-dotterel-776)",
         "classification": "independent-system-configuration",
         "status": "verified",
-        "note": "Own Convex project and database. 2 functions (health.js:status, GET /v1/health). Not shared."
+        "note": "Own Convex project and database. 2 functions (health.js:status, GET /v1/health). Not shared.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": true
+        }
       },
       {
         "system": "fsts-ai-hub",
         "item": "CONVEX_URL / CONVEX_SITE_URL / CONVEX_DEPLOYMENT / CONVEX_DEPLOY_KEY",
         "classification": "independent-environment-configuration",
         "status": "verified",
-        "note": "Independent environment bindings for the AI Hub backend."
+        "note": "Independent environment bindings for the AI Hub backend.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": true,
+          "operational": true
+        }
       },
       {
         "system": "fsts-ai-hub",
         "item": "AUTH_ISSUER_URL / AUTH_AUDIENCE / AUTH_JWKS_URI",
         "classification": "blocked",
         "status": "blocked",
-        "note": "Service-to-service identity; no identity provider approved for Phase 0."
+        "note": "Service-to-service identity; no identity provider approved for Phase 0.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "fsts-ai-hub",
         "item": "API_HUB_BASE_URL / API_HUB_CREDENTIAL_REF",
         "classification": "centralized-service-configuration",
         "status": "blocked",
-        "note": "Centralized connector to the API Hub. Connector code and tests exist; live binding blocked because the API Hub has no production endpoint and no approved base URL. Do not invent an endpoint."
+        "note": "Centralized connector to the API Hub. Connector code and tests exist; live binding blocked because the API Hub has no production endpoint and no approved base URL. Do not invent an endpoint.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "fsts-ai-hub",
         "item": "COMPLIANCE_HUB_BASE_URL / COMPLIANCE_HUB_CREDENTIAL_REF",
         "classification": "centralized-service-configuration",
         "status": "blocked",
-        "note": "Centralized connector to the Compliance Core. Blocked on the Compliance Core production deployment."
+        "note": "Centralized connector to the Compliance Core. Blocked on the Compliance Core production deployment.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "fsts-ai-hub",
         "item": "MODEL_GATEWAY_APPROVED_PROVIDERS / MODEL_GATEWAY_DEFAULT_CREDENTIAL_REF",
         "classification": "centralized-service-configuration",
         "status": "blocked",
-        "note": "Model gateway: provider keys are owned by the API Hub and referenced here, never stored. Blocked on API Hub production."
+        "note": "Model gateway: provider keys are owned by the API Hub and referenced here, never stored. Blocked on API Hub production.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "fsts-ai-hub",
         "item": "COMMAND_CENTER_BASE_URL",
         "classification": "independent-system-configuration",
         "status": "prepared",
-        "note": "Optional operator surface base URL; not a secret. Independent system configuration."
+        "note": "Optional operator surface base URL; not a secret. Independent system configuration.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "fsts-ai-hub",
         "item": "OTEL_EXPORTER_OTLP_ENDPOINT / OTEL_SERVICE_NAME",
         "classification": "independent-environment-configuration",
         "status": "prepared",
-        "note": "Telemetry endpoint and service name for monitoring identification."
+        "note": "Telemetry endpoint and service name for monitoring identification.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "fsts-ai-hub",
         "item": "Production Convex deployment",
         "classification": "blocked",
         "status": "blocked",
-        "note": "No production deployment. Requires approved backend candidate deployment."
+        "note": "No production deployment. Requires approved backend candidate deployment.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "fsts-ai-hub",
         "item": "Resend email",
         "classification": "not-applicable",
         "status": "deferred",
-        "note": "Resend remains deferred to the owner and master PM."
+        "note": "Resend remains deferred to the owner and master PM.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "arma-api-hub",
         "item": "Convex project + database (3046278 / merry-mockingbird-631)",
         "classification": "independent-system-configuration",
         "status": "verified",
-        "note": "Own Convex project and database. 121 functions, all internal. Control plane only. Not shared."
+        "note": "Own Convex project and database. 121 functions, all internal. Control plane only. Not shared.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": true
+        }
       },
       {
         "system": "arma-api-hub",
         "item": "DATA_GOV_API_KEY / NVD_API_KEY / OPENSTATES_API_KEY",
         "classification": "independent-system-configuration",
         "status": "verified",
-        "note": "Provider credentials owned by the API Hub. Other systems reference them through credential references, never copy them."
+        "note": "Provider credentials owned by the API Hub. Other systems reference them through credential references, never copy them.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "arma-api-hub",
         "item": "ARMA_TRUSTED_ISSUER",
         "classification": "blocked",
         "status": "blocked",
-        "note": "Trusted issuer for server-derived authorization. Unset means fail closed. ADR-0005 forbids a placeholder issuer; owner must approve the identity provider and issuer string."
+        "note": "Trusted issuer for server-derived authorization. Unset means fail closed. ADR-0005 forbids a placeholder issuer; owner must approve the identity provider and issuer string.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "arma-api-hub",
         "item": "API_HUB_ENV",
         "classification": "independent-environment-configuration",
         "status": "verified",
-        "note": "Environment identifier (development/production). Independent environment binding."
+        "note": "Environment identifier (development/production). Independent environment binding.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": true,
+          "operational": true
+        }
       },
       {
         "system": "arma-api-hub",
         "item": "API_HUB_SIGNING_KEY_ID / API_HUB_SIGNING_ALGORITHM / API_HUB_SIGNING_SECRET",
         "classification": "independent-system-configuration",
         "status": "prepared",
-        "note": "HMAC-SHA256 signing material; provisioned through the secrets manager, never committed."
+        "note": "HMAC-SHA256 signing material; provisioned through the secrets manager, never committed.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "arma-api-hub",
         "item": "API_HUB_OUTBOUND_DELIVERY_DISABLED / API_HUB_CONNECTOR_DELIVERY_DISABLED",
         "classification": "independent-environment-configuration",
         "status": "verified",
-        "note": "Fail-closed kill switches; default true. Independent environment configuration."
+        "note": "Fail-closed kill switches; default true. Independent environment configuration.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": true,
+          "operational": true
+        }
       },
       {
         "system": "arma-api-hub",
         "item": "Production Convex deployment",
         "classification": "blocked",
         "status": "blocked",
-        "note": "No production deployment. Requires approved backend candidate deployment."
+        "note": "No production deployment. Requires approved backend candidate deployment.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "arma-api-hub",
         "item": "Sentry / UptimeRobot monitoring",
         "classification": "not-applicable",
         "status": "not-applicable",
-        "note": "No production deployment yet. Pattern reusable from QUALIVANTA/REGIVANTA once production exists."
+        "note": "No production deployment yet. Pattern reusable from QUALIVANTA/REGIVANTA once production exists.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "arma-api-hub",
         "item": "Resend email",
         "classification": "not-applicable",
         "status": "deferred",
-        "note": "Resend remains deferred to the owner and master PM."
+        "note": "Resend remains deferred to the owner and master PM.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "qualivanta",
         "item": "Convex project + database (2890657 / helpful-woodpecker-132, dev optimistic-caiman-593)",
         "classification": "independent-system-configuration",
         "status": "verified",
-        "note": "Independent product database. 0 functions on both deployments (no convex/ dependency)."
+        "note": "Independent product database. 0 functions on both deployments (no convex/ dependency).",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": true
+        }
       },
       {
         "system": "qualivanta",
         "item": "Clerk (CLERK_SECRET_KEY, NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)",
         "classification": "independent-system-configuration",
         "status": "verified",
-        "note": "Independent product authentication. Reference implementation for the Clerk pattern."
+        "note": "Independent product authentication. Reference implementation for the Clerk pattern.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "qualivanta",
         "item": "Cloudflare R2 (fsts-qualivanta-production)",
         "classification": "independent-system-configuration",
         "status": "verified",
-        "note": "Independent product storage bucket on the shared company Cloudflare account. Reference implementation for the R2 pattern."
+        "note": "Independent product storage bucket on the shared company Cloudflare account. Reference implementation for the R2 pattern.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "qualivanta",
         "item": "Sentry (SENTRY_ORG, SENTRY_PROJECT, SENTRY_AUTH_TOKEN, NEXT_PUBLIC_SENTRY_DSN)",
         "classification": "independent-system-configuration",
         "status": "verified",
-        "note": "Independent product monitoring identification. Reference implementation for the Sentry pattern."
+        "note": "Independent product monitoring identification. Reference implementation for the Sentry pattern.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "qualivanta",
         "item": "UptimeRobot (QUALIVANTA_UPTIMEROBOT_API_KEY, QUALIVANTA_UPTIMEROBOT_MONITOR_IDS)",
         "classification": "independent-system-configuration",
         "status": "verified",
-        "note": "Independent product uptime monitors. Reference implementation for the UptimeRobot pattern."
+        "note": "Independent product uptime monitors. Reference implementation for the UptimeRobot pattern.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "qualivanta",
         "item": "GitHub App (GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID, GITHUB_APP_PRIVATE_KEY)",
         "classification": "independent-system-configuration",
         "status": "verified",
-        "note": "Independent product GitHub integration."
+        "note": "Independent product GitHub integration.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "qualivanta",
         "item": "QUALIVANTA_ENV / QUALIVANTA_REQUIRE_AUTH / QUALIVANTA_NOTIFICATION_*",
         "classification": "independent-environment-configuration",
         "status": "verified",
-        "note": "Independent environment and operational configuration."
+        "note": "Independent environment and operational configuration.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "qualivanta",
         "item": "Billing (Stripe)",
         "classification": "not-applicable",
         "status": "not-applicable",
-        "note": "QUALIVANTA has no billing configuration. REGIVANTA is the billing reference."
+        "note": "QUALIVANTA has no billing configuration. REGIVANTA is the billing reference.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "qualivanta",
         "item": "Resend (RESEND_API_KEY, QUALIVANTA_NOTIFICATION_FROM)",
         "classification": "not-applicable",
         "status": "deferred",
-        "note": "Resend remains deferred to the owner and master PM."
+        "note": "Resend remains deferred to the owner and master PM.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "qualivanta",
         "item": "Production backend functions",
         "classification": "blocked",
         "status": "blocked",
-        "note": "Both deployments have 0 functions; the backend is missing software, not configuration."
+        "note": "Both deployments have 0 functions; the backend is missing software, not configuration.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "regivanta",
         "item": "Convex project + database (2873550 / perfect-ferret-465, dev vivid-pony-158)",
         "classification": "independent-system-configuration",
         "status": "verified",
-        "note": "Independent product database. 0 functions on both deployments (27 modules, no convex dependency)."
+        "note": "Independent product database. 0 functions on both deployments (27 modules, no convex dependency).",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": true
+        }
       },
       {
         "system": "regivanta",
         "item": "Clerk (CLERK_SECRET_KEY, CLERK_WEBHOOK_SECRET, NEXT_PUBLIC_CLERK_*)",
         "classification": "independent-system-configuration",
         "status": "verified",
-        "note": "Independent product authentication with webhook verification."
+        "note": "Independent product authentication with webhook verification.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "regivanta",
         "item": "Cloudflare R2 (fsts-regivanta-production)",
         "classification": "independent-system-configuration",
         "status": "verified",
-        "note": "Independent product storage bucket on the shared company Cloudflare account."
+        "note": "Independent product storage bucket on the shared company Cloudflare account.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "regivanta",
         "item": "Sentry (SENTRY_ORG, SENTRY_PROJECT, SENTRY_AUTH_TOKEN, NEXT_PUBLIC_SENTRY_DSN)",
         "classification": "independent-system-configuration",
         "status": "verified",
-        "note": "Independent product monitoring identification."
+        "note": "Independent product monitoring identification.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "regivanta",
         "item": "UptimeRobot (UPTIMEROBOT_API_KEY)",
         "classification": "independent-system-configuration",
         "status": "verified",
-        "note": "Independent product uptime monitors."
+        "note": "Independent product uptime monitors.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "regivanta",
         "item": "Stripe billing (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_ID_PREMIUM, STRIPE_PRICE_ID_VIP, NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY, PLATFORM_FEE_PERCENT)",
         "classification": "independent-system-configuration",
         "status": "verified",
-        "note": "Independent product billing configuration. Reference implementation for the billing pattern."
+        "note": "Independent product billing configuration. Reference implementation for the billing pattern.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "regivanta",
         "item": "LiveKit (LIVEKIT_API_KEY, LIVEKIT_API_SECRET, NEXT_PUBLIC_LIVEKIT_URL, LIVE_VIDEO_ENABLED)",
         "classification": "independent-system-configuration",
         "status": "verified",
-        "note": "Independent product live-video configuration."
+        "note": "Independent product live-video configuration.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "regivanta",
         "item": "CONVEX_DEPLOY_KEY / NEXT_PUBLIC_CONVEX_URL",
         "classification": "independent-environment-configuration",
         "status": "verified",
-        "note": "Independent environment bindings."
+        "note": "Independent environment bindings.",
+        "states": {
+          "configured": true,
+          "deployed": true,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "regivanta",
         "item": "Resend (RESEND_API_KEY, EMAIL_FROM, FSTS_ALERT_*_EMAIL, REGIVANTA_DEMO_*_EMAIL)",
         "classification": "not-applicable",
         "status": "deferred",
-        "note": "Resend remains deferred to the owner and master PM."
+        "note": "Resend remains deferred to the owner and master PM.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       },
       {
         "system": "regivanta",
         "item": "Production backend functions",
         "classification": "blocked",
         "status": "blocked",
-        "note": "Both deployments have 0 functions; the backend is missing software, not configuration."
+        "note": "Both deployments have 0 functions; the backend is missing software, not configuration.",
+        "states": {
+          "configured": false,
+          "deployed": false,
+          "authenticated": false,
+          "operational": false
+        }
       }
     ]
   },
@@ -2785,5 +3087,450 @@
         "blockedBy": "Owner approval for a production backend candidate deployment; identity provider decision."
       }
     ]
+  },
+  "batch009": {
+    "batch": "009",
+    "title": "Five Foundational Systems Configuration Completion",
+    "scope": "configuration only - reconciliation of recorded evidence, four-state separation, authentication architecture from source contracts, development connection validation, production readiness preparation, missing software and owner-blocker detail",
+    "reconciliation": {
+      "qualivantaFunctionCount": {
+        "conflict": "CONFIGURATION-MATRIX section 4 recorded 0 live functions on both QUALIVANTA deployments and stated that both dev and prod deployments report zero functions; the manifest recorded 107 dev functions.",
+        "verified": {
+          "dev": 107,
+          "prod": 0
+        },
+        "method": "npx convex function-spec --deployment optimistic-caiman-593 -> 107 functions across 17 modules (66 Query, 40 Mutation, 1 Action); helpful-woodpecker-132 -> 0 functions.",
+        "resolution": "The manifest was correct. CONFIGURATION-MATRIX section 4 table and narrative corrected to 107 dev / 0 prod. The QUALIVANTA dev deployment is a live assurance backend; the production deployment is empty.",
+        "modules": {
+          "evidence.js": 13,
+          "releaseAssurance.js": 12,
+          "compliance.js": 11,
+          "projects.js": 8,
+          "defects.js": 7,
+          "webhooks.js": 7,
+          "testRuns.js": 6,
+          "productionVerifications.js": 5,
+          "reports.js": 5,
+          "testResults.js": 5,
+          "users.js": 5,
+          "audit.js": 4,
+          "deploymentSnapshots.js": 4,
+          "environments.js": 4,
+          "integrationHealth.js": 4,
+          "repositorySnapshots.js": 4,
+          "references.js": 3
+        },
+        "sourceGap": "The 107 deployed functions have no matching source in the qualivanta repository: no convex/ directory exists on main or on any inspected branch, and package.json declares no convex dependency. The backend is deployed but its source is not in the repository - a software/source-location gap, not a configuration gap."
+      },
+      "classificationCount": {
+        "conflict": "The CONFIGURATION-CLASSIFICATION summary table summed to 59 (S3 C6 I20 E8 K0 N9 B13); the manifest held 49 items.",
+        "verified": 49,
+        "method": "Counted the per-system table rows (10 + 10 + 9 + 10 + 10 = 49) and matched them item-for-item against configurationClassification.items.",
+        "resolution": "The manifest is authoritative. The summary table was hand-written and double-counted; it has been regenerated from the manifest as S2 C4 I21 E6 K0 N8 B8 = 49. No item was lost or added."
+      }
+    },
+    "stateModel": {
+      "definition": "Every classification item now carries an explicit states object with four independent booleans: configured, deployed, authenticated, operational.",
+      "states": {
+        "configured": "The value or reference exists in the environment or the manifest. Does not imply the deployment can use it.",
+        "deployed": "The configuration is live on a deployment (a Convex deployment or a Vercel project).",
+        "authenticated": "The credential or identity has been verified against the provider (a live authenticated call or a successful key verification).",
+        "operational": "An end-to-end call has succeeded and returned a valid response."
+      },
+      "summary": {
+        "items": 49,
+        "configured": 25,
+        "deployed": 22,
+        "authenticated": 3,
+        "operational": 8
+      },
+      "reading": "Configuration is broadly present and deployed, but authenticated and operational states are sparse. No cross-system credential has been verified, so every hub-to-hub connection remains unauthenticated by design (fail-closed)."
+    },
+    "credentialOwnership": {
+      "method": "Verified from the approved source contracts, not from assumptions: FSTS-COMPLIANCE-CORE/convex/apiService.ts (resolveServiceSecret), arma-api-hub/convex/credentials.ts and convex/lib/authz.ts, and fsts-ai-hub/packages/contracts/src/service-auth.ts.",
+      "owners": [
+        {
+          "credential": "FSTS_API_SECRET_<SERVICE_IDENTITY_ID>",
+          "owner": "FSTS Compliance Core",
+          "kind": "signing secret, resolved at request time from the deployment environment",
+          "contract": "FSTS-COMPLIANCE-CORE/convex/apiService.ts resolveServiceSecret",
+          "rule": "Per-identity key is looked up first, then FSTS_API_REFERENCE_SECRET. Never persisted in Convex. Fails closed with CREDENTIAL_INVALID when unset."
+        },
+        {
+          "credential": "FSTS_API_REFERENCE_SECRET",
+          "owner": "FSTS Compliance Core",
+          "kind": "shared reference-consumer signing secret",
+          "contract": "FSTS-COMPLIANCE-CORE/convex/apiService.ts resolveServiceSecret",
+          "rule": "Fallback when no per-identity key exists. Product intake remains frozen; only synthetic/reference consumers are supported."
+        },
+        {
+          "credential": "credentialVersions (keyId, algorithm, state)",
+          "owner": "FSTS API Hub",
+          "kind": "credential record - key reference and lifecycle state, never key material",
+          "contract": "arma-api-hub/convex/credentials.ts",
+          "rule": "Lifecycle (rotation, activation, retirement, revocation) is internal mutations only. Reads are internal queries gated by the caller's server-derived service scope."
+        },
+        {
+          "credential": "API_HUB_SIGNING_KEY_ID / API_HUB_SIGNING_ALGORITHM / API_HUB_SIGNING_SECRET",
+          "owner": "FSTS API Hub",
+          "kind": "outbound signing material for API Hub requests",
+          "contract": "arma-api-hub/.env.example",
+          "rule": "Provisioned through the secrets manager; never stored in Convex."
+        },
+        {
+          "credential": "DATA_GOV_API_KEY / NVD_API_KEY / OPENSTATES_API_KEY",
+          "owner": "FSTS API Hub",
+          "kind": "third-party provider credentials",
+          "contract": "arma-api-hub dev deployment env list",
+          "rule": "Owned by the API Hub only. Other systems reference them through API_HUB_CREDENTIAL_REF; the value is never copied."
+        },
+        {
+          "credential": "keyId / timestamp / nonce / signature (service identity headers)",
+          "owner": "FSTS AI Hub",
+          "kind": "service-identity request authentication, HMAC-SHA256 over a canonical string",
+          "contract": "fsts-ai-hub/packages/contracts/src/service-auth.ts",
+          "rule": "No human identity provider is involved. The connected system authenticates as a scoped service identity; the verifier checks against the stored secret digest or public key."
+        },
+        {
+          "credential": "API_HUB_CREDENTIAL_REF / COMPLIANCE_HUB_CREDENTIAL_REF",
+          "owner": "FSTS AI Hub (reference holder)",
+          "kind": "credential reference - never the value",
+          "contract": "fsts-ai-hub/packages/config/src/index.ts",
+          "rule": "The AI Hub holds only the reference; the API Hub and Compliance Core hold the material. Cross-system credential copying is prohibited."
+        }
+      ],
+      "conclusion": "Credential ownership is consistent with the independent-isolation architecture: each hub owns its own signing material and provider credentials, and every other system holds only a reference. No credential is shared between the three hubs."
+    },
+    "authenticationArchitecture": {
+      "method": "Determined from the repositories, not assumed: arma-api-hub/convex/lib/authz.ts, arma-api-hub/docs/security/ADR-0005-authentication-decision.md, fsts-ai-hub/packages/contracts/src/service-auth.ts, FSTS-COMPLIANCE-CORE/convex/apiService.ts.",
+      "perHub": {
+        "FSTS API Hub": {
+          "mechanism": "Convex auth identity (ctx.auth.getUserIdentity) verified against ARMA_TRUSTED_ISSUER",
+          "detail": "The verified subject's issuer must equal ARMA_TRUSTED_ISSUER, then the subject is resolved against a durable principalAuthorizations record. Caller-supplied roles and scopes are never trusted. Missing, malformed, unknown or untrusted identity fails closed.",
+          "phase0Posture": "No human identity provider is approved for Phase 0. Every control-plane data function is an internal function, so no unauthenticated human access is possible. ARMA_TRUSTED_ISSUER is unset, which makes every authorization check fail closed.",
+          "supportedMechanism": "A Convex-configured OIDC/JWT issuer whose iss claim equals ARMA_TRUSTED_ISSUER. The issuer is configured in the Convex deployment auth settings and the same string is set as ARMA_TRUSTED_ISSUER.",
+          "blocker": "Owner decision on the identity provider (ADR-0005 forbids a placeholder issuer)."
+        },
+        "FSTS AI Hub": {
+          "mechanism": "Service-identity HMAC request signing (no human identity provider)",
+          "detail": "Every authenticated service request carries keyId, timestamp, nonce and a hex signature over a canonical string of method, pathname, timestamp, nonce and body digest. Freshness and replay protection are provided by timestamp and nonce.",
+          "supportedMechanism": "A connected system authenticates as a scoped service identity. There is no human login path on the AI Hub.",
+          "configState": "AUTH_ISSUER_URL, AUTH_AUDIENCE and AUTH_JWKS_URI are declared optional in packages/config and are consumed by no code. They are not part of the supported mechanism and must not be set to a placeholder.",
+          "blocker": "No deployed HTTP route implements the service-auth contract yet - the deployed AI Hub exposes only GET /v1/health. This is a software gap."
+        },
+        "FSTS Compliance Core": {
+          "mechanism": "Service-identity secret verification (verifier side)",
+          "detail": "resolveServiceSecret looks up FSTS_API_SECRET_<ID> then FSTS_API_REFERENCE_SECRET from the deployment environment and fails closed with CREDENTIAL_INVALID when neither is set. Raw signing secrets are never stored in Convex; only a reference implied by the service identity id is held.",
+          "supportedMechanism": "The same service-identity signing model as the AI Hub, with the Compliance Core acting as verifier.",
+          "blocker": "The 33 Convex modules have never been pushed (0 functions live), so the governed pipeline and its credential check are not deployed."
+        }
+      },
+      "conclusion": "The supported authentication architecture is service-identity signing for machine-to-machine traffic (AI Hub and Compliance Core) and a Convex-configured OIDC/JWT issuer for the API Hub control plane. Clerk is used by QUALIVANTA and REGIVANTA for their own product users and is not an approved hub identity provider."
+    },
+    "developmentConnections": {
+      "method": "Liveness probe on every dev deployment plus function-spec enumeration. No credential value was read and no outbound call was made.",
+      "verified": [
+        {
+          "connection": "FSTS AI Hub dev -> Convex (standing-dotterel-776)",
+          "state": "operational",
+          "evidence": "2 functions live; GET /v1/health returns 200; /version returns 200"
+        },
+        {
+          "connection": "FSTS API Hub dev -> Convex (merry-mockingbird-631)",
+          "state": "operational",
+          "evidence": "121 functions live; /version returns 200; kill switches default true"
+        },
+        {
+          "connection": "FSTS Compliance Core dev -> Convex (dusty-kookabura-339)",
+          "state": "deployed-not-operational",
+          "evidence": "/version returns 200 but 0 functions live; 33 modules never pushed"
+        },
+        {
+          "connection": "QUALIVANTA dev -> Convex (optimistic-caiman-593)",
+          "state": "operational",
+          "evidence": "107 functions live across 17 modules; /version returns 200"
+        },
+        {
+          "connection": "REGIVANTA dev -> Convex (vivid-pony-158)",
+          "state": "deployed-not-operational",
+          "evidence": "/version returns 200 but 0 functions live; 27-module convex/ directory is orphaned (no convex dependency, no convex.json)"
+        }
+      ],
+      "notValidated": [
+        "Any hub-to-hub connection: no base URL exists, no credential reference is set, and no service identity is registered. Validating one would require inventing an endpoint or credential, which is prohibited.",
+        "Any provider call (Clerk, Sentry, UptimeRobot, Cloudflare R2, Stripe, LiveKit, GitHub App): no provider session exists and no credential value may be read."
+      ]
+    },
+    "productionReadiness": {
+      "status": "prepared-not-activated",
+      "note": "Extends hubProductionPreparation from Addendum 005. No production deployment was created, no unapproved software was activated, no spending was incurred.",
+      "perHub": {
+        "FSTS-COMPLIANCE-CORE": {
+          "convexProjectId": 3046274,
+          "devDeployment": "dusty-kookabura-339",
+          "productionDeployment": "to-be-created",
+          "ready": [
+            "Contract versions and service handoff identity are already correct in source",
+            "resolveServiceSecret fails closed until a credential reference is set"
+          ],
+          "notReady": [
+            "33 Convex modules never pushed - a production deployment would be empty",
+            "FSTS_API_REFERENCE_SECRET not provisioned",
+            "No service identity registered"
+          ],
+          "failClosed": "CREDENTIAL_INVALID on any unset secret; no default secret exists"
+        },
+        "fsts-ai-hub": {
+          "convexProjectId": 3045957,
+          "devDeployment": "standing-dotterel-776",
+          "productionDeployment": "to-be-created",
+          "ready": [
+            "CONVEX_URL / CONVEX_SITE_URL / CONVEX_DEPLOYMENT / CONVEX_DEPLOY_KEY pattern verified on dev",
+            "Service-auth contract is written and tested in packages/contracts"
+          ],
+          "notReady": [
+            "API_HUB_BASE_URL and COMPLIANCE_HUB_BASE_URL require the API Hub and Compliance Core production endpoints, which do not exist",
+            "MODEL_GATEWAY_* requires API Hub-owned provider keys",
+            "No deployed HTTP route implements the service-auth contract"
+          ],
+          "failClosed": "All connector and auth variables are optional in packages/config; an unset value means no outbound call is possible. No placeholder issuer."
+        },
+        "arma-api-hub": {
+          "convexProjectId": 3046278,
+          "devDeployment": "merry-mockingbird-631",
+          "productionDeployment": "to-be-created",
+          "ready": [
+            "121 functions live on dev; API_HUB_ENV verified",
+            "Kill switches API_HUB_OUTBOUND_DELIVERY_DISABLED and API_HUB_CONNECTOR_DELIVERY_DISABLED verified true",
+            "Authorization model is durable and audited (principalAuthorizations)"
+          ],
+          "notReady": [
+            "ARMA_TRUSTED_ISSUER unset - owner identity-provider decision",
+            "API_HUB_SIGNING_KEY_ID / ALGORITHM / SECRET not provisioned"
+          ],
+          "failClosed": "trustedIssuer() returns null when unset, so getVerifiedSubject returns null and every authorization check fails closed. Kill switches default true and must stay true until activation is approved."
+        }
+      }
+    },
+    "missingSoftware": [
+      {
+        "id": "MISS-009-01",
+        "system": "FSTS Compliance Core",
+        "detail": "33 Convex modules exist in source but have never been pushed; 0 functions live on dev.",
+        "owner": "development PM"
+      },
+      {
+        "id": "MISS-009-02",
+        "system": "FSTS AI Hub",
+        "detail": "No deployed HTTP route implements the service-auth contract; only GET /v1/health is live.",
+        "owner": "development PM"
+      },
+      {
+        "id": "MISS-009-03",
+        "system": "QUALIVANTA",
+        "detail": "107 functions are deployed on dev but no convex/ source exists in the repository on any inspected branch.",
+        "owner": "development PM"
+      },
+      {
+        "id": "MISS-009-04",
+        "system": "REGIVANTA",
+        "detail": "27-module convex/ directory is orphaned: no convex dependency in package.json and no convex.json, so it cannot be pushed.",
+        "owner": "development PM"
+      },
+      {
+        "id": "MISS-009-05",
+        "system": "FSTS AI Hub / FSTS API Hub / FSTS Compliance Core",
+        "detail": "No production deployment exists for any of the three hubs, so the hub-to-hub base URLs cannot be set without inventing endpoints.",
+        "owner": "owner approval + development PM"
+      }
+    ],
+    "ownerBlockers": [
+      {
+        "id": "OWN-009-01",
+        "provider": "Convex (deployment auth settings)",
+        "item": "ARMA_TRUSTED_ISSUER on FSTS API Hub (project 3046278, dev merry-mockingbird-631)",
+        "mechanism": "Convex-configured OIDC/JWT issuer; the iss claim of a verified identity must equal ARMA_TRUSTED_ISSUER",
+        "loginLink": "https://dashboard.convex.dev/t/arma/arma-api-hub/settings/authentication",
+        "deviceCode": "not applicable - browser session required",
+        "approvalRequired": "Choose the identity provider and provide the exact issuer string",
+        "costImpact": "No cost if an existing provider is reused (Clerk is already paid for QUALIVANTA/REGIVANTA); a new IdP would add cost",
+        "productionImpact": "None until set. While unset, every API Hub authorization check fails closed",
+        "parallelWork": "All other Batch 009 configuration work; the API Hub remains fail-closed and fully testable on dev",
+        "genuineOwnerAction": "yes",
+        "genuineOwnerActionReason": "ARMA_TRUSTED_ISSUER is a policy decision, not a technical gap: no human identity provider is approved for Phase 0 (ADR-0005). Ninja Work cannot pick an issuer without inventing an authentication provider. Everything downstream of it is already built and fails closed."
+      },
+      {
+        "id": "OWN-009-02",
+        "provider": "Vercel",
+        "item": "VITE_CONVEX_URL on arma-sentinel and arma-command-center -> https://wry-starling-882.convex.cloud",
+        "mechanism": "Vercel project environment variable (production target)",
+        "loginLink": "https://vercel.com/fullstacksolutions",
+        "deviceCode": "not applicable",
+        "approvalRequired": "Approve the value change (production-affecting)",
+        "costImpact": "None",
+        "productionImpact": "Corrects a dead Convex binding (joyous-jellyfish-974 returns 404)",
+        "parallelWork": "All other Batch 009 work",
+        "genuineOwnerAction": "yes",
+        "genuineOwnerActionReason": "The correct value (https://wry-starling-882.convex.cloud) is known and verified, but writing it changes a live production Vercel variable. The Vercel token can read the project but the change is production-affecting and was explicitly reserved for owner approval."
+      },
+      {
+        "id": "OWN-009-03",
+        "provider": "Vercel",
+        "item": "Duplicated 30-variable environment set on arma-system-360-website, patches-website, safeplay-platform",
+        "mechanism": "Vercel project environment variables",
+        "loginLink": "https://vercel.com/fullstacksolutions",
+        "deviceCode": "not applicable",
+        "approvalRequired": "Approve removal of non-applicable variables",
+        "costImpact": "None",
+        "productionImpact": "Reduces cross-service credential exposure",
+        "parallelWork": "All other Batch 009 work",
+        "genuineOwnerAction": "yes",
+        "genuineOwnerActionReason": "Removing 30 non-applicable variables from three live production projects is a destructive change to production configuration. The variable list is already prepared; only the approval is outstanding."
+      },
+      {
+        "id": "OWN-009-04",
+        "provider": "Convex",
+        "item": "Production deployment for FSTS Compliance Core, FSTS AI Hub and FSTS API Hub",
+        "mechanism": "Convex production deployment + deploy key",
+        "loginLink": "https://dashboard.convex.dev/t/arma",
+        "deviceCode": "not applicable",
+        "approvalRequired": "Approve creation of the three production deployments",
+        "costImpact": "Convex production usage - confirm plan before creation",
+        "productionImpact": "Creates production infrastructure; does not activate software",
+        "parallelWork": "All dev configuration; production settings are already prepared",
+        "genuineOwnerAction": "yes",
+        "genuineOwnerActionReason": "Creating a production Convex deployment provisions new billable infrastructure and would make an unapproved deployment reachable. Production settings are prepared and staged; activation requires owner consent."
+      },
+      {
+        "id": "OWN-009-05",
+        "provider": "Vercel",
+        "item": "Retirement of the six legacy Vercel projects",
+        "mechanism": "Vercel project deletion",
+        "loginLink": "https://vercel.com/fullstacksolutions",
+        "deviceCode": "not applicable",
+        "approvalRequired": "Approve retirement (evidence in BATCH-008-RETIREMENT-EVIDENCE.md)",
+        "costImpact": "None",
+        "productionImpact": "Removes unused projects only",
+        "parallelWork": "All other Batch 009 work",
+        "genuineOwnerAction": "yes",
+        "genuineOwnerActionReason": "Deleting six Vercel projects is irreversible. Evidence is complete (BATCH-008-RETIREMENT-EVIDENCE.md); deletion is an owner action."
+      },
+      {
+        "id": "OWN-009-06",
+        "provider": "GitHub (Be Secure Services)",
+        "item": "Revoke the three credentials exposed in thefsts/Be-Secure-Services-/.replit",
+        "mechanism": "Provider token revocation",
+        "loginLink": "https://github.com/settings/tokens",
+        "deviceCode": "not applicable",
+        "approvalRequired": "Revoke and rotate",
+        "costImpact": "None",
+        "productionImpact": "Urgent security incident, excluded from this lane per Addendum 001",
+        "parallelWork": "All other Batch 009 work",
+        "genuineOwnerAction": "yes",
+        "genuineOwnerActionReason": "The three exposed credentials live in a repository outside this session's GitHub scope (thefsts/Be-Secure-Services-). Revocation is a GitHub account-level action that cannot be performed from the fsts-ai-hub token."
+      },
+      {
+        "id": "OWN-009-07",
+        "provider": "Cloudflare, Clerk, Sentry, UptimeRobot, Resend",
+        "item": "Provider sessions for verification of authenticated state",
+        "mechanism": "Provider dashboard login (browser)",
+        "loginLink": "https://dash.cloudflare.com ; https://dashboard.clerk.com ; https://sentry.io ; https://uptimerobot.com ; https://resend.com",
+        "deviceCode": "not available - browser session required",
+        "approvalRequired": "Re-authenticate the provider sessions",
+        "costImpact": "None",
+        "productionImpact": "None - verification only",
+        "parallelWork": "All other Batch 009 work; authenticated state remains unverified until then",
+        "genuineOwnerAction": "yes",
+        "genuineOwnerActionReason": "Cloudflare, Clerk, Sentry, UptimeRobot and Resend each require an interactive browser session or OAuth consent. No session exists in this environment, and no API token for these providers is stored."
+      }
+    ],
+    "phase2Dependencies": [
+      "Cross-system assurance reporting for Phase 1B needs the QUALIVANTA assurance functions (deployed on dev, source missing) to be reachable from a hub - depends on MISS-009-03.",
+      "REGIVANTA cost and margin reporting needs its Convex backend to be pushable - depends on MISS-009-04.",
+      "Hub-to-hub calls need the three production endpoints - depends on OWN-009-04.",
+      "API Hub authorization needs the identity provider - depends on OWN-009-01."
+    ],
+    "ownerBlockersSummary": {
+      "total": 7,
+      "genuine": 7,
+      "conclusion": "All seven are genuine owner actions. None is a disguised software gap: each is either a policy decision, a production-affecting write, an irreversible deletion, an out-of-scope repository, or an interactive provider session. The eight blocked classification items map onto these seven blockers plus MISS-009-01 and MISS-009-03, which are software gaps and are tracked separately."
+    },
+    "environmentIsolation": {
+      "method": "Compared rootDirectory, productionBranch, domain and env-var ownership across every Vercel project of QUALIVANTA and REGIVANTA from the Batch 008 project inventory and the Batch 009 dev verification. No credential value was read.",
+      "qualivanta": {
+        "projects": [
+          "qualivanta-system",
+          "qualivanta-site",
+          "qualivanta-system-staging"
+        ],
+        "systemProject": "qualivanta-system (apps/platform, 27 env vars, app.qualivanta.tech)",
+        "marketingProject": "qualivanta-site (apps/website, 0 env vars, www.qualivanta.tech + qualivanta.tech)",
+        "stagingProject": "qualivanta-system-staging (apps/platform, 7 env vars, productionBranch integration/final-system-convergence)",
+        "isolationVerdict": "isolated - marketing and system are separate Vercel projects with separate rootDirectory (apps/website vs apps/platform). The marketing site holds zero environment variables, so it cannot reach the Convex deployment, Clerk, R2 or the GitHub App even if it tried. Staging is a third project on a separate branch, so a staging build cannot overwrite the production deployment.",
+        "boundary": "QUALIVANTA commercial data boundary is its own Convex project 2890657 (dev optimistic-caiman-593, prod helpful-woodpecker-132) and its own R2 bucket fsts-qualivanta-production. No table, bucket or credential is shared with REGIVANTA or with any of the three hubs."
+      },
+      "regivanta": {
+        "projects": ["regivanta-system", "regivanta-website"],
+        "systemProject": "regivanta-system (38 env vars, app.regivanta.com)",
+        "marketingProject": "regivanta-website (13 env vars, www.regivanta.com + regivanta.com)",
+        "isolationVerdict": "separated by dispatcher, not by project - both projects have rootDirectory null and share the repository root, so deployment separation is enforced by the repository vercel.json dispatcher. The marketing project still carries 13 environment variables, which is the one asymmetry against QUALIVANTA and is recorded as a configuration gap rather than corrected here (it is production-affecting).",
+        "boundary": "REGIVANTA commercial data boundary is its own Convex project 2873550 (dev vivid-pony-158, prod perfect-ferret-465) and its own R2 bucket fsts-regivanta-production. No table, bucket or credential is shared with QUALIVANTA or with any of the three hubs.",
+        "legacyAlias": "regivanta-system still answers thefsts-fsts-company-command-center.vercel.app. The alias is recorded, not removed - removing it is a production-affecting change."
+      },
+      "crossProductSeparation": "QUALIVANTA and REGIVANTA share no Convex project, no R2 bucket, no Clerk application and no environment variable namespace. Each has its own Clerk publishable key (separate Clerk applications) and its own Sentry project. Verified from the env-var inventories in systems.qualivanta and systems.regivanta."
+    },
+    "hubConnectionReadiness": {
+      "status": "prepared-not-activated",
+      "note": "No connection was created. Every entry below names the exact variable, the owning provider and the reason it cannot be set yet. No endpoint, issuer or credential was invented.",
+      "perSystem": {
+        "qualivanta": {
+          "toApiHub": "requires API_HUB_BASE_URL (production endpoint does not exist - OWN-009-04) and API_HUB_CREDENTIAL_REF (service identity not registered)",
+          "toComplianceHub": "requires COMPLIANCE_HUB_BASE_URL (production endpoint does not exist) and COMPLIANCE_HUB_CREDENTIAL_REF",
+          "toAiHub": "requires MODEL_GATEWAY_DEFAULT_CREDENTIAL_REF, which is API Hub-owned provider material (MODEL_GATEWAY_APPROVED_PROVIDERS is empty by default)",
+          "blockedBy": ["OWN-009-04", "MISS-009-01", "MISS-009-04"],
+          "canProceedNow": "no - every target endpoint is a to-be-created production deployment"
+        },
+        "regivanta": {
+          "toApiHub": "requires API_HUB_BASE_URL and API_HUB_CREDENTIAL_REF",
+          "toComplianceHub": "requires COMPLIANCE_HUB_BASE_URL and COMPLIANCE_HUB_CREDENTIAL_REF",
+          "toAiHub": "requires MODEL_GATEWAY_DEFAULT_CREDENTIAL_REF",
+          "blockedBy": ["OWN-009-04", "MISS-009-01", "MISS-009-03"],
+          "canProceedNow": "no - REGIVANTA's own Convex backend is also empty (MISS-009-03)"
+        }
+      }
+    },
+    "phase1bAssurance": {
+      "status": "configuration-recorded-not-implemented",
+      "note": "Phase 1B is configuration only. No assurance feature was implemented, no function was added and no deployment was changed.",
+      "assuranceFunctions": {
+        "source": "QUALIVANTA dev deployment optimistic-caiman-593",
+        "modules": [
+          "releaseAssurance.js (12)",
+          "productionVerifications.js (5)",
+          "evidence.js (13)",
+          "deploymentSnapshots.js (4)",
+          "integrationHealth.js (4)"
+        ],
+        "reachability": "not reachable from any hub - the 107 functions have no source in the qualivanta repository (MISS-009-04) and no hub has a production endpoint"
+      },
+      "requiredConfiguration": [
+        "A service identity per reporting system in the API Hub principalAuthorizations table, scoped to the assurance read functions only (no global scope; SERVICE principals can never be global per convex/lib/authz.ts).",
+        "A credential reference per reporting system (FSTS_API_SECRET_<SERVICE_IDENTITY_ID> or FSTS_API_REFERENCE_SECRET on the Compliance Core side; API_HUB_CREDENTIAL_REF on the caller side).",
+        "A registered key in the API Hub credentialVersions table (keyId, algorithm, state ACTIVE) - lifecycle is internal-mutation only.",
+        "The three production hub endpoints (OWN-009-04) before any cross-system call can be addressed.",
+        "An approved issuer (OWN-009-01) if any human-initiated assurance review is required; the service-identity path does not depend on it."
+      ],
+      "failClosedGuarantees": [
+        "No assurance call can be made while API_HUB_BASE_URL is unset - packages/config makes every connector variable optional and an unset value means no outbound call is possible.",
+        "No service request can be verified while no credential reference resolves - resolveServiceSecret returns null and the caller returns CREDENTIAL_INVALID.",
+        "No authorization can succeed while no ACTIVE principalAuthorization row exists for the principal."
+      ],
+      "phase2Dependencies": [
+        "Cross-system assurance reporting for Phase 1B needs the QUALIVANTA assurance functions (deployed on dev, source missing) to be reachable from a hub - depends on MISS-009-03.",
+        "REGIVANTA cost and margin reporting needs its Convex backend to be pushable - depends on MISS-009-04.",
+        "Hub-to-hub calls need the three production endpoints - depends on OWN-009-04.",
+        "API Hub authorization needs the identity provider - depends on OWN-009-01."
+      ]
+    }
   }
 }

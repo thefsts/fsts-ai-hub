@@ -131,7 +131,7 @@ values were read or printed**.
 | fsts-ai-hub          | `fsts-ai-hub` (3045957)          | `standing-dotterel-776` | not provisioned          | 2 — `health.js:status`, `GET /v1/health` | none                                                    |
 | arma-api-hub         | `arma-api-hub` (3046278)         | `merry-mockingbird-631` | not provisioned          | 121                                      | `DATA_GOV_API_KEY`, `NVD_API_KEY`, `OPENSTATES_API_KEY` |
 | FSTS-COMPLIANCE-CORE | `fsts-compliance-core` (3046274) | `dusty-kookabura-339`   | not provisioned          | **0**                                    | none                                                    |
-| qualivanta           | `qualivanta` (2890657)           | `optimistic-caiman-593` | `helpful-woodpecker-132` | **0**                                    | not applicable                                          |
+| qualivanta           | `qualivanta` (2890657)           | `optimistic-caiman-593` | `helpful-woodpecker-132` | **107** (dev) / **0** (prod)             | not applicable                                          |
 | regivanta            | `fsts-REGIVANTA` (2873550)       | `vivid-pony-158`        | `perfect-ferret-465`     | **0**                                    | not applicable                                          |
 
 All five dev deployments are referenced `dev/amorebey` and are the project
@@ -180,16 +180,29 @@ The other four recorded names (`complianceServiceHealth`,
 `invokeComplianceService`) match the source exactly. Both errors are fixed in
 `config/integrations.json` and the validator still reports 0 errors.
 
-**QUALIVANTA and REGIVANTA have Convex projects but no Convex backend.** Both
-production deployments (`helpful-woodpecker-132`, `perfect-ferret-465`) and both
-dev deployments report zero functions. `qualivanta` has **no `convex/`
-directory at all** and neither repo declares a `convex` dependency in
-`package.json` or a `convex.json`. `regivanta` carries a 27-module `convex/`
-directory that is orphaned — it cannot be pushed because the dependency and the
-binding file are both absent. The `NEXT_PUBLIC_CONVEX_URL` /
-`CONVEX_DEPLOY_KEY` values already present in the Vercel projects therefore
-point at **empty deployments**. This is a software/functionality gap, not a
-configuration gap: wiring the values cannot fix it.
+**QUALIVANTA has a live dev Convex backend; REGIVANTA has none.** Corrected in
+Batch 009. `optimistic-caiman-593` (QUALIVANTA dev) reports **107 functions**
+across 17 modules (66 Query, 40 Mutation, 1 Action) — `evidence.js` 13,
+`releaseAssurance.js` 12, `compliance.js` 11, `projects.js` 8, `defects.js` 7,
+`webhooks.js` 7, `testRuns.js` 6, `productionVerifications.js` 5, `reports.js`
+5, `testResults.js` 5, `users.js` 5, `audit.js` 4, `deploymentSnapshots.js` 4,
+`environments.js` 4, `integrationHealth.js` 4, `repositorySnapshots.js` 4,
+`references.js` 3. The QUALIVANTA production deployment
+(`helpful-woodpecker-132`) reports **0 functions**, as do both REGIVANTA
+deployments (`vivid-pony-158` dev, `perfect-ferret-465` prod). The earlier
+statement that both QUALIVANTA deployments report zero was wrong and has been
+corrected.
+
+The source does not match the deployment. `qualivanta` has **no `convex/`
+directory on `main` or on any inspected branch**, and neither repo declares a
+`convex` dependency in `package.json` or a `convex.json`. `regivanta` carries a
+27-module `convex/` directory that is orphaned — it cannot be pushed because the
+dependency and the binding file are both absent. The QUALIVANTA dev backend is
+therefore deployed but its source is not in the repository, and the
+`NEXT_PUBLIC_CONVEX_URL` / `CONVEX_DEPLOY_KEY` values in the Vercel projects
+point at a live dev deployment (QUALIVANTA) and empty deployments (REGIVANTA).
+Both are software/source gaps, not configuration gaps: wiring the values cannot
+fix them.
 
 **Environment variables are sparse and contain no FSTS-internal secrets.**
 `arma-api-hub` dev holds three third-party data-source keys
