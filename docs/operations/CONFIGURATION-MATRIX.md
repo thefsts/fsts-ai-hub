@@ -413,3 +413,48 @@ present. `joyous-jellyfish-974`, still referenced by both Vercel projects'
 `VITE_CONVEX_URL`, returns HTTP 404 and is attached to no Convex project.
 `arma-platform` has no dev deployment. No separate approved Sentinel or Command
 Center Convex project exists in team 447824.
+
+---
+
+## 13. Batch 007 — Convex naming, database ownership and provider state
+
+### 13.1 Provider sessions
+
+| Provider                           | State                      | Evidence                                                                                                                                           |
+| ---------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Convex                             | live                       | Platform API `GET /v1/teams/447824/projects` returns 26 projects; `convex data`, `convex env`, `convex function-spec`, `convex export` all succeed |
+| Vercel                             | live                       | `GET /v2/user` returns 200 for user `thefsts`; 64 projects enumerated across both teams                                                            |
+| GitHub                             | `thefsts/fsts-ai-hub` only | `GET /installation/repositories` returns `total_count: 1`                                                                                          |
+| Cloudflare                         | expired                    | `GET /user/tokens/verify` returns code 1000 Invalid API Token                                                                                      |
+| Clerk, Sentry, UptimeRobot, Resend | no session                 | —                                                                                                                                                  |
+
+### 13.2 Convex projects
+
+26 projects, 38 deployments, every deployment returns HTTP 200 on `/version`. Twenty display names were corrected. The full before-and-after inventory is in `docs/operations/CONVEX-PROJECT-INVENTORY.md` and in `convexProjects` in `config/integrations.json`.
+
+Three projects are flagged as retirement candidates and have not been deleted:
+
+| Project id | Display name              | Deployment                 | Functions | Verdict                                                                                                                                 |
+| ---------- | ------------------------- | -------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 3734235    | `arma 360 command-center` | `fearless-porcupine-132`   | 0         | Empty duplicate created 2026-12-28, after the shared ARMA System 360 backend was confirmed                                              |
+| 2533419    | `ARMA Law Shield`         | `abundant-hummingbird-953` | 1         | Orphan duplicate of `FSTS Law Shield` (3095920, 54 functions)                                                                           |
+| 3046371    | `FSTS Compliance Hub`     | `tough-seahorse-444`       | 0         | Orphan duplicate; the Compliance Core repository names `fsts-compliance-core` / `dusty-kookabura-339` as the one authoritative database |
+
+### 13.3 ARMA Sentinel and Command Center
+
+| Project               | Vercel project                     | `VITE_CONVEX_URL`                                            | Deployment state                                                              |
+| --------------------- | ---------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `arma-sentinel`       | `prj_5zRG6u2flNYnzs3LYHHVwCOPsFk6` | `https://joyous-jellyfish-974.convex.cloud` (dead, HTTP 404) | READY, domains `sentinel.arma360systems.com`, `web-sentinel-omega.vercel.app` |
+| `arma-command-center` | `prj_f4oNvf1wqlo9brXxjflgozijAex3` | `https://joyous-jellyfish-974.convex.cloud` (dead, HTTP 404) | READY, domains `command.arma360systems.com`, `web-command-center.vercel.app`  |
+
+Both primary-team projects carry `CLERK_JWT_ISSUER_DOMAIN=https://prepared-molly-42.clerk.accounts.dev`, and the shared backend `wry-starling-882` carries the same issuer (hash-verified equal). The backend also carries `sentinel/*` (43 functions), `sentinel/core/*` (20) and `commandCenter/*` (9). The proposed value `VITE_CONVEX_URL=https://wry-starling-882.convex.cloud` is compatible; the change is prepared and awaiting owner approval because it is production-affecting.
+
+The two legacy secondary-team projects already point at `wry-starling-882`, but every one of their deployments is in `ERROR` state and they hold only auto-generated `*.vercel.app` domains.
+
+### 13.4 Duplicate Vercel environment configuration
+
+`patches-website` and `arma-system-360-website` still carry the identical 30-variable set. No variable has been removed. The per-variable verdict table is in the Batch 006 owner-actions record; removal is production-affecting and awaits approval.
+
+### 13.5 Corporate website lead capture
+
+`fsts-nextjs` (`fstacktsolutions.com`) binds to `vivid-toad-57`, which holds 134 lead documents in one `leads` table. The live route `POST /api/crm/lead` validates input and writes to that deployment. `CRM_ENDPOINT` and `CRM_API_KEY` remain unset because neither OPERON CRM nor the FSTS API Hub exposes an HTTP lead-intake endpoint. Details in `docs/operations/OPERON-CRM-DATABASE-RECONCILIATION.md`.
