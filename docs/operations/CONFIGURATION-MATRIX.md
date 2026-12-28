@@ -92,6 +92,23 @@ destructive action and is left to the owner.
 | `regivanta-system`          | `prj_IwRO2mNfehpcFxqzGYTvdqbS0an8`     | repo root       | 24.x  | `app.regivanta.com`, `thefsts-fsts-company-command-center.vercel.app` (legacy) | 38       |
 | `regivanta-website`         | `prj_CmzlvOZZoGnFnFJjfzAiltKKt2VK`     | repo root       | 24.x  | `www.regivanta.com`, `regivanta.com`                                            | 13       |
 
+**Deployment protection (verified via the Vercel API).**
+
+| Project | `ssoProtection.deploymentType` | Effect |
+| --- | --- | --- |
+| `qualivanta-system` | `all` | **Every** deployment, including the custom domain `app.qualivanta.tech`, requires Vercel Authentication. `GET https://app.qualivanta.tech/api/system/readiness` returns the Vercel SSO interstitial rather than JSON. |
+| `regivanta-system` | `all_except_custom_domains` | Preview deployments protected; `app.regivanta.com` is publicly reachable and its readiness endpoint responds. |
+| `qualivanta-system-staging` | `all_except_custom_domains` | No custom domain attached, so all its deployments are protected. |
+
+No password protection is set on any project (`passwordProtection: null`). The
+QUALIVANTA protection was **left as-is**: QUALIVANTA is pre-release, so keeping
+its production domain behind SSO is consistent with the pre-release posture, and
+removing it would be a production activation. It does mean the QUALIVANTA
+readiness endpoint cannot be probed unauthenticated from this lane — the
+equivalent checks for REGIVANTA returned `clerkPublishableKey: true`,
+`clerkSecretKey: true`, `sentryDsn: true`, `sentryAuth: true`, `resend: true`,
+`convexUrl: false`, `githubProvider: false`, `vercelProvider: false`.
+
 Team: `fullstacksolutions` (`team_00AzAewtangFumhXtrI6kseh`), plan **pro**. No new
 Vercel project, no paid upgrade, and no new spend was created.
 
