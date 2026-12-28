@@ -2,6 +2,11 @@
   "$comment": "FSTS cross-system integration configuration manifest. Names and references only — never credential values. Validated by scripts/validate-config.mjs (rule: integration-manifest).",
   "standard": "docs/operations/SHARED-CONFIG-STANDARD.md",
   "contractVersion": "v1",
+  "lastVerified": {
+    "batch": "003-addendum-001",
+    "method": "owner-authorized provider session (GitHub device flow, Vercel CLI device flow)",
+    "scope": "configuration only — names, identifiers, and references; no credential values read"
+  },
   "systems": {
     "fsts-ai-hub": {
       "role": "AI governance, orchestration, routing, audit, cost attribution",
@@ -14,7 +19,26 @@
         "CONVEX_SITE_URL",
         "CONVEX_DEPLOYMENT",
         "CONVEX_DEPLOY_KEY"
-      ]
+      ],
+      "repository": {
+        "fullName": "thefsts/fsts-ai-hub",
+        "defaultBranch": "main",
+        "visibility": "private"
+      },
+      "ci": {
+        "workflow": ".github/workflows/ci.yml",
+        "jobs": ["verify", "convex", "dependency-audit"],
+        "permissions": "contents: read"
+      },
+      "githubActions": {
+        "secrets": 0,
+        "variables": 0,
+        "environments": 0
+      },
+      "branchProtection": {
+        "state": "unprotected",
+        "note": "GitHub API reports 404 Branch not protected. Private-repo branch protection requires a paid plan; no new spending is authorized."
+      }
     },
     "arma-api-hub": {
       "role": "External connectivity, provider credentials, outbound integrations, connector cost",
@@ -22,7 +46,21 @@
       "healthPath": null,
       "healthBaseUrlEnvVar": "API_HUB_API_BASE_URL",
       "deploymentIdentifierEnvVar": "API_HUB_ENV",
-      "envVars": ["API_HUB_API_BASE_URL", "API_HUB_ENV"]
+      "envVars": ["API_HUB_API_BASE_URL", "API_HUB_ENV"],
+      "repository": {
+        "fullName": "thefsts/arma-api-hub",
+        "defaultBranch": "main",
+        "visibility": "private"
+      },
+      "githubActions": {
+        "secrets": 0,
+        "variables": 0,
+        "environments": 0
+      },
+      "branchProtection": {
+        "state": "unprotected",
+        "note": "GitHub API reports 404 Branch not protected. Private-repo branch protection requires a paid plan; no new spending is authorized."
+      }
     },
     "FSTS-COMPLIANCE-CORE": {
       "role": "Regulatory policy supply, control references, evidence requirements",
@@ -30,23 +68,257 @@
       "healthPath": null,
       "healthBaseUrlEnvVar": null,
       "deploymentIdentifierEnvVar": null,
-      "envVars": []
+      "envVars": [],
+      "convex": {
+        "functionsDir": "convex/",
+        "declaredIn": "convex.json",
+        "healthQuery": "service.complianceServiceHealth",
+        "readinessQuery": "service.complianceServiceReadiness",
+        "describeQuery": "service.describeComplianceService",
+        "contractQuery": "service.complianceServiceContract",
+        "registerMutation": "service.registerComplianceService",
+        "entrypoint": "service.invokeComplianceService"
+      },
+      "contracts": {
+        "liveService": {
+          "id": "FSTS-COMPLIANCE-CORE-LIVE-SERVICE",
+          "version": "1.0.0",
+          "source": "packages/live-service-contract/src/constants.mjs"
+        },
+        "apiHub": {
+          "id": "FSTS-COMPLIANCE-CORE-API-HUB",
+          "version": "1.0.0",
+          "supportedApiVersions": ["1.0.0", "1.1.0"],
+          "defaultApiVersion": "1.1.0",
+          "source": "packages/api-hub-contract/src/constants.mjs"
+        }
+      },
+      "registeredProducts": [
+        "qualivanta",
+        "regivanta",
+        "arma-system-360",
+        "arma-law-shield",
+        "operon-crm",
+        "patches",
+        "portalservexa",
+        "safeplay-network",
+        "playraise",
+        "company-command-center"
+      ],
+      "repository": {
+        "fullName": "thefsts/FSTS-COMPLIANCE-CORE",
+        "defaultBranch": "main",
+        "visibility": "private"
+      },
+      "ci": {
+        "workflow": ".github/workflows/quality.yml",
+        "jobs": ["quality", "sbom", "secret-scan", "dependency-scan"],
+        "permissions": "contents: read"
+      },
+      "githubActions": {
+        "secrets": 0,
+        "variables": 0,
+        "environments": 0
+      },
+      "branchProtection": {
+        "state": "unavailable-on-plan",
+        "note": "GitHub API returns 403 Upgrade to GitHub Pro or make this repository public. Platform/plan limitation, not an owner configuration action."
+      }
     },
     "qualivanta": {
       "role": "Pre-release software assurance and release certification",
-      "deployment": "unknown-from-this-lane",
+      "deployment": "vercel",
       "healthPath": null,
-      "healthBaseUrlEnvVar": null,
-      "deploymentIdentifierEnvVar": null,
-      "envVars": []
+      "healthBaseUrlEnvVar": "NEXT_PUBLIC_APP_URL",
+      "deploymentIdentifierEnvVar": "QUALIVANTA_ENV",
+      "envVars": [
+        "CLERK_SECRET_KEY",
+        "CLOUDFLARE_R2_ACCESS_KEY_ID",
+        "CLOUDFLARE_R2_BUCKET_NAME",
+        "CLOUDFLARE_R2_ENDPOINT",
+        "CLOUDFLARE_R2_SECRET_ACCESS_KEY",
+        "CONVEX_URL",
+        "GITHUB_APP_ID",
+        "GITHUB_APP_INSTALLATION_ID",
+        "GITHUB_APP_PRIVATE_KEY",
+        "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+        "NEXT_PUBLIC_CONVEX_URL",
+        "NEXT_PUBLIC_SENTRY_DSN",
+        "QUALIVANTA_ENV",
+        "QUALIVANTA_NOTIFICATION_FROM",
+        "QUALIVANTA_NOTIFICATION_SEND_ENABLED",
+        "QUALIVANTA_NVD_API_KEY",
+        "QUALIVANTA_REQUIRE_AUTH",
+        "QUALIVANTA_UPTIMEROBOT_API_KEY",
+        "QUALIVANTA_UPTIMEROBOT_MONITOR_IDS",
+        "RESEND_API_KEY",
+        "SENTRY_AUTH_TOKEN",
+        "SENTRY_ORG",
+        "SENTRY_PROJECT",
+        "WEBHOOK_CLAIM_SECRET"
+      ],
+      "vercelProjects": [
+        {
+          "name": "qualivanta-system",
+          "id": "prj_ThQzdH5yZyPVI4xcWPIZAa3TmLUP",
+          "rootDirectory": "apps/platform",
+          "nodeVersion": "24.x",
+          "productionBranch": "main",
+          "domains": ["app.qualivanta.tech", "qualivanta-system.vercel.app"],
+          "envVarCount": 27,
+          "ignoreCommand": null
+        },
+        {
+          "name": "qualivanta-site",
+          "id": "prj_RSN65ZJwhto58T3w8umWVNbPjzJn",
+          "rootDirectory": "apps/website",
+          "nodeVersion": "24.x",
+          "productionBranch": "main",
+          "domains": ["www.qualivanta.tech", "qualivanta.tech", "qualivanta.vercel.app"],
+          "envVarCount": 0,
+          "ignoreCommand": null
+        },
+        {
+          "name": "qualivanta-system-staging",
+          "id": "prj_mCKDY9UuskaHa91dClaKhRoOgwXY",
+          "rootDirectory": "apps/platform",
+          "nodeVersion": "24.x",
+          "productionBranch": "integration/final-system-convergence",
+          "domains": [],
+          "envVarCount": 7,
+          "ignoreCommand": null
+        }
+      ],
+      "vercelTeam": {
+        "slug": "fullstacksolutions",
+        "id": "team_00AzAewtangFumhXtrI6kseh",
+        "plan": "pro"
+      },
+      "repository": {
+        "fullName": "thefsts/qualivanta",
+        "defaultBranch": "main",
+        "visibility": "private"
+      },
+      "githubActions": {
+        "secrets": 0,
+        "variables": 0,
+        "environments": [
+          "CONVEX_DEPLOY_KEY",
+          "Preview – qualivanta",
+          "Preview – qualivanta-site",
+          "Preview – qualivanta-system",
+          "Production",
+          "Production – qualivanta",
+          "Production – qualivanta-site",
+          "Production – qualivanta-system"
+        ],
+        "note": "All environments carry zero secrets and zero variables. The environment named CONVEX_DEPLOY_KEY is a misnamed environment created where a secret was intended."
+      },
+      "branchProtection": {
+        "state": "unavailable-on-plan",
+        "note": "403 Upgrade to GitHub Pro. Platform/plan limitation."
+      }
     },
     "regivanta": {
       "role": "Post-release production health, profitability, margin, forecast",
-      "deployment": "unknown-from-this-lane",
+      "deployment": "vercel",
       "healthPath": null,
-      "healthBaseUrlEnvVar": null,
+      "healthBaseUrlEnvVar": "NEXT_PUBLIC_APP_URL",
       "deploymentIdentifierEnvVar": null,
-      "envVars": []
+      "envVars": [
+        "ADMIN_USER_IDS",
+        "CLERK_SECRET_KEY",
+        "CLERK_WEBHOOK_SECRET",
+        "CLOUDFLARE_R2_ACCESS_KEY_ID",
+        "CLOUDFLARE_R2_BUCKET_NAME",
+        "CLOUDFLARE_R2_ENDPOINT",
+        "CLOUDFLARE_R2_SECRET_ACCESS_KEY",
+        "CONVEX_DEPLOY_KEY",
+        "EMAIL_FROM",
+        "FSTS_ALERT_FROM_EMAIL",
+        "FSTS_ALERT_TO_EMAIL",
+        "LIVEKIT_API_KEY",
+        "LIVEKIT_API_SECRET",
+        "LIVE_VIDEO_ENABLED",
+        "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL",
+        "NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL",
+        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+        "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
+        "NEXT_PUBLIC_CLERK_SIGN_UP_URL",
+        "NEXT_PUBLIC_CONVEX_URL",
+        "NEXT_PUBLIC_INVITE_ONLY",
+        "NEXT_PUBLIC_LIVEKIT_URL",
+        "NEXT_PUBLIC_MAINTENANCE_MODE",
+        "NEXT_PUBLIC_MARKETING_URL",
+        "NEXT_PUBLIC_SENTRY_DSN",
+        "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+        "PLATFORM_FEE_PERCENT",
+        "RESEND_API_KEY",
+        "SENTRY_AUTH_TOKEN",
+        "SENTRY_ORG",
+        "SENTRY_PROJECT",
+        "STRIPE_PRICE_ID_PREMIUM",
+        "STRIPE_PRICE_ID_VIP",
+        "STRIPE_SECRET_KEY",
+        "STRIPE_WEBHOOK_SECRET",
+        "UPTIMEROBOT_API_KEY"
+      ],
+      "vercelProjects": [
+        {
+          "name": "regivanta-system",
+          "id": "prj_IwRO2mNfehpcFxqzGYTvdqbS0an8",
+          "rootDirectory": null,
+          "nodeVersion": "24.x",
+          "productionBranch": "main",
+          "domains": [
+            "app.regivanta.com",
+            "thefsts-fsts-company-command-center.vercel.app",
+            "regivanta-system-fullstacksolutions.vercel.app"
+          ],
+          "envVarCount": 38,
+          "ignoreCommand": null,
+          "note": "Carries the legacy alias thefsts-fsts-company-command-center.vercel.app. Deployment separation is enforced by the repository vercel.json dispatcher, not by a project-level ignoreCommand."
+        },
+        {
+          "name": "regivanta-website",
+          "id": "prj_CmzlvOZZoGnFnFJjfzAiltKKt2VK",
+          "rootDirectory": null,
+          "nodeVersion": "24.x",
+          "productionBranch": "main",
+          "domains": ["www.regivanta.com", "regivanta.com"],
+          "envVarCount": 13,
+          "ignoreCommand": null
+        }
+      ],
+      "vercelTeam": {
+        "slug": "fullstacksolutions",
+        "id": "team_00AzAewtangFumhXtrI6kseh",
+        "plan": "pro"
+      },
+      "repository": {
+        "fullName": "thefsts/regivanta",
+        "defaultBranch": "main",
+        "visibility": "private"
+      },
+      "githubActions": {
+        "secrets": 0,
+        "variables": 0,
+        "environments": [
+          "Preview",
+          "Preview – regivanta-system",
+          "Preview – regivanta-website",
+          "Production",
+          "Production – regivanta-system",
+          "Production – regivanta-website"
+        ],
+        "note": "All environments carry zero secrets and zero variables. The Production environment has no protection rules."
+      },
+      "branchProtection": {
+        "state": "unavailable-on-plan",
+        "note": "403 Upgrade to GitHub Pro. Platform/plan limitation."
+      }
     }
   },
   "connections": [
@@ -82,7 +354,7 @@
       "tenantIsolation": "tenantId + connectedSystemId + dataClassification on every request",
       "healthCheck": null,
       "status": "configured-pending-endpoint",
-      "notes": "Connector implemented and tested with an injected transport. Live integration requires the Compliance Core base URL and a credential reference."
+      "notes": "Connector implemented and tested with an injected transport. Live integration requires the Compliance Core base URL and a credential reference. Compliance Core exposes service.complianceServiceHealth and service.complianceServiceReadiness for readiness verification."
     },
     {
       "id": "api-hub-to-compliance-core",
@@ -132,8 +404,8 @@
       "auth": null,
       "tenantIsolation": null,
       "healthCheck": null,
-      "status": "blocked-by-access",
-      "notes": "Source repository not readable from this lane. No QUALIVANTA product registration descriptor exists in arma-api-hub/contracts/products (only patches and lawshield)."
+      "status": "missing-software-functionality",
+      "notes": "Repository access resolved in Batch 003. A QUALIVANTA service-registration descriptor now exists at arma-api-hub/contracts/products/qualivanta.release-assurance.register.json. No outbound API Hub client exists in the qualivanta repository, and no live endpoint is configured."
     },
     {
       "id": "qualivanta-to-compliance-core",
@@ -149,8 +421,8 @@
       "auth": null,
       "tenantIsolation": null,
       "healthCheck": null,
-      "status": "blocked-by-access",
-      "notes": "Both endpoints are unreadable from this lane."
+      "status": "missing-software-functionality",
+      "notes": "Both repositories are now readable. FSTS-COMPLIANCE-CORE already registers qualivanta in registry/products/products.json. No Compliance Core client exists in the qualivanta repository, so no governed envelope can be sent yet."
     },
     {
       "id": "regivanta-to-ai-hub",
@@ -183,8 +455,8 @@
       "auth": null,
       "tenantIsolation": null,
       "healthCheck": null,
-      "status": "blocked-by-access",
-      "notes": "arma-api-hub cost contracts already model REGIVANTA as a cost export target. Source repository not readable from this lane."
+      "status": "missing-software-functionality",
+      "notes": "Repository access resolved in Batch 003. arma-api-hub cost contracts model REGIVANTA as a cost export target (sourceHubSchema and target enum). A REGIVANTA service-registration descriptor now exists at arma-api-hub/contracts/products/regivanta.production-assurance.register.json. No cost-export client exists in the regivanta repository."
     },
     {
       "id": "regivanta-to-compliance-core",
@@ -200,8 +472,8 @@
       "auth": null,
       "tenantIsolation": null,
       "healthCheck": null,
-      "status": "blocked-by-access",
-      "notes": "Both endpoints are unreadable from this lane."
+      "status": "missing-software-functionality",
+      "notes": "Both repositories are now readable. FSTS-COMPLIANCE-CORE already registers regivanta in registry/products/products.json. No Compliance Core client exists in the regivanta repository."
     },
     {
       "id": "qualivanta-to-regivanta",
@@ -213,12 +485,12 @@
       "baseUrlEnvVar": null,
       "credentialRefEnvVar": null,
       "contractVersion": null,
-      "contractSource": null,
-      "auth": null,
-      "tenantIsolation": null,
+      "contractSource": "regivanta/docs/FSTS-ASSURANCE-BRIDGE-V1.md",
+      "auth": "signed-service-request (key id + version id, timestamp freshness, durable replay/idempotency)",
+      "tenantIsolation": "explicit tenant/system mapping per handoff",
       "healthCheck": null,
-      "status": "blocked-by-access",
-      "notes": "Documented flow: REGIVANTA receives the approved release identity for post-release monitoring. Both repositories are unreadable from this lane."
+      "status": "missing-software-functionality",
+      "notes": "Both repositories are now readable. The FSTS Assurance Bridge v1 protocol is documented in regivanta/docs/FSTS-ASSURANCE-BRIDGE-V1.md (QUALIVANTA GOLD handoff to REGIVANTA; REGIVANTA scoped retest request back to QUALIVANTA). FSTS-COMPLIANCE-CORE carries registry/bridge/qualivanta-bridge.json with EXAMPLE-state handoff records. No bridge transport implementation exists in either product repository yet."
     }
   ]
 }

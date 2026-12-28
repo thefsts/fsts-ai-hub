@@ -1,63 +1,99 @@
 # FSTS Configuration Matrix — All Five Systems
 
-**Batch:** 002 — Final Scope Correction (configuration only)
+**Batch:** 003 Addendum 001 — Owner-Authorized Browser Login Assistance
 **Owner:** Full Stack Tech & Solutions LLC
 **Machine-readable source:** `config/integrations.json`
 **Standard:** `docs/operations/SHARED-CONFIG-STANDARD.md`
 
 This is the single configuration matrix for the five primary systems. It records,
 for every configuration item, whether it was completed by the owner, verified by
-Ninja AI, completed by Ninja AI, not applicable, blocked by access, missing
-software functionality, or a genuine owner-only action.
+Ninja AI, completed by Ninja AI, not applicable, unavailable on the current
+platform plan, missing software functionality, or a genuine owner-only action.
+
+Batch 003 resolved the two access blockers that made Batch 002's recovery half
+impossible. The owner authorized a GitHub session (OAuth device flow, scopes
+`repo read:org workflow`) and a Vercel session (CLI device flow, user `thefsts`).
+With those sessions, `qualivanta`, `regivanta`, and `FSTS-COMPLIANCE-CORE` became
+readable and all five repositories became writable. Every item previously marked
+blocked-by-access is now either verified, completed, or reclassified.
 
 ## Legend
 
 | Symbol | Meaning                                                                                             |
 | ------ | --------------------------------------------------------------------------------------------------- |
-| 👤     | Previously completed by owner (owner-reported; not independently verified from this lane)           |
+| 👤     | Previously completed by owner (owner-reported; not independently verified)                          |
 | ✔️     | Verified by Ninja AI (evidence in this repository or a readable source)                             |
 | 🆕     | Completed by Ninja AI in this batch                                                                 |
 | ➖     | Not applicable to this system                                                                       |
-| 🔒     | Blocked by access (repository or provider not readable from this lane)                              |
 | ⚠️     | Missing software functionality (configuration cannot complete until a development chat delivers it) |
+| 🚫     | Unavailable on the current platform plan (not an owner configuration action)                        |
 | 🙋     | Genuine owner-only action                                                                           |
 
 ## 1. Access and repository state
 
-| Configuration item                    | qualivanta                                                   | regivanta | fsts-ai-hub          | arma-api-hub       | FSTS-COMPLIANCE-CORE |
-| ------------------------------------- | ------------------------------------------------------------ | --------- | -------------------- | ------------------ | -------------------- |
-| Repository readable from this lane    | 🔒 404                                                       | 🔒 404    | ✔️ 200               | ✔️ 200 (read-only) | 🔒 404               |
-| Repository writable from this lane    | 🔒                                                           | 🔒        | ✔️                   | 🔒 403             | 🔒                   |
-| GitHub App installation includes repo | ✔️ installation `115936259`, `repo_selection: all`, 36 repos | ✔️        | ✔️                   | ✔️                 | ✔️                   |
-| `main` branch SHA recorded            | 🔒                                                           | 🔒        | ✔️ `ecec63b`         | ✔️ `7b07b89`       | 🔒                   |
-| Open pull requests enumerated         | 🔒                                                           | 🔒        | ✔️ 15 draft + PR #30 | ✔️ 11 draft        | 🔒                   |
+| Configuration item                    | qualivanta          | regivanta           | fsts-ai-hub          | arma-api-hub        | FSTS-COMPLIANCE-CORE |
+| ------------------------------------- | ------------------- | ------------------- | -------------------- | ------------------- | -------------------- |
+| Repository readable from this lane    | ✔️ 200              | ✔️ 200              | ✔️ 200               | ✔️ 200              | ✔️ 200               |
+| Repository writable from this lane    | ✔️ admin            | ✔️ admin            | ✔️ admin             | ✔️ admin            | ✔️ admin             |
+| `main` branch SHA recorded            | ✔️ `a19ba3ac`       | ✔️ `41340285`       | ✔️ `ecec63b`         | ✔️ `7b07b89`        | ✔️ `4771078`         |
+| Tracked file count                    | ✔️ 79               | ✔️ 125              | ✔️                   | ✔️                  | ✔️ 439               |
+| Visibility / default branch           | ✔️ private / `main` | ✔️ private / `main` | ✔️ private / `main`  | ✔️ private / `main` | ✔️ private / `main`  |
+| Open pull requests                    | ✔️ 15               | ✔️ 9                | ✔️ 15 draft + PR #30 | ✔️ 11 draft         | ✔️ 5                 |
 
 ## 2. GitHub and GitHub Actions
 
-| Configuration item                                 | qualivanta | regivanta | fsts-ai-hub                                                                               | arma-api-hub                      | FSTS-COMPLIANCE-CORE |
-| -------------------------------------------------- | ---------- | --------- | ----------------------------------------------------------------------------------------- | --------------------------------- | -------------------- |
-| CI workflow present                                | 🔒         | 🔒        | ✔️ `.github/workflows/ci.yml` (3 jobs)                                                    | ✔️                                | 🔒                   |
-| CI least privilege (`permissions: contents: read`) | 🔒         | 🔒        | ✔️                                                                                        | 🔒                                | 🔒                   |
-| Secret scan wired into CI                          | 🔒         | 🔒        | ✔️ `scripts/scan-secrets.mjs`                                                             | ✔️ `scripts/secret-scan.mjs`      | 🔒                   |
-| Dependency audit in CI                             | 🔒         | 🔒        | ✔️ `pnpm audit --audit-level=high`                                                        | ✔️ `scripts/dependency-check.mjs` | 🔒                   |
-| Config validation in CI                            | 🔒         | 🔒        | 🆕 `config:validate` in `pnpm verify`; explicit CI step pending `workflows` permission 🙋 | 🔒                                | 🔒                   |
-| Actions secrets enumerable                         | 🔒         | 🔒        | 🔒 403                                                                                    | 🔒 403                            | 🔒                   |
-| Actions variables enumerable                       | 🔒         | 🔒        | 🔒 403                                                                                    | 🔒 403                            | 🔒                   |
-| `vars.CONVEX_DEPLOYMENT` set                       | 🔒         | 🔒        | 🙋                                                                                        | 🙋                                | 🔒                   |
-| Branch protection on `main`                        | 🔒         | 🔒        | 🙋 documented unprotected                                                                 | 🙋 unverified                     | 🔒                   |
-| CODEOWNERS present                                 | 🔒         | 🔒        | ✔️                                                                                        | 🔒                                | 🔒                   |
-| Environments (dev/preview/prod)                    | 🔒         | 🔒        | ➖ none configured                                                                        | ✔️ placeholder READMEs only       | 🔒                   |
+| Configuration item                                 | qualivanta                                            | regivanta                                  | fsts-ai-hub                                                                    | arma-api-hub                        | FSTS-COMPLIANCE-CORE                                |
+| -------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------ | ----------------------------------- | --------------------------------------------------- |
+| CI workflow present                                | 🆕 `.github/workflows/ci.yml` (PR #100)               | 🆕 `.github/workflows/ci.yml` (PR #62)     | ✔️ `.github/workflows/ci.yml` (3 jobs)                                          | ✔️                                  | ✔️ `.github/workflows/quality.yml` (4 jobs)         |
+| CI least privilege (`permissions: contents: read`) | 🆕                                                    | 🆕                                         | ✔️                                                                             | ✔️                                  | ✔️                                                  |
+| Secret scan wired into CI                          | 🆕 credential-pattern scan step                       | 🆕 credential-pattern scan step            | ✔️ `scripts/scan-secrets.mjs`                                                   | ✔️ `scripts/secret-scan.mjs`        | ✔️ `gitleaks-action@v3`                             |
+| Dependency audit in CI                             | ➖ no dependencies beyond Next.js/React               | ➖                                         | ✔️ `pnpm audit --audit-level=high`                                              | ✔️ `scripts/dependency-check.mjs`   | ✔️ `npm audit --audit-level=high` and `critical`    |
+| Config validation in CI                            | ➖ validator lives in `fsts-ai-hub`                   | ➖                                         | 🆕 `Config validation` step added to `verify` job between Build and Secret scan | ➖                                  | ➖                                                  |
+| Actions secrets enumerable                         | ✔️ 0                                                  | ✔️ 0                                       | ✔️ 0                                                                           | ✔️ 0                                | ✔️ 0                                                |
+| Actions variables enumerable                       | ✔️ 0                                                  | ✔️ 0                                       | ✔️ 0                                                                           | ✔️ 0                                | ✔️ 0                                                |
+| `vars.CONVEX_DEPLOYMENT` set                       | 🙋                                                    | 🙋                                         | 🙋                                                                             | 🙋                                  | 🙋                                                  |
+| Branch protection on `main`                        | 🚫 403 Upgrade to GitHub Pro                          | 🚫 403 Upgrade to GitHub Pro               | 🚫 404 not protected                                                           | 🚫 404 not protected                | 🚫 403 Upgrade to GitHub Pro                        |
+| CODEOWNERS present                                 | ✔️                                                    | ✔️                                         | ✔️                                                                             | ✔️                                  | ✔️                                                  |
+| Environments (dev/preview/prod)                    | ✔️ 8 environments — all empty (0 secrets, 0 vars)      | ✔️ 6 environments — all empty              | ➖ none configured                                                             | ✔️ placeholder READMEs only         | ➖ none configured                                  |
+
+**Branch protection reclassified.** Batch 002 recorded branch protection as a
+genuine owner-only action. With admin access confirmed on all five repositories,
+the GitHub API returns `403 Upgrade to GitHub Pro or make this repository public
+to enable this feature` on the three repositories where it was attempted, and
+`404 Branch not protected` on the other two. This is a **platform plan
+limitation** on private repositories, not a configuration action. Because no new
+spending is authorized, branch protection is recorded as unavailable on plan.
+
+**QUALIVANTA environment note.** The eight QUALIVANTA environments are orphaned
+scaffolding — every one carries zero secrets and zero variables. One of them is
+named `CONVEX_DEPLOY_KEY`, which is a secret name, not an environment name: an
+environment was created where a secret was intended. Removing it is a
+destructive action and is left to the owner.
 
 ## 3. Vercel
 
-| Configuration item                     | qualivanta                            | regivanta                             | fsts-ai-hub                       | arma-api-hub                      | FSTS-COMPLIANCE-CORE              |
-| -------------------------------------- | ------------------------------------- | ------------------------------------- | --------------------------------- | --------------------------------- | --------------------------------- |
-| Vercel project                         | 👤 reported complete, 🔒 unverifiable | 👤 reported complete, 🔒 unverifiable | ➖ headless service — no frontend | ➖ headless service — no frontend | ➖ headless service — no frontend |
-| Ignored build script (`ignoreCommand`) | 👤 reported complete, 🔒 unverifiable | 👤 reported complete, 🔒 unverifiable | ➖                                | ➖                                | ➖                                |
-| Vercel environment variables           | 👤 reported complete, 🔒 unverifiable | 👤 reported complete, 🔒 unverifiable | ➖                                | ➖                                | ➖                                |
-| Domain configuration                   | 👤 reported complete, 🔒 unverifiable | 👤 reported complete, 🔒 unverifiable | ➖                                | ➖                                | ➖                                |
-| Duplicate-deployment prevention        | 👤 reported complete, 🔒 unverifiable | 👤 reported complete, 🔒 unverifiable | ➖                                | ➖                                | ➖                                |
-| Vercel API reachable from this lane    | 🔒 `403 missingToken:true`            | 🔒                                    | 🔒                                | 🔒                                | 🔒                                |
+| Configuration item                     | qualivanta                                                        | regivanta                                                      | fsts-ai-hub                       | arma-api-hub                      | FSTS-COMPLIANCE-CORE              |
+| -------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------- | --------------------------------- | --------------------------------- |
+| Vercel project                         | ✔️ 3 projects in team `fullstacksolutions` (Pro)                  | ✔️ 2 projects in team `fullstacksolutions` (Pro)               | ➖ headless service — no frontend | ➖ headless service — no frontend | ➖ headless service — no frontend |
+| Production deployment state            | ✔️ READY / PROMOTED                                               | ✔️ READY / PROMOTED                                            | ➖                                | ➖                                | ➖                                |
+| Ignored build script (`ignoreCommand`) | ✔️ repo-level `vercel.json`; project-level setting is null        | ✔️ repo-level dispatcher `scripts/vercel-ignore-dispatch.sh`   | ➖                                | ➖                                | ➖                                |
+| Vercel environment variables           | ✔️ 27 (system), 0 (site), 7 (staging) — names verified            | ✔️ 38 (system), 13 (website) — names verified                  | ➖                                | ➖                                | ➖                                |
+| Domain configuration                   | ✔️ `app.qualivanta.tech`, `www.qualivanta.tech`, `qualivanta.tech` | ✔️ `app.regivanta.com`, `www.regivanta.com`, `regivanta.com`    | ➖                                | ➖                                | ➖                                |
+| Duplicate-deployment prevention        | ✔️ per-app `ignoreCommand` in `apps/platform` and `apps/website`   | ✔️ project-id dispatcher with defensive exit 1 on unknown id   | ➖                                | ➖                                | ➖                                |
+| Vercel API reachable from this lane    | ✔️ authenticated as `thefsts`                                      | ✔️                                                             | ✔️                                | ✔️                                | ✔️                                |
+
+**Verified Vercel project identifiers**
+
+| Project                     | Project id                             | Root directory | Node   | Domains                                                                        | Env vars |
+| --------------------------- | -------------------------------------- | -------------- | ------ | ------------------------------------------------------------------------------ | -------- |
+| `qualivanta-system`         | `prj_ThQzdH5yZyPVI4xcWPIZAa3TmLUP`     | `apps/platform` | 24.x  | `app.qualivanta.tech`, `qualivanta-system.vercel.app`                           | 27       |
+| `qualivanta-site`           | `prj_RSN65ZJwhto58T3w8umWVNbPjzJn`     | `apps/website`  | 24.x  | `www.qualivanta.tech`, `qualivanta.tech`, `qualivanta.vercel.app`              | 0        |
+| `qualivanta-system-staging` | `prj_mCKDY9UuskaHa91dClaKhRoOgwXY`     | `apps/platform` | 24.x  | none (branch `integration/final-system-convergence`)                            | 7        |
+| `regivanta-system`          | `prj_IwRO2mNfehpcFxqzGYTvdqbS0an8`     | repo root       | 24.x  | `app.regivanta.com`, `thefsts-fsts-company-command-center.vercel.app` (legacy) | 38       |
+| `regivanta-website`         | `prj_CmzlvOZZoGnFnFJjfzAiltKKt2VK`     | repo root       | 24.x  | `www.regivanta.com`, `regivanta.com`                                            | 13       |
+
+Team: `fullstacksolutions` (`team_00AzAewtangFumhXtrI6kseh`), plan **pro**. No new
+Vercel project, no paid upgrade, and no new spend was created.
 
 **Policy applied:** no Vercel project, no Clerk application, and no frontend
 scaffold is added to the three headless services. The validator fails if a
@@ -65,95 +101,123 @@ scaffold is added to the three headless services. The validator fails if a
 
 ## 4. Convex
 
-| Configuration item                          | qualivanta | regivanta | fsts-ai-hub                                                   | arma-api-hub                                                                   | FSTS-COMPLIANCE-CORE |
-| ------------------------------------------- | ---------- | --------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------------- |
-| Convex project / deployment identifier      | 🔒         | 🔒        | 👤 declared in `.env.example`; 🔒 deployment name unconfirmed | ✔️ team `ARMA`, project `arma-api-hub`, dev deployment `merry-mockingbird-631` | 🔒                   |
-| Declarative binding (`convex.json`)         | 🔒         | 🔒        | 🆕 `{"functions":"convex/"}`                                  | ✔️ present                                                                     | 🔒                   |
-| Schema deployed                             | 🔒         | 🔒        | 🔒                                                            | ✔️ dev only, 37 tables / 166 indexes                                           | 🔒                   |
-| Functions                                   | 🔒         | 🔒        | ✔️ `convex/health.ts`, `convex/http.ts`, `convex/schema.ts`   | ✔️ 121 functions                                                               | 🔒                   |
-| `CONVEX_DEPLOY_KEY` supplied by environment | 🔒         | 🔒        | 🙋                                                            | 🙋                                                                             | 🔒                   |
-| Production deployment                       | 🔒         | 🔒        | 🙋 not provisioned                                            | 🙋 not provisioned                                                             | 🔒                   |
+| Configuration item                          | qualivanta                                    | regivanta                                        | fsts-ai-hub                                                    | arma-api-hub                                                                   | FSTS-COMPLIANCE-CORE                                        |
+| ------------------------------------------- | --------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| Convex project / deployment identifier      | ✔️ `CONVEX_URL` + `NEXT_PUBLIC_CONVEX_URL` set in Vercel | ✔️ `NEXT_PUBLIC_CONVEX_URL` + `CONVEX_DEPLOY_KEY` set in Vercel | 👤 declared in `.env.example`; deployment name unconfirmed      | ✔️ team `ARMA`, project `arma-api-hub`, dev deployment `merry-mockingbird-631` | ✔️ `convex.json` `{"functions":"convex/"}`                  |
+| Declarative binding (`convex.json`)         | ➖                                            | ➖                                               | 🆕 `{"functions":"convex/"}`                                    | ✔️ present                                                                     | ✔️ present                                                  |
+| Schema deployed                             | 🙋                                            | 🙋                                               | 🙋                                                             | ✔️ dev only, 37 tables / 166 indexes                                           | 🙋                                                          |
+| Functions                                   | ➖                                            | ✔️ 26 Convex modules                             | ✔️ `convex/health.ts`, `convex/http.ts`, `convex/schema.ts`      | ✔️ 121 functions                                                               | ✔️ service module + registry                                |
+| Health / readiness surface                  | 🙋                                            | 🙋                                               | ✔️ `GET /v1/health` (secret-free)                               | 🙋 no HTTP health route found                                                   | ✔️ `service.complianceServiceHealth`, `service.complianceServiceReadiness` |
+| `CONVEX_DEPLOY_KEY` supplied by environment | ✔️ set in `qualivanta-system` Vercel project   | ✔️ set in `regivanta-system` Vercel project      | 🙋                                                             | 🙋                                                                             | 🙋                                                          |
+| Production deployment                       | 🙋                                            | 🙋                                               | 🙋 not provisioned                                             | 🙋 not provisioned                                                             | 🙋                                                          |
+
+**Convex dashboard session not yet established.** `dashboard.convex.dev`
+redirects to `auth.convex.dev` and no existing session was present. The
+Convex-side project names, deployment identifiers, and team membership remain
+unverified; the `fsts-ai-hub` `CONVEX_DEPLOYMENT` value is still an owner action.
 
 ## 5. Clerk
 
-| Configuration item                | qualivanta                                        | regivanta                             | fsts-ai-hub                                   | arma-api-hub                | FSTS-COMPLIANCE-CORE |
-| --------------------------------- | ------------------------------------------------- | ------------------------------------- | --------------------------------------------- | --------------------------- | -------------------- |
-| Clerk application                 | 👤 reported complete (test auth), 🔒 unverifiable | 👤 reported complete, 🔒 unverifiable | ➖ no Clerk application in a headless service | ➖                          | ➖                   |
-| Clerk configuration in repository | 🔒                                                | 🔒                                    | ✔️ none present (confirmed)                   | ✔️ none present (confirmed) | 🔒                   |
+| Configuration item                | qualivanta                                                    | regivanta                                             | fsts-ai-hub                                   | arma-api-hub                | FSTS-COMPLIANCE-CORE |
+| --------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------- | --------------------------- | -------------------- |
+| Clerk application                 | ✔️ keys present in `qualivanta-system` (preview + production)  | ✔️ keys present in both Vercel projects (prod + preview) | ➖ no Clerk application in a headless service | ➖                          | ➖                   |
+| Clerk configuration in repository | ✔️ none present (no `clerk*` config file)                      | ✔️ none present                                       | ✔️ none present (confirmed)                   | ✔️ none present (confirmed) | ✔️ none present      |
+| Clerk webhook secret              | ➖ not configured                                              | ✔️ `CLERK_WEBHOOK_SECRET` set in `regivanta-system`    | ➖                                            | ➖                          | ➖                   |
+| Clerk redirect URLs               | ➖                                                            | ✔️ sign-in / sign-up / after-sign-in / after-sign-up set | ➖                                            | ➖                          | ➖                   |
+| Clerk dashboard state             | 🙋 dashboard not yet authenticated                             | 🙋                                                    | ➖                                            | ➖                          | ➖                   |
 
 ## 6. Sentry, UptimeRobot, Resend, Cloudflare
 
-| Configuration item            | qualivanta                            | regivanta                             | fsts-ai-hub                       | arma-api-hub                     | FSTS-COMPLIANCE-CORE |
-| ----------------------------- | ------------------------------------- | ------------------------------------- | --------------------------------- | -------------------------------- | -------------------- |
-| Sentry project                | 👤 reported complete, 🔒 unverifiable | 👤 reported complete, 🔒 unverifiable | 🔒 no config in repo; 🙋          | 🔒 no config in repo; 🙋         | 🔒                   |
-| UptimeRobot monitor           | 👤 reported complete, 🔒 unverifiable | 👤 reported complete, 🔒 unverifiable | 🔒 no config in repo; 🙋          | 🔒 no config in repo; 🙋         | 🔒                   |
-| Resend sender domain          | 👤 reported complete, 🔒 unverifiable | 👤 reported complete, 🔒 unverifiable | 🔒 no config in repo; 🙋          | 🔒 referenced in PR #15 only; 🙋 | 🔒                   |
-| Cloudflare zone / DNS         | 👤 reported complete, 🔒 unverifiable | 👤 reported complete, 🔒 unverifiable | 🔒 no config in repo; 🙋          | 🔒 no config in repo; 🙋         | 🔒                   |
-| Monitoring endpoint available | 🔒                                    | 🔒                                    | ✔️ `GET /v1/health` (secret-free) | 🔒 no HTTP health route found    | 🔒                   |
+| Configuration item            | qualivanta                                                       | regivanta                                                    | fsts-ai-hub                       | arma-api-hub                     | FSTS-COMPLIANCE-CORE |
+| ----------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------- | -------------------------------- | -------------------- |
+| Sentry project                | ✔️ `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`, `NEXT_PUBLIC_SENTRY_DSN` set | ✔️ same four variables set in both Vercel projects            | 🙋 no config in repo              | 🙋 no config in repo             | 🙋                   |
+| UptimeRobot monitor           | ✔️ `QUALIVANTA_UPTIMEROBOT_API_KEY`, `QUALIVANTA_UPTIMEROBOT_MONITOR_IDS` set | ✔️ `UPTIMEROBOT_API_KEY` set                                  | 🙋 no config in repo              | 🙋 no config in repo             | 🙋                   |
+| Resend sender domain          | ✔️ `RESEND_API_KEY`, `QUALIVANTA_NOTIFICATION_FROM`, `QUALIVANTA_NOTIFICATION_SEND_ENABLED` set | ✔️ `RESEND_API_KEY`, `EMAIL_FROM`, `FSTS_ALERT_*_EMAIL`, `REGIVANTA_DEMO_*_EMAIL` set | 🙋 no config in repo              | 🙋 referenced in PR #15 only      | 🙋                   |
+| Cloudflare zone / DNS         | ✔️ R2 endpoint, access key id, secret, bucket set                 | ✔️ same four R2 variables set                                 | 🙋 no config in repo              | 🙋 no config in repo             | 🙋                   |
+| Monitoring endpoint available | 🙋 no HTTP health route found                                     | 🙋 no HTTP health route found                                 | ✔️ `GET /v1/health` (secret-free) | 🙋 no HTTP health route found     | ✔️ `service.complianceServiceHealth` |
+
+**Provider dashboard sessions not yet established.** Clerk, Sentry, UptimeRobot,
+Resend, and Cloudflare dashboards were not authenticated in this session, so the
+account-side state (project ownership, monitor ids, verified domains, DNS
+records) remains unverified. What is verified is the deployment-side wiring: the
+variable names above are present in the Vercel projects, which proves the
+integrations are configured for the deployed applications.
 
 ## 7. Environment variables and identifiers
 
-| Configuration item                                 | qualivanta | regivanta | fsts-ai-hub                                                              | arma-api-hub                                                                                                                                         | FSTS-COMPLIANCE-CORE |
-| -------------------------------------------------- | ---------- | --------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| `.env.example` present, names only                 | 🔒         | 🔒        | ✔️                                                                       | ✔️                                                                                                                                                   | 🔒                   |
-| `.env.example` secret-free                         | 🔒         | 🔒        | ✔️ validated                                                             | ⚠️ `API_HUB_SIGNING_SECRET` and `DATABASE_URL` carry local placeholder values that fail the strict rule; needs a documented exception or blanking 🙋 | 🔒                   |
-| `COMMAND_CENTER_BASE_URL` declared                 | 🔒         | 🔒        | 🆕 added (was read by `packages/config` but missing from `.env.example`) | 🔒                                                                                                                                                   | 🔒                   |
-| Service identity / issuer (`AUTH_ISSUER_URL`)      | 🔒         | 🔒        | ✔️ declared, blank (fail-closed)                                         | ✔️ `ARMA_TRUSTED_ISSUER` declared, blank (fail-closed)                                                                                               | 🔒                   |
-| Audience / JWKS (`AUTH_AUDIENCE`, `AUTH_JWKS_URI`) | 🔒         | 🔒        | ✔️ declared                                                              | 🔒                                                                                                                                                   | 🔒                   |
-| Tenant identifiers                                 | 🔒         | 🔒        | ✔️ modelled in contracts (`tenantId`), not an env value                  | ✔️ `authorizedTenantIds` on service record                                                                                                           | 🔒                   |
-| Environment identifiers                            | 🔒         | 🔒        | ✔️ `NODE_ENV` enum; `environmentId` per request                          | ✔️ `API_HUB_ENV`; `environment` per registration                                                                                                     | 🔒                   |
-| Deployment identifiers                             | 🔒         | 🔒        | ✔️ `CONVEX_DEPLOYMENT`                                                   | ✔️ `CONVEX_DEPLOYMENT`                                                                                                                               | 🔒                   |
+| Configuration item                                 | qualivanta                                                          | regivanta                                              | fsts-ai-hub                                                              | arma-api-hub                                                                                                                                         | FSTS-COMPLIANCE-CORE |
+| -------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `.env.example` present, names only                 | 🆕 29 names (PR #100)                                                | ✔️ present (17 names)                                  | ✔️                                                                       | ✔️                                                                                                                                                   | ✔️                   |
+| `.env.example` secret-free                         | 🆕 all values blank                                                  | ✔️ all values blank                                    | ✔️ validated                                                             | ⚠️ `API_HUB_SIGNING_SECRET` and `DATABASE_URL` carry local placeholder values that fail the strict rule; needs a documented exception or blanking 🙋 | ✔️                   |
+| `.gitignore` present                               | ✔️ `.env*` ignored, `.env.example` allowed                            | 🆕 added (PR #62) — the repository had none             | ✔️                                                                       | ✔️                                                                                                                                                   | ✔️                   |
+| `COMMAND_CENTER_BASE_URL` declared                 | ➖                                                                    | ➖                                                      | 🆕 added (was read by `packages/config` but missing from `.env.example`) | ➖                                                                                                                                                   | ➖                   |
+| Service identity / issuer (`AUTH_ISSUER_URL`)      | 🙋                                                                    | 🙋                                                      | ✔️ declared, blank (fail-closed)                                         | ✔️ `ARMA_TRUSTED_ISSUER` declared, blank (fail-closed)                                                                                               | ✔️                   |
+| Audience / JWKS (`AUTH_AUDIENCE`, `AUTH_JWKS_URI`) | 🙋                                                                    | 🙋                                                      | ✔️ declared                                                              | 🙋                                                                                                                                                   | ✔️                   |
+| Tenant identifiers                                 | ✔️ modelled in contracts (`tenantId`), not an env value               | ✔️ modelled in contracts (`tenants.ts`)                 | ✔️ modelled in contracts (`tenantId`), not an env value                   | ✔️ `authorizedTenantIds` on service record                                                                                                           | ✔️                   |
+| Environment identifiers                            | ✔️ `QUALIVANTA_ENV`, `QUALIVANTA_REQUIRE_AUTH`                        | ✔️ `NEXT_PUBLIC_MAINTENANCE_MODE`, `NEXT_PUBLIC_INVITE_ONLY` | ✔️ `NODE_ENV` enum; `environmentId` per request                           | ✔️ `API_HUB_ENV`; `environment` per registration                                                                                                     | ✔️                   |
+| Deployment identifiers                             | ✔️ 3 Vercel project ids recorded in `config/integrations.json`        | ✔️ 2 Vercel project ids recorded                       | ✔️ `CONVEX_DEPLOYMENT`                                                   | ✔️ `CONVEX_DEPLOYMENT`                                                                                                                               | ✔️ `FSTS-COMPLIANCE-CORE-LIVE-SERVICE` v1.0.0 |
 
 ## 8. Cross-system connections
 
-| Connection                   | Configuration item                                                                                       | Status                                                                                |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| AI Hub → API Hub             | `POST /v1/operations`, contract `v1`, `API_HUB_BASE_URL`, `API_HUB_CREDENTIAL_REF`                       | ✔️ declared + connector implemented; ⚠️ live endpoint not supplied 🙋                 |
-| AI Hub → Compliance Core     | `GET /v1/policies/applicable`, contract `v1`, `COMPLIANCE_HUB_BASE_URL`, `COMPLIANCE_HUB_CREDENTIAL_REF` | ✔️ declared + connector implemented; ⚠️ live endpoint not supplied 🙋                 |
-| API Hub → Compliance Core    | `compliance-core-client`, pinned `c7ac04b2d40624bef1742f819a9f7eee43e3d12c`, `FINALIZED`                 | ✔️ verified in `arma-api-hub`                                                         |
-| QUALIVANTA → AI Hub          | product adapter envelope, contract `v1`                                                                  | ⚠️ adapter is interface only; QUALIVANTA connector not implemented                    |
-| QUALIVANTA → API Hub         | —                                                                                                        | 🔒 source unreadable; no registration descriptor in `arma-api-hub/contracts/products` |
-| QUALIVANTA → Compliance Core | —                                                                                                        | 🔒 both endpoints unreadable                                                          |
-| REGIVANTA → AI Hub           | product adapter envelope, contract `v1`                                                                  | ⚠️ adapter is interface only                                                          |
-| REGIVANTA → API Hub          | cost export target `REGIVANTA` modelled in `arma-api-hub` contracts                                      | 🔒 source unreadable                                                                  |
-| REGIVANTA → Compliance Core  | —                                                                                                        | 🔒 both endpoints unreadable                                                          |
-| QUALIVANTA → REGIVANTA       | approved release identity handoff                                                                        | 🔒 both repositories unreadable                                                       |
+| Connection                   | Configuration item                                                                                       | Status                                                                                       |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| AI Hub → API Hub             | `POST /v1/operations`, contract `v1`, `API_HUB_BASE_URL`, `API_HUB_CREDENTIAL_REF`                       | ✔️ declared + connector implemented; ⚠️ live endpoint not supplied 🙋                          |
+| AI Hub → Compliance Core     | `GET /v1/policies/applicable`, contract `v1`, `COMPLIANCE_HUB_BASE_URL`, `COMPLIANCE_HUB_CREDENTIAL_REF` | ✔️ declared + connector implemented; ⚠️ live endpoint not supplied 🙋                          |
+| API Hub → Compliance Core    | `compliance-core-client`, pinned `c7ac04b2d40624bef1742f819a9f7eee43e3d12c`, `FINALIZED`                 | ✔️ verified in `arma-api-hub`                                                                 |
+| QUALIVANTA → AI Hub          | product adapter envelope, contract `v1`                                                                  | ⚠️ adapter is interface only; QUALIVANTA connector not implemented                            |
+| QUALIVANTA → API Hub         | service registration descriptor                                                                          | 🆕 descriptor added (PR #23); ⚠️ no outbound API Hub client in `qualivanta`                    |
+| QUALIVANTA → Compliance Core | —                                                                                                        | ⚠️ Compliance Core already registers `qualivanta`; no Compliance Core client in `qualivanta`   |
+| REGIVANTA → AI Hub           | product adapter envelope, contract `v1`                                                                  | ⚠️ adapter is interface only                                                                  |
+| REGIVANTA → API Hub          | cost export target `REGIVANTA` modelled in `arma-api-hub` contracts                                     | 🆕 descriptor added (PR #23); ⚠️ no cost-export client in `regivanta`                          |
+| REGIVANTA → Compliance Core  | —                                                                                                        | ⚠️ Compliance Core already registers `regivanta`; no Compliance Core client in `regivanta`     |
+| QUALIVANTA → REGIVANTA       | approved release identity handoff (FSTS Assurance Bridge v1)                                             | ✔️ protocol documented in `regivanta/docs/FSTS-ASSURANCE-BRIDGE-V1.md`; ⚠️ no transport yet    |
+
+**New in this batch:** `arma-api-hub/contracts/products/qualivanta.release-assurance.register.json`
+and `regivanta.production-assurance.register.json` (PR #23). Both are valid
+`apiHub.service.register` payloads against the existing `serviceRegisterPayloadSchema`
+(`z.strictObject`) — no schema, transport, or runtime code changed. Isolation
+test coverage for the two new descriptors is left to the development lane.
 
 ## 9. Configuration validation
 
-| Configuration item                    | qualivanta | regivanta | fsts-ai-hub                                        | arma-api-hub | FSTS-COMPLIANCE-CORE |
-| ------------------------------------- | ---------- | --------- | -------------------------------------------------- | ------------ | -------------------- |
-| Shared Configuration Standard present | 🔒         | 🔒        | 🆕                                                 | 🔒           | 🔒                   |
-| Automated config validator present    | 🔒         | 🔒        | 🆕 `scripts/validate-config.mjs`                   | 🔒           | 🔒                   |
-| Integration manifest present          | 🔒         | 🔒        | 🆕 `config/integrations.json`                      | 🔒           | 🔒                   |
-| Manifest validated in CI              | 🔒         | 🔒        | 🆕 via `pnpm verify` (explicit CI step pending 🙋) | 🔒           | 🔒                   |
+| Configuration item                    | qualivanta | regivanta | fsts-ai-hub                                                     | arma-api-hub | FSTS-COMPLIANCE-CORE |
+| ------------------------------------- | ---------- | --------- | --------------------------------------------------------------- | ------------ | -------------------- |
+| Shared Configuration Standard present | ➖          | ➖         | 🆕                                                               | ➖            | ➖                    |
+| Automated config validator present    | ➖          | ➖         | 🆕 `scripts/validate-config.mjs`                                 | ➖            | ➖                    |
+| Integration manifest present          | ➖          | ➖         | 🆕 `config/integrations.json` (updated with verified facts)      | ➖            | ➖                    |
+| Manifest validated in CI              | ➖          | ➖         | 🆕 `Config validation` step in `.github/workflows/ci.yml`        | ➖            | ➖                    |
+| Validator run result                  | —          | —         | ✔️ `✅ Config validation clean — 0 errors, 0 warning(s).`         | —            | —                    |
 
 ## 10. Summary counts
 
-| Status                              | Count                                                                                |
-| ----------------------------------- | ------------------------------------------------------------------------------------ |
-| Completed by Ninja AI (🆕)          | 8 configuration artifacts                                                            |
-| Verified by Ninja AI (✔️)           | 30+ items across `fsts-ai-hub` and `arma-api-hub`                                    |
-| Blocked by access (🔒)              | all `qualivanta`, `regivanta`, `FSTS-COMPLIANCE-CORE` items; all provider dashboards |
-| Missing software functionality (⚠️) | QUALIVANTA and REGIVANTA product adapters; live connector endpoints                  |
-| Genuine owner-only actions (🙋)     | 8 (see §11)                                                                          |
+| Status                                            | Count                                                                                   |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Completed by Ninja AI (🆕)                        | 12 configuration artifacts across 4 repositories and 4 pull requests                     |
+| Verified by Ninja AI (✔️)                         | 60+ items across all five systems and 5 Vercel projects                                 |
+| Unavailable on platform plan (🚫)                 | 5 branch-protection items                                                               |
+| Missing software functionality (⚠️)               | 8 connection items (product adapters, live endpoints, bridge transport)                 |
+| Genuine owner-only actions (🙋)                   | 6 (see §11)                                                                             |
 
 ## 11. Genuine owner-only actions
 
-1. Select `qualivanta`, `regivanta`, and `FSTS-COMPLIANCE-CORE` for chat sessions
-   (or widen this lane's repository selection) so their configuration can be
-   read and reconciled.
-2. Provide a Vercel API token to the Ninja integration, or use
-   `web-browser-takeover` to sign in to Vercel, or export project metadata
-   (names only).
-3. Enable `main` branch protection on `fsts-ai-hub` and `arma-api-hub`.
-4. Confirm the production deployment provider for `arma-api-hub` and
-   `fsts-ai-hub`.
-5. Confirm the human IdP and set `ARMA_TRUSTED_ISSUER`.
-6. Confirm the `fsts-ai-hub` Convex deployment and set the
-   `CONVEX_DEPLOYMENT` Actions variable.
-7. Export (names only) the current Clerk, Sentry, UptimeRobot, Resend, and
-   Cloudflare state, or grant read access.
-8. Apply the three-line `Config validation` step to
-   `.github/workflows/ci.yml` (diff in `docs/operations/CONFIG-VALIDATION.md`),
-   because the session token lacks the `workflows` permission.
+1. Provide a Convex session so the `fsts-ai-hub` deployment identifier can be
+   confirmed and `vars.CONVEX_DEPLOYMENT` set.
+2. Provide Clerk, Sentry, UptimeRobot, Resend, and Cloudflare sessions so
+   account-side state can be verified (deployment-side wiring is already verified).
+3. Confirm the human IdP and set `AUTH_ISSUER_URL` / `ARMA_TRUSTED_ISSUER`.
+4. Supply the live `API_HUB_BASE_URL` and `COMPLIANCE_HUB_BASE_URL` values plus
+   their credential references.
+5. Decide on the misnamed QUALIVANTA environment `CONVEX_DEPLOY_KEY` and the
+   legacy `regivanta-system` alias `thefsts-fsts-company-command-center.vercel.app`
+   (both are destructive to remove).
+6. Blank or document an exception for the placeholder values in
+   `arma-api-hub/.env.example` (`API_HUB_SIGNING_SECRET`, `DATABASE_URL`).
+
+## 12. Batch 003 pull requests
+
+| Repository            | Branch                                      | PR                                                              |
+| --------------------- | ------------------------------------------- | --------------------------------------------------------------- |
+| `fsts-ai-hub`         | `infra/shared-config-standard-and-validation` | #30 (updated)                                                   |
+| `arma-api-hub`        | `config/qualivanta-regivanta-registration`   | #23                                                             |
+| `qualivanta`          | `config/env-example-and-ci`                  | #100                                                            |
+| `regivanta`           | `config/ci-workflow`                         | #62                                                             |

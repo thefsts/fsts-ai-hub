@@ -25,20 +25,17 @@ pnpm config:validate
 `pnpm verify` runs it automatically, so CI enforces the standard on every pull
 request once this branch is merged.
 
-### Pending CI step
+### CI step (applied in Batch 003)
 
-The `verify` job in `.github/workflows/ci.yml` currently runs each step
-individually rather than calling `pnpm verify`. The following step should be
-added between **Build** and **Secret scan**:
+The `verify` job in `.github/workflows/ci.yml` runs each step individually
+rather than calling `pnpm verify`. The Config validation step was added between
+**Build** and **Secret scan** in Batch 003 Addendum 001, once the owner
+authorized a session token carrying the GitHub `workflow` scope:
 
 ```yaml
 - name: Config validation
   run: pnpm config:validate
 ```
-
-This edit is pending because the session token does not carry the GitHub App
-`workflows` permission required to push a change to a workflow file. It is a
-three-line, non-destructive change that the owner can apply directly.
 
 ---
 
