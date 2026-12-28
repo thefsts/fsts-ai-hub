@@ -593,16 +593,23 @@ describe("fail-closed reads", () => {
 describe("secret redaction in storage", () => {
   it("stores only a secret digest for a service identity", async () => {
     const t = convexTest(schema, modules);
-    const { systemA } = await seedTwoTenants(t);
+    const { orgA, tenantA, systemA } = await seedTwoTenants(t);
 
     const digest = "c".repeat(64);
     await t.run((ctx) =>
       ctx.db.insert("serviceIdentities", {
+        organizationId: orgA,
+        tenantId: tenantA,
         connectedSystemId: systemA,
+        environment: "production",
         keyId: "svc_fsts_core",
+        algorithm: "ecdsa-p256-sha256",
+        publicKey: "test-public-key",
+        publicKeyFingerprint: "a".repeat(64),
         secretDigest: digest,
         scopes: ["ai:invoke"],
         status: "active",
+        version: 1,
         createdAt: NOW,
         updatedAt: NOW,
       }),

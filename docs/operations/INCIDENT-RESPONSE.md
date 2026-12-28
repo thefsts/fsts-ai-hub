@@ -81,11 +81,34 @@ and post-incident review.
 ## 7. Credential Exposure
 
 If credentials are exposed, follow `docs/security/SECRET-MANAGEMENT.md`: stop,
-report, revoke, rotate, purge, and review.
+report, revoke, rotate, purge, and review. For a service identity, revoke the
+exposed key ID immediately (`serviceIdentities.revoke`, terminal), register a
+successor, and update the service to the new key. The Hub stores only public
+verification keys, so a database read does not yield signing capability; the
+exposure risk is the service's own private key.
 
-## 8. Current Implementation Status
+## 8. Ingress Denial Reason Codes
+
+The governed ingress (`POST /v1/executions/authorize`) records a specific audit
+reason code for every denial while returning only a normalized error code to the
+caller. Denial reasons include: `invalid_contract`, `method_mismatch`,
+`path_mismatch`, `unsupported_algorithm`, `payload_too_large`,
+`unsupported_media_type`, `body_digest_mismatch`, `unknown_service_identity`,
+`algorithm_mismatch`, `invalid_signature`, `identity_expired`,
+`identity_revoked`, `identity_disabled`, `identity_suspended`,
+`identity_emergency_suspended`, `key_rotation_expired`, `stale_timestamp`,
+`future_timestamp`, `replay_detected`, `idempotency_conflict`, `unknown_tenant`,
+`unknown_connected_system`, `tenant_not_allowed`,
+`connected_system_not_allowed`, `environment_not_allowed`, `missing_scope`,
+`rate_limited`, `global_stop`, `tenant_suspended`, `system_suspended`, and
+`internal_error`. Accepted requests record `authorized` or `idempotency_replay`.
+
+## 9. Current Implementation Status
 
 The controls referenced here (suspension, emergency stop, audit integrity,
 redaction, Cost Guard) are **implemented and tested** at the library level. The
-operational runbook, on-call rotation, and alerting integrations are **not
-started** and are Phase 2 concerns.
+Phase 2 Chat 1 ingress additionally persists emergency controls, service-identity
+lifecycle, nonce/idempotency/rate-limit state, and audit events in Convex and is
+**implemented and tested** in the repository. It is **not deployed** and **not
+live-verified**. The operational runbook, on-call rotation, and alerting
+integrations are **not started** and are later Phase 2 concerns.

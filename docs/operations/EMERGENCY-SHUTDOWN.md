@@ -32,6 +32,23 @@ Any of the following can be suspended independently:
 
 A suspended scope cannot be used. A suspended AI cannot reinstate itself.
 
+### 2.3 Persisted ingress emergency controls (Phase 2 Chat 1)
+
+The governed ingress (`POST /v1/executions/authorize`) consults persisted
+emergency controls in the `emergencyControls` table. The supported scopes are:
+
+- `global` — the global emergency stop; denies every ingress request with
+  `emergency_stop` (HTTP 403) regardless of rate-limit headroom.
+- `tenant` — denies every request for that tenant.
+- `connected_system` — denies every request for that connected system.
+- `service_identity` — denies every request for that service identity.
+
+Controls are administered only through internal mutations
+(`emergencyControls.engage`, `emergencyControls.lift`) and read through internal
+queries (`emergencyControls.getActive`, `emergencyControls.listActive`). There is
+no public control surface. A control may carry an optional `expiresAt`; an
+expired control is ignored. A global stop overrides rate-limit allowances.
+
 ## 3. Suspension Contract
 
 A suspension record carries:
