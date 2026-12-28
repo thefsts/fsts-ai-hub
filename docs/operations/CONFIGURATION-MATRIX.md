@@ -542,3 +542,35 @@ The Vercel and Convex sessions remain usable. The Cloudflare wrangler token is d
 4. Approve retirement of the six legacy Vercel projects and the three Convex retirement candidates.
 5. Approve a production backend candidate deployment for Compliance Core, API Hub and AI Hub.
 6. Revoke the three credentials reported in `thefsts/Be-Secure-Services-/.replit` (separate urgent incident, owner-assisted).
+
+## 15. Batch 008 Addendum 003 and Addendum 005 — shared configuration standard, independent isolation and 22-project state
+
+### 15.1 Verified Convex state
+
+The owner deleted the four duplicate Convex projects through the Convex dashboard. Verification in Addendum 005 called `GET /v1/teams/447824/projects` and received **22 projects** — down from 25 at Batch 008 and 26 at Batch 007. The diff against the Batch 008 inventory shows exactly three projects removed (`2533419`, `3046371`, `3734235`) and none added; `1824186` was removed earlier in Batch 008. All five affected deployments return HTTP 404 on `/version`: `shiny-pony-764`, `tough-seahorse-444`, `fearless-porcupine-132`, `abundant-hummingbird-953` and its dev deployment `greedy-heron-832`. Every authoritative replacement remains live, and no data was lost — the deleted projects held zero documents. The refreshed 22-project inventory is in `docs/operations/CONVEX-PROJECT-INVENTORY.md`.
+
+### 15.2 Shared configuration standard and independent isolation
+
+Addendum 003 fixes the architecture as: **centralized services, standardized configuration, independent system security and data boundaries.** The three centralized hubs — FSTS Compliance Core (`3046274`), FSTS AI Hub (`3045957`) and FSTS API Hub (`3046278`) — share a common configuration standard and an authorized cross-system integration model, but each keeps its own Convex project and database, deployment credentials, service identity, authorization scopes, environment bindings and operational configuration. Their databases are not consolidated and credentials are not copied between them. Independent commercial products (QUALIVANTA, REGIVANTA, ARMA System 360, ARMA Cannabis System, OPERON CRM, PATCHES) and independent internal systems (TAYA, SERVEXA, FSTS Corporate Website) keep their own databases, auth, tenant isolation, environments, domains, credential references, billing, retention and monitoring identification. OPERON CRM may integrate with a hub without unrestricted cross-system database access.
+
+### 15.3 Configuration classification inventory
+
+Every applicable configuration item across the five priority systems is classified in `config/integrations.json` under `configurationClassification` and rendered in `docs/operations/CONFIGURATION-CLASSIFICATION.md`. The seven categories are: shared configuration standard (S), centralized service configuration (C), independent system configuration (I), independent environment configuration (E), customer-specific configuration (K), not applicable (N) and blocked by missing software or permissions (B). Across 49 classified items the counts are S:3, C:6, I:20, E:8, K:0, N:9, B:13. Shared items are the contract versions and the service handoff identity; centralized items are the hub-to-hub connectors, all of which are blocked; independent items are each system's own Convex project, credentials and provider bindings; the blocked items are the hub production deployments, the auth issuer bindings and the unset `ARMA_TRUSTED_ISSUER`.
+
+### 15.4 Reuse of QUALIVANTA and REGIVANTA configuration
+
+QUALIVANTA and REGIVANTA already carry the completed provider pattern — Clerk for auth, Sentry for error tracking, UptimeRobot for uptime, Cloudflare R2 for object storage, Stripe for billing and a GitHub App for source integration. That pattern is recorded as the reusable reference for the three hubs, so the owner does not repeat completed setup. Resend remains not applicable and deferred to the owner and master PM.
+
+### 15.5 Production deployment preparation
+
+The three core hubs' production deployment configuration is prepared but not activated, recorded under `hubProductionPreparation` in the manifest. Each hub has a live dev deployment, a production deployment marked `to-be-created`, a list of pre-deploy requirements and its blocking items. No production deployment was created, no unapproved software was activated and no spending was incurred.
+
+### 15.6 Owner-only actions remaining after Addendum 005
+
+1. Approve the `VITE_CONVEX_URL` correction on `arma-sentinel` and `arma-command-center`.
+2. Decide the identity provider and issuer string for `ARMA_TRUSTED_ISSUER` on FSTS API Hub.
+3. Approve removal of non-applicable variables from the duplicated 30-variable environment set.
+4. Approve a production backend candidate deployment for Compliance Core, API Hub and AI Hub.
+5. Approve retirement of the six legacy Vercel projects.
+6. Revoke the three credentials reported in `thefsts/Be-Secure-Services-/.replit`.
+7. Re-authenticate Cloudflare, Clerk, Sentry, UptimeRobot and Resend when provider sessions are needed.

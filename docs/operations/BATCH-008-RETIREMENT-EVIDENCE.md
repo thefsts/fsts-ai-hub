@@ -1,25 +1,27 @@
 # Batch 008 — Duplicate Infrastructure Retirement Evidence
 
-**Status: evidence only. Nothing in this document has been deleted, archived or modified.**
+**Status: the four Convex candidates have been deleted by the owner through the Convex dashboard and verified in Batch 008 Addendum 005. The Vercel candidates remain evidence only — nothing has been deleted, archived or modified on Vercel.**
 
 This pack records, for every duplicate infrastructure candidate named in Batch 008, the project identity, data counts, function counts, storage, dependencies, recent activity, backup requirements and recovery options. Each candidate requires explicit owner approval before any deletion. The owner has stated that approved Convex project deletions will be performed directly through the Convex dashboard, so no Convex deletion is proposed for AI execution.
+
+**Batch 008 Addendum 005 verification.** After the owner's deletions, `GET /v1/teams/447824/projects` returns **22 projects** (down from 25 at Batch 008 and 26 at Batch 007). The diff against the Batch 008 inventory shows exactly three projects removed — `2533419`, `3046371`, `3734235` — and nothing added. Every removed deployment returns HTTP 404 on `/version`: `tough-seahorse-444`, `fearless-porcupine-132`, `abundant-hummingbird-953`, its dev deployment `greedy-heron-832`, and the earlier `shiny-pony-764`. All authoritative replacements remain live. No data was lost: the three deleted projects held zero documents.
 
 Evidence was collected through the Convex Platform API (`GET /v1/teams/447824/projects`), `convex function-spec`, `convex data`, `convex env list`, HTTP liveness probes, and the Vercel REST API across both teams.
 
 ## Summary
 
-| Candidate                              | Platform                | Data                  | Functions      | Env vars | Recent activity        | Backup required | Recommendation   |
-| -------------------------------------- | ----------------------- | --------------------- | -------------- | -------- | ---------------------- | --------------- | ---------------- |
-| `tough-seahorse-444`                   | Convex (3046371)        | 0 tables              | 0              | 0        | none                   | no              | Safe to delete   |
-| `fearless-porcupine-132`               | Convex (3734235)        | 0 tables              | 0              | 0        | created 2026-12-28     | no              | Safe to delete   |
-| `abundant-hummingbird-953`             | Convex (2533419)        | 4 tables, 0 documents | 1 (HttpAction) | 0        | none                   | no              | Safe to delete   |
-| `shiny-pony-764`                       | Convex (1824186)        | —                     | —              | —        | —                      | already done    | Deleted by owner |
-| Vercel `web`                           | Vercel                  | —                     | —              | 1        | last deploy 2026-03-17 | no              | Safe to delete   |
-| `arma-web-attorney`                    | Vercel (secondary team) | —                     | —              | 3        | last READY 2026-07-20  | no              | Safe to delete   |
-| `arma-api-server`                      | Vercel (secondary team) | —                     | —              | 7        | last READY 2026-07-20  | no              | Safe to delete   |
-| `arma-school`                          | Vercel (secondary team) | —                     | —              | 3        | last READY 2026-07-20  | no              | Safe to delete   |
-| `arma-sentinel` (secondary team)       | Vercel                  | —                     | —              | 3        | last READY 2026-07-20  | no              | Safe to delete   |
-| `arma-command-center` (secondary team) | Vercel                  | —                     | —              | 3        | last READY 2026-07-20  | no              | Safe to delete   |
+| Candidate                              | Platform                | Data                  | Functions      | Env vars | Recent activity        | Backup required | Recommendation                      |
+| -------------------------------------- | ----------------------- | --------------------- | -------------- | -------- | ---------------------- | --------------- | ----------------------------------- |
+| `tough-seahorse-444`                   | Convex (3046371)        | 0 tables              | 0              | 0        | none                   | no              | Deleted by owner (verified 008-005) |
+| `fearless-porcupine-132`               | Convex (3734235)        | 0 tables              | 0              | 0        | created 2026-12-28     | no              | Deleted by owner (verified 008-005) |
+| `abundant-hummingbird-953`             | Convex (2533419)        | 4 tables, 0 documents | 1 (HttpAction) | 0        | none                   | no              | Deleted by owner (verified 008-005) |
+| `shiny-pony-764`                       | Convex (1824186)        | —                     | —              | —        | —                      | already done    | Deleted by owner (verified 008)     |
+| Vercel `web`                           | Vercel                  | —                     | —              | 1        | last deploy 2026-03-17 | no              | Safe to delete                      |
+| `arma-web-attorney`                    | Vercel (secondary team) | —                     | —              | 3        | last READY 2026-07-20  | no              | Safe to delete                      |
+| `arma-api-server`                      | Vercel (secondary team) | —                     | —              | 7        | last READY 2026-07-20  | no              | Safe to delete                      |
+| `arma-school`                          | Vercel (secondary team) | —                     | —              | 3        | last READY 2026-07-20  | no              | Safe to delete                      |
+| `arma-sentinel` (secondary team)       | Vercel                  | —                     | —              | 3        | last READY 2026-07-20  | no              | Safe to delete                      |
+| `arma-command-center` (secondary team) | Vercel                  | —                     | —              | 3        | last READY 2026-07-20  | no              | Safe to delete                      |
 
 ## Convex retirement candidates
 
@@ -27,11 +29,11 @@ Evidence was collected through the Convex Platform API (`GET /v1/teams/447824/pr
 
 Project identity: display name `FSTS Compliance Hub`, slug `fsts-complaince-hub` (misspelled), team `ARMA` (447824), dev deployment none, prod deployment `tough-seahorse-444`. Data: zero tables. Functions: zero. Environment variables: zero. Storage: none. Dependencies: no repository, no Vercel project and no manifest connection references this deployment. Recent activity: none. Backup required: no, there is nothing to back up. Recovery options: not applicable. This is an orphan with a misspelled slug. The authoritative Compliance Core database is `dusty-kookabura-339` (project 3046274).
 
-### `fearless-porcupine-132` — arma 360 command-center (project 3734235)
+### `fearless-porcupine-132` — arma 360 command-center (project 3734235) — **DELETED BY OWNER, VERIFIED 008-005**
 
 Project identity: display name `arma 360 command-center`, slug `arma-360-command-center`, team `ARMA` (447824), prod deployment `fearless-porcupine-132`. Data: zero tables. Functions: zero. Environment variables: zero. Storage: none. Dependencies: none. Recent activity: created 2026-12-28, after the shared ARMA System 360 backend was already confirmed. Backup required: no. Recovery options: not applicable. This project duplicates the confirmed shared backend `wry-starling-882` (project 1799071) rather than extending it.
 
-### `abundant-hummingbird-953` — ARMA Law Shield, partner-system legacy duplicate (project 2533419)
+### `abundant-hummingbird-953` — ARMA Law Shield, partner-system legacy duplicate (project 2533419) — **DELETED BY OWNER, VERIFIED 008-005**
 
 Project identity: display name `ARMA Law Shield (Partner System - legacy duplicate)`, slug `ARMA_Law_Shield`, team `ARMA` (447824), dev deployment `greedy-heron-832`, prod deployment `abundant-hummingbird-953`. Data: four tables — `attorney_onboarding_records`, `attorney_routing_requests`, `audit_logs`, `users` — each with zero documents. Functions: one, a single HttpAction. Environment variables: zero. Storage: none beyond the four empty tables. Dependencies: no repository and no Vercel project references it. Recent activity: none. Backup required: no, all tables are empty; a schema-only export is optional. Recovery options: the authoritative Law Shield backend is `perfect-capybara-241` (project 3095920, 54 functions), which the Vercel project `lawshield-system` is bound to.
 
