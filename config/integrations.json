@@ -3531,6 +3531,39 @@
         "Hub-to-hub calls need the three production endpoints - depends on OWN-009-04.",
         "API Hub authorization needs the identity provider - depends on OWN-009-01."
       ]
+    },
+    "prConvergence": {
+      "mergeOrder": [
+        "#30 infra/shared-config-standard-and-validation -> main",
+        "#31 infra/batch-008-configuration-corrections -> infra/shared-config-standard-and-validation",
+        "#32 infra/batch-009-foundational-configuration -> infra/batch-008-configuration-corrections"
+      ],
+      "pr30": {
+        "head": "infra/shared-config-standard-and-validation",
+        "base": "main",
+        "draft": true,
+        "files": 13,
+        "checks": {
+          "Verify (format, lint, typecheck, test, build, scan)": "SUCCESS",
+          "Convex backend validation": "SUCCESS",
+          "Dependency audit": "SUCCESS"
+        },
+        "resolvedFailure": "verify format check on docs/operations/CONFIGURATION-MATRIX.md at head 4597cfa (run 52400912978); fixed by commit 4e34806 (Prettier table padding only)"
+      },
+      "pr31": {
+        "head": "infra/batch-008-configuration-corrections",
+        "base": "infra/shared-config-standard-and-validation",
+        "files": 5,
+        "checks": "none reported - CI only triggers on pull requests targeting main"
+      },
+      "pr32": {
+        "head": "infra/batch-009-foundational-configuration",
+        "base": "infra/batch-008-configuration-corrections",
+        "files": 4,
+        "checks": "none reported - CI only triggers on pull requests targeting main; pnpm verify, pnpm typecheck:convex and pnpm test:convex pass locally"
+      },
+      "confidentialMetadataScan": "clean on all three diffs: no email addresses, no tokens or keys, no Cloudflare account id. Only key-shaped string is the Clerk publishable key pk_test_..., which is public by design; the Vercel team id was already published in earlier batches; github_pat_ and PRIVATE KEY markers appear only as regex patterns inside scripts/validate-config.mjs.",
+      "productionActivationRisk": "none - all three PRs are configuration and documentation only. No deployment is created, no environment variable is written and no provider setting is changed by any of them."
     }
   }
 }
