@@ -80,18 +80,18 @@ Convex project `3046278`, dev deployment `merry-mockingbird-631`, no production 
 
 Convex project `2890657`, dev `optimistic-caiman-593`, prod `helpful-woodpecker-132`.
 
-| Configuration item                                                                     | Class | Status         | Note                                                                                                                      |
-| -------------------------------------------------------------------------------------- | ----- | -------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Convex project + database (`2890657`)                                                  | **I** | verified       | Independent product database; 0 functions on both deployments (no `convex/` dependency).                                  |
-| Clerk (`CLERK_SECRET_KEY`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`)                        | **I** | verified       | Independent product authentication; reference implementation for the Clerk pattern.                                       |
-| Cloudflare R2 (`fsts-qualivanta-production`)                                           | **I** | verified       | Independent product storage bucket on the shared company Cloudflare account; reference implementation for the R2 pattern. |
-| Sentry (`SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`, `NEXT_PUBLIC_SENTRY_DSN`) | **I** | verified       | Independent product monitoring identification; reference implementation for the Sentry pattern.                           |
-| UptimeRobot (`QUALIVANTA_UPTIMEROBOT_API_KEY`, `QUALIVANTA_UPTIMEROBOT_MONITOR_IDS`)   | **I** | verified       | Independent product uptime monitors; reference implementation for the UptimeRobot pattern.                                |
-| GitHub App (`GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY`)   | **I** | verified       | Independent product GitHub integration.                                                                                   |
-| `QUALIVANTA_ENV` / `QUALIVANTA_REQUIRE_AUTH` / `QUALIVANTA_NOTIFICATION_*`             | **E** | verified       | Independent environment and operational configuration.                                                                    |
-| Billing (Stripe)                                                                       | **N** | not-applicable | QUALIVANTA has no billing configuration; REGIVANTA is the billing reference.                                              |
-| Resend (`RESEND_API_KEY`, `QUALIVANTA_NOTIFICATION_FROM`)                              | **N** | deferred       | Resend remains deferred to the owner and master PM.                                                                       |
-| Production backend functions                                                           | **B** | blocked        | Both deployments have 0 functions; the backend is missing software, not configuration.                                    |
+| Configuration item                                                                     | Class | Status         | Note                                                                                                                                                                                   |
+| -------------------------------------------------------------------------------------- | ----- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Convex project + database (`2890657`)                                                  | **I** | verified       | Independent product database; **107 functions on dev** (`optimistic-caiman-593`, 17 modules), 0 on prod. Corrected in Batch 009.                                                       |
+| Clerk (`CLERK_SECRET_KEY`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`)                        | **I** | verified       | Independent product authentication; reference implementation for the Clerk pattern.                                                                                                    |
+| Cloudflare R2 (`fsts-qualivanta-production`)                                           | **I** | verified       | Independent product storage bucket on the shared company Cloudflare account; reference implementation for the R2 pattern.                                                              |
+| Sentry (`SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`, `NEXT_PUBLIC_SENTRY_DSN`) | **I** | verified       | Independent product monitoring identification; reference implementation for the Sentry pattern.                                                                                        |
+| UptimeRobot (`QUALIVANTA_UPTIMEROBOT_API_KEY`, `QUALIVANTA_UPTIMEROBOT_MONITOR_IDS`)   | **I** | verified       | Independent product uptime monitors; reference implementation for the UptimeRobot pattern.                                                                                             |
+| GitHub App (`GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY`)   | **I** | verified       | Independent product GitHub integration.                                                                                                                                                |
+| `QUALIVANTA_ENV` / `QUALIVANTA_REQUIRE_AUTH` / `QUALIVANTA_NOTIFICATION_*`             | **E** | verified       | Independent environment and operational configuration.                                                                                                                                 |
+| Billing (Stripe)                                                                       | **N** | not-applicable | QUALIVANTA has no billing configuration; REGIVANTA is the billing reference.                                                                                                           |
+| Resend (`RESEND_API_KEY`, `QUALIVANTA_NOTIFICATION_FROM`)                              | **N** | deferred       | Resend remains deferred to the owner and master PM.                                                                                                                                    |
+| Production backend functions                                                           | **B** | blocked        | Dev has 107 functions; prod (`helpful-woodpecker-132`) has 0. The source is also absent from the repository, so the dev backend cannot be redeployed. Software gap, not configuration. |
 
 ## 5. REGIVANTA — priority 5 (reference implementation)
 
@@ -125,15 +125,31 @@ QUALIVANTA and REGIVANTA are the reference implementations. The pattern is: **sa
 
 ## Summary counts (five priority systems)
 
-| Class                                     | Count |
-| ----------------------------------------- | ----- |
-| S — Shared configuration standard         | 3     |
-| C — Centralized service configuration     | 6     |
-| I — Independent system configuration      | 20    |
-| E — Independent environment configuration | 8     |
-| K — Customer-specific configuration       | 0     |
-| N — Not applicable / deferred             | 9     |
-| B — Blocked                               | 13    |
+Corrected in Batch 009. An earlier hand-written summary summed to 59; the
+authoritative count is **49** items, matching the per-system tables above
+(10 + 10 + 9 + 10 + 10) and `configurationClassification.items` in the manifest.
+The 59 figure double-counted and has been regenerated from the manifest.
+
+| Class                                     | Count  |
+| ----------------------------------------- | ------ |
+| S — Shared configuration standard         | 2      |
+| C — Centralized service configuration     | 4      |
+| I — Independent system configuration      | 21     |
+| E — Independent environment configuration | 6      |
+| K — Customer-specific configuration       | 0      |
+| N — Not applicable / deferred             | 8      |
+| B — Blocked                               | 8      |
+| **Total**                                 | **49** |
+
+### Four-state separation
+
+Every item now carries four independent states — configured, deployed,
+authenticated, operational — recorded in the manifest under each item's
+`states` object. Across the 49 items: **configured 25, deployed 22,
+authenticated 3, operational 8**. Configuration is broadly present and deployed,
+but authenticated and operational states are sparse: no cross-system credential
+has been verified, so every hub-to-hub connection remains unauthenticated by
+design (fail-closed).
 
 ## Production deployment preparation (the three core hubs)
 
