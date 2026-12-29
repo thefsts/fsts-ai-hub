@@ -434,8 +434,8 @@ Sentry and UptimeRobot **instrumentation values are already configured** in the 
 | Repository | `thefsts/fsts-ai-hub` |
 | Branch | `infra/batch-009-addendum-014-arma-repair` |
 | Base | `main` |
-| Commit | recorded in the PR |
-| Pull request | recorded in the PR |
+| Commit | `a7601b2` (`a7601b235c9493b1f43e925302368a590cff75a1`) |
+| Pull request | #41 — https://github.com/thefsts/fsts-ai-hub/pull/41 |
 | Files changed | `config/integrations.json` (new `batch009Addendum014` block), `docs/operations/CONFIGURATION-MATRIX.md` (§26), `outputs/BATCH-009-ADDENDUM-014-REPORT.md` |
 | Prior PR | #39 — Batch 010 Addendum 010 (open, `infra/batch-010-addendum-010`) |
 
