@@ -329,7 +329,8 @@ Because the production value was left unchanged, rollback restores the exact pri
   - `docs/operations/BATCH-010-ADDENDUM-009-PROVIDER-ACCESS-AND-COMMERCIAL-INVENTORY-REPORT.md` (new — this file)
   - `config/integrations.json` (addendum 009 block)
   - `docs/operations/CONVEX-PROJECT-INVENTORY.md` (Cannabis Clerk application)
-- **Pull request:** opened against the addendum-007 branch; commit hash and PR number are recorded in the final delivery message and in the git log of the branch.
+- **Pull request:** PR #38 (https://github.com/thefsts/fsts-ai-hub/pull/38), opened against `infra/batch-010-addendum-007-provider-access-verification`.
+- **Commit:** `8a25fa3` — config(batch-010): addendum 009.
 
 ### 9.1 Prior addenda identifiers (for continuity)
 
