@@ -1,13 +1,13 @@
 {
-  "$comment": "Batch 010 Addendum 014 — P0 Law Shield Partner Integration Configuration. Law Shield is an INDEPENDENT PARTNER SYSTEM belonging to Lisa J. Sutton; it is NOT an FSTS-owned commercial product. This file records configuration verified, configuration corrected, verified development and production bindings, integration contract verification, security and isolation test results, missing software functionality, genuine owner-only actions, partner approval requirements, and the readiness verdict. No prices were invented, approved or activated. The Stripe approval gate remains CLOSED. Production integration activation must remain disabled until verification and PM approval.",
+  "$comment": "Batch 010 Addendum 014 \u2014 P0 Law Shield Partner Integration Configuration. Law Shield is an INDEPENDENT PARTNER SYSTEM belonging to Lisa J. Sutton; it is NOT an FSTS-owned commercial product. This file records configuration verified, configuration corrected, verified development and production bindings, integration contract verification, security and isolation test results, missing software functionality, genuine owner-only actions, partner approval requirements, and the readiness verdict. No prices were invented, approved or activated. The Stripe approval gate remains CLOSED. Production integration activation must remain disabled until verification and PM approval.",
   "standard": "FSTS Master Configuration Standard v1",
-  "generatedBy": "Chat 2 — FSTS Master Configuration PM",
+  "generatedBy": "Chat 2 \u2014 FSTS Master Configuration PM",
   "addendum": "014",
   "date": "2026-12-29",
   "dateNote": "All live probes executed 2026-12-29 UTC against current provider state. Convex deployment version string observed on every live deployment: 20261221T010119Z-bbaa04ba5dc8.",
-  "subject": "Batch 010 — P0 Law Shield Partner Integration Configuration",
+  "subject": "Batch 010 \u2014 P0 Law Shield Partner Integration Configuration",
   "handoffTo": "Chat 1 (centralized hub connections), FSTS Master Configuration PM, Law Shield partner owner (Lisa J. Sutton)",
-  "approvalGate": "CLOSED — Stripe/pricing approval gate remains closed. Production integration activation remains disabled pending verification and PM approval.",
+  "approvalGate": "CLOSED \u2014 Stripe/pricing approval gate remains closed. Production integration activation remains disabled pending verification and PM approval.",
   "classificationVocabulary": [
     "Not investigated",
     "Blocked by repository access",
@@ -21,11 +21,11 @@
     "transport": "Live HTTPS probes against Convex deployment endpoints (/version, /api/query, /http/health, /v1/*, /arma/processor), Vercel REST API (project, env, deployment, domain), Clerk Frontend API (/v1/environment, /.well-known/jwks.json), Sentry REST API, UptimeRobot REST API, GitHub REST API, and local deterministic test execution against the checked-out thefsts/lawshield source.",
     "whyThisIsIndependent": "Every identifier was re-read from the live provider rather than trusted from prior addenda or repository documentation. Stale documentation references were treated as claims to be disproved, not as facts.",
     "credentialsUsed": [
-      "GITHUB_TOKEN2 (admin/push on thefsts/lawshield) — read-only verification of repo state, branches and PRs",
-      "VERCEL_TOKEN — read-only verification of lawshield-system project, env, deployments and domains",
-      "SENTRY_TOKEN — read-only verification of Sentry projects",
-      "UPTIMEROBOT_API_KEY — read-only verification of monitors",
-      "No Convex management credential usable — supplied CONVEX_DEPLOY_KEY rejected and management API returned 404 RouteNotFound"
+      "GITHUB_TOKEN2 (admin/push on thefsts/lawshield) \u2014 read-only verification of repo state, branches and PRs",
+      "VERCEL_TOKEN \u2014 read-only verification of lawshield-system project, env, deployments and domains",
+      "SENTRY_TOKEN \u2014 read-only verification of Sentry projects",
+      "UPTIMEROBOT_API_KEY \u2014 read-only verification of monitors",
+      "No Convex management credential usable \u2014 supplied CONVEX_DEPLOY_KEY rejected and management API returned 404 RouteNotFound"
     ],
     "noNewCredentialsProvisioned": true,
     "noProductionCustomerRecordsTouched": true,
@@ -120,7 +120,7 @@
         "head": "lawshield/chat4-receiver-processor",
         "headSha": "faa889b",
         "filesChanged": 14,
-        "verdict": "superseded — not merged; superseded by the integrated receiver in PR #8"
+        "verdict": "superseded \u2014 not merged; superseded by the integrated receiver in PR #8"
       },
       {
         "number": 8,
@@ -131,7 +131,7 @@
         "headSha": "a2e7575",
         "mergeCommit": "a8439b4b11f8",
         "mergeCommitIsAncestorOfMain": true,
-        "verdict": "integrated — this is the receiver that is in main"
+        "verdict": "integrated \u2014 this is the receiver that is in main"
       },
       {
         "number": 9,
@@ -142,7 +142,7 @@
         "filesChanged": 16,
         "diffIdenticalToPr8": true,
         "contentDiffVsMain": "engine.ts, http.ts, payloads.ts, receiverMutations.ts, receiverTables.ts byte-identical to main; only contract.ts and auditChain.ts differ, and only in comment text (path rename arma-receiver -> arma_receiver)",
-        "verdict": "duplicate of PR #8 — superseded, not merged"
+        "verdict": "duplicate of PR #8 \u2014 superseded, not merged"
       },
       {
         "number": 24,
@@ -153,7 +153,7 @@
         "headSha": "c702cef",
         "mergeCommit": "5c6928092a31",
         "mergeCommitIsAncestorOfMain": true,
-        "verdict": "integrated — renamed convex/arma-receiver/ to convex/arma_receiver/"
+        "verdict": "integrated \u2014 renamed convex/arma-receiver/ to convex/arma_receiver/"
       },
       {
         "number": 27,
@@ -164,12 +164,12 @@
         "filesChanged": 15,
         "adds": "packages/compliance-onboarding/ (assurance-emitter, conformance-gate, core-contract, governed-client, index, product-identity), docs/COMPLIANCE-ONBOARDING.md, 6 test files",
         "packagesComplianceOnboardingInMain": false,
-        "verdict": "open, additive and isolated — not merged, not in main; no action taken"
+        "verdict": "open, additive and isolated \u2014 not merged, not in main; no action taken"
       }
     ],
     "receiverSourceVerification": {
       "convexHttpTs": "convex/http.ts (27 lines) registers registerReceiverRoutes(router) from ./arma_receiver/http.ts and registerArmaProcessorRoutes(router) from ./arma/processorHttp.ts",
-      "armaReceiverDirectory": "convex/arma_receiver/ — 7 files: auditChain.ts, contract.ts, engine.ts, http.ts, payloads.ts, receiverMutations.ts, receiverTables.ts",
+      "armaReceiverDirectory": "convex/arma_receiver/ \u2014 7 files: auditChain.ts, contract.ts, engine.ts, http.ts, payloads.ts, receiverMutations.ts, receiverTables.ts",
       "durableProcessor": "convex/arma/processorHttp.ts (POST /arma/processor, Bearer LAW_SHIELD_INTEGRATION_PROCESSOR_TOKEN) + convex/arma/ingest.ts (ingestArmaTransferMutation) + processorTables.ts (armaReplayProtection, armaTransferReceipts, armaIngestAudit)",
       "receiverFailClosedOrder": "method POST -> 405; kill switch -> 503 INTEGRATION_DISABLED; secret presence -> 503 RECEIVER_NOT_CONFIGURED; 5 x-arma-* headers -> 400 MISSING_SECURITY_HEADERS; schema version -> 415; nonce shape -> 400; timestamp skew -> 409; content-type -> 415; body cap -> 413; body hash -> 401; HMAC -> 401 INVALID_SIGNATURE; JSON parse -> 400; closed-shape validation -> 422; delegate to ACID mutation",
       "status": "verified-in-source"
@@ -181,27 +181,27 @@
       "productionReceiverRouteEvidence": "POST /v1/matters, /v1/evidence, /v1/evidence/status -> 400 MISSING_SECURITY_HEADERS (with no headers) and 401 INVALID_SIGNATURE (with a full header set and invalid signature)",
       "productionProcessorRouteLive": true,
       "productionProcessorRouteEvidence": "POST /arma/processor -> 401 INVALID_PROCESSOR_TOKEN (no auth and bogus bearer)",
-      "developmentDeploymentState": "modest-aardvark-280 returns 'Could not find public function' for every probed path and HTTP actions are not enabled — the development deployment is stale/empty relative to current source",
+      "developmentDeploymentState": "modest-aardvark-280 returns 'Could not find public function' for every probed path and HTTP actions are not enabled \u2014 the development deployment is stale/empty relative to current source",
       "status": "verified",
       "note": "Convex PRODUCTION deployments redact every thrown error to a bare {\"status\":\"error\",\"errorMessage\":\"[Request ID: ...] Server Error\"}. A bare Server Error on production therefore proves only that the call threw (including 'function not found'); it is NOT proof that the function layer is broken. Queries with args:{} that succeed return {\"status\":\"success\",\"value\":...}."
     },
     "staleReferences": {
       "abundantHummingbird953": {
         "lawshieldRepo": [
-          ".env.example:5 — '# Project: ARMA / arma-legal / abundant-hummingbird-953'",
-          "docs/runbooks/backup-restore-dr.md:19 — table row naming abundant-hummingbird-953 as the Law Shield standalone deployment",
-          "docs/integrations/arma-receiver-v1.md:5 — status note claiming /v1/* routes are not yet deployed to abundant-hummingbird-953 (live probe: 404)",
-          "docs/integrations/arma-receiver-v1.md:21 — topology diagram 'Law Shield Convex (abundant-hummingbird-953)'",
-          "docs/integrations/arma-receiver-v1.md:37 — ARMA_LAW_SHIELD_GATEWAY_URL=https://abundant-hummingbird-953.convex.site",
-          "docs/integrations/arma-receiver-v1.md:166 — certification note requiring deployment to abundant-hummingbird-953"
+          ".env.example:5 \u2014 '# Project: ARMA / arma-legal / abundant-hummingbird-953'",
+          "docs/runbooks/backup-restore-dr.md:19 \u2014 table row naming abundant-hummingbird-953 as the Law Shield standalone deployment",
+          "docs/integrations/arma-receiver-v1.md:5 \u2014 status note claiming /v1/* routes are not yet deployed to abundant-hummingbird-953 (live probe: 404)",
+          "docs/integrations/arma-receiver-v1.md:21 \u2014 topology diagram 'Law Shield Convex (abundant-hummingbird-953)'",
+          "docs/integrations/arma-receiver-v1.md:37 \u2014 ARMA_LAW_SHIELD_GATEWAY_URL=https://abundant-hummingbird-953.convex.site",
+          "docs/integrations/arma-receiver-v1.md:166 \u2014 certification note requiring deployment to abundant-hummingbird-953"
         ],
         "armaRepo": [
-          "docs/infrastructure/DEPLOYMENT_RUNBOOK.md:14 — 'Legal bootstrap Convex deployment | abundant-hummingbird-953 | /version -> 200'",
-          "docs/infrastructure/DEPLOYMENT_RUNBOOK.md:56 — curl probe against abundant-hummingbird-953.convex.cloud/version",
-          "docs/integrations/law-shield.md:69 — standalone Legal bootstrap deployment named abundant-hummingbird-953",
-          ".agents/memory/arma-deployments.md:11 — '| Legal | https://abundant-hummingbird-953.convex.cloud | CONVEX_DEPLOY_KEY_LEGAL |'",
-          "convex-legal/convex/schema.ts:6 — '// Deployment: abundant-hummingbird-953.convex.cloud'",
-          "arma-v2-platform/convex-legal/convex/schema.ts:6 — '// Deployment: abundant-hummingbird-953.convex.cloud'"
+          "docs/infrastructure/DEPLOYMENT_RUNBOOK.md:14 \u2014 'Legal bootstrap Convex deployment | abundant-hummingbird-953 | /version -> 200'",
+          "docs/infrastructure/DEPLOYMENT_RUNBOOK.md:56 \u2014 curl probe against abundant-hummingbird-953.convex.cloud/version",
+          "docs/integrations/law-shield.md:69 \u2014 standalone Legal bootstrap deployment named abundant-hummingbird-953",
+          ".agents/memory/arma-deployments.md:11 \u2014 '| Legal | https://abundant-hummingbird-953.convex.cloud | CONVEX_DEPLOY_KEY_LEGAL |'",
+          "convex-legal/convex/schema.ts:6 \u2014 '// Deployment: abundant-hummingbird-953.convex.cloud'",
+          "arma-v2-platform/convex-legal/convex/schema.ts:6 \u2014 '// Deployment: abundant-hummingbird-953.convex.cloud'"
         ],
         "liveStatus": "abundant-hummingbird-953.convex.cloud/version -> HTTP 404 (deleted legacy duplicate project 2533419)",
         "greedyHeron832": {
@@ -209,7 +209,7 @@
           "liveStatus": "greedy-heron-832.convex.cloud/version -> HTTP 404 (deleted legacy duplicate project 2533419)",
           "note": "greedy-heron-832 appears nowhere in either repository's source; it is recorded only in configuration as a deleted deployment."
         },
-        "correctionStatus": "corrections prepared as patch proposals in docs/operations/BATCH-010-ADDENDUM-014-STALE-REFERENCE-CORRECTION-PATCHES.md — NOT applied to thefsts/lawshield or the ARMA repository because the available GitHub token has write access only to thefsts/fsts-ai-hub",
+        "correctionStatus": "corrections prepared as patch proposals in docs/operations/BATCH-010-ADDENDUM-014-STALE-REFERENCE-CORRECTION-PATCHES.md \u2014 NOT applied to thefsts/lawshield or the ARMA repository because the available GitHub token has write access only to thefsts/fsts-ai-hub",
         "doNotRecreateDeletedProjects": true
       }
     }
@@ -275,18 +275,18 @@
       ],
       "processorRoute": "POST /arma/processor",
       "productionArmed": true,
-      "productionArmedEvidence": "POST /v1/* returned 400 MISSING_SECURITY_HEADERS (no headers) and 401 INVALID_SIGNATURE (full header set, invalid signature) — proving the kill switch is not 'true', the HMAC secret is present, and signature validation is active on production",
+      "productionArmedEvidence": "POST /v1/* returned 400 MISSING_SECURITY_HEADERS (no headers) and 401 INVALID_SIGNATURE (full header set, invalid signature) \u2014 proving the kill switch is not 'true', the HMAC secret is present, and signature validation is active on production",
       "killSwitchEnvVar": "LAW_SHIELD_ARMA_INTEGRATION_DISABLED",
       "killSwitchCurrentlyEnabled": false,
       "status": "verified-live-on-production"
     },
     "consumers": {
-      "armaSentinel": "0 files reference Law Shield — no integration consumer",
-      "armaDomus": "1 marketing reference only (apps/web-domus/src/App.tsx:472 'Legal Protection — ARMA Law Shield coverage details'); not an integration consumer",
-      "armaAlert": "0 files reference Law Shield — no integration consumer",
-      "armaCommandCenter": "CONSUMER — apps/web-command-center/src/lawshield/lawShieldIntegrationAdapter.ts and pages/LawShieldStatusPage.tsx consume packages/lawshield-status (listEvidenceTransferStatusForMatter, listEvidenceReceiptsForMatter, listAuthorizationsForMatter); status/operational surface only",
-      "armaMobile": "apps/mobile-alert-arma and apps/mobile-domus call POST /api/attorney/intake (attorney-matching intake) — a SEPARATE Express route in artifacts/api-server/src/routes/attorney.ts, NOT part of the arma-lawshield.v1 contract and NOT an ARMA Convex http route",
-      "armaCannabis": "NOT a consumer — convex/alert/cannabisTransportSchema.ts and convex/security/cannabisFacilitySecuritySchema.ts mention lawshield/ only in comments listing protected cores the cannabis module must not import; ARMA Cannabis is a separately authorized partner connection",
+      "armaSentinel": "0 files reference Law Shield \u2014 no integration consumer",
+      "armaDomus": "1 marketing reference only (apps/web-domus/src/App.tsx:472 'Legal Protection \u2014 ARMA Law Shield coverage details'); not an integration consumer",
+      "armaAlert": "0 files reference Law Shield \u2014 no integration consumer",
+      "armaCommandCenter": "CONSUMER \u2014 apps/web-command-center/src/lawshield/lawShieldIntegrationAdapter.ts and pages/LawShieldStatusPage.tsx consume packages/lawshield-status (listEvidenceTransferStatusForMatter, listEvidenceReceiptsForMatter, listAuthorizationsForMatter); status/operational surface only",
+      "armaMobile": "apps/mobile-alert-arma and apps/mobile-domus call POST /api/attorney/intake (attorney-matching intake) \u2014 a SEPARATE Express route in artifacts/api-server/src/routes/attorney.ts, NOT part of the arma-lawshield.v1 contract and NOT an ARMA Convex http route",
+      "armaCannabis": "NOT a consumer \u2014 convex/alert/cannabisTransportSchema.ts and convex/security/cannabisFacilitySecuritySchema.ts mention lawshield/ only in comments listing protected cores the cannabis module must not import; ARMA Cannabis is a separately authorized partner connection",
       "armaWebAttorney": "apps/web-attorney hosts the Law Shield attorney marketing site and pricing page (not an arma-lawshield.v1 consumer)",
       "status": "verified-in-source"
     }
@@ -301,63 +301,81 @@
         {
           "key": "ARMA_TO_LAW_SHIELD_HMAC_SECRET",
           "type": "sensitive",
-          "target": ["production"],
+          "target": [
+            "production"
+          ],
           "valueReadable": false
         },
         {
           "key": "LAW_SHIELD_TO_ARMA_HMAC_SECRET",
           "type": "sensitive",
-          "target": ["production"],
+          "target": [
+            "production"
+          ],
           "valueReadable": false
         },
         {
           "key": "LAW_SHIELD_INTEGRATION_PROCESSOR_TOKEN",
           "type": "sensitive",
-          "target": ["production"],
+          "target": [
+            "production"
+          ],
           "valueReadable": false
         },
         {
           "key": "LAW_SHIELD_INTEGRATION_PROCESSOR_URL",
           "type": "sensitive",
-          "target": ["production"],
+          "target": [
+            "production"
+          ],
           "valueReadable": false
         },
         {
           "key": "LAW_SHIELD_ARMA_INTEGRATION_DISABLED",
           "type": "sensitive",
-          "target": ["production"],
+          "target": [
+            "production"
+          ],
           "valueReadable": false,
           "behaviorallyVerifiedNotTrue": true
         },
         {
           "key": "CLERK_SECRET_KEY",
           "type": "encrypted",
-          "target": ["production"],
+          "target": [
+            "production"
+          ],
           "valueReadable": false
         },
         {
           "key": "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
           "type": "encrypted",
-          "target": ["production"],
+          "target": [
+            "production"
+          ],
           "valueReadable": false
         },
         {
           "key": "VITE_CLERK_PUBLISHABLE_KEY",
           "type": "encrypted",
-          "target": ["production"],
+          "target": [
+            "production"
+          ],
           "valueReadable": false
         },
         {
           "key": "VITE_CONVEX_URL",
           "type": "encrypted",
-          "target": ["production"],
+          "target": [
+            "production"
+          ],
           "valueReadable": false,
           "liveBundleValue": "https://perfect-capybara-241.convex.cloud"
         }
       ],
       "correction": "A prior record described LAW_SHIELD_INTEGRATION_PROCESSOR_URL and LAW_SHIELD_INTEGRATION_PROCESSOR_TOKEN as 'present but empty'. Vercel sensitive values are write-only and cannot be read back; emptiness is NOT verifiable. The only provable facts are that both keys exist and target production only.",
       "missingVars": [
-        "LAW_SHIELD_PROCESSOR_CONVEX_HTTP_ENDPOINT (or CONVEX_HTTP_ENDPOINT) — required by api/_armaConvexStore.js",
+        "LAW_SHIELD_PROCESSOR_CONVEX_HTTP_ENDPOINT (or CONVEX_HTTP_ENDPOINT) \u2014 required by api/_armaConvexStore.js",
         "CONVEX_DEPLOY_KEY",
         "any preview or development environment variables"
       ]
@@ -368,7 +386,7 @@
       "armaProduction": "wry-starling-882",
       "armaDevelopment": "striped-lemur-561",
       "convexEnvReadable": false,
-      "blocker": "No valid Convex deploy key — the supplied CONVEX_DEPLOY_KEY is rejected and the management API returns 404 RouteNotFound. Convex-side env vars (including ARMA_LAW_SHIELD_GATEWAY_URL, ARMA_TO_LAW_SHIELD_HMAC_SECRET, ARMA_LAW_SHIELD_OUTBOUND_DISABLED on ARMA; and the receiver/processor vars on Law Shield) cannot be read."
+      "blocker": "No valid Convex deploy key \u2014 the supplied CONVEX_DEPLOY_KEY is rejected and the management API returns 404 RouteNotFound. Convex-side env vars (including ARMA_LAW_SHIELD_GATEWAY_URL, ARMA_TO_LAW_SHIELD_HMAC_SECRET, ARMA_LAW_SHIELD_OUTBOUND_DISABLED on ARMA; and the receiver/processor vars on Law Shield) cannot be read."
     },
     "clerkIssuerBinding": {
       "lawShieldConvexAuthConfigPresent": false,
@@ -398,13 +416,41 @@
     "deterministicTestSuites": {
       "runner": "node --test (Node v22.23.5 in the verification environment; package.json declares >=24 <25)",
       "suites": {
-        "test:integration": { "tests": 186, "pass": 186, "fail": 0 },
-        "test:evidence": { "tests": 56, "pass": 56, "fail": 0 },
-        "test:legal-lifecycle": { "tests": 37, "pass": 37, "fail": 0 },
-        "test:boundary": { "tests": 38, "pass": 38, "fail": 0 },
-        "test:frontend": { "tests": 26, "pass": 26, "fail": 0 },
-        "test:e2e-seed": { "tests": 37, "pass": 37, "fail": 0 },
-        "test:operational": { "tests": 71, "pass": 71, "fail": 0 }
+        "test:integration": {
+          "tests": 186,
+          "pass": 186,
+          "fail": 0
+        },
+        "test:evidence": {
+          "tests": 56,
+          "pass": 56,
+          "fail": 0
+        },
+        "test:legal-lifecycle": {
+          "tests": 37,
+          "pass": 37,
+          "fail": 0
+        },
+        "test:boundary": {
+          "tests": 38,
+          "pass": 38,
+          "fail": 0
+        },
+        "test:frontend": {
+          "tests": 26,
+          "pass": 26,
+          "fail": 0
+        },
+        "test:e2e-seed": {
+          "tests": 37,
+          "pass": 37,
+          "fail": 0
+        },
+        "test:operational": {
+          "tests": 71,
+          "pass": 71,
+          "fail": 0
+        }
       },
       "totalTests": 451,
       "totalPass": 451,
@@ -416,18 +462,18 @@
       }
     },
     "propertiesVerified": {
-      "humanAuthorizedEvidenceDisclosure": "verified — convex/disclosures/ (2 mutations + 2 queries; disclosureRecipients, disclosureReceipts); tests/exports-disclosure",
-      "tenantAndMatterIsolation": "verified — convex/frontend/readModels.ts requireCallerFirm, cross-firm getMatterDetail returns MATTER_NOT_FOUND; convex/arma/ingest.ts org->firm->matter mapping; tests/arma-processor",
-      "attorneyAuthorizationAndRevocation": "verified — convex/arma/authorizationChain.ts; 4 states PENDING/ACTIVE/REVOKED/EXPIRED; AI cannot hold Law Shield authority (AI_CANNOT_HOLD_LAW_SHIELD_AUTHORITY); tests/convergence-authorization",
-      "hmacSignatureValidation": "verified — api/_integrationSecurity.js verifyIntegrationRequest; convex/arma_receiver/http.ts fail-closed 401 INVALID_SIGNATURE; live production probe returned 401 INVALID_SIGNATURE",
-      "replayProtectionAndIdempotency": "verified — armaReplayProtection, armaTransferReceipts, exportRequestIdempotency tables; tests/arma-processor",
-      "durableEvidenceReceipts": "verified — convex/arma/processorTables.ts (armaReplayProtection, armaTransferReceipts, armaIngestAudit); POST /arma/processor live on production",
-      "chainOfCustody": "verified — convex/arma_receiver/auditChain.ts (genesis-linked, tamper-evident, sequence-gap detectable); tests/evidence-identity-custody",
-      "legalHoldsAndRetention": "verified — convex/holds/legalHolds.ts, convex/retention/retentionPolicies.ts, convex/destruction/destruction.ts (gate order preservation -> retention -> state -> approval -> ARMA auth); tests/legal-hold-override, tests/legal-lifecycle-modules",
-      "secureEvidenceExports": "verified — convex/exports/ (5 mutations, freeze/manifest/verify); tests/exports-disclosure",
-      "independentLawShieldOperationWhenArmaUnavailable": "verified — Law Shield is an independent Convex deployment (perfect-capybara-241) with its own Clerk instance (clerk.app.armalawshield.com) and its own Vercel project (lawshield-system); it does not depend on ARMA being reachable for its own reads/writes",
-      "noAutomaticAttorneyAccessToArmaCustomerInformation": "verified — access is matter-scoped and requires an ACTIVE armaMatterAuthorization; no bulk or automatic attorney access path found",
-      "noPrivilegedLegalRecordsCopiedToCentralizedHubs": "verified — API Hub connector contract is reference-only (payload hash bound, never raw legal evidence); Compliance Core emission is metadata/reference-only"
+      "humanAuthorizedEvidenceDisclosure": "verified \u2014 convex/disclosures/ (2 mutations + 2 queries; disclosureRecipients, disclosureReceipts); tests/exports-disclosure",
+      "tenantAndMatterIsolation": "verified \u2014 convex/frontend/readModels.ts requireCallerFirm, cross-firm getMatterDetail returns MATTER_NOT_FOUND; convex/arma/ingest.ts org->firm->matter mapping; tests/arma-processor",
+      "attorneyAuthorizationAndRevocation": "verified \u2014 convex/arma/authorizationChain.ts; 4 states PENDING/ACTIVE/REVOKED/EXPIRED; AI cannot hold Law Shield authority (AI_CANNOT_HOLD_LAW_SHIELD_AUTHORITY); tests/convergence-authorization",
+      "hmacSignatureValidation": "verified \u2014 api/_integrationSecurity.js verifyIntegrationRequest; convex/arma_receiver/http.ts fail-closed 401 INVALID_SIGNATURE; live production probe returned 401 INVALID_SIGNATURE",
+      "replayProtectionAndIdempotency": "verified \u2014 armaReplayProtection, armaTransferReceipts, exportRequestIdempotency tables; tests/arma-processor",
+      "durableEvidenceReceipts": "verified \u2014 convex/arma/processorTables.ts (armaReplayProtection, armaTransferReceipts, armaIngestAudit); POST /arma/processor live on production",
+      "chainOfCustody": "verified \u2014 convex/arma_receiver/auditChain.ts (genesis-linked, tamper-evident, sequence-gap detectable); tests/evidence-identity-custody",
+      "legalHoldsAndRetention": "verified \u2014 convex/holds/legalHolds.ts, convex/retention/retentionPolicies.ts, convex/destruction/destruction.ts (gate order preservation -> retention -> state -> approval -> ARMA auth); tests/legal-hold-override, tests/legal-lifecycle-modules",
+      "secureEvidenceExports": "verified \u2014 convex/exports/ (5 mutations, freeze/manifest/verify); tests/exports-disclosure",
+      "independentLawShieldOperationWhenArmaUnavailable": "verified \u2014 Law Shield is an independent Convex deployment (perfect-capybara-241) with its own Clerk instance (clerk.app.armalawshield.com) and its own Vercel project (lawshield-system); it does not depend on ARMA being reachable for its own reads/writes",
+      "noAutomaticAttorneyAccessToArmaCustomerInformation": "verified \u2014 access is matter-scoped and requires an ACTIVE armaMatterAuthorization; no bulk or automatic attorney access path found",
+      "noPrivilegedLegalRecordsCopiedToCentralizedHubs": "verified \u2014 API Hub connector contract is reference-only (payload hash bound, never raw legal evidence); Compliance Core emission is metadata/reference-only"
     }
   },
   "centralizedHubConnections": {
@@ -460,7 +506,7 @@
       "status": "not-connected"
     },
     "authorityPreservation": "Compliance Core retains authority over centralized compliance policy; Law Shield retains authority over its legal matters and privileged evidence.",
-    "coordinationWithChat1": "Required — Chat 1 owns the centralized hub connection records. This addendum records source-verified state only."
+    "coordinationWithChat1": "Required \u2014 Chat 1 owns the centralized hub connection records. This addendum records source-verified state only."
   },
   "monitoring": {
     "sentry": {
@@ -475,16 +521,32 @@
     },
     "uptimerobot": {
       "monitors": [
-        { "id": 805104796, "name": "QUALIVANTA System", "type": 1 },
-        { "id": 805104865, "name": "QUALIVANTA Website", "type": 1 },
-        { "id": 805104633, "name": "REGIVANTA System", "type": 1 },
-        { "id": 805104775, "name": "REGIVANTA Website", "type": 1 }
+        {
+          "id": 805104796,
+          "name": "QUALIVANTA System",
+          "type": 1
+        },
+        {
+          "id": 805104865,
+          "name": "QUALIVANTA Website",
+          "type": 1
+        },
+        {
+          "id": 805104633,
+          "name": "REGIVANTA System",
+          "type": 1
+        },
+        {
+          "id": 805104775,
+          "name": "REGIVANTA Website",
+          "type": 1
+        }
       ],
       "lawShieldMonitorExists": false,
       "tokenWriteCapable": false,
       "status": "no Law Shield UptimeRobot monitor; token is read-only (newMonitor not_authorized)"
     },
-    "preparedConfigurations": "Prepared (not applied) monitoring configuration for Law Shield: Sentry project 'lawshield-system' and UptimeRobot HTTP(s) monitors for https://app.armalawshield.com and https://perfect-capybara-241.convex.cloud/version. No resources created — no duplicate resources, no unauthorized spending.",
+    "preparedConfigurations": "Prepared (not applied) monitoring configuration for Law Shield: Sentry project 'lawshield-system' and UptimeRobot HTTP(s) monitors for https://app.armalawshield.com and https://perfect-capybara-241.convex.cloud/version. No resources created \u2014 no duplicate resources, no unauthorized spending.",
     "noDuplicateResourcesCreated": true,
     "noUnauthorizedSpending": true
   },
@@ -513,9 +575,24 @@
       "standaloneLawShieldSubscription": {
         "source": "ARMA repo convex/entitlements/pricingTiers.ts ATTORNEY_PORTAL_PRICING (line ~395) and apps/web-attorney/src/components/PricingPage.tsx",
         "plans": [
-          { "key": "CIVIL_RIGHTS", "label": "Civil Rights Attorney Plan", "monthlyUsd": 149.0, "yearlyUsd": 1490.0 },
-          { "key": "CRIMINAL_DEFENSE", "label": "Criminal Defense Attorney Plan", "monthlyUsd": 129.0, "yearlyUsd": 1290.0 },
-          { "key": "CAR_CRASH_PI", "label": "Car Crash / Personal Injury Plan", "monthlyUsd": 119.0, "yearlyUsd": 1190.0 }
+          {
+            "key": "CIVIL_RIGHTS",
+            "label": "Civil Rights Attorney Plan",
+            "monthlyUsd": 149.0,
+            "yearlyUsd": 1490.0
+          },
+          {
+            "key": "CRIMINAL_DEFENSE",
+            "label": "Criminal Defense Attorney Plan",
+            "monthlyUsd": 129.0,
+            "yearlyUsd": 1290.0
+          },
+          {
+            "key": "CAR_CRASH_PI",
+            "label": "Car Crash / Personal Injury Plan",
+            "monthlyUsd": 119.0,
+            "yearlyUsd": 1190.0
+          }
         ],
         "trialDays": 14,
         "yearlyDiscountPct": 17,
@@ -545,25 +622,25 @@
   },
   "missingSoftwareFunctionality": [
     "convex/auth.config.ts is absent from thefsts/lawshield. Without it Convex cannot validate Clerk JWTs (issuer https://clerk.app.armalawshield.com, applicationID 'convex'), so ctx.auth.getUserId() always returns null and every authenticated frontend query fails closed with LAW_SHIELD_FRONTEND_UNBOUND_CALLER.",
-    "The Law Shield development deployment (modest-aardvark-280) serves no functions matching current source and has HTTP actions disabled — dev integration testing cannot proceed until a dev deployment is performed.",
-    "LAW_SHIELD_PROCESSOR_CONVEX_HTTP_ENDPOINT (or CONVEX_HTTP_ENDPOINT) is not configured in lawshield-system Vercel env — required by api/_armaConvexStore.js for the durable processor.",
-    "No preview/development environment variables exist on lawshield-system — only production is configured."
+    "The Law Shield development deployment (modest-aardvark-280) serves no functions matching current source and has HTTP actions disabled \u2014 dev integration testing cannot proceed until a dev deployment is performed.",
+    "LAW_SHIELD_PROCESSOR_CONVEX_HTTP_ENDPOINT (or CONVEX_HTTP_ENDPOINT) is not configured in lawshield-system Vercel env \u2014 required by api/_armaConvexStore.js for the durable processor.",
+    "No preview/development environment variables exist on lawshield-system \u2014 only production is configured."
   ],
   "ownerOnlyActions": [
-    "Decide whether to enable LAW_SHIELD_ARMA_INTEGRATION_DISABLED=true on lawshield-system production (and redeploy) to keep production integration activation disabled pending PM approval — the production receiver is currently armed.",
+    "Decide whether to enable LAW_SHIELD_ARMA_INTEGRATION_DISABLED=true on lawshield-system production (and redeploy) to keep production integration activation disabled pending PM approval \u2014 the production receiver is currently armed.",
     "Provide a valid Convex deploy key (or management credential) so Convex-side env bindings on perfect-capybara-241, modest-aardvark-280, wry-starling-882 and striped-lemur-561 can be read and reconciled.",
     "Apply the prepared stale-reference correction patches to thefsts/lawshield and the ARMA repository (or grant the token write access).",
     "Create the Law Shield Sentry project and UptimeRobot monitors from the prepared configuration (requires write-capable tokens or manual creation).",
     "Deploy a current Law Shield development build to modest-aardvark-280 so dev integration testing can run against ARMA dev (striped-lemur-561) with synthetic data.",
     "Add convex/auth.config.ts to thefsts/lawshield with the Law Shield Clerk issuer (https://clerk.app.armalawshield.com) and applicationID 'convex', then deploy.",
-    "Approve or reject the recovered Law Shield pricing (add-on and standalone) — Stripe approval gate remains CLOSED; no price is approved or activated by this addendum.",
+    "Approve or reject the recovered Law Shield pricing (add-on and standalone) \u2014 Stripe approval gate remains CLOSED; no price is approved or activated by this addendum.",
     "Obtain partner (Lisa J. Sutton) approval for any production integration activation and for any revenue-sharing terms."
   ],
   "partnerApprovalRequirements": [
     "Production integration activation on the Law Shield side (receiver is currently armed; activation must be confirmed by the partner and the PM).",
     "Any change to Law Shield's Clerk application configuration or Convex auth configuration.",
     "Any revenue-sharing, referral-fee, or reseller-margin terms (only unapproved template placeholders exist).",
-    "Any disclosure of ARMA customer information to Law Shield attorneys — requires an explicitly authorized policy and contract; no automatic attorney access is permitted."
+    "Any disclosure of ARMA customer information to Law Shield attorneys \u2014 requires an explicitly authorized policy and contract; no automatic attorney access is permitted."
   ],
   "remainingBlockers": [
     {
@@ -621,14 +698,14 @@
     "missingSoftwareFunctionality": "convex/auth.config.ts absent (Clerk issuer binding); Law Shield dev deployment stale/empty; LAW_SHIELD_PROCESSOR_CONVEX_HTTP_ENDPOINT not configured; no preview/development env.",
     "genuineOwnerOnlyActions": "8 owner-only actions recorded (kill switch decision, Convex deploy key, apply patches, create monitoring, deploy dev, add auth.config.ts, pricing approval, partner approval).",
     "partnerApprovalRequirements": "4 partner approval requirements recorded (production activation, Clerk/Convex auth config changes, revenue-sharing terms, disclosure of ARMA customer information).",
-    "readinessVerdict": "CONFIGURATION VERIFIED WITH OPEN BLOCKERS — NOT PRODUCTION-ACTIVATED. The integration contract, receiver, processor and security properties are verified. Production integration activation must remain disabled pending PM approval and resolution of BLK-014-01 through BLK-014-08. The Stripe/pricing approval gate remains CLOSED. No general feature development was resumed."
+    "readinessVerdict": "CONFIGURATION VERIFIED WITH OPEN BLOCKERS \u2014 NOT PRODUCTION-ACTIVATED. The integration contract, receiver, processor and security properties are verified. Production integration activation must remain disabled pending PM approval and resolution of BLK-014-01 through BLK-014-08. The Stripe/pricing approval gate remains CLOSED. No general feature development was resumed."
   },
   "identifiers": {
     "repository": "thefsts/fsts-ai-hub",
     "branch": "infra/batch-010-addendum-014-law-shield-partner-integration",
     "base": "infra/batch-010-addendum-013-arma-verification-operon-recovery @ 76b7d5c",
-    "pullRequest": "pending",
-    "pullRequestUrl": "pending",
-    "commit": "pending"
+    "pullRequest": "44",
+    "pullRequestUrl": "https://github.com/thefsts/fsts-ai-hub/pull/44",
+    "commit": "958d8f9"
   }
 }
