@@ -18,6 +18,7 @@ A Convex database backup contains **only** table documents and (when requested) 
 - **Plan limits (current, Free/Starter):** max 2 backups per deployment, 7-day retention, no scheduled backups. Scheduled backups require Convex Professional.
 - **Storage location:** same region as the deployment (`aws-us-east-1` for all seven current deployments).
 - **Encryption:** provider-managed at rest; HTTPS in transit. Independent client-side encryption is proposed for archival copies.
+- **Bootstrap token is single-use.** A `bootstrap:initialize` token that has already been consumed must **never** be re-enabled or restored to a usable state during recovery. If the initial principal must be re-established, treat it as a new, separately approved bootstrap event (new token, new audit record), never a replay of the consumed one. Never restore a backup over a live database; restore only into an isolated target deployment.
 
 ### Standard isolated restore test procedure (never against a live database)
 
@@ -57,7 +58,7 @@ A Convex database backup contains **only** table documents and (when requested) 
 
 ### Recovery procedure
 
-1. **Freeze** the deploy pipeline; note last known-good commit on `thefsts/fsts-ai-hub` (API Hub source) and the deployment revision.
+1. **Freeze** the deploy pipeline; note last known-good commit on the **authoritative API Hub repository `thefsts/arma-api-hub`** (not `thefsts/fsts-ai-hub`, which hosts the hub control-plane docs and AI Hub) and the deployment revision.
 2. **Safety backup** of current state if recoverable.
 3. **Restore data** from the latest good backup (121-function deployment surface).
 4. **Restore code/schema** from the last known-good commit; confirm `convex/schema.ts` alignment; deploy with the `merry-mockingbird-631` deploy key.
@@ -143,3 +144,21 @@ A Convex database backup contains **only** table documents and (when requested) 
 | Credentials (deploy keys, provider keys) | secrets manager / Convex dashboard | re-provision; rotate if exposure is suspected |
 | Scheduled functions | `_scheduled_functions` system table (not in backup) | re-create from source crons |
 | File storage | `_storage` in the backup ZIP (when `includeStorage: true`) | restored with the backup |
+
+---
+
+## 7. Per-system recovery verification matrix (Addendum 019 P6)
+
+Every recovery must confirm the following per system before declaring success. **Recovery destination** is always an isolated target deployment, never the live database.
+
+| System | Authoritative source repo | Dev deployment | Prod deployment | Schema revision source | Credential reference | Recovery destination |
+|---|---|---|---|---|---|---|
+| FSTS Compliance Core | `thefsts/FSTS-COMPLIANCE-CORE` | `dusty-kookabura-339` (project 3046274) | none | `convex/schema.ts` at last known-good commit | dev deploy key (secrets manager); bootstrap token single-use, never re-enabled | isolated dev clone; prod created only after approval |
+| FSTS API Hub | **`thefsts/arma-api-hub`** | `merry-mockingbird-631` (project 3046278) | none | `convex/schema.ts` at last known-good commit (121-function surface) | dev deploy key; governed request-signing keys + Compliance Core client config in env | isolated dev clone |
+| FSTS AI Hub | `thefsts/fsts-ai-hub` | `standing-dotterel-776` (project 3045957) | none | `convex/schema.ts` at reconciled candidate commit (PR #9/#23/#6 lineage) | dev deploy key; provider authorization + model gateway config in env | isolated dev clone |
+| QUALIVANTA | `thefsts/qualivanta` | `optimistic-caiman-593` (project 2890657, 217 fn / 31 modules) | `helpful-woodpecker-132` | `convex/schema.ts` at last known-good commit | dev + prod deploy keys; Clerk, R2, hub connection refs in secrets manager | isolated clone of the target deployment |
+| REGIVANTA | `thefsts/regivanta` | `vivid-pony-158` (project 2873550, 423 fn / 77 modules / 8 HTTP actions) | `perfect-ferret-465` | `convex/schema.ts` at last known-good commit | dev + prod deploy keys; Clerk, R2, hub connection refs in secrets manager | isolated clone of the target deployment |
+
+**Portfolio systems (ARMA System 360, OPERON CRM, PATCHES DEFENCE, ARMA Cannabis System, TAYA, SERVEXA):** rows to be added once the Addendum 019 P5 backup inventory confirms each deployment name, schema revision, and credential reference. Do not restore any of them until its row is complete.
+
+**Never during recovery:** restore over a live database; re-enable a consumed bootstrap token; print or commit secret values; activate Stripe; activate production without owner approval.
