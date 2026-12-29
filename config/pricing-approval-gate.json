@@ -1,6 +1,6 @@
 {
   "$comment": "FSTS master commercial pricing registry and approval gate. No Stripe catalog change is authorised until the owner and master PM approve this matrix. Prices are recorded from recovered sources only; NOT PUBLISHED means no source exists.",
-  "standard": "fsts.pricing-approval-gate.v3",
+  "standard": "fsts.pricing-approval-gate.v4",
   "lastVerified": "2026-12-29",
   "approvalGate": {
     "status": "READ-ONLY / AWAITING OWNER + MASTER PM APPROVAL",
@@ -229,6 +229,51 @@
       "severity": "MINOR",
       "detail": "Re-scan of the ARMA 360 bundle on 2026-12-29 confirms no standalone application price for Domus, Sentinel, Alert or Command Center, and 'Armor Public Safety' does not appear in the bundle at all.",
       "decisionNeeded": "Chat 2 supplies individual application evidence; owner confirms whether standalone application SKUs exist."
+    },
+    {
+      "id": "PRICE-17",
+      "severity": "MATERIAL",
+      "product": "ARMA SYSTEM 360",
+      "title": "Teen Driver ownership conflicts between marketing and the owner",
+      "detail": "The ARMA 360 marketing bundle lists 'Teen Driver Protection' under ARMA Alert. The owner assigns Teen Driver to ARMA Domus (Addendum 011 CLAR-05). The owner assignment is authoritative; the marketing listing is a site defect to correct.",
+      "resolution": "Owner decision taken (Domus). Marketing site correction outstanding.",
+      "blocking": "ARMA Alert and Domus add-on entitlement mapping"
+    },
+    {
+      "id": "PRICE-18",
+      "severity": "MATERIAL",
+      "product": "PATCHES",
+      "title": "PATCHES now publishes an annual interval with no approved annual rule",
+      "detail": "Addendum 008 recorded PATCHES as monthly-only. The /plans page now publishes annual prices for all six tiers. The implied discount is ~16.7% (approximately monthly x 10), which is a FOURTH distinct annual treatment in the portfolio alongside QUALIVANTA/REGIVANTA (x10, owner-approved), OPERON (15% off), and ARMA (monthly only). No owner-approved annual rule exists for PATCHES.",
+      "resolution": "Do NOT impose one annual-discount rule across unrelated products. Await owner approval of the PATCHES annual rule.",
+      "blocking": "any PATCHES annual Stripe price"
+    },
+    {
+      "id": "PRICE-19",
+      "severity": "MATERIAL",
+      "product": "PATCHES",
+      "title": "PATCHES device allowances are marketing-sourced and not owner-approved",
+      "detail": "All six tiers publish a device allowance (1 / 2 / 3 / 5 / 7 / 8 devices). The owner has stated these are NOT confirmed approved limits (Addendum 011 CLAR-01).",
+      "resolution": "Recorded as marketing publications with enforceable=false. No code or Stripe price may enforce them until approved.",
+      "blocking": "PATCHES entitlement enforcement"
+    },
+    {
+      "id": "PRICE-20",
+      "severity": "MINOR",
+      "product": "ARMA SYSTEM 360",
+      "title": "ARMA 360 ladder has an unnamed $39.99 tier",
+      "detail": "The ladder array carries $15.99, $29.99, $39.99, $79.99. The $39.99 step has no recoverable name.",
+      "resolution": "Owner or Chat 2 to supply the tier name.",
+      "blocking": "ARMA 360 Stripe product naming"
+    },
+    {
+      "id": "PRICE-21",
+      "severity": "MINOR",
+      "product": "ARMA SYSTEM 360",
+      "title": "43 ARMA add-ons have no published price",
+      "detail": "38 add-ons across ARMA Alert (7), ARMA Domus (9), ARMA Sentinel (9), ARMA Law Shield (7) and Platform/connectivity (6), plus Weapons Detection, Child Watch with Geofence, the Law Shield optional partner add-on, and the unnamed $39.99 tier, all have no price source.",
+      "resolution": "Recorded as unpriced rows. No Stripe price may be created.",
+      "blocking": "ARMA add-on billing"
     }
   ],
   "armaChat2EvidenceSlots": {
@@ -269,10 +314,11 @@
     "relationship": "Individual applications roll up into shared platform subscriptions (Individual/Family, Professional/Family+, Enterprise); add-ons attach to a required base product. Chat 2 must preserve this relationship."
   },
   "counts": {
-    "rows": 210,
-    "rowsAddedByAddendum008": 26,
+    "rows": 258,
     "rowsInV2": 184,
-    "discrepancies": 16
+    "rowsAddedByAddendum008": 26,
+    "rowsAddedByAddendum010": 48,
+    "discrepancies": 21
   },
   "matrix": [
     {
@@ -1314,11 +1360,11 @@
       "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
       "marketingWebsitePrice": "$15.99/mo",
       "billingInterval": "monthly",
-      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, scanned 2026-12-29)",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29)",
       "pricingDecisionDate": "unknown (live beta pricing page)",
       "approvalStatus": "BETA PUBLISHED — UNVERIFIED (no repo baseline)",
       "discrepancies": "Beta pricing; may change toward production (marketing disclaimer)",
-      "recommendedFinalPrice": "HOLD — Chat 2 to supply authoritative ARMA ecosystem pricing",
+      "recommendedFinalPrice": "HOLD — beta-published only; no repo baseline and no owner approval",
       "stripeMapping": {
         "proposedProductKey": "arma360_individual_family",
         "proposedPriceKey": "arma360_individual_family__monthly",
@@ -1335,11 +1381,11 @@
       "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
       "marketingWebsitePrice": "$29.99/mo",
       "billingInterval": "monthly",
-      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, scanned 2026-12-29)",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29)",
       "pricingDecisionDate": "unknown (live beta pricing page)",
       "approvalStatus": "BETA PUBLISHED — UNVERIFIED (no repo baseline)",
       "discrepancies": "Beta pricing; single-site Sentinel included",
-      "recommendedFinalPrice": "HOLD — Chat 2 to supply authoritative ARMA ecosystem pricing",
+      "recommendedFinalPrice": "HOLD — beta-published only; no repo baseline and no owner approval",
       "stripeMapping": {
         "proposedProductKey": "arma360_professional_familyplus",
         "proposedPriceKey": "arma360_professional_familyplus__monthly",
@@ -1356,11 +1402,11 @@
       "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
       "marketingWebsitePrice": "$79.99/mo",
       "billingInterval": "monthly",
-      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, scanned 2026-12-29)",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29)",
       "pricingDecisionDate": "unknown (live beta pricing page)",
       "approvalStatus": "BETA PUBLISHED — UNVERIFIED (no repo baseline)",
       "discrepancies": "Beta pricing; multi-site Sentinel + Command Center + API",
-      "recommendedFinalPrice": "HOLD — Chat 2 to supply authoritative ARMA ecosystem pricing",
+      "recommendedFinalPrice": "HOLD — beta-published only; no repo baseline and no owner approval",
       "stripeMapping": {
         "proposedProductKey": "arma360_enterprise",
         "proposedPriceKey": "arma360_enterprise__monthly",
@@ -1377,16 +1423,19 @@
       "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
       "marketingWebsitePrice": "$29.99/mo",
       "billingInterval": "monthly",
-      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, scanned 2026-12-29)",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://patchesdefense.com/partners/arma (retrieved 2026-12-29)",
       "pricingDecisionDate": "unknown (live beta pricing page)",
       "approvalStatus": "BETA PUBLISHED — UNVERIFIED (no repo baseline)",
       "discrepancies": "Requires the base ARMA product (Alert / Domus / both)",
-      "recommendedFinalPrice": "HOLD — Chat 2 to supply authoritative ARMA ecosystem pricing",
+      "recommendedFinalPrice": "HOLD — beta-published only; no repo baseline and no owner approval",
       "stripeMapping": {
         "proposedProductKey": "arma360_addon_arma_alert_patches",
         "proposedPriceKey": "arma360_addon_arma_alert_patches__monthly",
         "status": "PENDING_APPROVAL — NOT CREATED"
-      }
+      },
+      "requiresHostProduct": "ARMA Alert",
+      "licensedCapabilities": "Traffic Stop Mode, Privacy Drive, exposure intelligence, Ghost AI partner services, limited Vault",
+      "technologyOwner": "PATCHES (licensed to ARMA System 360; ARMA is licensee, not owner) — Addendum 011 CLAR-03"
     },
     {
       "product": "ARMA SYSTEM 360",
@@ -1398,16 +1447,19 @@
       "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
       "marketingWebsitePrice": "$39.99/mo",
       "billingInterval": "monthly",
-      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, scanned 2026-12-29)",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://patchesdefense.com/partners/arma (retrieved 2026-12-29)",
       "pricingDecisionDate": "unknown (live beta pricing page)",
       "approvalStatus": "BETA PUBLISHED — UNVERIFIED (no repo baseline)",
       "discrepancies": "Requires the base ARMA product (Alert / Domus / both)",
-      "recommendedFinalPrice": "HOLD — Chat 2 to supply authoritative ARMA ecosystem pricing",
+      "recommendedFinalPrice": "HOLD — beta-published only; no repo baseline and no owner approval",
       "stripeMapping": {
         "proposedProductKey": "arma360_addon_arma_domus_home_ghost",
         "proposedPriceKey": "arma360_addon_arma_domus_home_ghost__monthly",
         "status": "PENDING_APPROVAL — NOT CREATED"
-      }
+      },
+      "requiresHostProduct": "ARMA Domus",
+      "licensedCapabilities": "Home Ghost, Ghost Perimeter",
+      "technologyOwner": "PATCHES (licensed to ARMA System 360; ARMA is licensee, not owner) — Addendum 011 CLAR-03"
     },
     {
       "product": "ARMA SYSTEM 360",
@@ -1419,16 +1471,19 @@
       "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
       "marketingWebsitePrice": "$59.99/mo",
       "billingInterval": "monthly",
-      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, scanned 2026-12-29)",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://patchesdefense.com/partners/arma (retrieved 2026-12-29)",
       "pricingDecisionDate": "unknown (live beta pricing page)",
       "approvalStatus": "BETA PUBLISHED — UNVERIFIED (no repo baseline)",
       "discrepancies": "Requires the base ARMA product (Alert / Domus / both)",
-      "recommendedFinalPrice": "HOLD — Chat 2 to supply authoritative ARMA ecosystem pricing",
+      "recommendedFinalPrice": "HOLD — beta-published only; no repo baseline and no owner approval",
       "stripeMapping": {
         "proposedProductKey": "arma360_addon_arma_total_ghost_protection",
         "proposedPriceKey": "arma360_addon_arma_total_ghost_protection__monthly",
         "status": "PENDING_APPROVAL — NOT CREATED"
-      }
+      },
+      "requiresHostProduct": "ARMA Alert + ARMA Domus",
+      "licensedCapabilities": "combined Alert and Domus PATCHES licensed capabilities",
+      "technologyOwner": "PATCHES (licensed to ARMA System 360; ARMA is licensee, not owner) — Addendum 011 CLAR-03"
     },
     {
       "product": "ARMA SYSTEM 360",
@@ -4000,17 +4055,23 @@
       "previouslyApprovedPrice": "none — no repo baseline",
       "newestRepositoryPrice": "none — no repo baseline",
       "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
-      "marketingWebsitePrice": "$14.99/mo",
+      "marketingWebsitePrice": "$14.99/mo monthly; $149/yr annual",
       "billingInterval": "monthly",
-      "sourceDocumentAndCommit": "patchesdefense.com live page (45428 bytes, scanned 2026-12-29) + regivanta lib/system/paid-beta-pricing-v1.ts @ 536abaf (regivanta.paid-beta-pricing.v1)",
+      "sourceDocumentAndCommit": "https://patchesdefense.com/plans (retrieved 2026-12-29, 25988 bytes) - PATCHES pricing page (note: /pricing returns 404; /plans is the real page)",
       "pricingDecisionDate": "2026-12-23",
       "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (no repo baseline)",
-      "discrepancies": "PRICE-02: marketing publishes 5 tiers; beta module records only Ghost and Black — 7-day trial CTA on the live page",
+      "discrepancies": "PRICE-02: marketing publishes 5 tiers; beta module records only Ghost and Black — 7-day trial CTA on the live page | Addendum 010: annual price recovered ($149/yr); device allowance '1 device' is marketing-sourced and NOT owner-approved (CLAR-01).",
       "recommendedFinalPrice": "HOLD — owner must confirm which tiers are approved SKUs",
       "stripeMapping": {
         "proposedProductKey": "patches_essential",
         "proposedPriceKey": "patches_essential__monthly",
         "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "annualPrice": "$149/yr",
+      "deviceLimit": {
+        "published": "1 device",
+        "approvalStatus": "MARKETING PUBLISHED — NOT OWNER-APPROVED (Addendum 011 CLAR-01)",
+        "enforceable": false
       }
     },
     {
@@ -4021,17 +4082,23 @@
       "previouslyApprovedPrice": "none — no repo baseline",
       "newestRepositoryPrice": "none — no repo baseline",
       "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
-      "marketingWebsitePrice": "$29.99/mo",
+      "marketingWebsitePrice": "$29.99/mo monthly; $299/yr annual",
       "billingInterval": "monthly",
-      "sourceDocumentAndCommit": "patchesdefense.com live page (45428 bytes, scanned 2026-12-29) + regivanta lib/system/paid-beta-pricing-v1.ts @ 536abaf (regivanta.paid-beta-pricing.v1)",
+      "sourceDocumentAndCommit": "https://patchesdefense.com/plans (retrieved 2026-12-29, 25988 bytes) - PATCHES pricing page (note: /pricing returns 404; /plans is the real page)",
       "pricingDecisionDate": "2026-12-23",
       "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (no repo baseline)",
-      "discrepancies": "PRICE-02: marketing publishes 5 tiers; beta module records only Ghost and Black — 7-day trial CTA on the live page",
+      "discrepancies": "PRICE-02: marketing publishes 5 tiers; beta module records only Ghost and Black — 7-day trial CTA on the live page | Addendum 010: annual price recovered ($299/yr); device allowance '2 devices' is marketing-sourced and NOT owner-approved (CLAR-01).",
       "recommendedFinalPrice": "HOLD — owner must confirm which tiers are approved SKUs",
       "stripeMapping": {
         "proposedProductKey": "patches_protect",
         "proposedPriceKey": "patches_protect__monthly",
         "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "annualPrice": "$299/yr",
+      "deviceLimit": {
+        "published": "2 devices",
+        "approvalStatus": "MARKETING PUBLISHED — NOT OWNER-APPROVED (Addendum 011 CLAR-01)",
+        "enforceable": false
       }
     },
     {
@@ -4042,17 +4109,23 @@
       "previouslyApprovedPrice": "none — no repo baseline",
       "newestRepositoryPrice": "$49.99/mo Ghost (paid beta)",
       "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
-      "marketingWebsitePrice": "$49.99/mo",
+      "marketingWebsitePrice": "$49.99/mo monthly; $499/yr annual",
       "billingInterval": "monthly",
-      "sourceDocumentAndCommit": "patchesdefense.com live page (45428 bytes, scanned 2026-12-29) + regivanta lib/system/paid-beta-pricing-v1.ts @ 536abaf (regivanta.paid-beta-pricing.v1)",
+      "sourceDocumentAndCommit": "https://patchesdefense.com/plans (retrieved 2026-12-29, 25988 bytes) - PATCHES pricing page (note: /pricing returns 404; /plans is the real page)",
       "pricingDecisionDate": "2026-12-23",
       "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (no repo baseline)",
-      "discrepancies": "PRICE-02: marketing publishes 5 tiers; beta module records only Ghost and Black — Paid-beta price: PATCHES_GHOST_BETA_MONTHLY_CENTS=4_999",
+      "discrepancies": "PRICE-02: marketing publishes 5 tiers; beta module records only Ghost and Black — Paid-beta price: PATCHES_GHOST_BETA_MONTHLY_CENTS=4_999 | Addendum 010: annual price recovered ($499/yr); device allowance '3 devices' is marketing-sourced and NOT owner-approved (CLAR-01).",
       "recommendedFinalPrice": "HOLD — owner must confirm which tiers are approved SKUs",
       "stripeMapping": {
         "proposedProductKey": "patches_ghost",
         "proposedPriceKey": "patches_ghost__monthly",
         "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "annualPrice": "$499/yr",
+      "deviceLimit": {
+        "published": "3 devices",
+        "approvalStatus": "MARKETING PUBLISHED — NOT OWNER-APPROVED (Addendum 011 CLAR-01)",
+        "enforceable": false
       }
     },
     {
@@ -4063,17 +4136,23 @@
       "previouslyApprovedPrice": "none — no repo baseline",
       "newestRepositoryPrice": "none — no repo baseline",
       "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
-      "marketingWebsitePrice": "$69.99/mo",
+      "marketingWebsitePrice": "$69.99/mo monthly; $699/yr annual",
       "billingInterval": "monthly",
-      "sourceDocumentAndCommit": "patchesdefense.com live page (45428 bytes, scanned 2026-12-29) + regivanta lib/system/paid-beta-pricing-v1.ts @ 536abaf (regivanta.paid-beta-pricing.v1)",
+      "sourceDocumentAndCommit": "https://patchesdefense.com/plans (retrieved 2026-12-29, 25988 bytes) - PATCHES pricing page (note: /pricing returns 404; /plans is the real page)",
       "pricingDecisionDate": "2026-12-23",
       "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (no repo baseline)",
-      "discrepancies": "PRICE-02: marketing publishes 5 tiers; beta module records only Ghost and Black — 7-day trial CTA on the live page",
+      "discrepancies": "PRICE-02: marketing publishes 5 tiers; beta module records only Ghost and Black — 7-day trial CTA on the live page | Addendum 010: annual price recovered ($699/yr); device allowance '5 devices' is marketing-sourced and NOT owner-approved (CLAR-01).",
       "recommendedFinalPrice": "HOLD — owner must confirm which tiers are approved SKUs",
       "stripeMapping": {
         "proposedProductKey": "patches_ghost_guard",
         "proposedPriceKey": "patches_ghost_guard__monthly",
         "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "annualPrice": "$699/yr",
+      "deviceLimit": {
+        "published": "5 devices",
+        "approvalStatus": "MARKETING PUBLISHED — NOT OWNER-APPROVED (Addendum 011 CLAR-01)",
+        "enforceable": false
       }
     },
     {
@@ -4084,17 +4163,23 @@
       "previouslyApprovedPrice": "none — no repo baseline",
       "newestRepositoryPrice": "none — no repo baseline",
       "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
-      "marketingWebsitePrice": "$99.99/mo",
+      "marketingWebsitePrice": "$99.99/mo monthly; $999/yr annual",
       "billingInterval": "monthly",
-      "sourceDocumentAndCommit": "patchesdefense.com live page (45428 bytes, scanned 2026-12-29) + regivanta lib/system/paid-beta-pricing-v1.ts @ 536abaf (regivanta.paid-beta-pricing.v1)",
+      "sourceDocumentAndCommit": "https://patchesdefense.com/plans (retrieved 2026-12-29, 25988 bytes) - PATCHES pricing page (note: /pricing returns 404; /plans is the real page)",
       "pricingDecisionDate": "2026-12-23",
       "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (no repo baseline)",
-      "discrepancies": "PRICE-02: marketing publishes 5 tiers; beta module records only Ghost and Black — Retail reference PATCHES_BLACK_RETAIL_MONTHLY_CENTS=9_999; Ghost beta grants Black at 50.01% concession",
+      "discrepancies": "PRICE-02: marketing publishes 5 tiers; beta module records only Ghost and Black — Retail reference PATCHES_BLACK_RETAIL_MONTHLY_CENTS=9_999; Ghost beta grants Black at 50.01% concession | Addendum 010: annual price recovered ($999/yr); device allowance 'up to 7 devices' is marketing-sourced and NOT owner-approved (CLAR-01).",
       "recommendedFinalPrice": "HOLD — owner must confirm which tiers are approved SKUs",
       "stripeMapping": {
         "proposedProductKey": "patches_black",
         "proposedPriceKey": "patches_black__monthly",
         "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "annualPrice": "$999/yr",
+      "deviceLimit": {
+        "published": "up to 7 devices",
+        "approvalStatus": "MARKETING PUBLISHED — NOT OWNER-APPROVED (Addendum 011 CLAR-01)",
+        "enforceable": false
       }
     },
     {
@@ -4684,6 +4769,1109 @@
         "proposedPriceKey": "patches_paid_beta_black_entitlement__monthly",
         "status": "PENDING_APPROVAL — NOT CREATED"
       }
+    },
+    {
+      "product": "PATCHES",
+      "family": "PATCHES",
+      "plan": "Family Guard",
+      "priceClass": "standard commercial plan",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "$129.99/mo monthly; $1,299/yr annual",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "https://patchesdefense.com/plans (retrieved 2026-12-29, 25988 bytes) - PATCHES pricing page (note: /pricing returns 404; /plans is the real page)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (no repo baseline)",
+      "discrepancies": "New 6th tier recovered by Addendum 010. Marketing labels it the family tier at the top of the ladder. Device allowance 'up to 8 devices' is marketing-sourced and NOT owner-approved (CLAR-01). Distinct from the proposed family protection ADD-ON (CLAR-02), which is an uplift on Protect and higher.",
+      "recommendedFinalPrice": "HOLD — owner must confirm Family Guard is an approved SKU",
+      "stripeMapping": {
+        "proposedProductKey": "patches_family_guard",
+        "proposedPriceKey": "patches_family_guard__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "annualPrice": "$1,299/yr",
+      "deviceLimit": {
+        "published": "up to 8 devices",
+        "approvalStatus": "MARKETING PUBLISHED — NOT OWNER-APPROVED (CLAR-01)",
+        "enforceable": false
+      }
+    },
+    {
+      "product": "PATCHES",
+      "family": "PATCHES — add-ons",
+      "plan": "Emergency Wipe",
+      "priceClass": "add-on",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "planned at +$14.99 per eligible enrolled device",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "https://patchesdefense.com/plans (retrieved 2026-12-29, 25988 bytes) - PATCHES pricing page (note: /pricing returns 404; /plans is the real page)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (no repo baseline)",
+      "discrepancies": "Marketing states: 'Planned at +$14.99 per eligible enrolled device. Available only where device management, explicit consent, operating-system capability and law permit.' Per-device pricing means the effective monthly charge scales with enrolment; no cap is published.",
+      "recommendedFinalPrice": "HOLD — owner must confirm the per-device model and the eligibility constraints",
+      "stripeMapping": {
+        "proposedProductKey": "patches_addon_emergency_wipe",
+        "proposedPriceKey": "patches_addon_emergency_wipe__per_device_monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "perDevice": true
+    },
+    {
+      "product": "PATCHES",
+      "family": "PATCHES — business",
+      "plan": "Executive",
+      "priceClass": "business plan",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "starting planning position: $149/user/month",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "https://patchesdefense.com/plans (retrieved 2026-12-29, 25988 bytes) - PATCHES pricing page (note: /pricing returns 404; /plans is the real page)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (no repo baseline)",
+      "discrepancies": "Marketing calls this a 'starting planning position' for higher-touch privacy administration and support. Per-user pricing. No annual price published.",
+      "recommendedFinalPrice": "HOLD — owner must confirm the planning position and the per-user model",
+      "stripeMapping": {
+        "proposedProductKey": "patches_executive",
+        "proposedPriceKey": "patches_executive__per_user_monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "perUser": true
+    },
+    {
+      "product": "PATCHES",
+      "family": "PATCHES — business",
+      "plan": "Business",
+      "priceClass": "business plan",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "starts at $199/month plus protected users/devices",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "https://patchesdefense.com/plans (retrieved 2026-12-29, 25988 bytes) - PATCHES pricing page (note: /pricing returns 404; /plans is the real page)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (no repo baseline)",
+      "discrepancies": "Marketing states 'Business starts at $199/month plus protected users/devices' — a base platform fee with per-user/per-device increments that are not published. The total is therefore indeterminate from the marketing page alone.",
+      "recommendedFinalPrice": "HOLD — owner must supply the per-user and per-device increments",
+      "stripeMapping": {
+        "proposedProductKey": "patches_business",
+        "proposedPriceKey": "patches_business__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "basePlatformFee": true
+    },
+    {
+      "product": "PATCHES",
+      "family": "PATCHES — business",
+      "plan": "Enterprise / OEM / Partner API",
+      "priceClass": "custom-contract offering",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "custom contract — no price published",
+      "billingInterval": "custom",
+      "sourceDocumentAndCommit": "https://patchesdefense.com/plans (retrieved 2026-12-29, 25988 bytes) - PATCHES pricing page (note: /pricing returns 404; /plans is the real page)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "CUSTOM CONTRACT — NO PUBLISHED PRICE",
+      "discrepancies": "Marketing states 'Enterprise, OEM and partner/API licensing are custom contracts.' No amount, no floor, no rate card. Must not be given a Stripe price.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — custom quote only",
+      "stripeMapping": {
+        "proposedProductKey": "patches_enterprise_oem_partner_api",
+        "proposedPriceKey": "patches_enterprise_oem_partner_api__custom",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "PATCHES",
+      "family": "PATCHES — add-ons",
+      "plan": "Family protection add-on (PROPOSED)",
+      "priceClass": "proposed add-on",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published — proposal only",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "Owner clarification CLAR-02, Batch 009 Addendum 011, 2026-12-29",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "PROPOSED — PRICING PENDING OWNER APPROVAL",
+      "discrepancies": "Owner proposal: a family protection add-on supporting up to six total eligible devices, offered on Protect and higher tiers. No price has been approved or proposed. Distinct from the Family Guard tier. Do not create a Stripe price.",
+      "recommendedFinalPrice": "AWAITING OWNER PRICING DECISION",
+      "stripeMapping": {
+        "proposedProductKey": null,
+        "proposedPriceKey": null,
+        "status": "NOT CREATED — NO PRICE APPROVED"
+      },
+      "eligibleTiers": "Protect and higher",
+      "deviceAllowance": "up to six total eligible devices",
+      "price": null
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360",
+      "plan": "Unnamed tier ($39.99)",
+      "priceClass": "organizational subscription (beta)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "$39.99/mo",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "BETA PUBLISHED — UNVERIFIED (no repo baseline)",
+      "discrepancies": "A third step exists in the ARMA 360 pricing ladder between Professional/Family+ ($29.99) and Enterprise ($79.99). The tier NAME is not recoverable from the bundle: the ladder array carries five amounts ($15.99, $29.99, $39.99, $59.99, $79.99) of which $59.99 is the Total Ghost Protection add-on. Name must be supplied by the owner or Chat 2.",
+      "recommendedFinalPrice": "HOLD — tier name unknown",
+      "stripeMapping": {
+        "proposedProductKey": "arma360_unnamed_tier_3999",
+        "proposedPriceKey": "arma360_unnamed_tier_3999__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Teen Driver Protection",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Marketing lists this under ARMA Alert; owner assigns Teen Driver to Domus (CLAR-05). Owner assignment is authoritative.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_teen_driver_protection",
+        "proposedPriceKey": "arma_addon_teen_driver_protection__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Domus",
+      "marketingHostProduct": "ARMA Alert"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Live Emergency Streaming",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Alert.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_live_emergency_streaming",
+        "proposedPriceKey": "arma_addon_live_emergency_streaming__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Alert",
+      "marketingHostProduct": "ARMA Alert"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Vehicle Crash Intelligence",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Alert.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_vehicle_crash_intelligence",
+        "proposedPriceKey": "arma_addon_vehicle_crash_intelligence__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Alert",
+      "marketingHostProduct": "ARMA Alert"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Vehicle Evidence Vault",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Alert.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_vehicle_evidence_vault",
+        "proposedPriceKey": "arma_addon_vehicle_evidence_vault__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Alert",
+      "marketingHostProduct": "ARMA Alert"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Fleet Safety Management",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Alert.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_fleet_safety_management",
+        "proposedPriceKey": "arma_addon_fleet_safety_management__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Alert",
+      "marketingHostProduct": "ARMA Alert"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Trusted Contact Escalation",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Alert.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_trusted_contact_escalation",
+        "proposedPriceKey": "arma_addon_trusted_contact_escalation__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Alert",
+      "marketingHostProduct": "ARMA Alert"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Location & Route Context",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Alert.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_location__route_context",
+        "proposedPriceKey": "arma_addon_location__route_context__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Alert",
+      "marketingHostProduct": "ARMA Alert"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Elderly Family Protection",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Owner-confirmed Domus (CLAR-05).",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_elderly_family_protection",
+        "proposedPriceKey": "arma_addon_elderly_family_protection__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Domus",
+      "marketingHostProduct": "ARMA Domus"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Family Safety",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Domus.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_family_safety",
+        "proposedPriceKey": "arma_addon_family_safety__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Domus",
+      "marketingHostProduct": "ARMA Domus"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Home Evidence Vault",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Domus.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_home_evidence_vault",
+        "proposedPriceKey": "arma_addon_home_evidence_vault__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Domus",
+      "marketingHostProduct": "ARMA Domus"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Smoke & Heat Detection",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Domus.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_smoke__heat_detection",
+        "proposedPriceKey": "arma_addon_smoke__heat_detection__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Domus",
+      "marketingHostProduct": "ARMA Domus"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Water & Leak Detection",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Domus.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_water__leak_detection",
+        "proposedPriceKey": "arma_addon_water__leak_detection__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Domus",
+      "marketingHostProduct": "ARMA Domus"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Air Quality & Humidity",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Domus.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_air_quality__humidity",
+        "proposedPriceKey": "arma_addon_air_quality__humidity__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Domus",
+      "marketingHostProduct": "ARMA Domus"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Entry & Vibration Sensors",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Domus.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_entry__vibration_sensors",
+        "proposedPriceKey": "arma_addon_entry__vibration_sensors__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Domus",
+      "marketingHostProduct": "ARMA Domus"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Motion & Pet-Aware Motion",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Domus.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_motion__pet_aware_motion",
+        "proposedPriceKey": "arma_addon_motion__pet_aware_motion__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Domus",
+      "marketingHostProduct": "ARMA Domus"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Panic Buttons & Smart Sirens",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Domus.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_panic_buttons__smart_sirens",
+        "proposedPriceKey": "arma_addon_panic_buttons__smart_sirens__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Domus",
+      "marketingHostProduct": "ARMA Domus"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Campus & School Safety",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Sentinel.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_campus__school_safety",
+        "proposedPriceKey": "arma_addon_campus__school_safety__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Sentinel",
+      "marketingHostProduct": "ARMA Sentinel"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Commercial Facility Protection",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Sentinel.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_commercial_facility_protection",
+        "proposedPriceKey": "arma_addon_commercial_facility_protection__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Sentinel",
+      "marketingHostProduct": "ARMA Sentinel"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Expanded Evidence Retention",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Sentinel.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_expanded_evidence_retention",
+        "proposedPriceKey": "arma_addon_expanded_evidence_retention__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Sentinel",
+      "marketingHostProduct": "ARMA Sentinel"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Incident Coordination",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Sentinel.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_incident_coordination",
+        "proposedPriceKey": "arma_addon_incident_coordination__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Sentinel",
+      "marketingHostProduct": "ARMA Sentinel"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Access Control Integration",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Sentinel.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_access_control_integration",
+        "proposedPriceKey": "arma_addon_access_control_integration__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Sentinel",
+      "marketingHostProduct": "ARMA Sentinel"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Camera & Sensor Integration",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Sentinel.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_camera__sensor_integration",
+        "proposedPriceKey": "arma_addon_camera__sensor_integration__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Sentinel",
+      "marketingHostProduct": "ARMA Sentinel"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Local Event Recording",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Sentinel.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_local_event_recording",
+        "proposedPriceKey": "arma_addon_local_event_recording__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Sentinel",
+      "marketingHostProduct": "ARMA Sentinel"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Multi-Site Command",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Sentinel.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_multi_site_command",
+        "proposedPriceKey": "arma_addon_multi_site_command__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Sentinel",
+      "marketingHostProduct": "ARMA Sentinel"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Security Team Mobility",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Sentinel.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_security_team_mobility",
+        "proposedPriceKey": "arma_addon_security_team_mobility__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Sentinel",
+      "marketingHostProduct": "ARMA Sentinel"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Extended Legal Evidence Retention",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Law Shield.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_extended_legal_evidence_retention",
+        "proposedPriceKey": "arma_addon_extended_legal_evidence_retention__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Law Shield",
+      "marketingHostProduct": "ARMA Law Shield"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Priority Legal Workflow",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Law Shield.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_priority_legal_workflow",
+        "proposedPriceKey": "arma_addon_priority_legal_workflow__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Law Shield",
+      "marketingHostProduct": "ARMA Law Shield"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Attorney Network Support",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Law Shield.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_attorney_network_support",
+        "proposedPriceKey": "arma_addon_attorney_network_support__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Law Shield",
+      "marketingHostProduct": "ARMA Law Shield"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Expanded Evidence Vault",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Law Shield.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_expanded_evidence_vault",
+        "proposedPriceKey": "arma_addon_expanded_evidence_vault__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Law Shield",
+      "marketingHostProduct": "ARMA Law Shield"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Chain-of-Custody Controls",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Law Shield.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_chain_of_custody_controls",
+        "proposedPriceKey": "arma_addon_chain_of_custody_controls__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Law Shield",
+      "marketingHostProduct": "ARMA Law Shield"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Legal Hold Support",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Law Shield.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_legal_hold_support",
+        "proposedPriceKey": "arma_addon_legal_hold_support__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Law Shield",
+      "marketingHostProduct": "ARMA Law Shield"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Verified Attorney Access",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to ARMA Law Shield.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_verified_attorney_access",
+        "proposedPriceKey": "arma_addon_verified_attorney_access__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Law Shield",
+      "marketingHostProduct": "ARMA Law Shield"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "ARMA 360 Gateway",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to Platform / connectivity.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_arma_360_gateway",
+        "proposedPriceKey": "arma_addon_arma_360_gateway__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "Platform / connectivity",
+      "marketingHostProduct": "Platform / connectivity"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Automation & Logic Rules",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to Platform / connectivity.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_automation__logic_rules",
+        "proposedPriceKey": "arma_addon_automation__logic_rules__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "Platform / connectivity",
+      "marketingHostProduct": "Platform / connectivity"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Secure Cloud Services",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to Platform / connectivity.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_secure_cloud_services",
+        "proposedPriceKey": "arma_addon_secure_cloud_services__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "Platform / connectivity",
+      "marketingHostProduct": "Platform / connectivity"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "OTA Device Updates",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to Platform / connectivity.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_ota_device_updates",
+        "proposedPriceKey": "arma_addon_ota_device_updates__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "Platform / connectivity",
+      "marketingHostProduct": "Platform / connectivity"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "IoT Connectivity",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to Platform / connectivity.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_iot_connectivity",
+        "proposedPriceKey": "arma_addon_iot_connectivity__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "Platform / connectivity",
+      "marketingHostProduct": "Platform / connectivity"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "VoIP Communications",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Listed in the ARMA 360 add-on inventory with NO published price. Owner clarification CLAR-05 assigns ownership to Platform / connectivity.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_voip_communications",
+        "proposedPriceKey": "arma_addon_voip_communications__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "Platform / connectivity",
+      "marketingHostProduct": "Platform / connectivity"
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Weapons Detection",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published — not present in the ARMA 360 marketing bundle",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "Owner clarification CLAR-05, Batch 009 Addendum 011, 2026-12-29 (no marketing source: 'Weapons Detection' occurs 0 times in /assets/index-DJqynN-Q.js)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Owner assigns Weapons Detection to ARMA Sentinel (CLAR-05). It does not appear anywhere in the ARMA 360 marketing bundle, so there is no published price and no marketing description.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_weapons_detection",
+        "proposedPriceKey": "arma_addon_weapons_detection__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Sentinel",
+      "marketingHostProduct": null
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "Child Watch with Geofence",
+      "priceClass": "add-on (unpriced)",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published — not present in the ARMA 360 marketing bundle",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "Owner clarification CLAR-05, Batch 009 Addendum 011, 2026-12-29 (no marketing source: absent from /assets/index-DJqynN-Q.js)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Owner assigns Child Watch with Geofence to ARMA Domus (CLAR-05). Absent from the marketing bundle; no price, no description.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma_addon_child_watch_with_geofence",
+        "proposedPriceKey": "arma_addon_child_watch_with_geofence__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "ownerProduct": "ARMA Domus",
+      "marketingHostProduct": null
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — add-ons",
+      "plan": "ARMA Law Shield (optional partner add-on)",
+      "priceClass": "partner integration add-on",
+      "previouslyApprovedPrice": "none — no repo baseline",
+      "newestRepositoryPrice": "none — no repo baseline",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "Owner clarification CLAR-04, Batch 009 Addendum 011, 2026-12-29 + arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "OPTIONAL PARTNER ADD-ON — NO PRICE PUBLISHED",
+      "discrepancies": "Owner clarification: Law Shield is an OPTIONAL ARMA System 360 partner integration add-on. Independent ownership and financial boundaries must be preserved: its revenue and cost stay inside the Law Shield boundary and must not be bundled into another product's price or averaged into another product's margin.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma360_optional_law_shield_partner_addon",
+        "proposedPriceKey": "arma360_optional_law_shield_partner_addon__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      },
+      "optional": true,
+      "coreEntitlement": false,
+      "independentFinancialBoundary": true
     }
   ],
   "annualDiscountReconciliation": {
@@ -4860,5 +6048,282 @@
       "Armor Public Safety"
     ],
     "rule": "Do not close a missing pricing item merely because one repository or website is unavailable. These slots stay open until Chat 2 or the owner supplies evidence."
+  },
+  "patchesRetailRecovery": {
+    "$comment": "Addendum 010 section 4 - PATCHES pricing recovered from the /plans page. Retail pricing is kept separate from the owner-approved paid beta (see patchesPaidBeta).",
+    "source": "https://patchesdefense.com/plans (retrieved 2026-12-29, 25988 bytes) - PATCHES pricing page (note: /pricing returns 404; /plans is the real page)",
+    "retrievedAt": "2026-12-29",
+    "pageNote": "patchesdefense.com/pricing returns 404. /plans is the real pricing page. The page header states 'Critical security fixes and encryption/security updates are not withheld by tier', and every tier shows 'Account gateway'.",
+    "tiers": [
+      {
+        "tier": "Essential",
+        "monthly": "$14.99",
+        "annual": "$149/yr",
+        "impliedAnnualDiscount": "17.2%",
+        "publishedDevices": "1 device",
+        "deviceApproved": false
+      },
+      {
+        "tier": "Protect",
+        "monthly": "$29.99",
+        "annual": "$299/yr",
+        "impliedAnnualDiscount": "16.9%",
+        "publishedDevices": "2 devices",
+        "deviceApproved": false
+      },
+      {
+        "tier": "Ghost",
+        "monthly": "$49.99",
+        "annual": "$499/yr",
+        "impliedAnnualDiscount": "16.8%",
+        "publishedDevices": "3 devices",
+        "deviceApproved": false
+      },
+      {
+        "tier": "Ghost Guard (flagship)",
+        "monthly": "$69.99",
+        "annual": "$699/yr",
+        "impliedAnnualDiscount": "16.8%",
+        "publishedDevices": "5 devices",
+        "deviceApproved": false
+      },
+      {
+        "tier": "Black",
+        "monthly": "$99.99",
+        "annual": "$999/yr",
+        "impliedAnnualDiscount": "16.7%",
+        "publishedDevices": "up to 7 devices",
+        "deviceApproved": false
+      },
+      {
+        "tier": "Family Guard",
+        "monthly": "$129.99",
+        "annual": "$1,299/yr",
+        "impliedAnnualDiscount": "16.7%",
+        "publishedDevices": "up to 8 devices",
+        "deviceApproved": false
+      }
+    ],
+    "addOns": [
+      {
+        "addOn": "Emergency Wipe",
+        "price": "planned at +$14.99 per eligible enrolled device",
+        "constraints": "available only where device management, explicit consent, operating-system capability and law permit",
+        "status": "MARKETING PUBLISHED — UNVERIFIED"
+      }
+    ],
+    "businessOffering": [
+      {
+        "offering": "Executive",
+        "price": "starting planning position: $149/user/month",
+        "note": "higher-touch privacy administration and support",
+        "status": "MARKETING PUBLISHED — UNVERIFIED"
+      },
+      {
+        "offering": "Business",
+        "price": "starts at $199/month plus protected users/devices",
+        "note": "base platform fee; per-user and per-device increments not published",
+        "status": "MARKETING PUBLISHED — UNVERIFIED"
+      },
+      {
+        "offering": "Enterprise / OEM / Partner API",
+        "price": "custom contract",
+        "note": "no amount, no floor, no rate card",
+        "status": "CUSTOM CONTRACT — NO PUBLISHED PRICE"
+      }
+    ],
+    "deviceAllowancePolicy": "All published device allowances are marketing-sourced and NOT owner-approved (Addendum 011 CLAR-01). They are recorded with enforceable=false and must not be enforced in code or in a Stripe price.",
+    "betaSeparation": "The owner-approved paid beta (Ghost $49.99 revenue, Black $99.99 entitlement valuation) is recorded separately in patchesPaidBeta and is NOT merged into this retail table."
+  },
+  "armaAddOnInventory": {
+    "$comment": "Addendum 010 section 4 - all recovered ARMA add-ons. Three are priced; the rest have no price source.",
+    "source": "arma360systems.com live JS bundle /assets/index-DJqynN-Q.js (628384 bytes, re-scanned 2026-12-29) + https://arma360systems.com/add-ons (retrieved 2026-12-29)",
+    "pricedBundleAddOns": [
+      {
+        "addOn": "ARMA Alert + PATCHES",
+        "price": "$29.99/mo",
+        "requires": "ARMA Alert",
+        "capabilities": "Traffic Stop Mode, Privacy Drive, exposure intelligence, Ghost AI partner services, limited Vault",
+        "technologyOwner": "PATCHES (licensed)"
+      },
+      {
+        "addOn": "ARMA Domus + Home Ghost",
+        "price": "$39.99/mo",
+        "requires": "ARMA Domus",
+        "capabilities": "Home Ghost, Ghost Perimeter",
+        "technologyOwner": "PATCHES (licensed)"
+      },
+      {
+        "addOn": "ARMA Total Ghost Protection",
+        "price": "$59.99/mo",
+        "requires": "ARMA Alert + ARMA Domus",
+        "capabilities": "combined licensed PATCHES capabilities",
+        "technologyOwner": "PATCHES (licensed)"
+      }
+    ],
+    "tierLadder": [
+      {
+        "tier": "Individual / Family",
+        "price": "$15.99/mo"
+      },
+      {
+        "tier": "Professional / Family+",
+        "price": "$29.99/mo"
+      },
+      {
+        "tier": "Unnamed tier",
+        "price": "$39.99/mo",
+        "nameRecoverable": false
+      },
+      {
+        "tier": "Enterprise",
+        "price": "$79.99/mo",
+        "note": "multi-site campuses, municipalities, security partners; white-label capabilities for partners"
+      }
+    ],
+    "unpricedAddOns": {
+      "ARMA Alert": [
+        "Teen Driver Protection",
+        "Live Emergency Streaming",
+        "Vehicle Crash Intelligence",
+        "Vehicle Evidence Vault",
+        "Fleet Safety Management",
+        "Trusted Contact Escalation",
+        "Location & Route Context"
+      ],
+      "ARMA Domus": [
+        "Elderly Family Protection",
+        "Family Safety",
+        "Home Evidence Vault",
+        "Smoke & Heat Detection",
+        "Water & Leak Detection",
+        "Air Quality & Humidity",
+        "Entry & Vibration Sensors",
+        "Motion & Pet-Aware Motion",
+        "Panic Buttons & Smart Sirens"
+      ],
+      "ARMA Sentinel": [
+        "Campus & School Safety",
+        "Commercial Facility Protection",
+        "Expanded Evidence Retention",
+        "Incident Coordination",
+        "Access Control Integration",
+        "Camera & Sensor Integration",
+        "Local Event Recording",
+        "Multi-Site Command",
+        "Security Team Mobility"
+      ],
+      "ARMA Law Shield": [
+        "Extended Legal Evidence Retention",
+        "Priority Legal Workflow",
+        "Attorney Network Support",
+        "Expanded Evidence Vault",
+        "Chain-of-Custody Controls",
+        "Legal Hold Support",
+        "Verified Attorney Access"
+      ],
+      "Platform / connectivity": [
+        "ARMA 360 Gateway",
+        "Automation & Logic Rules",
+        "Secure Cloud Services",
+        "OTA Device Updates",
+        "IoT Connectivity",
+        "VoIP Communications"
+      ]
+    },
+    "unpricedCount": 40,
+    "ownerAssignedAbsentFromMarketing": [
+      {
+        "addOn": "Weapons Detection",
+        "owner": "ARMA Sentinel",
+        "occurrencesInBundle": 0
+      },
+      {
+        "addOn": "Child Watch with Geofence",
+        "owner": "ARMA Domus",
+        "occurrencesInBundle": 0
+      }
+    ],
+    "absentFromBundle": {
+      "term": "Armor Public Safety",
+      "occurrences": 0,
+      "note": "Previously recorded as an evidence slot; the term does not appear in the ARMA 360 bundle at all."
+    },
+    "noStripeObjects": "No ARMA price has been created. The Stripe approval gate remains CLOSED."
+  },
+  "armaOwnershipCorrections": {
+    "$comment": "Addendum 011 CLAR-05 - owner-corrected ARMA add-on ownership.",
+    "authority": "Owner clarification, Batch 009 Addendum 011, 2026-12-29",
+    "assignments": [
+      {
+        "addOn": "Weapons Detection",
+        "owner": "ARMA Sentinel",
+        "marketingHost": null,
+        "conflict": false
+      },
+      {
+        "addOn": "Teen Driver",
+        "owner": "ARMA Domus",
+        "marketingHost": "ARMA Alert",
+        "conflict": true,
+        "conflictId": "PRICE-17"
+      },
+      {
+        "addOn": "Elderly Family Protection",
+        "owner": "ARMA Domus",
+        "marketingHost": "ARMA Domus",
+        "conflict": false
+      },
+      {
+        "addOn": "Child Watch with Geofence",
+        "owner": "ARMA Domus",
+        "marketingHost": null,
+        "conflict": false
+      }
+    ],
+    "rule": "The owner assignment is authoritative. Where marketing disagrees, the marketing site is the defect to correct, not a competing ownership claim."
+  },
+  "annualRulePolicy": {
+    "$comment": "Addendum 010 section 4 - do NOT impose one annual-discount rule across unrelated products without owner approval.",
+    "rule": "Each product's annual treatment is recorded independently. No portfolio-wide annual rule exists and none may be inferred.",
+    "treatments": [
+      {
+        "product": "QUALIVANTA / REGIVANTA / Combined Suite",
+        "rule": "annual = monthly x 10",
+        "discount": "16.67%",
+        "status": "OWNER-APPROVED (2026-12-23)"
+      },
+      {
+        "product": "OPERON CRM",
+        "rule": "annual = monthly x 12 x 0.85",
+        "discount": "15%",
+        "status": "MARKETING PUBLISHED — UNVERIFIED"
+      },
+      {
+        "product": "OPERON CRM — $99 Founding Beta",
+        "rule": "no annual discount",
+        "discount": "0%",
+        "status": "MARKETING PUBLISHED — UNVERIFIED"
+      },
+      {
+        "product": "OPERON CRM — multi-add-on",
+        "rule": "2+ add-ons = 15% off the add-on subtotal, non-stacking",
+        "discount": "15% on subtotal",
+        "status": "MARKETING PUBLISHED — UNVERIFIED"
+      },
+      {
+        "product": "ARMA SYSTEM 360",
+        "rule": "monthly only, no annual interval",
+        "discount": "n/a",
+        "status": "BETA PUBLISHED — UNVERIFIED"
+      },
+      {
+        "product": "PATCHES",
+        "rule": "annual published; implied ~16.7% (≈ monthly x 10) but NO approved rule",
+        "discount": "~16.7% implied",
+        "status": "MARKETING PUBLISHED — UNVERIFIED, NOT APPROVED (PRICE-18)"
+      }
+    ],
+    "decisionNeeded": "Owner must approve (or reject) the PATCHES annual rule. Until then no PATCHES annual Stripe price may be created."
   }
 }

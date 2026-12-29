@@ -1365,3 +1365,268 @@ endpoint and `ARMA_TRUSTED_ISSUER` is unset; QUALIVANTA/REGIVANTA hub client cod
 absent on `origin/main`; the pricing matrix awaits owner approval. Pricing
 reconciliation remains a supporting workstream and did not delay foundational
 configuration.
+
+## 22. Batch 009 Addendum 010 — configuration validation and access coordination
+
+This section records the state of the portfolio after the live control plane was
+queried directly rather than inferred from the manifest. Three distinct things
+are now tracked separately and must never be conflated: a **manifest
+declaration** is a statement of intent recorded in this repository; a **live
+control-plane record** is a row that a deployed system actually returns; an
+**operational connection** is a request that has been observed to succeed end to
+end. The reconciliation below is the evidence-backed current-state matrix for
+this addendum.
+
+### 22.1 Chat 2 authorisation without copying credentials
+
+Chat 2 holds a GitHub App installation token scoped only to `thefsts/fsts-ai-hub`
+and therefore has no usable provider authorisation for the seven systems it must
+configure. Separate chat sessions do not share credential state, so nothing
+pasted into Chat 1 is visible to Chat 2. Eight supported mechanisms were
+identified and recorded as AUTH-01 to AUTH-08 in
+`config/integrations.json#batch009Addendum010.chat2Authorization`.
+
+The recommended path is **AUTH-01**, a Convex deployment-scoped deploy key. The
+CLI supports `npx --yes convex@latest deployment token create <name> --deployment
+<deployment-name> --save-env <path>`, which writes a key of the form
+`dev:<deployment>|eyJ...` straight into the consuming session's environment file
+so the value is never displayed in chat. The blast radius is a single
+deployment, and revocation is `npx convex deployment token delete <nameOrToken>`.
+This mechanism was verified: the `create` and `delete` subcommands exist, and the
+platform API returns the full 22-project list for team 447824, which means Chat 1
+can mint these keys today without ever exposing the owner's personal access
+token. The CLI refuses to run while `CONVEX_DEPLOY_KEY` is in scope, so that
+variable must be unset in the minting session.
+
+**AUTH-04** is the one grant only the owner can make: adding the remaining system
+repositories to the GitHub App installation's repository selection. **AUTH-05**
+(one Cloudflare R2 token per product bucket) supports the product-scoped
+credential replacement in 22.5. **AUTH-03** (Vercel) is available but is the
+broadest grant and should carry an expiry; it is only needed if Vercel env-var
+work cannot be routed through Convex. Stripe stays read-only (AUTH-06) while the
+approval gate is closed.
+
+Five things are explicitly not permitted: copying the owner's Convex personal
+access token into Chat 2's context or a repository; sharing the GitHub App
+private key or installation token between sessions; re-using the account-wide R2
+key for new product work; granting Stripe write scopes while the gate is closed;
+and assuming Chat 1's `/root` credential files are readable by Chat 2.
+
+### 22.2 Live control-plane reconciliation
+
+The Compliance Core control plane was queried through the public Convex HTTP
+query API. `tenants:listTenants` returns an empty array, which means **zero
+tenants exist**. Every administrative query — `adminControlCenter:listServiceIdentities`,
+`listProductRegistry`, `listTenantIntegrations`, and `apiService:listContracts` —
+rejects an empty argument object with `ArgumentValidationError: Object is missing
+the required field tenantId`, which is itself corroborating evidence that there is
+no tenant to scope them to. `registrySync:getActiveRegistryVersion` for the
+`products` registry returns `null`, so no registry version has been published.
+`apiService:apiVersions` returns exactly one version, `v1`, status `CURRENT`, with
+no sunset date.
+
+What *is* live is the governed delivery vocabulary:
+`policyDelivery:describeDeliveryVocabulary` returns engine
+`fsts-compliance-delivery-governed-api` with twelve operations and an explicit
+honesty block — `apiHubIsTransportOnly: true`, `approvedIsNotReleased: true`,
+`deliverySuccessIsNotApplication: true`, `receivedIsNotApplied: true`,
+`releasedIsNotAdopted: true`, `passIsNotCompliant: true`, `failClosed: true`,
+`complianceClaim: "NONE"`, with the conclusions `COMPLIANT`, `CERTIFIED`,
+`AUTHORIZED` and `ATTESTED` forbidden. The code is deployed and self-describing;
+the records are simply not seeded.
+
+The API Hub is the single largest transport gap. Its twenty-two Convex modules
+expose **zero public queries** and there is no `convex/http.ts`, so no inbound
+request can reach it at all. Every one of the fourteen connections whose target is
+`arma-api-hub` is therefore declared, not reachable. Its code-read defaults are
+`API_HUB_ENV=development`, `API_HUB_SIGNING_KEY_ID=local-dev-key-0001`,
+`API_HUB_SIGNING_ALGORITHM=HMAC-SHA256`, with outbound delivery and connector
+delivery both disabled by default, and `convex/lib/authz.ts` reads
+`process.env.ARMA_TRUSTED_ISSUER`, which is unset and therefore fails closed per
+ADR-0005.
+
+Of the twelve registered systems, only the AI Hub has a verified working inbound
+path today. QUALIVANTA and REGIVANTA have hub client code present in source but
+their outbound calls have never been exercised end to end.
+
+### 22.3 Authorisation bootstrap and transport dependencies
+
+Five bootstrap requirements are prepared as BOOT-01 to BOOT-05, none of which
+requires the owner to invent an authentication issuer or hand-generate signing
+credentials. **BOOT-01** proposes using the already-deployed AI Hub as the issuer:
+the hub mints short-lived service tokens signed with a key it already holds and
+each system verifies against the hub's JWKS endpoint, so the owner approves a
+trust relationship rather than producing key material. **BOOT-02** seeds one
+service identity per system through the existing `registrySync` authoring path.
+**BOOT-03** creates the platform tenant and then the per-product tenants in the
+dev deployment only, which is the precondition for BOOT-02. **BOOT-04** adds a
+single fail-closed HTTP action router to the API Hub with HMAC-SHA256 signature
+verification, nonce replay rejection and clock-skew bounds, plus one health route
+— an isolated PM-approved repair, not a feature build. **BOOT-05** generates the
+signing key inside the deployment with the Convex env command so the platform
+produces the value and no human ever sees it, referenced by name only.
+
+Five transport dependencies follow: the API Hub HTTP surface (blocks fourteen
+connections), the Compliance Core tenant seed, the trusted-issuer wiring, the
+QUALIVANTA/REGIVANTA outbound client exercise, and the per-product R2 credentials.
+
+### 22.4 Provider environment variables: missing, empty, encrypted, API-redacted
+
+A provider API that returns a redacted or encrypted value is not evidence that a
+variable is unset. Four classes are now distinguished. **Missing** means the name
+does not appear in the provider's inventory at all, and may be created subject to
+approval. **Empty** means the name is present with a zero-length value on a
+provider known to return plaintext for that class, and may be populated subject to
+approval. **Encrypted** means the provider returns a ciphertext by design and the
+variable must not be overwritten. **API-redacted** means the provider returns a
+mask or lists the name without a value because its API never discloses secrets;
+such a variable must be treated as populated and verified behaviourally rather
+than by reading the value.
+
+Two concrete findings are recorded. `portal-servexa-system`
+(`prj_CDUyecieFiCJThcvhuu51oHRm3dh`) has twenty-two environment variable names of
+which only one returned a readable value: the twenty-one unreadable names are
+**api-redacted, not empty**, and must not be overwritten. Convex's
+`env list --names-only` returns names only by design, so it is api-redacted by
+construction and values must never be read back.
+
+### 22.5 Product-scoped R2 credential replacement
+
+The replacement is prepared but not executed. Today a single account-wide R2 key
+pair is used across products. The target state is one R2 API token per product
+with Object Read & Write limited to that product's bucket: `fsts-ai-hub-artifacts`,
+`qualivanta-evidence`, `regivanta-evidence`, `patches-evidence` and
+`arma360-evidence`. None has been issued. The migration rule is to issue the new
+token, write it to the consuming deployment, verify a round-trip, and only then
+revoke the old key — never revoke first. This is a non-destructive change.
+
+### 22.6 Owner actions and the completion gate
+
+Six owner actions are recorded as OA10-01 to OA10-06: add the remaining
+repositories to the GitHub App installation (OA10-01); approve minting Convex
+deployment-scoped deploy keys (OA10-02); issue one R2 token per product bucket
+(OA10-03); approve the three isolated repairs BOOT-03, BOOT-04 and BOOT-05
+(OA10-04); approve the BOOT-01 trust relationship (OA10-05); and confirm the
+PATCHES device allowances and family add-on price (OA10-06).
+
+The completion gate is unchanged and is **not** a calendar date. Regular
+development remains paused regardless of the Thursday checkpoint. The Stripe
+pricing approval gate remains closed. Production activation, new spending,
+destructive changes, duplicate infrastructure and Resend changes are all
+unauthorised. The work performed under this addendum is actual configuration
+correction and live control-plane reconciliation, not documentation alone.
+
+## 23. Batch 009 Addendum 011 — master commercial and integration registry update
+
+### 23.1 The five owner clarifications
+
+**CLAR-01** — PATCHES marketing-sourced device allowances are not confirmed
+owner-approved limits. Every allowance recovered from `patchesdefense.com/plans`
+(1, 2, 3, 5, 7 and 8 devices) is recorded as a marketing publication with
+`enforceable: false`; none may be enforced in code or encoded in a Stripe price
+until the owner approves it.
+
+**CLAR-02** — a family protection add-on supporting up to six total eligible
+devices is proposed for Protect and higher tiers, with pricing pending approval.
+It is recorded as a proposal with no price, and it is a distinct product from the
+Family Guard tier: Family Guard is a standalone tier at $129.99/mo with an
+8-device marketing allowance, whereas the family protection add-on is an uplift
+on Protect and higher. The two must not be merged.
+
+**CLAR-03** — Home Ghost, Ghost Perimeter and Traffic Stop Mode are
+PATCHES-owned technologies offered through licensed ARMA integrations. Ownership
+sits with PATCHES; ARMA System 360 is a licensee. The ARMA add-on prices buy
+licensed access through an ARMA-branded add-on and do not transfer ownership.
+
+**CLAR-04** — Law Shield is an optional ARMA System 360 partner integration
+add-on, not a core entitlement. Its revenue and cost remain inside the Law Shield
+boundary and must not be bundled into another product's price or averaged into
+another product's margin.
+
+**CLAR-05** — Weapons Detection belongs to Sentinel; Teen Driver, Elderly Family
+Protection and Child Watch with Geofence belong to Domus.
+
+### 23.2 The PATCHES and ARMA boundary
+
+The `/partners/arma` page states the boundary in the vendor's own words: two
+distinct technology brands connected through licensed PATCHES privacy technology,
+scoped entitlements and auditable partner interfaces. ARMA Alert integrations can
+expose PATCHES-powered Traffic Stop Mode and selected privacy services without
+giving ARMA unrestricted access to PATCHES customer data; ARMA Domus
+integrations can add Home Ghost and Ghost Perimeter for network, IoT and privacy
+posture awareness. Standalone PATCHES subscriptions and ARMA add-ons are separate
+products resolved through explicit entitlements so customers are not accidentally
+over-provisioned, and master/duress credentials, Vault master keys, unrelated
+customer data and Ghost AI internals are never part of the normal ARMA partner
+scope. PATCHES remains an independent FSTS privacy technology platform; ARMA
+System 360 is a licensee and does not own PATCHES.
+
+### 23.3 Pricing recovery recorded under Addendum 010 section 4
+
+The PATCHES `/plans` page (note that `/pricing` returns 404; `/plans` is the real
+page) publishes six tiers with both monthly and annual prices: Essential
+$14.99 / $149, Protect $29.99 / $299, Ghost $49.99 / $499, Ghost Guard (flagship)
+$69.99 / $699, Black $99.99 / $999 and Family Guard $129.99 / $1,299. The implied
+annual discount is approximately 16.7% across all six, which is a fourth distinct
+annual treatment in the portfolio and is recorded as PRICE-18 rather than
+reconciled to a single rule. Emergency Wipe is planned at +$14.99 per eligible
+enrolled device, available only where device management, explicit consent,
+operating-system capability and law permit. Executive carries a starting planning
+position of $149/user/month, Business starts at $199/month plus protected
+users/devices, and Enterprise, OEM and partner/API licensing are custom
+contracts. The page header states that critical security fixes and
+encryption/security updates are not withheld by tier, and every tier shows an
+account gateway.
+
+The ARMA 360 bundle yields three priced add-ons — ARMA Alert + PATCHES at
+$29.99/mo, ARMA Domus + Home Ghost at $39.99/mo and ARMA Total Ghost Protection
+at $59.99/mo — and a four-step ladder of $15.99, $29.99, $39.99 and $79.99. The
+$39.99 step has no recoverable name and is recorded as PRICE-20. Forty-three
+further add-ons have no published price: seven under ARMA Alert, nine under ARMA
+Domus, nine under ARMA Sentinel, seven under ARMA Law Shield, six platform and
+connectivity items, plus Weapons Detection, Child Watch with Geofence, the Law
+Shield optional partner add-on and the unnamed tier. "Weapons Detection" and
+"Armor Public Safety" each occur zero times in the bundle.
+
+The pricing registry moves to `fsts.pricing-approval-gate.v4`: 210 rows to 258,
+and sixteen discrepancies to twenty-one, with PRICE-17 through PRICE-21 added for
+the Teen Driver ownership conflict, the unapproved PATCHES annual rule, the
+unapproved device allowances, the unnamed ARMA tier and the unpriced add-on
+inventory. Approved beta pricing stays separate from retail: the Ghost paid beta
+at $49.99 revenue and the Black $99.99 entitlement valuation remain in their own
+`patchesPaidBeta` block and are not merged into the retail table. No Stripe
+object has been created and the approval gate remains closed.
+
+### 23.4 Anti-duplication coordination with Chat 2
+
+Chat 1 is the central configuration authority. Chat 2 must not create a second
+provider integration, entitlement record or billing object for anything already
+recorded. Five guards are recorded: one Convex project per system, one Vercel
+project per site and one R2 bucket per product, with any second project or bucket
+reported rather than created; entitlement records live in one place per product,
+and ARMA add-ons resolve PATCHES technology through explicit entitlements rather
+than creating a parallel PATCHES entitlement; one Stripe product per plan and one
+price per plan and interval, with no price created while the gate is closed; any
+environment variable Chat 2 sets is reported by name so the manifest stays the
+single source of truth; and Chat 2 does not maintain a competing registry — it
+reports findings and Chat 1 writes `config/integrations.json` and
+`config/pricing-approval-gate.json`.
+
+The handoff from Chat 1 comprises the 22-project Convex inventory, the
+12-system/35-connection registry, the 258-row pricing matrix and the live
+control-plane reconciliation in section 22. The handoff from Chat 2 comprises any
+provider record it creates (with its identifier, so Chat 1 records rather than
+recreates it), any environment variable it sets (by name only), and any pricing
+evidence it recovers (with source URL and retrieval date).
+
+### 23.5 Centralised service registrations prepared
+
+Twelve systems are registered with their role and status: FSTS AI Hub as hub
+authority and issuer candidate (deployed, reachable); API Hub as transport layer
+(deployed, no HTTP surface); Compliance Core as control plane (deployed, zero
+tenants); QUALIVANTA as pre-release software assurance and REGIVANTA as regulatory
+evidence (both deployed with hub client present); ARMA System 360 as licensee of
+PATCHES technology; ARMA Law Shield as optional partner add-on; PATCHES as
+independent privacy technology owner; OPERON CRM; ARMA Cannabis System (blocked by
+access); and TAYA and SERVEXA, registered under Addendum 008 with zero hub client
+code and zero functions respectively.
