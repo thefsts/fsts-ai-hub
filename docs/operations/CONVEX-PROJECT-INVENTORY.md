@@ -160,3 +160,24 @@ The supplied `CONVEX_DEPLOY_KEY` is rejected by the Convex CLI ("Please set CONV
 ### Other production deployments (comparison probe)
 
 `uncommon-cobra-336` (TAYA), `perfect-capybara-241` (Law Shield) and `proficient-marmot-12` (ARMA Cannabis) all return the same bare Server Error on `nonexistent:foo`, matching the production pattern; `precise-roadrunner-520` returns a structured `Could not find public function`, matching the development pattern. All report version `20261221T010119Z-bbaa04ba5dc8`.
+
+## Batch 010 Addendum 014 — Law Shield partner integration Convex findings
+
+### Law Shield — production `perfect-capybara-241` vs development `modest-aardvark-280`
+
+Convex project `3095920`, slug `law-shield`, team `ARMA` (447824). Both deployments return `/version` 200 with `20261221T010119Z-bbaa04ba5dc8`. The deleted duplicate project `2533419` owned `abundant-hummingbird-953` (production) and `greedy-heron-832` (development); both return 404 and must not be recreated.
+
+- **Production `perfect-capybara-241` is live and the receiver is armed.** `/api/query` on `frontend/readModels:getCallerContext` with `{}` returns `{"status":"success","value":null}`. The HTTP routes `/v1/matters`, `/v1/evidence` and `/v1/evidence/status` return `400 MISSING_SECURITY_HEADERS` without headers and `401 INVALID_SIGNATURE` with a zeroed signature; `GET /v1/matters` returns 404 (POST-only). Because the receiver's fail-closed order is method → kill switch → secret → headers → … → HMAC, a `401 INVALID_SIGNATURE` proves `LAW_SHIELD_ARMA_INTEGRATION_DISABLED` is not `'true'` and `ARMA_TO_LAW_SHIELD_HMAC_SECRET` is present. The production receiver is armed; the policy activation gate remains CLOSED. The durable processor `/arma/processor` is live and returns `401 INVALID_PROCESSOR_TOKEN` without auth.
+- **Development `modest-aardvark-280` is stale and empty.** Every probed function path returns `Could not find public function`, and HTTP actions are not enabled. Development integration testing (ARMA dev + Law Shield dev, synthetic data only) is blocked until this deployment is refreshed.
+- **Production error redaction correction.** The bare `{"status":"error","errorMessage":"[Request ID: ...] Server Error"}` seen on production deployments is Convex production error redaction, not a broken function layer. On ARMA production `wry-starling-882`, `monitoring/health:pingDatabase` returns `{"ok":true,"timestamp":1798561266885}` and `monitoring/health:getSystemHealth` returns a full healthy component report, which corrects the Addendum 013 conclusion that production was not functionally ready. Development deployments return the structured message for the same conditions.
+
+### Law Shield configuration bindings
+
+- No `convex/auth.config.ts` exists in `thefsts/lawshield`; there is no Clerk issuer binding for the Convex deployment (BLK-014-02).
+- The Law Shield Clerk application is independent and live: `clerk.app.armalawshield.com`, instance `ins_3IgDQQAggIvxHnSS4c2508O2Bav`, application name "LawShield (Partner System)", home URL `https://app.armalawshield.com`. It is distinct from ARMA's test-mode Clerk instance `prepared-molly-42.clerk.accounts.dev`.
+- The `lawshield-system` Vercel project has nine environment variables, all targeting production only, with no preview or development environment. `LAW_SHIELD_PROCESSOR_CONVEX_HTTP_ENDPOINT` and `CONVEX_HTTP_ENDPOINT` are absent.
+- Convex environment values remain unreadable: the supplied `CONVEX_DEPLOY_KEY` is rejected by the CLI and the management API returns 404 `RouteNotFound` (BLK-014-01).
+
+### Stale deployment references
+
+Twelve references to the deleted `abundant-hummingbird-953` remain — six in `thefsts/lawshield` and six in the ARMA repository. `greedy-heron-832` appears nowhere. Correction patches are prepared in `docs/operations/BATCH-010-ADDENDUM-014-STALE-REFERENCE-CORRECTION-PATCHES.md` but are not applied because the GitHub token has write access only to `thefsts/fsts-ai-hub`.
