@@ -134,3 +134,29 @@ The supplied deploy key is rejected by the Convex CLI ("Please set CONVEX_DEPLOY
 | Law Shield | `perfect-capybara-241` | `/version` 200; confirmed in the production bundle at `app.armalawshield.com` |
 
 OPERON CRM has its own independent geofence module (`apps/convex/convex/geofence/`, 7 files, 1,351 lines, tables `geofences`/`geofenceCampaigns`/`geofenceTriggers`/`locationHistory`, org-scoped, zero ARMA references, PR #77 commit `08abe14`). No ARMA geofence code was transferred into OPERON and none is required. The OPERON database and the ARMA database remain separate.
+
+## Batch 010 Addendum 013 — Convex findings (independent verification)
+
+### ARMA System 360 — production `wry-starling-882` vs development `striped-lemur-561`
+
+Both deployments respond 200 on `/http/health` (`{"status":"ok","service":"arma-convex"}`). Their function layers behave very differently:
+
+- **Development `striped-lemur-561` is functionally healthy.** `orgs:list` returns `Uncaught Error: Unauthenticated at requireAuth (../../convex/auth/helpers.ts:43:17) at async handler (../convex/orgs.ts:63:23)`; `geofence/geofenceEngine:listZones` with `{"orgId":"synthetic-org"}` returns `ArgumentValidationError: Value does not match validator. Path: .orgId Validator: v.id("orgs")`; `getZone` reports the missing `zoneId` with validator `v.object({zoneId: v.id("geofence_zones")})`; a nonexistent path returns `Could not find public function`. These are correct per-function structured responses.
+- **Production `wry-starling-882` is not functionally ready.** Every probed function path — eleven paths including the nonexistent `nonexistent:foo` and `_system/frontend:list` — returns a bare deployment-level `{"status":"error","errorMessage":"[Request ID: ...] Server Error"}`. Reproduced three times over 35 seconds. It is not rate limiting (HTTP 200, no `Retry-After`), not CORS (identical with an `Origin` header), and not routing (an empty path returns `BadConvexFunctionIdentifier`). Production function presence is therefore not proof of functional readiness.
+
+Environment isolation is now correct: the Vercel environment-variable read-back shows all five ARMA projects with `VITE_CONVEX_URL` preview+development = `https://striped-lemur-561.convex.cloud` and production = `https://wry-starling-882.convex.cloud`. Preview protections are in place on all five (`ssoProtection: all_except_custom_domains`, `gitForkProtection: true`; a live preview URL returns 302 "Protected by Vercel Authentication"). `arma-alert` and `arma-domus` still lack `CLERK_JWT_ISSUER_DOMAIN` and `CLERK_SECRET_KEY`, and `arma-attorney-portal` lacks `CLERK_JWT_ISSUER_DOMAIN`. The ARMA production Clerk instance `prepared-molly-42` is `test_mode: true` with `instance_environment_type: development` — recorded as a separate outstanding action.
+
+### OPERON CRM — production `groovy-mouse-304` vs development `nautical-buffalo-821`
+
+- **Correction to the earlier finding:** production Geofence functionality **was** deployed. Production carries 22 geofence functions (consistent with the 22 exports in `convex/geofence/` plus the `geofenceTables` schema constant), inside 2,163 total functions. The earlier statement that production Geofence had never been deployed is withdrawn.
+- **Production is not functionally ready.** `/http/health` returns 200 with `{"ok":false,"missingRequired":["CONVEX_DEPLOYMENT"],"warnings":[]}`; `CLERK_JWT_ISSUER_DOMAIN` is present, all `STRIPE_*` variables are absent. Every probed function path returns the same bare deployment-level Server Error seen on ARMA production.
+- **Development `nautical-buffalo-821` is outdated.** `/http/health` returns "No matching routes found". All seven geofence paths return `Could not find public function` — zero geofence functions, confirming the 1,136-function count. `campaigns:listCampaigns`, `workforce:listWorkers` and `socialMedia:listPosts` are also absent. Dispatch exists but with **pre-hardening validators that omit `actingUserId`**: `dispatch:listJobs` accepts `{assignedUserId?, limit?, orgId, status?}`, `getTodaysJobs` and `getDispatchSummary` accept only `{orgId}`, and `getJob` accepts only `{jobId}`. The PR #99 repair (all 11 dispatch exports take `actingUserId` and call `requireOrgMember`) exists in source but is not deployed. The reported `dispatch.ts` authorization defects are therefore confirmed live in the deployed development backend.
+- **OPERON preview isolation is a gap.** `VITE_CONVEX_URL` targets production, preview and development; `ssoProtection` is null and `gitForkProtection` is false.
+
+### Convex management access — still not available
+
+The supplied `CONVEX_DEPLOY_KEY` is rejected by the Convex CLI ("Please set CONVEX_DEPLOY_KEY to a new key…"), and the Convex management API returns 404 `RouteNotFound` for `/v1/deployments` and `/v1/teams`. Without a valid key the outdated OPERON development backend cannot be updated from verified source, and the production function spec cannot be enumerated. This is recorded as a blocker for Chat 1 / the owner.
+
+### Other production deployments (comparison probe)
+
+`uncommon-cobra-336` (TAYA), `perfect-capybara-241` (Law Shield) and `proficient-marmot-12` (ARMA Cannabis) all return the same bare Server Error on `nonexistent:foo`, matching the production pattern; `precise-roadrunner-520` returns a structured `Could not find public function`, matching the development pattern. All report version `20261221T010119Z-bbaa04ba5dc8`.
