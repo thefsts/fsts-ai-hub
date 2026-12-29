@@ -31,6 +31,7 @@ import type * as lib_identity from "../lib/identity.js";
 import type * as lib_providerRuntime from "../lib/providerRuntime.js";
 import type * as lib_rateLimit from "../lib/rateLimit.js";
 import type * as lib_reasons from "../lib/reasons.js";
+import type * as lib_runtimeConfig from "../lib/runtimeConfig.js";
 import type * as lib_signing from "../lib/signing.js";
 import type * as lib_validators from "../lib/validators.js";
 import type * as providerExecution from "../providerExecution.js";
