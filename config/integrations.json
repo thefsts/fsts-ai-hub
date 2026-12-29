@@ -1293,7 +1293,7 @@
         "connectors/api-hub/src/delivery.ts (phase2/chat4-hub-integrations, phase2/integration-candidate) — fail-closed envelope delivery client with injected transport and injected signer; outbound disabled unless explicitly enabled.",
         "connectors/api-hub/src/delivery.test.ts — contract tests for receipt binding, idempotency conflict, circuit breaker.",
         "docs/integrations/API-HUB.md (phase2/chat4-hub-integrations) — governed ingress and receipt contract.",
-        "Not applied: fsts-ai-hub Convex dev deployment standing-dotterel-776 has 0 environment variables, so API_HUB_BASE_URL is unset."
+        "Not applied: fsts-ai-hub Convex dev deployment standing-dotterel-776 carries only SERVICE_NAME (verified 2026-12-29), so API_HUB_BASE_URL is unset."
       ]
     },
     {
@@ -1323,7 +1323,7 @@
         "connectors/compliance-hub/src/gate.ts (phase2/chat4-hub-integrations, phase2/integration-candidate) — fail-closed compliance decision gate; mints an unforgeable ComplianceAuthorization only after signature, scope, freshness and policy-version checks.",
         "connectors/compliance-hub/src/approval.ts, connectors/compliance-hub/src/decision.ts — approval binding and decision validation.",
         "docs/integrations/COMPLIANCE-CORE-CONTRACT-CONFIRMATION.md and COMPLIANCE-CORE-VERDICT-PROPOSAL.md (phase2/chat4-hub-integrations).",
-        "Not applied: fsts-ai-hub Convex dev deployment has 0 environment variables, so COMPLIANCE_HUB_BASE_URL is unset."
+        "Not applied: fsts-ai-hub Convex dev deployment carries only SERVICE_NAME (verified 2026-12-29), so COMPLIANCE_HUB_BASE_URL is unset."
       ]
     },
     {
@@ -1352,7 +1352,7 @@
       "evidence": [
         "arma-api-hub: compliance-core-client reports COMPLIANCE_CORE_INTEGRATION_STATUS = FINALIZED against FSTS-COMPLIANCE-CORE @ c7ac04b2d40624bef1742f819a9f7eee43e3d12c; vendored handoff contracts under contracts/compliance-core/core-handoff.",
         "arma-api-hub/tests/integration/compliance-core-e2e.test.ts and compliance-core-readiness.test.ts.",
-        "Not applied: no live Compliance Core deployment exists (dusty-kookabura-339 has 0 deployed functions)."
+        "Not applied: no live Compliance Core HTTP endpoint exists. dusty-kookabura-339 carries 216 deployed functions (verified 2026-12-29) but exposes 0 HTTP actions, so there is no callable base URL."
       ]
     },
     {
@@ -1628,7 +1628,7 @@
       "tenantIsolation": "tenantId + controlId + evidenceDescriptor on every evidence.record",
       "healthCheck": null,
       "status": "configured-pending-endpoint",
-      "notes": "lawshield/api/compliance-evidence-emission.js builds Compliance Core evidence.record payloads and forwards them through the API Hub transport. When the Compliance Core base URL is not configured the endpoint runs in DRY-RUN mode (validates, returns the record it would emit, performs no network I/O). LAW_SHIELD_COMPLIANCE_EMISSION_TOKEN is not present in the lawshield-system Vercel environment. Compliance Core's own backend (dusty-kookabura-339) has 0 deployed functions, so there is no receiver to call.",
+      "notes": "lawshield/api/compliance-evidence-emission.js builds Compliance Core evidence.record payloads and forwards them through the API Hub transport. When the Compliance Core base URL is not configured the endpoint runs in DRY-RUN mode (validates, returns the record it would emit, performs no network I/O). LAW_SHIELD_COMPLIANCE_EMISSION_TOKEN is not present in the lawshield-system Vercel environment. Compliance Core's own backend (dusty-kookabura-339) carries 216 deployed functions but 0 HTTP actions (verified 2026-12-29), so there is no callable HTTP receiver.",
       "verification": {
         "declared": true,
         "applied": false,
@@ -2606,7 +2606,7 @@
           "prod": null
         },
         "disposition": "keep",
-        "note": "AUTHORITATIVE Compliance Core database. Repo docs/PHASE6-API-HUB-CONTRACT.md states \"One Convex database only - fsts-compliance-core / dusty-kookabura-339\". 0 functions deployed."
+        "note": "AUTHORITATIVE Compliance Core database. Repo docs/PHASE6-API-HUB-CONTRACT.md states \"One Convex database only - fsts-compliance-core / dusty-kookabura-339\". 216 functions across 28 modules deployed on dev (verified 2026-12-29); 0 HTTP actions."
       },
       {
         "projectId": 3046278,
@@ -2876,7 +2876,7 @@
         "item": "Production Convex deployment",
         "classification": "blocked",
         "status": "blocked",
-        "note": "No production deployment exists. 33 Convex modules in repo never pushed (0 functions on dev). Requires approved backend candidate deployment.",
+        "note": "No production deployment exists. 216 functions across 28 modules are live on dev (verified 2026-12-29); the gap is the absent HTTP transport (0 HTTP actions). Requires approved backend candidate deployment.",
         "states": {
           "configured": false,
           "deployed": false,
@@ -3430,13 +3430,13 @@
         "devDeployment": "dusty-kookabura-339",
         "productionDeployment": "to-be-created (npx convex deploy --prod creates the production deployment)",
         "preDeployRequirements": [
-          "33 Convex modules pushed to the deployment (currently 0 functions).",
+          "33 Convex modules pushed to the deployment (216 functions live on dev, verified 2026-12-29).",
           "FSTS_API_REFERENCE_SECRET set as a production deployment env var (credential reference, not a copied value).",
           "Per-identity FSTS_API_SECRET_<ID> keys for any authorized consumer.",
           "Contract versions confirmed: API_CONTRACT_VERSION 1.0.0, DELIVERY_API_HUB_CONTRACT_VERSION 1.0.0, SERVICE_CONTRACT_VERSION 1.0.0.",
           "Monitoring (Sentry/UptimeRobot) wired using the QUALIVANTA/REGIVANTA pattern once the deployment exists."
         ],
-        "blockedBy": "Owner approval for a production backend candidate deployment; missing software (never pushed)."
+        "blockedBy": "Owner approval for a production backend candidate deployment; missing software (no HTTP transport - 0 HTTP actions)."
       },
       {
         "system": "fsts-ai-hub",
@@ -3602,7 +3602,7 @@
           "mechanism": "Service-identity secret verification (verifier side)",
           "detail": "resolveServiceSecret looks up FSTS_API_SECRET_<ID> then FSTS_API_REFERENCE_SECRET from the deployment environment and fails closed with CREDENTIAL_INVALID when neither is set. Raw signing secrets are never stored in Convex; only a reference implied by the service identity id is held.",
           "supportedMechanism": "The same service-identity signing model as the AI Hub, with the Compliance Core acting as verifier.",
-          "blocker": "The 33 Convex modules have never been pushed (0 functions live), so the governed pipeline and its credential check are not deployed."
+          "blocker": "216 functions are deployed on dusty-kookabura-339 (verified 2026-12-29) but 0 HTTP actions exist, so the governed pipeline has no callable transport."
         }
       },
       "conclusion": "The supported authentication architecture is service-identity signing for machine-to-machine traffic (AI Hub and Compliance Core) and a Convex-configured OIDC/JWT issuer for the API Hub control plane. Clerk is used by QUALIVANTA and REGIVANTA for their own product users and is not an approved hub identity provider."
@@ -3623,7 +3623,7 @@
         {
           "connection": "FSTS Compliance Core dev -> Convex (dusty-kookabura-339)",
           "state": "deployed-not-operational",
-          "evidence": "/version returns 200 but 0 functions live; 33 modules never pushed"
+          "evidence": "/version returns 200; 216 functions across 28 modules live (verified 2026-12-29); 0 HTTP actions"
         },
         {
           "connection": "QUALIVANTA dev -> Convex (optimistic-caiman-593)",
@@ -3654,7 +3654,7 @@
             "resolveServiceSecret fails closed until a credential reference is set"
           ],
           "notReady": [
-            "33 Convex modules never pushed - a production deployment would be empty",
+            "no HTTP transport (0 HTTP actions) - a production deployment would expose no callable endpoint",
             "FSTS_API_REFERENCE_SECRET not provisioned",
             "No service identity registered"
           ],
@@ -3696,7 +3696,7 @@
       {
         "id": "MISS-009-01",
         "system": "FSTS Compliance Core",
-        "detail": "33 Convex modules exist in source but have never been pushed; 0 functions live on dev.",
+        "detail": "33 Convex modules exist in source and 216 functions are live on dev (verified 2026-12-29); the gap is the absent HTTP transport (0 HTTP actions).",
         "owner": "development PM"
       },
       {
@@ -9551,9 +9551,9 @@
         },
         "deploymentStatus": {
           "frontend": "live on app.operoncrm.com - all four geofence routes (/geofence, /geofence/builder, /geofence/campaigns, /geofence/workforce) deployed and verified",
-          "backend": "NOT deployed - Convex production is still on the 2026-09-01 build (20260901T195155Z-5113d286277f)",
+          "backend": "CORRECTED 2026-12-29: DEPLOYED - Convex production groovy-mouse-304 carries 2,163 functions including 22 geofence/* functions; lastDeployTime 2026-09-29T07:55:50Z. The earlier 2026-09-01 claim is retracted.",
           "cause": "the CONVEX_DEPLOY_KEY GitHub Actions secret is EXPIRED (401 Invalid Convex deploy key)",
-          "consequence": "the four geofence tables were never in any deployed backend; live geofence data operations fail at runtime",
+          "consequence": "CORRECTED 2026-12-29: geofence functions ARE present on production (22 geofence/* functions). The real gap is the development deployment nautical-buffalo-821, which is ~7 months stale (1,136 functions, 0 geofence).",
           "classification": "CONFIGURATION blocker, not a software blocker - code is merged and green through typecheck; only the deploy step is red",
           "source": "docs/reports/GEOFENCE_FINAL_CERTIFICATION_REPORT.md section 7",
           "ownerAction": "OA10-06 - rotate the deploy key"
@@ -11405,5 +11405,391 @@
     },
     "report": "outputs/BATCH-009-ADDENDUM-014-REPORT.md",
     "matrixSection": "26"
+  },
+  "batch009Addendum015": {
+    "$comment": "Batch 009 Addendum 015 - P0 infrastructure repair closeout and core hub configuration. Verification and correction only. No new deployment, no Stripe write, no spending, no Resend change, no production activation.",
+    "standard": "fsts.batch009.addendum015.v1",
+    "lastVerified": "2026-12-29",
+    "armaPreservation": {
+      "changesMade": "none",
+      "verified": true,
+      "projectsVerified": 8,
+      "projectList": [
+        "arma-sentinel",
+        "arma-command-center",
+        "arma-domus",
+        "arma-alert",
+        "arma-attorney-portal",
+        "arma360-admin",
+        "arma360-schools",
+        "arma360-partner"
+      ],
+      "convexUrlBindings": {
+        "development": "https://striped-lemur-561.convex.cloud",
+        "preview": "https://striped-lemur-561.convex.cloud",
+        "production": "https://wry-starling-882.convex.cloud",
+        "projects": 1799071,
+        "note": "All 8 projects carry preview+development VITE_CONVEX_URL = striped-lemur-561 and production = wry-starling-882. All 8 development/preview application bindings preserved."
+      },
+      "historicalPreviewArtifacts": {
+        "finding": "CORRECTS ADDENDUM 014. Addendum 014 claimed previews compiled VITE_CONVEX_URL as undefined. That is WRONG: 158 of 256 preview deployments carried VITE_CONVEX_URL in their build environment, and 64 carried CONVEX_DEPLOY_KEY (a privileged credential) in their build environment. Current environment-variable settings do not establish that older builds never contained production endpoints.",
+        "previewDeploymentsScanned": 256,
+        "withViteConvexUrl": 158,
+        "withConvexDeployKey": 64,
+        "breakdown": {
+          "arma-sentinel": {
+            "previews": 32,
+            "viteConvexUrl": 32,
+            "convexDeployKey": 32
+          },
+          "arma-command-center": {
+            "previews": 32,
+            "viteConvexUrl": 32,
+            "convexDeployKey": 32
+          },
+          "arma-domus": {
+            "previews": 32,
+            "viteConvexUrl": 32,
+            "convexDeployKey": 0
+          },
+          "arma-alert": {
+            "previews": 30,
+            "viteConvexUrl": 30,
+            "convexDeployKey": 0
+          },
+          "arma-attorney-portal": {
+            "previews": 32,
+            "viteConvexUrl": 32,
+            "convexDeployKey": 0
+          },
+          "arma360-admin": {
+            "previews": 32,
+            "viteConvexUrl": 0,
+            "convexDeployKey": 0
+          },
+          "arma360-schools": {
+            "previews": 32,
+            "viteConvexUrl": 0,
+            "convexDeployKey": 0
+          },
+          "arma360-partner": {
+            "previews": 32,
+            "viteConvexUrl": 0,
+            "convexDeployKey": 0
+          }
+        },
+        "oldestPreview": {
+          "uid": "dpl_EFm8jHTDpepCJXq6gDsjrZSfWR3p",
+          "created": "2026-08-13",
+          "branch": "audit/arma-live-demo-readiness",
+          "hadViteConvexUrl": true,
+          "hadConvexDeployKey": true
+        },
+        "retrievability": "Vercel GET /v6/deployments/<uid>/files returns 404 'File tree not found'; GET /v2/deployments/<uid>/events returns []; every preview URL returns 302 to vercel.com/sso-api. Byte-level verification of historical bundles is impossible from this lane.",
+        "conclusion": "Historical preview builds did receive VITE_CONVEX_URL and (for sentinel and command-center) CONVEX_DEPLOY_KEY. Whether any old bundle embedded a production endpoint cannot be proven or disproven from retained metadata. Treat as an unresolved historical exposure question and an owner action (rotate/verify the CONVEX_DEPLOY_KEY used by those previews; confirm no production endpoint was ever compiled into a preview)."
+      },
+      "chat2Handoff": "Chat 2 to run authenticated functional testing of the ARMA preview/development bindings against striped-lemur-561; Chat 1 made no ARMA changes this addendum."
+    },
+    "operonCredentialRecovery": {
+      "historicalFindingCorrected": true,
+      "correction": "Production backend groovy-mouse-304 already contains 22 geofence/* functions (2,163 functions total, lastDeployTime 2026-09-29T07:55:50Z). The earlier 'geofence tables never deployed / live geofence operations fail at runtime' finding is retracted. The real gap is the development deployment nautical-buffalo-821, which is ~7 months stale (1,136 functions, 0 geofence).",
+      "productionDeploymentTriggered": false,
+      "replacementCredentialsGenerated": 2,
+      "credentialLocations": {
+        "production": "/root/.fsts-temp/operon_prod_deploy_key.txt (prefix prod:groovy-mouse-304)",
+        "development": "/root/.fsts-temp/operon_dev_deploy_key.txt (prefix dev:nautical-buffalo-821)"
+      },
+      "secretValueTransmittedInChat": false,
+      "githubSecretWriteAvailable": false,
+      "githubSecretWriteReason": "GitHub token for this chat is scoped to thefsts/fsts-ai-hub only; cannot write secrets to thefsts/operon-crm.",
+      "ownerDashboardAction": "GitHub -> thefsts/operon-crm -> Settings -> Environments -> Production -> add environment secret CONVEX_DEPLOY_KEY with the value from /root/.fsts-temp/operon_prod_deploy_key.txt (and the Development environment with operon_dev_deploy_key.txt if a dev deploy workflow exists). Do not paste the value into ordinary chat.",
+      "note": "No unnecessary production deployment was triggered solely to test the historical failure."
+    },
+    "coreHubIdentityCorrection": {
+      "authoritativeMappings": {
+        "FSTS API Hub": {
+          "projectId": 3046278,
+          "slug": "FSTS_API_Hub",
+          "development": "merry-mockingbird-631",
+          "production": null
+        },
+        "FSTS AI Hub": {
+          "projectId": 3045957,
+          "slug": "fsts-ai-hub",
+          "development": "standing-dotterel-776",
+          "production": null
+        },
+        "FSTS Compliance Core": {
+          "projectId": 3046274,
+          "slug": "fsts-compliance-core",
+          "development": "dusty-kookabura-339",
+          "production": null
+        }
+      },
+      "correctionsApplied": [
+        "outputs/BATCH-009-ADDENDUM-014-REPORT.md section 7 (and the repo copy): three project IDs were swapped; replaced with authoritative mappings plus a dated correction note.",
+        "config/integrations.json: 14 targeted text corrections removing stale '0 functions deployed' / '33 modules never pushed' / 'geofence never deployed' statements and replacing them with verified live counts."
+      ],
+      "verifiedLiveState": {
+        "FSTS API Hub": {
+          "functions": 121,
+          "modules": 20,
+          "httpActions": 0,
+          "envVarNames": [
+            "API_HUB_ENV",
+            "API_HUB_SIGNING_ALGORITHM",
+            "DATA_GOV_API_KEY",
+            "NVD_API_KEY",
+            "OPENSTATES_API_KEY"
+          ]
+        },
+        "FSTS AI Hub": {
+          "functions": 2,
+          "httpActions": 1,
+          "httpRoute": "GET /v1/health",
+          "envVarNames": [
+            "SERVICE_NAME"
+          ],
+          "healthUrl": "https://standing-dotterel-776.convex.site/v1/health",
+          "healthStatus": 200
+        },
+        "FSTS Compliance Core": {
+          "functions": 216,
+          "modules": 28,
+          "httpActions": 0,
+          "envVarNames": [],
+          "dataTables": "all empty (tenants, products, serviceIdentities, integrationRegistrations, environments, principals)"
+        }
+      },
+      "duplicateInterfaceAvoided": "No duplicate HTTP bootstrap interface or gateway was created. Existing governed invocation contracts (arma-api-hub apps/api Fastify surface + Convex functions) are reused."
+    },
+    "coreHubRepairReconciliation": {
+      "method": "Reconciled the five proposed hub repairs against implemented source (arma-api-hub, fsts-ai-hub, FSTS-COMPLIANCE-CORE) and live Convex function specs.",
+      "staleClaims": [
+        {
+          "claim": "No service registry write path exists.",
+          "status": "STALE",
+          "evidence": "arma-api-hub convex/services.ts:64 export const register = internalMutation exists."
+        },
+        {
+          "claim": "No nonce replay protection.",
+          "status": "STALE",
+          "evidence": "nonces.ts isReplay / record / purgeExpired exist."
+        },
+        {
+          "claim": "No idempotency.",
+          "status": "STALE",
+          "evidence": "idempotency.ts begin / complete / get / purgeExpired exist."
+        },
+        {
+          "claim": "No per-service rate limiter.",
+          "status": "PARTIALLY STALE",
+          "evidence": "costControls.ts consumeRateLimit + rateLimitWindows table exist at the Convex layer, but are not wired into any HTTP transport."
+        },
+        {
+          "claim": "/readyz does not exist.",
+          "status": "STALE IN SOURCE",
+          "evidence": "arma-api-hub apps/api/src/app.ts implements GET /healthz, GET /readyz and POST /v1/validate. However the Fastify app is not deployed (no vercel.json/Dockerfile/fly.toml/wrangler.toml; not among the 57 Vercel projects)."
+        }
+      ],
+      "genuineBlockers": [
+        "No HTTP transport deployed for FSTS API Hub (0 HTTP actions) or FSTS Compliance Core (0 HTTP actions).",
+        "No /internal/bootstrap HMAC handshake exists anywhere in source (grep found none).",
+        "tenantId claim enforcement is not wired at the gateway boundary (only schema-level tenantScopeSchema).",
+        "Rate limiter is not wired to /v1/validate.",
+        "Hub-to-hub base URLs (API_HUB_BASE_URL, COMPLIANCE_HUB_BASE_URL) are unset because no production hub deployment exists."
+      ],
+      "registeredServiceState": {
+        "deployment": "merry-mockingbird-631",
+        "systems": 5,
+        "services": 2,
+        "serviceIdentities": 2,
+        "killSwitchesEngaged": 2,
+        "credentialsTable": "empty",
+        "capabilitiesTable": "empty",
+        "policiesTable": "empty",
+        "contractsTable": "empty",
+        "note": "All rows are environment=DEVELOPMENT; both services have killSwitchEngaged=true and authorizedTenantIds=[]; both service identities are state=PENDING, algorithm=HMAC-SHA256."
+      },
+      "registrationDescriptors": {
+        "repo": "arma-api-hub",
+        "branch": "config/qualivanta-regivanta-registration",
+        "commit": "2351dc7",
+        "files": [
+          "contracts/products/qualivanta.release-assurance.register.json",
+          "contracts/products/regivanta.production-assurance.register.json"
+        ],
+        "status": "Additive configuration only; not applied."
+      }
+    },
+    "foundationalConfiguration": {
+      "complete": false,
+      "completeReason": "ARMA infrastructure repairs succeeded but foundational configuration is not complete: no hub HTTP transport is deployed, no production hub deployment exists, hub-to-hub base URLs are unset, R2 cross-bucket denial could not be executed live, and monitoring credentials remain read-only.",
+      "coreHubServiceIdentity": {
+        "status": "RECORDED, NOT OPERATIONAL",
+        "detail": "Service identity rows exist on merry-mockingbird-631 but are DEVELOPMENT/PENDING with kill switches engaged and no HTTP transport."
+      },
+      "qualivanta": {
+        "convex": {
+          "development": {
+            "deployment": "optimistic-caiman-593",
+            "functions": 107
+          },
+          "production": {
+            "deployment": "helpful-woodpecker-132",
+            "functions": 0
+          }
+        },
+        "vercel": {
+          "projectId": "prj_ThQzdH5yZyPVI4xcWPIZAa3TmLUP",
+          "name": "qualivanta-system",
+          "ssoProtection": "all",
+          "passwordProtection": null
+        },
+        "appDomain": {
+          "url": "https://app.qualivanta.tech",
+          "status": 302,
+          "redirect": "https://vercel.com/sso-api",
+          "note": "ssoProtection deploymentType 'all' protects the custom production domain. www.qualivanta.tech (separate qualivanta-site project prj_RSN65ZJwhto58T3w8umWVNbPjzJn) returns 200. Chat 1 did not change protection."
+        },
+        "staging": {
+          "projectId": "prj_mCKDY9UuskaHa91dClaKhRoOgwXY",
+          "ssoProtection": "all_except_custom_domains",
+          "r2Vars": "none"
+        },
+        "providerStatus": "NOT VERIFIED OPERATIONAL - env var names exist, but production Convex has 0 functions and the app domain is SSO-protected."
+      },
+      "regivanta": {
+        "convex": {
+          "development": {
+            "deployment": "vivid-pony-158",
+            "functions": 0
+          },
+          "production": {
+            "deployment": "perfect-ferret-465",
+            "functions": 0
+          }
+        },
+        "vercel": {
+          "projectId": "prj_IwRO2mNfehpcFxqzGYTvdqbS0an8",
+          "name": "regivanta-system",
+          "ssoProtection": "all_except_custom_domains",
+          "passwordProtection": null
+        },
+        "appDomain": {
+          "url": "https://app.regivanta.com",
+          "status": 200
+        },
+        "providerStatus": "NOT VERIFIED OPERATIONAL - env var names exist, but both Convex deployments have 0 functions."
+      },
+      "r2": {
+        "tokens": [
+          {
+            "name": "fsts-qualivanta-production-rw",
+            "id": "215fa24b2793473568f67d6b20d856b9",
+            "status": "active",
+            "permission": "Workers R2 Storage Bucket Item Write",
+            "scope": "fsts-qualivanta-production only"
+          },
+          {
+            "name": "fsts-regivanta-production-rw",
+            "id": "673c6308d1534975864f07c42be5853d",
+            "status": "active",
+            "permission": "Workers R2 Storage Bucket Item Write",
+            "scope": "fsts-regivanta-production only"
+          }
+        ],
+        "buckets": {
+          "fsts-qualivanta-production": "created 2026-12-21T00:58:28Z",
+          "fsts-regivanta-production": "created 2026-12-21T00:57:56Z"
+        },
+        "otherTokens": [
+          "FSTS-Ninja-Cloudflare-Temp (id f688ab7b71d35e170f1bfbc96e64581b, active)"
+        ],
+        "vercelPlacement": "qualivanta-system and regivanta-system each carry CLOUDFLARE_R2_ACCESS_KEY_ID, CLOUDFLARE_R2_BUCKET_NAME, CLOUDFLARE_R2_ENDPOINT, CLOUDFLARE_R2_SECRET_ACCESS_KEY as sensitive, production-only variables. API-redacted, so values cannot be read.",
+        "crossBucketDenialTest": "NOT EXECUTED LIVE - credential values are redacted and cannot be read by this lane. Only policy-level scope verification was possible: each token is scoped to exactly one bucket, which is the correct isolation.",
+        "ownerAction": "Owner runs the cross-bucket denial test (PUT to the other bucket with each key should return 403 AccessDenied) or grants a read-only test credential."
+      },
+      "sentry": {
+        "org": "full-stack-tech-solutions",
+        "projects": [
+          "qualivanta-system",
+          "regivanta-system"
+        ],
+        "readStatus": 200,
+        "writeStatus": 403,
+        "status": "READ-ONLY - authorization insufficient for project/config writes"
+      },
+      "uptimerobot": {
+        "monitors": 4,
+        "readStatus": "ok",
+        "writeStatus": "not_authorized",
+        "status": "READ-ONLY"
+      },
+      "masterPricing": {
+        "gate": "config/pricing-approval-gate.json",
+        "standard": "fsts.pricing-approval-gate.v4",
+        "lastVerified": "2026-12-29",
+        "rows": 258,
+        "discrepancies": 21,
+        "stripeCatalogVerified": {
+          "products": 0,
+          "prices": 0,
+          "mode": "test"
+        },
+        "stripeWrites": "none - Stripe remains closed",
+        "liveCatalog": "UNKNOWN - no live-scope key authorized",
+        "status": "RECONCILED TO GATE, AWAITING OWNER DECISIONS on 21 discrepancies (PRICE-01..PRICE-21)"
+      }
+    },
+    "databaseRetirement": {
+      "deleted": false,
+      "ownerPerformsDeletion": true,
+      "armaGeofence": {
+        "projectId": 1824179,
+        "slug": "arma-geofence",
+        "development": "precise-roadrunner-520",
+        "production": null,
+        "created": 1773765485097,
+        "functions": 0,
+        "envVars": 0,
+        "storage": 0,
+        "tables": "none",
+        "dependencyCheck": "grep across /workspace/repos found references only in documentation (CONVEX-PROJECT-INVENTORY.md, CONFIGURATION-MATRIX.md, config/integrations.json). No code/config references. 0 hits scanning all 57 Vercel projects' env vars. No convex.json binding."
+      },
+      "armaCoreSecure": {
+        "projectId": 1824171,
+        "slug": "arma-core-secure",
+        "development": "robust-jaguar-701",
+        "production": null,
+        "created": 1773765432801,
+        "functions": 0,
+        "envVars": 0,
+        "storage": 0,
+        "tables": "none",
+        "dependencyCheck": "grep across /workspace/repos found references only in documentation (CONVEX-PROJECT-INVENTORY.md lines 55-56, CONFIGURATION-MATRIX.md, config/integrations.json). No code/config references. 0 hits scanning all 57 Vercel projects' env vars (decrypt=true). No convex.json binding. No repo binding."
+      },
+      "retirementEvidence": "Both projects verified empty (0 functions, 0 env vars, 0 storage, no tables) and dependency-free. Safe to delete; deletion left to the owner."
+    },
+    "ownerActions": [
+      "OPERON: add GitHub secret CONVEX_DEPLOY_KEY to thefsts/operon-crm (Production environment) from /root/.fsts-temp/operon_prod_deploy_key.txt.",
+      "Confirm intent for app.qualivanta.tech: qualivanta-system has ssoProtection 'all', so the custom production domain returns 302 to Vercel SSO. If public access is intended, change Deployment Protection to exclude custom domains.",
+      "Run the R2 cross-bucket denial test (or grant a read-only test credential) to complete independent credential placement verification.",
+      "Grant Sentry and UptimeRobot write-capable tokens if configuration writes are required; current tokens are read-only.",
+      "Approve the master pricing matrix and resolve the 21 open discrepancies before any Stripe catalog change.",
+      "Delete the two retired Convex projects (arma-geofence 1824179, arma-core-secure 1824171) when ready.",
+      "Confirm no historical ARMA preview bundle embedded a production endpoint; rotate the CONVEX_DEPLOY_KEY that was present in 64 preview build environments."
+    ],
+    "softwareBlockers": [
+      "FSTS API Hub: no HTTP transport (0 HTTP actions); Fastify app in arma-api-hub not deployed.",
+      "FSTS Compliance Core: no HTTP transport (0 HTTP actions).",
+      "No production hub deployment exists for any of the three hubs; hub-to-hub base URLs unset.",
+      "No /internal/bootstrap HMAC handshake in source.",
+      "tenantId claim enforcement not wired at the gateway boundary.",
+      "Rate limiter not wired to /v1/validate.",
+      "QUALIVANTA production Convex (helpful-woodpecker-132) has 0 functions; REGIVANTA dev and prod Convex have 0 functions."
+    ],
+    "report": "outputs/BATCH-009-ADDENDUM-015-REPORT.md",
+    "matrixSection": "27"
   }
 }

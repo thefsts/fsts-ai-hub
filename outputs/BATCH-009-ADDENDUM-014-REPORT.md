@@ -282,9 +282,11 @@ No `convex import`, no `convex export`, no document deletion, no table drop, no 
 
 Verified state carried forward from the master registry:
 
-- **FSTS API Hub** — Convex project `3045957`; service identity, credential-reference and operation-scope contracts are defined in the governed invocation contract already recorded in `config/integrations.json`.
-- **FSTS AI Hub** — Convex project `3046274` (Compliance Core) / AI Hub lane; deny-by-default contract, HMAC-SHA256 signing, nonce replay protection and clock-skew tolerance recorded.
-- **FSTS Compliance Core** — Convex project `3046274`; tamper-evident audit, kill switches and cost-ownership split recorded.
+- **FSTS API Hub** — Convex project `3046278`, dev deployment `merry-mockingbird-631`; service identity, credential-reference and operation-scope contracts are defined in the governed invocation contract already recorded in `config/integrations.json`.
+- **FSTS AI Hub** — Convex project `3045957`, dev deployment `standing-dotterel-776`; deny-by-default contract, HMAC-SHA256 signing, nonce replay protection and clock-skew tolerance recorded.
+- **FSTS Compliance Core** — Convex project `3046274`, dev deployment `dusty-kookabura-339`; tamper-evident audit, kill switches and cost-ownership split recorded.
+
+> **Correction (Batch 009 Addendum 015, 2026-12-29):** the project identifiers in this section were transposed in the original text. The authoritative mappings are FSTS API Hub `3046278` / `merry-mockingbird-631`, FSTS AI Hub `3045957` / `standing-dotterel-776`, FSTS Compliance Core `3046274` / `dusty-kookabura-339`.
 
 **Remaining software blockers (exact repair tasks, for the software lane — not fabricated here):**
 
