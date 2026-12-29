@@ -10,6 +10,17 @@ already validated in Addendum 020 P6. Manual backup renewal due **before 2027-01
 
 ## 1. Corrected master Convex inventory (authoritative, Management API)
 
+> **SUPERSEDED — Batch 009 Addendum 022A.** The inventory table below is retained for
+> historical traceability only and must **not** be used as a reference. It recorded
+> `ARMA_Cannabis_System` as having no development deployment (`—`), which the owner verified
+> against the live Convex dashboard to be incorrect: the project contains the existing
+> `dev/standalone` deployment `gregarious-seahorse-139`. The authoritative inventory is
+> [`FSTS-CONVEX-ENVIRONMENT-REGISTRY.md`](./FSTS-CONVEX-ENVIRONMENT-REGISTRY.md); the
+> reconciliation record is
+> [`BATCH-009-ADDENDUM-022A-ENVIRONMENT-INVENTORY-CORRECTION.md`](./BATCH-009-ADDENDUM-022A-ENVIRONMENT-INVENTORY-CORRECTION.md).
+> Backup identities, expirations and integrity results in the sections below remain valid;
+> only the deployment-type labelling is corrected.
+
 Retrieved from `GET https://api.convex.dev/v1/teams/447824/projects` (team 447824):
 
 | Project slug         | Dev deployment         | Prod deployment           |

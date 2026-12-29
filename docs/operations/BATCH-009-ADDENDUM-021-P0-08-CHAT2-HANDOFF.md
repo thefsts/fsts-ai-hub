@@ -17,6 +17,16 @@ the owner must relay this document or reissue a valid Chat 2 token.
 
 ## 2. Authoritative deployment inventory (Convex, team 447824)
 
+> **SUPERSEDED — Batch 009 Addendum 022A.** This table is retained for historical traceability
+> only. It recorded `ARMA_Cannabis_System` as having no development deployment (`—`); the owner
+> verified against the live Convex dashboard that the project already contains the
+> `dev/standalone` deployment `gregarious-seahorse-139`. Use
+> [`FSTS-CONVEX-ENVIRONMENT-REGISTRY.md`](./FSTS-CONVEX-ENVIRONMENT-REGISTRY.md) as the
+> authoritative inventory, and
+> [`BATCH-009-ADDENDUM-022A-ENVIRONMENT-INVENTORY-CORRECTION.md`](./BATCH-009-ADDENDUM-022A-ENVIRONMENT-INVENTORY-CORRECTION.md)
+> as the reconciliation record. The ownership boundary in §1 and the Chat 2 action list are
+> unaffected.
+
 Source: `GET https://api.convex.dev/v1/teams/447824/projects` (2026-12-29).
 
 | Project slug         | Dev deployment         | Prod deployment           |
@@ -44,9 +54,12 @@ Source: `GET https://api.convex.dev/v1/teams/447824/projects` (2026-12-29).
 | fsts-with-crm        | tidy-dachshund-729     | vivid-toad-57             |
 | apex-tributum-ai     | cheery-jaguar-311      | ceaseless-hummingbird-357 |
 
-**Correction vs earlier inventory:** ARMA development backup deployment is `striped-lemur-561`
-(arma-platform dev). `ARMA_Cannabis_System` has **no dev deployment** (prod only:
-`proficient-marmot-12`). This corrects any prior note that implied a Cannabis dev deployment.
+**Correction vs earlier inventory (itself corrected by Addendum 022A):** ARMA development backup
+deployment is `striped-lemur-561` (arma-platform dev). The statement below that
+`ARMA_Cannabis_System` has **no dev deployment** is **incorrect** and was corrected by the owner
+on 2026-12-29: the project already contains the `dev/standalone` deployment
+`gregarious-seahorse-139` (see `FSTS-CONVEX-ENVIRONMENT-REGISTRY.md` §2.1). No duplicate Cannabis
+project or development deployment may be created.
 
 ## 3. Corrected backup evidence
 

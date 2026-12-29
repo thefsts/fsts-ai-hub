@@ -1,0 +1,200 @@
+# FSTS Convex Environment Registry (authoritative)
+
+**Owner identity:** `thefsts <amorebey@gmail.com>`
+**Team:** Convex team `447824` (`ARMA`)
+**Verified:** 2026-12-29 against the live Convex Management API
+**Supersedes:** every earlier inventory in Addendum 020/021 operational documents, and the
+"previous environment assignment" column of the Addendum 022A correction report.
+
+This file is the single centralized registry for Convex projects, deployments, environment
+assignments, Vercel bindings and backup identity. Any operational document that disagrees with
+this file is stale and must be corrected rather than cited.
+
+## 1. Verification method
+
+Every row below was read from the live API on 2026-12-29, not inferred from documentation:
+
+- `GET https://api.convex.dev/v1/teams/447824/projects` — 22 projects, each with
+  `devDeploymentName`, `prodDeploymentName`, `devDeploymentReference`, `prodDeploymentReference`.
+- `GET https://api.convex.dev/v1/deployments/{name}` — 35 deployments, each with
+  `deploymentType` (`dev` | `prod`), `reference` (`dev/amorebey` | `dev/standalone` |
+  `production`), `isDefault`, `projectId`, `id`, `createTime`, `lastDeployTime`, `region`,
+  `deploymentUrl`.
+- `GET https://{deployment}.convex.cloud/api/v1/backups` — backup identity, state, size and
+  expiration for all 35 deployments.
+- `GET https://api.vercel.com/v9/projects` + `/v9/projects/{id}/env` — 57 Vercel projects and
+  their Convex/Clerk environment variables and targets.
+- `GET https://api.vercel.com/v13/deployments/{id}` — the `build.env` list actually wired into
+  each deployment build.
+
+There is **no** team-wide deployment listing endpoint in the Convex Management API
+(`/v1/projects/{id}/deployments`, `/v1/teams/{id}/deployments` and `/v1/deployments?projectId=`
+all return 404). Enumeration is therefore project-by-project plus per-deployment lookup.
+
+## 2. Corrected environment assignment — 22 projects, 35 deployments
+
+The 12 systems in the owner's corrected inventory are rows 1–12. Rows 13–22 are the remaining
+team projects, included so the registry is complete. `—` means **not provisioned**.
+
+| #   | Project (slug)                                 | projectId | Dev deployment            | Dev ref                        | Dev last deploy      | Prod deployment             | Prod last deploy     |
+| --- | ---------------------------------------------- | --------- | ------------------------- | ------------------------------ | -------------------- | --------------------------- | -------------------- |
+| 1   | FSTS Compliance Core (`fsts-compliance-core`)  | 3046274   | `dusty-kookabura-339`     | `dev/amorebey`                 | 2026-12-29 19:55 UTC | —                           | —                    |
+| 2   | FSTS API Hub (`FSTS_API_Hub`)                  | 3046278   | `merry-mockingbird-631`   | `dev/amorebey`                 | 2026-09-28 18:58 UTC | —                           | —                    |
+| 3   | FSTS AI Hub (`fsts-ai-hub`)                    | 3045957   | `standing-dotterel-776`   | `dev/amorebey`                 | 2026-12-29 20:04 UTC | —                           | —                    |
+| 4   | FSTS QUALIVANTA (`qualivanta`)                 | 2890657   | `optimistic-caiman-593`   | `dev/amorebey`                 | 2026-12-29 16:58 UTC | `helpful-woodpecker-132`    | never                |
+| 5   | FSTS REGIVANTA (`fsts-REGIVANTA`)              | 2873550   | `vivid-pony-158`          | `dev/amorebey`                 | 2026-12-29 16:55 UTC | `perfect-ferret-465`        | never                |
+| 6   | ARMA System 360 (`arma-platform`)              | 1799071   | `striped-lemur-561`       | `dev/amorebey`                 | 2026-12-29 07:08 UTC | `wry-starling-882`          | 2026-09-29 13:55 UTC |
+| 7   | FSTS OPERON CRM (`operon-crm`)                 | 1818848   | `nautical-buffalo-821`    | `dev/amorebey`                 | 2026-12-29 16:45 UTC | `groovy-mouse-304`          | 2026-09-29 07:55 UTC |
+| 8   | PATCHES DEFENCE (`patches`)                    | 2888066   | `combative-peacock-959`   | `dev/amorebey`                 | never                | `handsome-gopher-116`       | 2026-09-29 04:03 UTC |
+| 9   | ARMA Cannabis System (`ARMA_Cannabis_System`)  | 3096074   | `gregarious-seahorse-139` | `dev/standalone` (non-default) | 2026-09-28 20:35 UTC | `proficient-marmot-12`      | never                |
+| 10  | FSTS TAYA (`Taya`)                             | 2527710   | `clean-marlin-94`         | `dev/amorebey`                 | 2026-07-13 22:31 UTC | `uncommon-cobra-336`        | 2026-09-22 00:42 UTC |
+| 11  | FSTS SERVEXA (`SERVEXA`)                       | 2866614   | `wooden-eel-922`          | `dev/amorebey`                 | never                | `whimsical-ibex-864`        | never                |
+| 12  | Law Shield (Partner System) (`law-shield`)     | 3095920   | `modest-aardvark-280`     | `dev/amorebey`                 | never                | `perfect-capybara-241`      | 2026-09-29 05:14 UTC |
+| 13  | APEX TRIBUTUM AI (`apex-tributum-ai`)          | 1809949   | `cheery-jaguar-311`       | `dev/amorebey`                 | never                | `ceaseless-hummingbird-357` | never                |
+| 14  | ARMA Core Secure (`arma-core-secure`)          | 1824171   | `robust-jaguar-701`       | `dev/amorebey`                 | never                | —                           | —                    |
+| 15  | ARMA Geofence (`arma-geofence`)                | 1824179   | `precise-roadrunner-520`  | `dev/amorebey`                 | never                | —                           | —                    |
+| 16  | Be Secure Services (`be-secure-services`)      | 2484756   | `doting-puffin-606`       | `dev/amorebey`                 | 2026-06-29 03:31 UTC | —                           | —                    |
+| 17  | Civic Stone Tax (`civiv-stone-tax-site`)       | 1924841   | —                         | —                              | —                    | `cautious-peacock-467`      | never                |
+| 18  | Euphoric LS (`euphoric-ls`)                    | 1818887   | `elated-chameleon-623`    | `dev/amorebey`                 | never                | —                           | —                    |
+| 19  | FSTS Corporate Website Leads (`fsts-with-crm`) | 1818837   | `tidy-dachshund-729`      | `dev/amorebey`                 | never                | `vivid-toad-57`             | 2026-05-15 20:32 UTC |
+| 20  | Goodie Box (`goodie-box`)                      | 2069538   | —                         | —                              | —                    | `laudable-parakeet-367`     | never                |
+| 21  | LoanExis Website (`loanexis-website`)          | 1825700   | `gregarious-stoat-477`    | `dev/amorebey`                 | never                | `chatty-octopus-520`        | 2026-04-08 00:10 UTC |
+| 22  | SafePlay Network (`safeplay-network`)          | 1897771   | `handsome-ox-126`         | `dev/amorebey`                 | 2026-04-01 11:29 UTC | `lovable-mastiff-231`       | never                |
+
+### 2.1 ARMA Cannabis System — the standalone development deployment
+
+`ARMA_Cannabis_System` (projectId `3096074`) has `devDeploymentName: null` and
+`devDeploymentReference: null`. It nevertheless has a real development deployment that is **not**
+attached to the project's default dev reference:
+
+- `gregarious-seahorse-139` — `deploymentType: "dev"`, `reference: "dev/standalone"`,
+  `isDefault: false`, `id: 5760128`, `projectId: 3096074`, `region: aws-us-east-1`,
+  `class: s16`, `createTime` 2026-09-28, `lastDeployTime` 2026-09-28 20:35 UTC,
+  `deploymentUrl: https://gregarious-seahorse-139.convex.cloud`.
+
+This deployment is the existing Cannabis development candidate. It must not be recreated, and no
+duplicate Cannabis project or development deployment may be created. See
+`BATCH-009-ADDENDUM-022A-ENVIRONMENT-INVENTORY-CORRECTION.md` §5 for its inspected schema,
+function surface and deployment history.
+
+## 3. Deployment inventory summary
+
+- 35 deployments total: 22 dev (21 default `dev/amorebey` + 1 standalone `dev/standalone`),
+  13 prod.
+- 3 core systems (Compliance Core, API Hub, AI Hub) have **no production deployment** — only
+  development. This is the intended state; no production activation has occurred.
+- 8 production deployments have never been deployed to: QUALIVANTA `helpful-woodpecker-132`,
+  REGIVANTA `perfect-ferret-465`, ARMA Cannabis `proficient-marmot-12`, SERVEXA
+  `whimsical-ibex-864`, APEX TRIBUTUM AI `ceaseless-hummingbird-357`, Civic Stone Tax
+  `cautious-peacock-467`, Goodie Box `laudable-parakeet-367`, SafePlay Network
+  `lovable-mastiff-231`.
+- The most recent production deployment of any project is 2026-09-29 (`wry-starling-882`,
+  ARMA System 360). No production deployment has been written since then.
+
+## 4. Vercel environment bindings
+
+Values are stored by Vercel as `encrypted` (opaque) or `sensitive` (empty on read); the API cannot
+decrypt them (`decrypt=true` returns the same ciphertext, `decrypt=1` returns 400). Plain-text
+bindings are quoted verbatim; encrypted/sensitive bindings are recorded as `<encrypted>` /
+`<sensitive>` and are **unverified** unless noted.
+
+### 4.1 Core and portfolio systems with plain-text bindings
+
+| Vercel project                                                                                                                    | Variable                     | Targets                          | Value                                                                                  |
+| --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | -------------------------------- | -------------------------------------------------------------------------------------- |
+| arma-attorney-portal, arma-command-center, arma-sentinel, arma-domus, arma-alert, arma360-admin, arma360-partner, arma360-schools | `VITE_CONVEX_URL`            | preview, development             | `https://striped-lemur-561.convex.cloud` (ARMA System 360 dev)                         |
+| same 8 ARMA projects                                                                                                              | `VITE_CONVEX_URL`            | production                       | `https://wry-starling-882.convex.cloud` (ARMA System 360 prod)                         |
+| same 8 ARMA projects                                                                                                              | `VITE_CLERK_PUBLISHABLE_KEY` | production, preview, development | `pk_test_cHJlcGFyZWQtbW9sbHktNDIuY2xlcmsuYWNjb3VudHMuZGV2JA` (ARMA dev Clerk instance) |
+| arma-command-center, arma-sentinel, web-admin, web-attorney, web-school, web-security-company                                     | `CLERK_JWT_ISSUER_DOMAIN`    | production, preview, development | `https://prepared-molly-42.clerk.accounts.dev` (ARMA dev Clerk instance)               |
+| civic-stone-tax-website                                                                                                           | `NEXT_PUBLIC_CONVEX_URL`     | production, preview, development | `https://cautious-peacock-467.convex.cloud` (Civic Stone Tax prod)                     |
+| fsts-nextjs                                                                                                                       | `NEXT_PUBLIC_CONVEX_URL`     | production, preview, development | `https://vivid-toad-57.convex.cloud` (FSTS Corporate Website Leads prod)               |
+| be-secure-services                                                                                                                | `VITE_CONVEX_URL`            | production, preview, development | `https://doting-puffin-606.convex.cloud` (Be Secure Services dev)                      |
+| thefsts-mark-weems-rih-api-server                                                                                                 | `VITE_CONVEX_URL`            | production, preview, development | `https://glad-jellyfish-51.convex.cloud` (not in team 447824)                          |
+| web                                                                                                                               | `VITE_CONVEX_URL`            | production, preview, development | `https://greedy-jellyfish-196.convex.cloud` (not in team 447824)                       |
+| web-admin, web-attorney, web-school, web-security-company                                                                         | `VITE_CONVEX_URL`            | production, preview, development | `https://joyous-jellyfish-974.convex.cloud` (not in team 447824)                       |
+
+### 4.2 Core systems with encrypted/sensitive bindings (target separation present)
+
+| Vercel project                                                                                                                                                                                 | Variable                 | Targets                                                        | Assessment                                                                                                                           |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| qualivanta-system                                                                                                                                                                              | `NEXT_PUBLIC_CONVEX_URL` | production only                                                | preview has no Convex URL → app fails closed (no hardcoded fallback in `app/_lib/data/convex.ts`); `CONVEX_URL` also production only |
+| qualivanta-system-staging                                                                                                                                                                      | `NEXT_PUBLIC_CONVEX_URL` | preview + production (one value)                               | **shared** between preview and production — separation unverifiable                                                                  |
+| regivanta-system                                                                                                                                                                               | `NEXT_PUBLIC_CONVEX_URL` | production and preview (two distinct entries)                  | separated; `CONVEX_DEPLOY_KEY` production only                                                                                       |
+| qualivanta-site, regivanta-website                                                                                                                                                             | —                        | —                                                              | marketing sites; no Convex binding                                                                                                   |
+| operon-crm                                                                                                                                                                                     | `VITE_CONVEX_URL`        | preview/development and production (two distinct entries)      | separated                                                                                                                            |
+| taya-system                                                                                                                                                                                    | `VITE_CONVEX_URL`        | production + preview (one value)                               | **shared** between preview and production                                                                                            |
+| patches-system                                                                                                                                                                                 | `NEXT_PUBLIC_CONVEX_URL` | production only; `EXPO_PUBLIC_CONVEX_URL` production + preview | partially shared                                                                                                                     |
+| lawshield-system                                                                                                                                                                               | `VITE_CONVEX_URL`        | production only                                                | no preview binding                                                                                                                   |
+| portal-servexa-system, safeplay-platform, patches-website, arma-system-360-website, euphoric-platform, euphoric-ls, apex-tributum-crm, apex-site, loanexis-website, corsair-tactical-solutions | Convex URL variable      | production + preview (one value)                               | **shared** between preview and production — separation unverifiable                                                                  |
+| qualivanta-system, regivanta-system                                                                                                                                                            | `CLERK_SECRET_KEY`       | preview (qualivanta) / production + preview (regivanta)        | present                                                                                                                              |
+
+### 4.3 `build.env` evidence from live Vercel deployments
+
+The env-var names actually wired into the most recent READY build of each project:
+
+| Vercel project            | Target     | Deployment                                          | Convex/Clerk vars in `build.env`                                                          |
+| ------------------------- | ---------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| qualivanta-system         | preview    | `dpl_7a2gCRyd5V294UHBWyqFXadAn4nn` (sha `4f717c1d`) | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` — **no** `NEXT_PUBLIC_CONVEX_URL` |
+| qualivanta-system-staging | preview    | `dpl_FPwWNXGczdc9daiZno3Rt7QrxADy` (sha `4f717c1d`) | `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`         |
+| regivanta-system          | preview    | `dpl_9WnamF8D45WjbytTWy9PeMgFMrec` (sha `d3632ca5`) | `NEXT_PUBLIC_CONVEX_URL` + Clerk vars                                                     |
+| civic-stone-tax-website   | production | `dpl_7JZiGzQrLemLaSFaDXBTc6dzojgs` (sha `50053cc2`) | `NEXT_PUBLIC_CONVEX_URL`, `CONVEX_DEPLOYMENT` + Clerk vars                                |
+| fsts-nextjs               | production | `dpl_T3RyjKwxPLna5rqvyAmFfJc8GVPN` (sha `8ee45335`) | `NEXT_PUBLIC_CONVEX_URL`                                                                  |
+| qualivanta-site           | preview    | `dpl_6k2RENJ6URnpw2H8kf4oHzKFr3es` (CANCELED)       | none                                                                                      |
+| regivanta-website         | preview    | `dpl_6DVcVV5Hd3f8BNsRQmdrJaUqzHRv` (CANCELED)       | `NEXT_PUBLIC_CONVEX_URL` + Clerk/alert vars                                               |
+
+## 5. Backup register (all 20 backups verified 2026-12-29)
+
+Every backup was downloaded via `GET https://{deployment}.convex.cloud/api/v1/backups/{id}/download`
+with the team token, then checked with SHA-256 and `zipfile.testzip()`.
+
+| Deployment               | Type | Backup id                          | State    | Storage | Bytes     | Entries | Tables | CRC | SHA-256             | Expires                  |
+| ------------------------ | ---- | ---------------------------------- | -------- | ------- | --------- | ------- | ------ | --- | ------------------- | ------------------------ |
+| `clean-marlin-94`        | dev  | `gg28tqpdsrg4yf9cn5gp0p88fd8n1kec` | complete | yes     | 53,428    | 107     | 54     | OK  | `7a79857a1cff2d5b…` | 2027-01-05 19:29 UTC     |
+| `combative-peacock-959`  | dev  | `gg2873q24jb391pye77ht3z3zh8n1e98` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 19:29 UTC     |
+| `dusty-kookabura-339`    | dev  | `gg225xf05g8ft5yq0tx2bfneq98n0mj9` | complete | yes     | 40,719    | 173     | 87     | OK  | `ff87b8e54ef867fc…` | 2027-01-05 20:07 UTC     |
+| `dusty-kookabura-339`    | dev  | `gg2agvrbsjw4wc82ebbpjnbjjd8n0q3w` | complete | yes     | 39,912    | 171     | 86     | OK  | `4bd63570b6bc6494…` | 2027-01-05 18:08 UTC     |
+| `groovy-mouse-304`       | prod | `gg2aadyzrcywvby0wnr4sbc4fn8n0vt9` | complete | yes     | 156,393   | 462     | 230    | OK  | `956819e23360cebf…` | 2027-01-05 19:29 UTC     |
+| `handsome-gopher-116`    | prod | `gg2020zx5vbz57mjmqt4442n5s8n1fsx` | complete | yes     | 11,492    | 45      | 23     | OK  | `2af17292dd90b2c0…` | 2027-01-05 19:29 UTC     |
+| `helpful-woodpecker-132` | prod | `gg23wdbmwyj9041p4a64pnw44s8n0tyd` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 18:08 UTC     |
+| `helpful-woodpecker-132` | prod | `gg2a6agab0ydrj80008w8745jh8mqfnc` | complete | **no**  | 716       | 2       | 1      | OK  | `0dcb6f40c1a17110…` | **2026-12-31 14:52 UTC** |
+| `merry-mockingbird-631`  | dev  | `gg20xyy2p9050pkp0s9drrwrb98n13y6` | complete | yes     | 19,441    | 77      | 39     | OK  | `649ecd5b5e97d904…` | 2027-01-05 18:08 UTC     |
+| `nautical-buffalo-821`   | dev  | `gg283bp677j7b9sk8z5yhgp3h98n14sa` | complete | yes     | 100,346   | 453     | 227    | OK  | `83bd7460716067f7…` | 2027-01-05 19:29 UTC     |
+| `optimistic-caiman-593`  | dev  | `gg2b0qzfm2yg06tnygdd83ebkn8n0jxt` | complete | yes     | 27,940    | 123     | 62     | OK  | `b07a9164c131efd3…` | 2027-01-05 18:08 UTC     |
+| `perfect-ferret-465`     | prod | `gg222rn34wn1hq6gg9ysgak4918n1may` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 18:08 UTC     |
+| `proficient-marmot-12`   | prod | `gg2et70tk2edhp8nwx2nwmxj758n03j6` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 19:29 UTC     |
+| `standing-dotterel-776`  | dev  | `gg2b8d2kxm1vzfqennqgbpytts8n0tt0` | complete | yes     | 4,474     | 19      | 10     | OK  | `202dfaff235085f7…` | 2027-01-05 18:08 UTC     |
+| `striped-lemur-561`      | dev  | `gg2fa4vsmdgf9xey50fz76tj6s8n1mf8` | complete | yes     | 106,815   | 461     | 231    | OK  | `f0cd7dd5dbded3aa…` | 2027-01-05 19:50 UTC     |
+| `uncommon-cobra-336`     | prod | `gg2229cwsd027e73q8e58s7k0s8n0pwt` | complete | yes     | 1,387,014 | 143     | 72     | OK  | `6ea8a63ce6a71a63…` | 2027-01-05 19:29 UTC     |
+| `vivid-pony-158`         | dev  | `gg28mcfsmf79pyarbzs3v8qy958n0c86` | complete | yes     | 53,225    | 205     | 103    | OK  | `d7b1847830be74a5…` | 2027-01-05 18:08 UTC     |
+| `whimsical-ibex-864`     | prod | `gg283m1t7ezscwmdtkdq0ag00x8n14yw` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 19:29 UTC     |
+| `wooden-eel-922`         | dev  | `gg2aqpc4q46008hvq1bresrb4n8n1032` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 19:29 UTC     |
+| `wry-starling-882`       | prod | `gg2b0zszf3t9eqqbdh8969p48d8n0qze` | complete | yes     | 120,651   | 469     | 235    | OK  | `81074be50389154b…` | 2027-01-05 19:29 UTC     |
+
+**Backup identity reconciliation:** 18 deployments carry 20 backups (Compliance Core dev and
+QUALIVANTA prod carry two each — the manual cap is 2 per deployment, 7-day retention). Every
+backup sits on a deployment whose verified `deploymentType` matches the register: 8 dev backups
+on dev deployments, 12 prod backups on prod deployments. No backup is mislabeled and **no backup
+was deleted or recreated**.
+
+**Empty-backup note:** the 906-byte backups (identical SHA-256 `2cae9b86…`) are empty-schema
+archives — they correspond to deployments that have never been deployed to or hold no data
+(QUALIVANTA prod, REGIVANTA prod, ARMA Cannabis prod, SERVEXA dev+prod, PATCHES dev, TAYA dev).
+They are valid archives, not corrupt ones.
+
+**17 deployments have no backup at all:** `cautious-peacock-467`, `ceaseless-hummingbird-357`,
+`chatty-octopus-520`, `cheery-jaguar-311`, `doting-puffin-606`, `elated-chameleon-623`,
+`gregarious-seahorse-139`, `gregarious-stoat-477`, `handsome-ox-126`, `laudable-parakeet-367`,
+`lovable-mastiff-231`, `modest-aardvark-280`, `perfect-capybara-241`, `precise-roadrunner-520`,
+`robust-jaguar-701`, `tidy-dachshund-729`, `vivid-toad-57`.
+
+## 6. Renewal
+
+Manual backup renewal is due **before 2027-01-04** (all backups except one expire 2027-01-05).
+The exception is `gg2a6agab0ydrj80008w8745jh8mqfnc` on QUALIVANTA prod `helpful-woodpecker-132`,
+which expires **2026-12-31 14:52 UTC** and is a non-storage (716-byte) archive.
+
+## 7. Change control
+
+This registry may only be changed from verified live API reads. Preserve project names, slugs,
+project IDs, deployment names and deployment IDs — never rename or recreate a deployment to make
+documentation match. Correct the documentation instead.
