@@ -9,16 +9,16 @@
 
 ## 1. Directive requirements
 
-| Requirement | State |
-|---|---|
-| Determine whether previously supplied product-scoped credentials are securely available before asking the owner to repeat configuration | **Done** — they are **not** available; see §3 |
-| Same-product bucket access verification | **Procedure prepared and proven against the shared key**; blocked for product keys pending secret |
-| Cross-product access denial verification | **Procedure prepared**; cross-product access by the **shared** key is **confirmed present** (§2) |
-| Safe replacement of the shared runtime credential | **Procedure written** (§6); not executed (no replacement secret) |
-| Independent environment-level credential bindings | **Verified**: production-only targets; staging unbound (§4) |
-| Synthetic / isolated development storage testing | **Blocked** — no non-production bucket exists; no paid upgrade permitted |
-| Do not bind development/preview to production storage | **Verified satisfied** (§4) |
-| Do not revoke the shared runtime key until replacements are verified and dependent systems reconciled | **Honoured** — shared key untouched |
+| Requirement                                                                                                                             | State                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Determine whether previously supplied product-scoped credentials are securely available before asking the owner to repeat configuration | **Done** — they are **not** available; see §3                                                     |
+| Same-product bucket access verification                                                                                                 | **Procedure prepared and proven against the shared key**; blocked for product keys pending secret |
+| Cross-product access denial verification                                                                                                | **Procedure prepared**; cross-product access by the **shared** key is **confirmed present** (§2)  |
+| Safe replacement of the shared runtime credential                                                                                       | **Procedure written** (§6); not executed (no replacement secret)                                  |
+| Independent environment-level credential bindings                                                                                       | **Verified**: production-only targets; staging unbound (§4)                                       |
+| Synthetic / isolated development storage testing                                                                                        | **Blocked** — no non-production bucket exists; no paid upgrade permitted                          |
+| Do not bind development/preview to production storage                                                                                   | **Verified satisfied** (§4)                                                                       |
+| Do not revoke the shared runtime key until replacements are verified and dependent systems reconciled                                   | **Honoured** — shared key untouched                                                               |
 
 ---
 
@@ -41,10 +41,10 @@ LIST fsts-regivanta-production: ALLOWED (KeyCount=0)
 
 The owner created two product-scoped R2 tokens in a prior session:
 
-| Token name | Token id | Scope |
-|---|---|---|
+| Token name                      | Token id                           | Scope                                      |
+| ------------------------------- | ---------------------------------- | ------------------------------------------ |
 | `fsts-qualivanta-production-rw` | `215fa24b2793473568f67d6b20d856b9` | single bucket `fsts-qualivanta-production` |
-| `fsts-regivanta-production-rw` | `673c6308d1534975864f07c42be5853d` | single bucket `fsts-regivanta-production` |
+| `fsts-regivanta-production-rw`  | `673c6308d1534975864f07c42be5853d` | single bucket `fsts-regivanta-production`  |
 
 Determination of availability, performed before asking the owner to repeat anything:
 
@@ -60,11 +60,11 @@ Determination of availability, performed before asking the owner to repeat anyth
 
 Verified via `GET https://api.vercel.com/v9/projects/{id}/env` on 2026-12-29:
 
-| Vercel project | Project id | R2 variables | Targets | Type |
-|---|---|---|---|---|
-| `qualivanta-system` | `prj_ThQzdH5yZyPVI4xcWPIZAa3TmLUP` | `CLOUDFLARE_R2_ENDPOINT`, `CLOUDFLARE_R2_ACCESS_KEY_ID`, `CLOUDFLARE_R2_SECRET_ACCESS_KEY`, `CLOUDFLARE_R2_BUCKET_NAME` | **production only** | sensitive |
-| `qualivanta-system-staging` | `prj_mCKDY9UuskaHa91dClaKhRoOgwXY` | **none** | — | — |
-| `regivanta-system` | `prj_IwRO2mNfehpcFxqzGYTvdqbS0an8` | `CLOUDFLARE_R2_ENDPOINT`, `CLOUDFLARE_R2_ACCESS_KEY_ID`, `CLOUDFLARE_R2_SECRET_ACCESS_KEY`, `CLOUDFLARE_R2_BUCKET_NAME` | **production only** | sensitive |
+| Vercel project              | Project id                         | R2 variables                                                                                                            | Targets             | Type      |
+| --------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------- | --------- |
+| `qualivanta-system`         | `prj_ThQzdH5yZyPVI4xcWPIZAa3TmLUP` | `CLOUDFLARE_R2_ENDPOINT`, `CLOUDFLARE_R2_ACCESS_KEY_ID`, `CLOUDFLARE_R2_SECRET_ACCESS_KEY`, `CLOUDFLARE_R2_BUCKET_NAME` | **production only** | sensitive |
+| `qualivanta-system-staging` | `prj_mCKDY9UuskaHa91dClaKhRoOgwXY` | **none**                                                                                                                | —                   | —         |
+| `regivanta-system`          | `prj_IwRO2mNfehpcFxqzGYTvdqbS0an8` | `CLOUDFLARE_R2_ENDPOINT`, `CLOUDFLARE_R2_ACCESS_KEY_ID`, `CLOUDFLARE_R2_SECRET_ACCESS_KEY`, `CLOUDFLARE_R2_BUCKET_NAME` | **production only** | sensitive |
 
 **Conclusion:** development/preview is **not** bound to production storage — the staging project carries no R2 variables at all, and the production projects scope their R2 variables to the `production` target only. The directive's "do not bind development/preview to production storage" requirement is satisfied as-is.
 
@@ -73,6 +73,7 @@ Verified via `GET https://api.vercel.com/v9/projects/{id}/env` on 2026-12-29:
 ## 5. Code-level isolation verification
 
 **QUALIVANTA** — `apps/platform/lib/providers/cloudflare-r2.ts`:
+
 - `R2_PRODUCTION_BUCKET_NAME = "fsts-qualivanta-production"`.
 - `assertR2EnvironmentIsolation({ bucket, environment })` throws `R2EnvironmentIsolationError` whenever `environment !== "production"` and `bucket === R2_PRODUCTION_BUCKET_NAME` — a fail-closed guard that prevents a non-production environment from ever resolving the production bucket.
 - `resolveR2Config`, `createR2EvidenceStorage`, `assertKeyWithinScope`, `signR2Request`, `presignR2GetUrl`, `r2Diagnostics`, `R2_RETENTION_POLICIES` present.
@@ -80,6 +81,7 @@ Verified via `GET https://api.vercel.com/v9/projects/{id}/env` on 2026-12-29:
 - **Not executed:** the qualivanta repo has no `node_modules` installed and disk is ~700 MB free (92 % used), so the Playwright spec was verified statically rather than run.
 
 **REGIVANTA** — `lib/system/r2-storage-v1.ts`, `convex/r2Evidence.ts`:
+
 - `node --test tests/r2-storage.test.ts tests/r2-sigv4-vectors.test.ts` → **32 tests pass** (re-run 2026-12-29).
 
 ---

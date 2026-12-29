@@ -36,22 +36,22 @@ whole repository.
 The 666 tests reported in Addendum 019 reproduce exactly as the sum of thirteen
 core service and Convex suites:
 
-| Suite | Tests |
-| --- | ---: |
-| `packages/contracts` | 120 |
-| `services/model-gateway` | 94 |
-| `services/integration-gateway` | 57 |
-| `services/regulatory-handoff` | 53 |
-| `services/qa-certification` | 52 |
-| `services/cost-optimization` | 44 |
-| `convex` | 206 |
-| `services/approval-engine` | 10 |
-| `services/agent-runtime` | 8 |
-| `services/memory-service` | 8 |
-| `services/orchestration` | 5 |
-| `services/policy-engine` | 5 |
-| `services/audit-service` | 4 |
-| **Total** | **666** |
+| Suite                          |   Tests |
+| ------------------------------ | ------: |
+| `packages/contracts`           |     120 |
+| `services/model-gateway`       |      94 |
+| `services/integration-gateway` |      57 |
+| `services/regulatory-handoff`  |      53 |
+| `services/qa-certification`    |      52 |
+| `services/cost-optimization`   |      44 |
+| `convex`                       |     206 |
+| `services/approval-engine`     |      10 |
+| `services/agent-runtime`       |       8 |
+| `services/memory-service`      |       8 |
+| `services/orchestration`       |       5 |
+| `services/policy-engine`       |       5 |
+| `services/audit-service`       |       4 |
+| **Total**                      | **666** |
 
 The difference between 466 and 666 is therefore **not a loss**: the 666 figure
 is a broader set of suites (it adds contracts, cost-optimization, approval,
@@ -63,24 +63,24 @@ integration lane). Nothing was removed to arrive at 666.
 Beyond the 666, fifteen additional package and connector suites were present
 and passing (275 tests):
 
-| Suite | Tests |
-| --- | ---: |
-| `connectors/compliance-hub` | 61 |
-| `packages/security` | 45 |
-| `connectors/api-hub` | 41 |
-| `packages/resilience` | 23 |
-| `packages/evidence` | 17 |
-| `connectors/qualivanta` | 14 |
-| `connectors/regivanta` | 13 |
-| `packages/config` | 13 (now 16) |
-| `packages/redaction` | 10 |
-| `packages/auth` | 9 |
-| `packages/testing` | 8 |
-| `packages/policy` | 7 |
-| `packages/telemetry` | 5 |
-| `connectors/systems` | 5 |
-| `packages/sdk` | 4 |
-| **Total** | **275** |
+| Suite                       |       Tests |
+| --------------------------- | ----------: |
+| `connectors/compliance-hub` |          61 |
+| `packages/security`         |          45 |
+| `connectors/api-hub`        |          41 |
+| `packages/resilience`       |          23 |
+| `packages/evidence`         |          17 |
+| `connectors/qualivanta`     |          14 |
+| `connectors/regivanta`      |          13 |
+| `packages/config`           | 13 (now 16) |
+| `packages/redaction`        |          10 |
+| `packages/auth`             |           9 |
+| `packages/testing`          |           8 |
+| `packages/policy`           |           7 |
+| `packages/telemetry`        |           5 |
+| `connectors/systems`        |           5 |
+| `packages/sdk`              |           4 |
+| **Total**                   |     **275** |
 
 So the repository baseline before this session was **941 tests across 63 test
 files** (666 + 275). No suite was lost; the counts simply reflect different
@@ -92,12 +92,12 @@ This session added the shared-configuration wiring (Section 4). It added **11
 tests to `convex`** (206 → 217) and **3 tests to `packages/config`** (13 → 16),
 plus two new test files.
 
-| Scope | Before | After |
-| --- | ---: | ---: |
-| 13 core suites | 666 | 677 |
-| Packages + connectors | 275 | 278 |
-| **Grand total** | **941** | **955** |
-| Test files | 63 | 65 |
+| Scope                 |  Before |   After |
+| --------------------- | ------: | ------: |
+| 13 core suites        |     666 |     677 |
+| Packages + connectors |     275 |     278 |
+| **Grand total**       | **941** | **955** |
+| Test files            |      63 |      65 |
 
 All 217 Convex tests pass, and all 16 `packages/config` tests pass.
 

@@ -10,12 +10,12 @@
 
 ## 1. Directive requirements
 
-| Requirement | State |
-|---|---|
-| Prepare a no-cost isolated restoration test using synthetic data or an authorized isolated local environment | **Done** — restored into a local SQLite store that is never connected to any deployment |
-| Never restore over a live deployment | **Honoured** — no restore endpoint was called; only `GET .../backups/{id}/download` |
-| Distinguish backup creation / archive integrity / successful restoration / application-level recovery / achieved RTO and RPO | **Done** — §3–§6 |
-| Do not claim DR is fully operational until appropriate restoration testing passes | **Honoured** — verdict in §7 |
+| Requirement                                                                                                                  | State                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Prepare a no-cost isolated restoration test using synthetic data or an authorized isolated local environment                 | **Done** — restored into a local SQLite store that is never connected to any deployment |
+| Never restore over a live deployment                                                                                         | **Honoured** — no restore endpoint was called; only `GET .../backups/{id}/download`     |
+| Distinguish backup creation / archive integrity / successful restoration / application-level recovery / achieved RTO and RPO | **Done** — §3–§6                                                                        |
+| Do not claim DR is fully operational until appropriate restoration testing passes                                            | **Honoured** — verdict in §7                                                            |
 
 ---
 
@@ -46,15 +46,15 @@ The live deployment was reconciled later: `bootstrap.reconcileSyntheticProbe` ra
 
 **Action taken:** a fresh baseline backup was requested for `dusty-kookabura-339` with `includeStorage: true`:
 
-| Field | Value |
-|---|---|
-| Backup id | `gg225xf05g8ft5yq0tx2bfneq98n0mj9` |
-| State | `complete` |
-| Size | 40,719 bytes |
-| Completed | 2026-12-29T20:07:43Z |
-| Expires | 2027-01-05T20:07:42Z |
-| Storage included | yes |
-| Source deployment | `dusty-kookabura-339` |
+| Field             | Value                              |
+| ----------------- | ---------------------------------- |
+| Backup id         | `gg225xf05g8ft5yq0tx2bfneq98n0mj9` |
+| State             | `complete`                         |
+| Size              | 40,719 bytes                       |
+| Completed         | 2026-12-29T20:07:43Z               |
+| Expires           | 2027-01-05T20:07:42Z               |
+| Storage included  | yes                                |
+| Source deployment | `dusty-kookabura-339`              |
 
 The DR runbooks were amended with a mandatory **post-restore reconciliation check** (`DISASTER-RECOVERY-RUNBOOKS.md` §8, committed `aaf2022` on `infra/batch-009-addendum-018-backup-dr`).
 
@@ -66,48 +66,48 @@ The DR runbooks were amended with a mandatory **post-restore reconciliation chec
 
 `gg225xf05g8ft5yq0tx2bfneq98n0mj9` / `dusty-kookabura-339`
 
-| Check | Result |
-|---|---|
-| Archive entries | 173 |
-| CRC (all entries) | **OK** |
-| Tables in archive | 86 |
-| Tables with documents | `tenants` (1), `auditEvents` (2) |
-| Restored rows | `tenants` 1, `auditEvents` 2 |
-| Count mismatch | **none** |
-| Parse / duplicate-id errors | **none** |
-| `all_tables_readable` | **true** |
-| Tenant restored | `probe-synthetic-f782270c` — **true** |
-| Tenant status | **SUSPENDED** |
-| `metadata.reconciledAt` | 1798571563458 (2026-12-29T19:12:43Z) |
-| `classification` | `SYNTHETIC_PROBE` (present on the restored document) |
-| Audit events restored | `tenant.create` + `bootstrap.reconcileSyntheticProbe` |
-| Audit → tenant FK resolves | **true** |
-| Rehearsal wall clock | 0.43 s (download 0.42 s, extract 0.01 s, load <0.01 s) |
+| Check                       | Result                                                 |
+| --------------------------- | ------------------------------------------------------ |
+| Archive entries             | 173                                                    |
+| CRC (all entries)           | **OK**                                                 |
+| Tables in archive           | 86                                                     |
+| Tables with documents       | `tenants` (1), `auditEvents` (2)                       |
+| Restored rows               | `tenants` 1, `auditEvents` 2                           |
+| Count mismatch              | **none**                                               |
+| Parse / duplicate-id errors | **none**                                               |
+| `all_tables_readable`       | **true**                                               |
+| Tenant restored             | `probe-synthetic-f782270c` — **true**                  |
+| Tenant status               | **SUSPENDED**                                          |
+| `metadata.reconciledAt`     | 1798571563458 (2026-12-29T19:12:43Z)                   |
+| `classification`            | `SYNTHETIC_PROBE` (present on the restored document)   |
+| Audit events restored       | `tenant.create` + `bootstrap.reconcileSyntheticProbe`  |
+| Audit → tenant FK resolves  | **true**                                               |
+| Rehearsal wall clock        | 0.43 s (download 0.42 s, extract 0.01 s, load <0.01 s) |
 
 ### 4.2 FSTS AI Hub dev
 
 `gg2b8d2kxm1vzfqennqgbpytts8n0tt0` / `standing-dotterel-776`
 
-| Check | Result |
-|---|---|
-| Archive entries | 19 |
-| CRC | **OK** |
-| Tables in archive | 9 |
-| Documents | 0 (empty development deployment) |
-| Errors | none |
-| `all_tables_readable` | true |
-| Rehearsal wall clock | 0.26 s |
+| Check                 | Result                           |
+| --------------------- | -------------------------------- |
+| Archive entries       | 19                               |
+| CRC                   | **OK**                           |
+| Tables in archive     | 9                                |
+| Documents             | 0 (empty development deployment) |
+| Errors                | none                             |
+| `all_tables_readable` | true                             |
+| Rehearsal wall clock  | 0.26 s                           |
 
 ### 4.3 Before/after comparison (Compliance Core dev)
 
-| | 18:08 backup (`gg2agvrb…`) | 20:07 backup (`gg225xf0…`) |
-|---|---|---|
-| Tenant status | ACTIVE | **SUSPENDED** |
-| Classification | absent | **SYNTHETIC_PROBE** |
-| reconciledAt | absent | **present** |
-| Audit events | 1 | **2** |
-| Restorable | yes | yes |
-| Safe to restore | **no** (reverts security fix) | **yes** |
+|                 | 18:08 backup (`gg2agvrb…`)    | 20:07 backup (`gg225xf0…`) |
+| --------------- | ----------------------------- | -------------------------- |
+| Tenant status   | ACTIVE                        | **SUSPENDED**              |
+| Classification  | absent                        | **SYNTHETIC_PROBE**        |
+| reconciledAt    | absent                        | **present**                |
+| Audit events    | 1                             | **2**                      |
+| Restorable      | yes                           | yes                        |
+| Safe to restore | **no** (reverts security fix) | **yes**                    |
 
 ---
 
@@ -127,11 +127,11 @@ Restored documents satisfy the application's own invariants (tenant identity, st
 
 **Level 5 — Achieved RTO and RPO: NOT ESTABLISHED for production.**
 
-| Metric | What was actually measured | Why it is not a production figure |
-|---|---|---|
-| RTO | 0.43 s for a 40 KB archive with 3 documents | production data volumes are orders of magnitude larger; Convex-native restore time is unknown |
-| RPO (fresh backup) | last mutation 19:12:43Z → backup 20:07:43Z = **55 minutes** | that is the gap for this one backup, not a guaranteed bound |
-| RPO (policy) | manual backups only; scheduled backups disabled on the current plan (`400 ScheduledBackupsDisabled`) | worst case is **24 h** if renewed daily, and up to **7 days** if renewal slips past expiry |
+| Metric             | What was actually measured                                                                           | Why it is not a production figure                                                             |
+| ------------------ | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| RTO                | 0.43 s for a 40 KB archive with 3 documents                                                          | production data volumes are orders of magnitude larger; Convex-native restore time is unknown |
+| RPO (fresh backup) | last mutation 19:12:43Z → backup 20:07:43Z = **55 minutes**                                          | that is the gap for this one backup, not a guaranteed bound                                   |
+| RPO (policy)       | manual backups only; scheduled backups disabled on the current plan (`400 ScheduledBackupsDisabled`) | worst case is **24 h** if renewed daily, and up to **7 days** if renewal slips past expiry    |
 
 ---
 
