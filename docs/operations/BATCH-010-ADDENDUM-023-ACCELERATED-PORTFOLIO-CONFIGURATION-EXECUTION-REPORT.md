@@ -460,7 +460,7 @@ URLs for development deployments.**
 | `patches-website` | narrow `NEXT_PUBLIC_CONVEX_URL`, `CONVEX_DEPLOY_KEY`, `CLERK_SECRET_KEY`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` to production |
 | `arma-system-360-website` | narrow `NEXT_PUBLIC_CONVEX_URL` to production; +1 `NEXT_PUBLIC_CONVEX_URL` (preview+development → `striped-lemur-561`); narrow `CONVEX_DEPLOY_KEY` to production |
 
-Post-change read-back is stored in `vercel_env_after_addendum023.json`.
+Post-change read-back is stored in `config/vercel-env-after-addendum023.json`.
 
 ### 8.3 Missing development credentials — left fail-closed
 
@@ -563,8 +563,8 @@ credential value appears in this report or in any file committed with it.
 | Artefact | Contents |
 |---|---|
 | `config/final-evidence-chat2-batch010-addendum023.json` | Machine-readable evidence for every change and verification in this report |
-| `vercel_env_ids.json` | Pre-change Vercel env ids/keys/targets/types for the six projects |
-| `vercel_env_after_addendum023.json` | Post-change read-back (targets + plain values) |
+| `config/vercel-env-ids-addendum023.json` | Pre-change Vercel env ids/keys/targets/types for the six projects |
+| `config/vercel-env-after-addendum023.json` | Post-change read-back (targets + plain values) |
 | `vercel_portfolio_env.json` | Portfolio-wide env key/target/type snapshot (18 projects) |
 | `vercel_clerk_env.json` | Clerk variable snapshot (17 projects) |
 | `convex_deployment_meta.json`, `convex_liveness.json` | Authoritative deployment metadata and HTTP 200 liveness for all 21 deployments |

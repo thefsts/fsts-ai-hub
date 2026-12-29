@@ -1,0 +1,890 @@
+{
+ "taya-system": [
+  {
+   "id": "G9YSVZNtgZ6iyC9l",
+   "key": "VITE_CONVEX_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "encrypted"
+  },
+  {
+   "id": "HN2rObJ3POvDKhU5",
+   "key": "VITE_CLERK_PUBLISHABLE_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "encrypted"
+  },
+  {
+   "id": "ARhOvul1O2ZzO185",
+   "key": "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+   "target": [
+    "production"
+   ],
+   "type": "encrypted"
+  },
+  {
+   "id": "5Xk7Z6xZ1rNOQsTa",
+   "key": "VITE_CLERK_PROXY_URL",
+   "target": [
+    "production"
+   ],
+   "type": "plain"
+  },
+  {
+   "id": "dTmuEUIilhSbziz1",
+   "key": "CLERK_PUBLISHABLE_KEY",
+   "target": [
+    "preview",
+    "production"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "wdItcWxMrw9PQSbQ",
+   "key": "CLERK_SECRET_KEY",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive"
+  }
+ ],
+ "portal-servexa-system": [
+  {
+   "id": "ljr0ZinvLbPj9OSM",
+   "key": "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+   "target": [
+    "preview",
+    "production"
+   ],
+   "type": "encrypted"
+  },
+  {
+   "id": "2HzltTjG4LJ5cou4",
+   "key": "NEXT_PUBLIC_CONVEX_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "D18jwD6j5rSjJ1JO",
+   "key": "CLERK_SECRET_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "WdWg6QVkfk1TawwC",
+   "key": "NEXT_PUBLIC_SENTRY_DSN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "CXJtEHRBD2E0c2ZY",
+   "key": "SENTRY_AUTH_TOKEN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "WSIvbJTgsdGQa71N",
+   "key": "SENTRY_ORG",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "fkjytx5Z14XXceTE",
+   "key": "SENTRY_PROJECT",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "n5H91U57nFYpVahy",
+   "key": "RESEND_API_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "UtbMuHDUj2qXfTm2",
+   "key": "FSTS_ALERT_FROM_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "U2Xe4kxG1b2tnV8n",
+   "key": "FSTS_ALERT_TO_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "viYkHacAOVvhXQTS",
+   "key": "REGIVANTA_DEMO_FROM_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "YdbKflC9jAHYj35N",
+   "key": "REGIVANTA_DEMO_TO_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "v46DWzDBpnkRZMzw",
+   "key": "GITHUB_ACCESS_TOKEN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "Imzca1L8Lra1JrM4",
+   "key": "CLERK_JWT_ISSUER_DOMAIN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "lURHUCw79cJN3IM9",
+   "key": "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "EJ69Q6ufEZcIyKfK",
+   "key": "NEXT_PUBLIC_CLERK_SIGN_UP_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "vP3a0srqVFpechCi",
+   "key": "NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "CoCh4AMLSGpMxq9w",
+   "key": "NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "XIUvk9mpkYryou1B",
+   "key": "CONVEX_DEPLOYMENT",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "A0JikxNTM6G42JwS",
+   "key": "FSTS_DEFAULT_TENANT_SLUG",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "0RMU4Izots2v2XBB",
+   "key": "FSTS_PLATFORM_OWNER_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "KrCOKv2mFz8pghQZ",
+   "key": "NEXT_PUBLIC_APP_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  }
+ ],
+ "patches-system": [
+  {
+   "id": "cUhPGB4IfeMWooLi",
+   "key": "NEXT_PUBLIC_CONVEX_URL",
+   "target": [
+    "production"
+   ],
+   "type": "encrypted"
+  },
+  {
+   "id": "wDimY3AmpRtkrjln",
+   "key": "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+   "target": [
+    "production"
+   ],
+   "type": "encrypted"
+  },
+  {
+   "id": "vSXOUMBGIBWrD32c",
+   "key": "VERCEL_PREVIEW_FEEDBACK_ENABLED",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "gmRvtJeGCUyxC39Q",
+   "key": "NEXT_PUBLIC_SITE_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "5OJticBWAlNfl05C",
+   "key": "CLERK_SECRET_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "s9mfqEanxusR9CsJ",
+   "key": "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "uXuTFXXFcN1CBjYs",
+   "key": "EXPO_PUBLIC_CONVEX_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "IXocsbNt15RC8Bgk",
+   "key": "ARMA_PARTNER_CLIENT_ID",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "iZIbyoN7dl8TD2nY",
+   "key": "ARMA_PARTNER_CLIENT_SECRET",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  }
+ ],
+ "patches-website": [
+  {
+   "id": "2TO2k1uGQMx16ZDW",
+   "key": "NEXT_PUBLIC_CONVEX_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "sgDClReuwsxg3E02",
+   "key": "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "vhNPwrtGRo2wt8xU",
+   "key": "CLERK_SECRET_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "UTy86iRdr3SzOuUV",
+   "key": "NEXT_PUBLIC_SENTRY_DSN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "AaNarvMEMbpPq9e3",
+   "key": "SENTRY_AUTH_TOKEN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "oJBH8qFkhQ5bgWyV",
+   "key": "SENTRY_ORG",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "uu2AvyXzgXAdHuK6",
+   "key": "SENTRY_PROJECT",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "gwWIds79Lii3qJva",
+   "key": "RESEND_API_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "66Iahauot3mZcL2E",
+   "key": "FSTS_ALERT_FROM_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "iYLE5bNgb4f5K5yY",
+   "key": "FSTS_ALERT_TO_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "uxvHIKU1zZ98gcnB",
+   "key": "REGIVANTA_DEMO_FROM_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "qO7jzMNHrSC6YJiW",
+   "key": "REGIVANTA_DEMO_TO_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "BTxmvXw6u3eVEDkK",
+   "key": "GITHUB_ACCESS_TOKEN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "Jxw3NsyKRgtDTlY8",
+   "key": "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "fKqVfQ0mYYdwU1pN",
+   "key": "NEXT_PUBLIC_CLERK_SIGN_UP_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "bI2mkj7gTWidgrIx",
+   "key": "CONVEX_DEPLOY_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "j2X3T2MGbX5zEzoQ",
+   "key": "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "WyA0Tu2rvjNUYFUf",
+   "key": "STRIPE_SECRET_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "k5VfSlrO6LY0TSpo",
+   "key": "STRIPE_WEBHOOK_SECRET",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "J2waHCbf4u80SY9H",
+   "key": "OPENAI_API_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "DjtsXDn4SAnuI4YY",
+   "key": "NEXT_PUBLIC_SUPABASE_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "HTVdVuX4Sp0eCK8v",
+   "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "CODDIcBb97d6Cead",
+   "key": "SUPABASE_SERVICE_ROLE_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "JpHOjG1Jqk8TUdie",
+   "key": "NEXT_PUBLIC_APP_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "8bYW21i7URtaCPGZ",
+   "key": "NEXT_PUBLIC_APP_NAME",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "LTSdRi1ngbC3IxLs",
+   "key": "CHECKR_API_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "Blj50Dz49q71EvjY",
+   "key": "PUBLIC_BUCKET",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "lrUakSFXwcig8qei",
+   "key": "PRIVATE_BUCKET",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "qvWtlleFusU8DV5E",
+   "key": "NEXT_PUBLIC_ENABLE_CANVA_INTEGRATION",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "lkoJgvUgdiISAVdl",
+   "key": "NEXT_PUBLIC_ENABLE_NIL_MARKETPLACE",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  }
+ ],
+ "arma-system-360-website": [
+  {
+   "id": "Ez3fAr8V1y8wZL0F",
+   "key": "NEXT_PUBLIC_CONVEX_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "PjGAmAm6uJ60qZgN",
+   "key": "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "Pve6t4J0ebgNmy6P",
+   "key": "CLERK_SECRET_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "OTBvVPqw7rbFAnn3",
+   "key": "NEXT_PUBLIC_SENTRY_DSN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "DuQf7MPgTrUBsIX5",
+   "key": "SENTRY_AUTH_TOKEN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "ofNUiRZJqhC84QHB",
+   "key": "SENTRY_ORG",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "CfKMdtR5V5r21ZpA",
+   "key": "SENTRY_PROJECT",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "zOigk1lPvG0mJBC5",
+   "key": "RESEND_API_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "NAQ5O4SjBLcisZcV",
+   "key": "FSTS_ALERT_FROM_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "WMxCGkQOLlFSjbID",
+   "key": "FSTS_ALERT_TO_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "A40XkhGLC0Rxoepd",
+   "key": "REGIVANTA_DEMO_FROM_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "lwDZqtGe6wYmUXwH",
+   "key": "REGIVANTA_DEMO_TO_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "TIh03JHXw1DZeMTL",
+   "key": "GITHUB_ACCESS_TOKEN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "l3PmXf0DgbTE3P8J",
+   "key": "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "KAGsY5LFXNXDlFlY",
+   "key": "NEXT_PUBLIC_CLERK_SIGN_UP_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "BMBjbBSARrEy8lYh",
+   "key": "CONVEX_DEPLOY_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "X4EAAIbfa1wkPxZv",
+   "key": "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "ureLLMjoRfSQXqd3",
+   "key": "STRIPE_SECRET_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "XhkPHHsYiIWD2i2p",
+   "key": "STRIPE_WEBHOOK_SECRET",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "BRrzcN6kBXMr1u7W",
+   "key": "OPENAI_API_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "zp1VuppBlTIxl43w",
+   "key": "NEXT_PUBLIC_SUPABASE_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "GOAGHxMxRDCdVI4G",
+   "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "UY5D7G7vAqbK9Tbt",
+   "key": "SUPABASE_SERVICE_ROLE_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "TAimCctJsLFAJErH",
+   "key": "NEXT_PUBLIC_APP_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "RtDuQpRDWtigw8MH",
+   "key": "NEXT_PUBLIC_APP_NAME",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "Bm8sbiAhgs7uoN2j",
+   "key": "CHECKR_API_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "WNPQOnIQolUDImTq",
+   "key": "PUBLIC_BUCKET",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "9gpSWFaqPFpP5oRr",
+   "key": "PRIVATE_BUCKET",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "MkBoZwMb6kttnXJu",
+   "key": "NEXT_PUBLIC_ENABLE_CANVA_INTEGRATION",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  },
+  {
+   "id": "Vrns7aF02vhPNvpT",
+   "key": "NEXT_PUBLIC_ENABLE_NIL_MARKETPLACE",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive"
+  }
+ ],
+ "arma-cannabis-security-logistics": [
+  {
+   "id": "4qcKFx57Ae3LXFod",
+   "key": "VITE_CONVEX_URL",
+   "target": [
+    "preview",
+    "development"
+   ],
+   "type": "plain"
+  }
+ ]
+}

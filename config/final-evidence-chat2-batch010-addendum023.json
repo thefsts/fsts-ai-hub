@@ -318,7 +318,7 @@
   },
   "envVarsDeleted": 0,
   "productionValuesChanged": 0,
-  "postChangeReadBack": "vercel_env_after_addendum023.json"
+  "postChangeReadBack": "config/vercel-env-after-addendum023.json"
  },
  "pricing": {
   "preserved": true,

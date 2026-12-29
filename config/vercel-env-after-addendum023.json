@@ -1,0 +1,889 @@
+{
+ "taya-system": [
+  {
+   "key": "VITE_CONVEX_URL",
+   "target": [
+    "preview",
+    "development"
+   ],
+   "type": "plain",
+   "value": "https://clean-marlin-94.convex.cloud"
+  },
+  {
+   "key": "VITE_CONVEX_URL",
+   "target": [
+    "production"
+   ],
+   "type": "encrypted",
+   "value": null
+  },
+  {
+   "key": "VITE_CLERK_PUBLISHABLE_KEY",
+   "target": [
+    "production"
+   ],
+   "type": "encrypted",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+   "target": [
+    "production"
+   ],
+   "type": "encrypted",
+   "value": null
+  },
+  {
+   "key": "VITE_CLERK_PROXY_URL",
+   "target": [
+    "production"
+   ],
+   "type": "plain",
+   "value": "https://fstsclientsystem.com/api/clerk-proxy"
+  },
+  {
+   "key": "CLERK_PUBLISHABLE_KEY",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "CLERK_SECRET_KEY",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive",
+   "value": null
+  }
+ ],
+ "portal-servexa-system": [
+  {
+   "key": "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+   "target": [
+    "production"
+   ],
+   "type": "encrypted",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_CONVEX_URL",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "CLERK_SECRET_KEY",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_SENTRY_DSN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "SENTRY_AUTH_TOKEN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "SENTRY_ORG",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "SENTRY_PROJECT",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "RESEND_API_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "FSTS_ALERT_FROM_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "FSTS_ALERT_TO_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "REGIVANTA_DEMO_FROM_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "REGIVANTA_DEMO_TO_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "GITHUB_ACCESS_TOKEN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "CLERK_JWT_ISSUER_DOMAIN",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_CLERK_SIGN_UP_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "CONVEX_DEPLOYMENT",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "FSTS_DEFAULT_TENANT_SLUG",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "FSTS_PLATFORM_OWNER_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_APP_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  }
+ ],
+ "patches-system": [
+  {
+   "key": "NEXT_PUBLIC_CONVEX_URL",
+   "target": [
+    "production"
+   ],
+   "type": "encrypted",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+   "target": [
+    "production"
+   ],
+   "type": "encrypted",
+   "value": null
+  },
+  {
+   "key": "VERCEL_PREVIEW_FEEDBACK_ENABLED",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_SITE_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "CLERK_SECRET_KEY",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "EXPO_PUBLIC_CONVEX_URL",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "ARMA_PARTNER_CLIENT_ID",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "ARMA_PARTNER_CLIENT_SECRET",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive",
+   "value": null
+  }
+ ],
+ "patches-website": [
+  {
+   "key": "NEXT_PUBLIC_CONVEX_URL",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "CLERK_SECRET_KEY",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_SENTRY_DSN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "SENTRY_AUTH_TOKEN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "SENTRY_ORG",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "SENTRY_PROJECT",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "RESEND_API_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "FSTS_ALERT_FROM_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "FSTS_ALERT_TO_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "REGIVANTA_DEMO_FROM_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "REGIVANTA_DEMO_TO_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "GITHUB_ACCESS_TOKEN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_CLERK_SIGN_UP_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "CONVEX_DEPLOY_KEY",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "STRIPE_SECRET_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "STRIPE_WEBHOOK_SECRET",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "OPENAI_API_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_SUPABASE_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "SUPABASE_SERVICE_ROLE_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_APP_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_APP_NAME",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "CHECKR_API_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "PUBLIC_BUCKET",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "PRIVATE_BUCKET",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_ENABLE_CANVA_INTEGRATION",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_ENABLE_NIL_MARKETPLACE",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  }
+ ],
+ "arma-system-360-website": [
+  {
+   "key": "NEXT_PUBLIC_CONVEX_URL",
+   "target": [
+    "preview",
+    "development"
+   ],
+   "type": "plain",
+   "value": "https://striped-lemur-561.convex.cloud"
+  },
+  {
+   "key": "NEXT_PUBLIC_CONVEX_URL",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "CLERK_SECRET_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_SENTRY_DSN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "SENTRY_AUTH_TOKEN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "SENTRY_ORG",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "SENTRY_PROJECT",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "RESEND_API_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "FSTS_ALERT_FROM_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "FSTS_ALERT_TO_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "REGIVANTA_DEMO_FROM_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "REGIVANTA_DEMO_TO_EMAIL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "GITHUB_ACCESS_TOKEN",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_CLERK_SIGN_UP_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "CONVEX_DEPLOY_KEY",
+   "target": [
+    "production"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "STRIPE_SECRET_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "STRIPE_WEBHOOK_SECRET",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "OPENAI_API_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_SUPABASE_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "SUPABASE_SERVICE_ROLE_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_APP_URL",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_APP_NAME",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "CHECKR_API_KEY",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "PUBLIC_BUCKET",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "PRIVATE_BUCKET",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_ENABLE_CANVA_INTEGRATION",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  },
+  {
+   "key": "NEXT_PUBLIC_ENABLE_NIL_MARKETPLACE",
+   "target": [
+    "production",
+    "preview"
+   ],
+   "type": "sensitive",
+   "value": null
+  }
+ ],
+ "arma-cannabis-security-logistics": [
+  {
+   "key": "VITE_CONVEX_URL",
+   "target": [
+    "preview",
+    "development"
+   ],
+   "type": "plain",
+   "value": "https://gregarious-seahorse-139.convex.cloud"
+  }
+ ]
+}
