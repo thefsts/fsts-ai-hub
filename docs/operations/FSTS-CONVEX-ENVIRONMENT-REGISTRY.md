@@ -147,29 +147,29 @@ The env-var names actually wired into the most recent READY build of each projec
 Every backup was downloaded via `GET https://{deployment}.convex.cloud/api/v1/backups/{id}/download`
 with the team token, then checked with SHA-256 and `zipfile.testzip()`.
 
-| Deployment               | Type | Backup id                          | State    | Storage | Bytes     | Entries | Tables | CRC | SHA-256             | Expires                  |
-| ------------------------ | ---- | ---------------------------------- | -------- | ------- | --------- | ------- | ------ | --- | ------------------- | ------------------------ |
-| `clean-marlin-94`        | dev  | `gg28tqpdsrg4yf9cn5gp0p88fd8n1kec` | complete | yes     | 53,428    | 107     | 54     | OK  | `7a79857a1cff2d5b…` | 2027-01-05 19:29 UTC     |
-| `combative-peacock-959`  | dev  | `gg2873q24jb391pye77ht3z3zh8n1e98` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 19:29 UTC     |
-| `dusty-kookabura-339`    | dev  | `gg225xf05g8ft5yq0tx2bfneq98n0mj9` | complete | yes     | 40,719    | 173     | 87     | OK  | `ff87b8e54ef867fc…` | 2027-01-05 20:07 UTC     |
-| `dusty-kookabura-339`    | dev  | `gg2agvrbsjw4wc82ebbpjnbjjd8n0q3w` | complete | yes     | 39,912    | 171     | 86     | OK  | `4bd63570b6bc6494…` | 2027-01-05 18:08 UTC     |
-| `gregarious-seahorse-139` | dev | `gg23pgwyt5dbka7f0hw4t5pwfd8n1xg3` | complete | yes     | 3,079     | 13      | 7      | OK  | `408f728f388500e7…` | 2027-01-05 22:15 UTC     |
-| `groovy-mouse-304`       | prod | `gg2aadyzrcywvby0wnr4sbc4fn8n0vt9` | complete | yes     | 156,393   | 462     | 230    | OK  | `956819e23360cebf…` | 2027-01-05 19:29 UTC     |
-| `handsome-gopher-116`    | prod | `gg2020zx5vbz57mjmqt4442n5s8n1fsx` | complete | yes     | 11,492    | 45      | 23     | OK  | `2af17292dd90b2c0…` | 2027-01-05 19:29 UTC     |
-| `helpful-woodpecker-132` | prod | `gg23wdbmwyj9041p4a64pnw44s8n0tyd` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 18:08 UTC     |
-| `helpful-woodpecker-132` | prod | `gg2a6agab0ydrj80008w8745jh8mqfnc` | complete | **no**  | 716       | 2       | 1      | OK  | `0dcb6f40c1a17110…` | **2026-12-31 14:52 UTC** |
-| `merry-mockingbird-631`  | dev  | `gg20xyy2p9050pkp0s9drrwrb98n13y6` | complete | yes     | 19,441    | 77      | 39     | OK  | `649ecd5b5e97d904…` | 2027-01-05 18:08 UTC     |
-| `nautical-buffalo-821`   | dev  | `gg283bp677j7b9sk8z5yhgp3h98n14sa` | complete | yes     | 100,346   | 453     | 227    | OK  | `83bd7460716067f7…` | 2027-01-05 19:29 UTC     |
-| `optimistic-caiman-593`  | dev  | `gg2b0qzfm2yg06tnygdd83ebkn8n0jxt` | complete | yes     | 27,940    | 123     | 62     | OK  | `b07a9164c131efd3…` | 2027-01-05 18:08 UTC     |
-| `perfect-ferret-465`     | prod | `gg222rn34wn1hq6gg9ysgak4918n1may` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 18:08 UTC     |
-| `proficient-marmot-12`   | prod | `gg2et70tk2edhp8nwx2nwmxj758n03j6` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 19:29 UTC     |
-| `standing-dotterel-776`  | dev  | `gg2b8d2kxm1vzfqennqgbpytts8n0tt0` | complete | yes     | 4,474     | 19      | 10     | OK  | `202dfaff235085f7…` | 2027-01-05 18:08 UTC     |
-| `striped-lemur-561`      | dev  | `gg2fa4vsmdgf9xey50fz76tj6s8n1mf8` | complete | yes     | 106,815   | 461     | 231    | OK  | `f0cd7dd5dbded3aa…` | 2027-01-05 19:50 UTC     |
-| `uncommon-cobra-336`     | prod | `gg2229cwsd027e73q8e58s7k0s8n0pwt` | complete | yes     | 1,387,014 | 143     | 72     | OK  | `6ea8a63ce6a71a63…` | 2027-01-05 19:29 UTC     |
-| `vivid-pony-158`         | dev  | `gg28mcfsmf79pyarbzs3v8qy958n0c86` | complete | yes     | 53,225    | 205     | 103    | OK  | `d7b1847830be74a5…` | 2027-01-05 18:08 UTC     |
-| `whimsical-ibex-864`     | prod | `gg283m1t7ezscwmdtkdq0ag00x8n14yw` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 19:29 UTC     |
-| `wooden-eel-922`         | dev  | `gg2aqpc4q46008hvq1bresrb4n8n1032` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 19:29 UTC     |
-| `wry-starling-882`       | prod | `gg2b0zszf3t9eqqbdh8969p48d8n0qze` | complete | yes     | 120,651   | 469     | 235    | OK  | `81074be50389154b…` | 2027-01-05 19:29 UTC     |
+| Deployment                | Type | Backup id                          | State    | Storage | Bytes     | Entries | Tables | CRC | SHA-256             | Expires                  |
+| ------------------------- | ---- | ---------------------------------- | -------- | ------- | --------- | ------- | ------ | --- | ------------------- | ------------------------ |
+| `clean-marlin-94`         | dev  | `gg28tqpdsrg4yf9cn5gp0p88fd8n1kec` | complete | yes     | 53,428    | 107     | 54     | OK  | `7a79857a1cff2d5b…` | 2027-01-05 19:29 UTC     |
+| `combative-peacock-959`   | dev  | `gg2873q24jb391pye77ht3z3zh8n1e98` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 19:29 UTC     |
+| `dusty-kookabura-339`     | dev  | `gg225xf05g8ft5yq0tx2bfneq98n0mj9` | complete | yes     | 40,719    | 173     | 87     | OK  | `ff87b8e54ef867fc…` | 2027-01-05 20:07 UTC     |
+| `dusty-kookabura-339`     | dev  | `gg2agvrbsjw4wc82ebbpjnbjjd8n0q3w` | complete | yes     | 39,912    | 171     | 86     | OK  | `4bd63570b6bc6494…` | 2027-01-05 18:08 UTC     |
+| `gregarious-seahorse-139` | dev  | `gg23pgwyt5dbka7f0hw4t5pwfd8n1xg3` | complete | yes     | 3,079     | 13      | 7      | OK  | `408f728f388500e7…` | 2027-01-05 22:15 UTC     |
+| `groovy-mouse-304`        | prod | `gg2aadyzrcywvby0wnr4sbc4fn8n0vt9` | complete | yes     | 156,393   | 462     | 230    | OK  | `956819e23360cebf…` | 2027-01-05 19:29 UTC     |
+| `handsome-gopher-116`     | prod | `gg2020zx5vbz57mjmqt4442n5s8n1fsx` | complete | yes     | 11,492    | 45      | 23     | OK  | `2af17292dd90b2c0…` | 2027-01-05 19:29 UTC     |
+| `helpful-woodpecker-132`  | prod | `gg23wdbmwyj9041p4a64pnw44s8n0tyd` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 18:08 UTC     |
+| `helpful-woodpecker-132`  | prod | `gg2a6agab0ydrj80008w8745jh8mqfnc` | complete | **no**  | 716       | 2       | 1      | OK  | `0dcb6f40c1a17110…` | **2026-12-31 14:52 UTC** |
+| `merry-mockingbird-631`   | dev  | `gg20xyy2p9050pkp0s9drrwrb98n13y6` | complete | yes     | 19,441    | 77      | 39     | OK  | `649ecd5b5e97d904…` | 2027-01-05 18:08 UTC     |
+| `nautical-buffalo-821`    | dev  | `gg283bp677j7b9sk8z5yhgp3h98n14sa` | complete | yes     | 100,346   | 453     | 227    | OK  | `83bd7460716067f7…` | 2027-01-05 19:29 UTC     |
+| `optimistic-caiman-593`   | dev  | `gg2b0qzfm2yg06tnygdd83ebkn8n0jxt` | complete | yes     | 27,940    | 123     | 62     | OK  | `b07a9164c131efd3…` | 2027-01-05 18:08 UTC     |
+| `perfect-ferret-465`      | prod | `gg222rn34wn1hq6gg9ysgak4918n1may` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 18:08 UTC     |
+| `proficient-marmot-12`    | prod | `gg2et70tk2edhp8nwx2nwmxj758n03j6` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 19:29 UTC     |
+| `standing-dotterel-776`   | dev  | `gg2b8d2kxm1vzfqennqgbpytts8n0tt0` | complete | yes     | 4,474     | 19      | 10     | OK  | `202dfaff235085f7…` | 2027-01-05 18:08 UTC     |
+| `striped-lemur-561`       | dev  | `gg2fa4vsmdgf9xey50fz76tj6s8n1mf8` | complete | yes     | 106,815   | 461     | 231    | OK  | `f0cd7dd5dbded3aa…` | 2027-01-05 19:50 UTC     |
+| `uncommon-cobra-336`      | prod | `gg2229cwsd027e73q8e58s7k0s8n0pwt` | complete | yes     | 1,387,014 | 143     | 72     | OK  | `6ea8a63ce6a71a63…` | 2027-01-05 19:29 UTC     |
+| `vivid-pony-158`          | dev  | `gg28mcfsmf79pyarbzs3v8qy958n0c86` | complete | yes     | 53,225    | 205     | 103    | OK  | `d7b1847830be74a5…` | 2027-01-05 18:08 UTC     |
+| `whimsical-ibex-864`      | prod | `gg283m1t7ezscwmdtkdq0ag00x8n14yw` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 19:29 UTC     |
+| `wooden-eel-922`          | dev  | `gg2aqpc4q46008hvq1bresrb4n8n1032` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 19:29 UTC     |
+| `wry-starling-882`        | prod | `gg2b0zszf3t9eqqbdh8969p48d8n0qze` | complete | yes     | 120,651   | 469     | 235    | OK  | `81074be50389154b…` | 2027-01-05 19:29 UTC     |
 
 **Backup identity reconciliation (Addendum 023, 2026-12-29 22:15 UTC):** 19 deployments carry
 21 backups (Compliance Core dev and QUALIVANTA prod carry two each — the manual cap is 2 per
