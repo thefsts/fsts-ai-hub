@@ -26,10 +26,11 @@
     "clean": "turbo run clean && rm -rf node_modules",
     "audit:deps": "pnpm audit --audit-level=high",
     "scan:secrets": "node scripts/scan-secrets.mjs",
+    "config:validate": "node scripts/validate-config.mjs",
     "convex:codegen": "convex codegen",
     "convex:dev": "convex dev",
     "convex:push": "convex dev --once",
-    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm scan:secrets"
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm config:validate && pnpm scan:secrets"
   },
   "dependencies": {
     "convex": "^1.52.0"

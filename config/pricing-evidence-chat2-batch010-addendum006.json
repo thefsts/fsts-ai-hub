@@ -1,0 +1,388 @@
+{
+  "$comment": "Batch 010 Addendum 006 — ARMA product and add-on ownership correction. Configuration and existing-functionality reconciliation only. No new feature development, no Stripe catalog change, no new spending, no destructive change. Chat 1 owns the master configuration and Stripe pricing registries; this file supplies corrected assignments for incorporation.",
+  "standard": "fsts.pricing-evidence.chat2.v1",
+  "generatedBy": "FSTS Master Configuration PM — Chat 2 (ARMA ecosystem)",
+  "generatedAt": "2026-12-29",
+  "addendum": "Batch 010 Addendum 006 — ARMA Product and Add-On Ownership Correction",
+  "handoffTo": "Configuration Chat 1 (master configuration registry + Stripe pricing registry)",
+  "supersedes": [
+    "config/pricing-evidence-chat2-batch010-addendum004.json -> armaSystem360.ownerIdentifiedOfferings (Teen Driver, Child Watch, Weapons Detection entries)",
+    "config/pricing-approval-gate.json -> armaChat2EvidenceSlots (ARMA Domus, ARMA Sentinel, ARMA Alert, ARMA Command Center)"
+  ],
+  "approvalGate": {
+    "status": "CLOSED — READ-ONLY",
+    "catalogChangesAuthorised": false,
+    "stripeAccount": "acct_1TGTcD9BDJqAz1O3 (test mode)",
+    "testCatalog": {
+      "products": 0,
+      "prices": 0,
+      "coupons": 0,
+      "payment_links": 0,
+      "webhook_endpoints": 0
+    },
+    "rule": "No Stripe product or price may be created, updated or archived until the owner and master PM approve the complete pricing matrix. This addendum prepares mappings only."
+  },
+  "classificationVocabulary": [
+    "Not investigated",
+    "Blocked by repository access",
+    "Published but unverified",
+    "Historical pricing",
+    "Owner-approved pricing",
+    "Custom quote",
+    "Not published after verified investigation"
+  ],
+  "ownerDirective": {
+    "source": "Batch 010 Addendum 006 — ARMA Product and Add-On Ownership Correction",
+    "assignments": [
+      { "addOn": "Weapons Detection", "commercialOwner": "ARMA Sentinel" },
+      { "addOn": "Teen Driver", "commercialOwner": "ARMA Domus" },
+      { "addOn": "Child Watch", "commercialOwner": "ARMA Domus", "functionality": "geofence" },
+      { "configurationItem": "Family safety geofence configuration", "owner": "ARMA Domus" }
+    ],
+    "constraints": [
+      "Teen Driver may use authorized ARMA Alert integrations where supported, but its commercial ownership remains with ARMA Domus.",
+      "Preserve the existing shared ARMA System 360 backend, wry-starling-882.",
+      "Do not create separate databases, duplicate geofence services or duplicate billing for the same entitlement.",
+      "Preserve appropriate consent, guardian authorization, tenant isolation, data retention and human oversight requirements.",
+      "Do not invent prices or activate Stripe catalog changes before approval.",
+      "Configuration and existing-functionality reconciliation only."
+    ]
+  },
+  "ownershipAssignments": [
+    {
+      "addOn": "Weapons Detection",
+      "commercialOwner": "ARMA Sentinel",
+      "previousOwner": null,
+      "previousStatus": "Unresolved — Blocked by repository access (Addendum 004)",
+      "resolution": "Owner-confirmed commercial ownership = ARMA Sentinel. Exact commercial name, price and eligibility remain to be recovered from the ARMA System 360 application repository (not accessible from this chat).",
+      "marketingSurfaceEvidence": "Not found on https://www.arma360systems.com (add-ons, sentinel, industries pages) or in the production JS bundle /assets/index-DJqynN-Q.js (0 matches for 'weapons detection', 'weapons').",
+      "classification": "Blocked by repository access"
+    },
+    {
+      "addOn": "Teen Driver",
+      "commercialOwner": "ARMA Domus",
+      "previousOwner": "ARMA Alert (marketing site lists 'Teen Driver Protection' under 'Options for ARMA Alert')",
+      "previousStatus": "Unresolved — parent product recorded as ARMA Alert with ARMA Domus cross-sell (Addendum 004)",
+      "resolution": "Owner-confirmed commercial ownership = ARMA Domus. Marketing site currently groups 'Teen Driver Protection' under 'Options for ARMA Alert' — this is a marketing-surface discrepancy to be corrected. Teen Driver may use authorized ARMA Alert integrations where supported, but commercial ownership remains with ARMA Domus.",
+      "marketingSurfaceEvidence": "https://www.arma360systems.com/add-ons lists 'Teen Driver Protection' under 'Options for ARMA Alert'; https://www.arma360systems.com/domus describes 'Teen driver awareness' as a Domus scenario and 'Home-to-Vehicle Connection' as Domus + ARMA Alert when both are enabled. Production bundle: 8 matches for 'teen driver'.",
+      "classification": "Published but unverified"
+    },
+    {
+      "addOn": "Child Watch",
+      "commercialOwner": "ARMA Domus",
+      "previousOwner": null,
+      "previousStatus": "Unresolved — Blocked by repository access (Addendum 004)",
+      "resolution": "Owner-confirmed commercial ownership = ARMA Domus, with geofence functionality. Exact commercial name, price and eligibility remain to be recovered from the ARMA System 360 application repository (not accessible from this chat).",
+      "marketingSurfaceEvidence": "Not found on the live ARMA marketing site or in the production JS bundle (0 matches for 'child watch'). The Domus page describes a 'Child Arrives Home' scenario (supported entry awareness notifying an authorized parent or guardian) — a scenario, not a named add-on.",
+      "classification": "Blocked by repository access"
+    }
+  ],
+  "familySafetyGeofenceConfiguration": {
+    "owner": "ARMA Domus",
+    "purpose": "Applicable family safety geofence configuration for the ARMA Domus product family (including the Child Watch add-on).",
+    "existingGeofenceService": {
+      "convexProjectId": 1824179,
+      "displayName": "ARMA Geofence",
+      "slug": "arma-geofence",
+      "devDeployment": "precise-roadrunner-520",
+      "prodDeployment": null,
+      "functionCount": { "dev": 0, "prod": null },
+      "livenessRecheck": "https://precise-roadrunner-520.convex.cloud/version -> HTTP 200 (verified this session)",
+      "disposition": "keep — reuse, do not duplicate"
+    },
+    "rule": "Reuse the existing ARMA Geofence Convex project (1824179 / arma-geofence). Do not create a second geofence project, a separate geofence database or a duplicate geofence service.",
+    "currentGap": "The existing ARMA Geofence project has 0 functions deployed and no production deployment. The geofence capability is therefore not yet implemented; configuration alone cannot create it — it is a software dependency for the owning development chat.",
+    "databaseBinding": "No separate geofence database is to be created. Geofence data binds to the existing ARMA Geofence project (1824179) and, for ARMA System 360 product data, the shared wry-starling-882 backend. No new database."
+  },
+  "sharedBackendPreservation": {
+    "backend": "wry-starling-882",
+    "convexProjectId": 1799071,
+    "slug": "arma-platform",
+    "functionCount": 1112,
+    "livenessRecheck": "https://wry-starling-882.convex.cloud/version -> HTTP 200 (verified this session)",
+    "rule": "Preserved. No separate ARMA System 360 backend is created for these add-ons. All three add-ons bind to the shared wry-starling-882 backend.",
+    "carriedGaps": [
+      "VITE_CONVEX_URL on arma-sentinel and arma-command-center still points at the dead joyous-jellyfish-974; controlled correction to wry-starling-882 prepared and awaiting owner approval (prior-batch evidence).",
+      "ARMA_TRUSTED_ISSUER unset on merry-mockingbird-631 (FSTS API Hub); authorization fails closed; owner decision (ADR-0005)."
+    ]
+  },
+  "addOnReconciliation": [
+    {
+      "addOn": "Weapons Detection",
+      "commercialOwner": "ARMA Sentinel",
+      "requiredBaseSubscription": "ARMA Sentinel (Single Site in Professional/Family+ $29.99/mo marketing, or Multi-Site in Enterprise $79.99/mo marketing) — owner to confirm the exact eligible base tier",
+      "requirements": {
+        "1_existingRepositoryImplementation": {
+          "status": "Blocked by repository access",
+          "detail": "The ARMA System 360 application repositories are not accessible from this chat (GitHub token scoped to thefsts/fsts-ai-hub only; thefsts/thefsts-arma-system-360-platform and related repos return 404). Implementation cannot be verified here.",
+          "verifiedThisSession": "Marketing surface only: 0 matches for 'weapons detection' in the ARMA production JS bundle and add-ons/sentinel/industries pages."
+        },
+        "2_previouslyApprovedPricing": {
+          "status": "Blocked by repository access",
+          "monthlyPrice": null,
+          "annualPrice": null,
+          "detail": "No price published on the accessible marketing surface. Previously approved pricing, if any, is held in the inaccessible ARMA System 360 repository or an owner document. Not invented.",
+          "classification": "Blocked by repository access"
+        },
+        "3_environmentVariablesAndProviderIntegrations": {
+          "status": "Blocked by repository access",
+          "inheritsFrom": "ARMA System 360 (shared backend wry-starling-882)",
+          "knownArmaSystem360EnvVars": [
+            "VITE_CONVEX_URL", "NEXT_PUBLIC_CONVEX_URL", "CONVEX_DEPLOY_KEY",
+            "CLERK_SECRET_KEY", "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "VITE_CLERK_PUBLISHABLE_KEY", "CLERK_JWT_ISSUER_DOMAIN",
+            "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+            "SENTRY_AUTH_TOKEN", "SENTRY_ORG", "SENTRY_PROJECT", "NEXT_PUBLIC_SENTRY_DSN",
+            "OPENAI_API_KEY", "PUBLIC_BUCKET", "PRIVATE_BUCKET", "VITE_API_BASE_URL"
+          ],
+          "detail": "Add-on-specific env vars (if any) cannot be confirmed without repository access. The add-on inherits the ARMA System 360 Vercel project environment. No new env var is declared here because none can be verified."
+        },
+        "4_databaseAndServiceBindings": {
+          "status": "Verified (infrastructure) / Blocked (implementation)",
+          "database": "Shared ARMA System 360 backend wry-starling-882 (project 1799071). No separate database.",
+          "detail": "No new database is created. Add-on data binds to the shared ARMA System 360 backend. Function-level binding cannot be verified without repository access."
+        },
+        "5_subscriptionEntitlementRequirements": {
+          "status": "Owner-confirmed parent; exact eligibility to confirm",
+          "requiresBaseProduct": "ARMA Sentinel",
+          "detail": "The add-on is an ARMA Sentinel entitlement. It requires an active ARMA Sentinel base subscription. Whether it is included in a specific Sentinel tier or purchased separately is to be confirmed from the repository/owner.",
+          "includedVsOptional": "Optional add-on (owner-confirmed as an add-on)"
+        },
+        "6_permissionsPrivacyCompliance": {
+          "status": "Requirements identified from published ARMA policy",
+          "requirements": [
+            "Human oversight: ARMA policy states all final decisions remain with trained human operators and no AI can initiate, authorize or execute any action affecting a person without human review (responsible-use page).",
+            "AI advisory only: any detection model is advisory and must not autonomously act on a person.",
+            "Tenant isolation: institutional/facility tenant boundary must be enforced (ARMA Sentinel serves schools, campuses and commercial facilities).",
+            "Data retention: ARMA defaults to data minimization; unflagged video is overwritten automatically; incident recordings retained per selected tier or legal hold.",
+            "Encryption at rest and in transit.",
+            "Acceptable use: defensive safety only; no offensive surveillance.",
+            "Algorithmic fairness: MILAN AI models audited to prevent bias in threat detection (published policy)."
+          ],
+          "detail": "Weapons Detection is a detection capability; it must remain advisory with human review and must not perform predictive policing or student risk scoring (the ARMA Sentinel marketing page states 'without predictive policing or student risk scoring')."
+        },
+        "7_pricingModel": {
+          "status": "Pattern-inferred — exact model to confirm",
+          "model": "recurring add-on attached to a required base subscription",
+          "standalone": false,
+          "usageBased": "no evidence",
+          "bundled": "possible — to confirm",
+          "detail": "Every ARMA-native add-on on the marketing surface attaches to a base product (the priced add-ons carry 'REQUIRES ARMA ALERT' / 'REQUIRES ARMA DOMUS'). No standalone or usage-based price is published for Weapons Detection."
+        },
+        "8_stripeProductAndPriceMapping": {
+          "status": "PENDING_APPROVAL — NOT CREATED",
+          "proposedProductKey": "arma_sentinel_weapons_detection",
+          "proposedPriceKeys": [
+            "arma_sentinel_weapons_detection__monthly",
+            "arma_sentinel_weapons_detection__annual"
+          ],
+          "priceAmounts": null,
+          "detail": "Keys follow the established convention <product>_<plan>__<interval>. No amount is set because no approved price is recovered. Do not create until owner + master PM approve."
+        },
+        "9_coreHubConnections": {
+          "status": "Inherits ARMA System 360 hub connection status — all missing-software-functionality",
+          "hubs": ["FSTS Compliance Core", "FSTS API Hub", "FSTS AI Hub", "QUALIVANTA", "REGIVANTA"],
+          "detail": "The ARMA System 360 product-side hub adapters do not exist (verified absence in prior batches). Weapons Detection inherits that status. No new hub connection is created by this add-on. Coordinate registration with Chat 1."
+        }
+      }
+    },
+    {
+      "addOn": "Teen Driver",
+      "commercialOwner": "ARMA Domus",
+      "requiredBaseSubscription": "ARMA Domus (bundled in Individual/Family $15.99/mo marketing)",
+      "requirements": {
+        "1_existingRepositoryImplementation": {
+          "status": "Blocked by repository access",
+          "detail": "ARMA System 360 application repositories not accessible from this chat. Marketing surface confirms 'Teen Driver Protection' exists as a named add-on (https://www.arma360systems.com/add-ons) and 'Teen driver awareness' as a Domus scenario (https://www.arma360systems.com/domus). Implementation cannot be verified here.",
+          "verifiedThisSession": "Production JS bundle: 8 matches for 'teen driver'; add-ons page lists 'Teen Driver Protection' under 'Options for ARMA Alert'."
+        },
+        "2_previouslyApprovedPricing": {
+          "status": "Not published after verified investigation",
+          "monthlyPrice": null,
+          "annualPrice": null,
+          "detail": "No price published on the accessible marketing surface. Not invented.",
+          "classification": "Not published after verified investigation"
+        },
+        "3_environmentVariablesAndProviderIntegrations": {
+          "status": "Blocked by repository access",
+          "inheritsFrom": "ARMA System 360 (shared backend wry-starling-882) + authorized ARMA Alert integrations where supported",
+          "detail": "Teen Driver may use authorized ARMA Alert integrations where supported (owner directive), but commercial ownership remains ARMA Domus. The ARMA Alert integration binding is a software dependency, not a second commercial offering. Add-on-specific env vars cannot be confirmed without repository access."
+        },
+        "4_databaseAndServiceBindings": {
+          "status": "Verified (infrastructure) / Blocked (implementation)",
+          "database": "Shared ARMA System 360 backend wry-starling-882 (project 1799071). No separate database.",
+          "detail": "No new database. Where Teen Driver uses ARMA Alert integrations, it uses the same shared backend — not a separate ARMA Alert database."
+        },
+        "5_subscriptionEntitlementRequirements": {
+          "status": "Owner-confirmed parent",
+          "requiresBaseProduct": "ARMA Domus",
+          "detail": "Commercial ownership = ARMA Domus. The add-on requires an active ARMA Domus base subscription. It must NOT be billed as an ARMA Alert add-on (see duplicateBillingReconciliation).",
+          "includedVsOptional": "Optional add-on (owner-confirmed as an add-on)"
+        },
+        "6_permissionsPrivacyCompliance": {
+          "status": "Requirements identified from published ARMA policy",
+          "requirements": [
+            "Guardian authorization: Teen Driver involves a minor/newer driver; the parent or guardian is the authorized account holder and must authorize the configuration.",
+            "Consent: the driver's consent and applicable recording-consent law must be respected (ARMA acceptable-use prohibits violating wiretapping, recording consent or data protection laws).",
+            "Human oversight: all final decisions remain with trained human operators; AI is advisory only.",
+            "Tenant isolation: household tenant boundary enforced; Domus is designed not to surveil beyond the property line.",
+            "Data retention: data minimization; unflagged video overwritten automatically; incident recordings retained per tier or legal hold.",
+            "Encryption at rest and in transit."
+          ],
+          "detail": "Teen Driver combines household (Domus) and vehicle (ARMA Alert) context; both privacy regimes apply. Guardian authorization and consent are mandatory."
+        },
+        "7_pricingModel": {
+          "status": "Pattern-inferred — exact model to confirm",
+          "model": "recurring add-on attached to a required base subscription (ARMA Domus)",
+          "standalone": false,
+          "usageBased": "no evidence",
+          "bundled": "possible — to confirm",
+          "detail": "No standalone or usage-based price is published. Commercial ownership is ARMA Domus; it must not be double-billed."
+        },
+        "8_stripeProductAndPriceMapping": {
+          "status": "PENDING_APPROVAL — NOT CREATED",
+          "proposedProductKey": "arma_domus_teen_driver",
+          "proposedPriceKeys": [
+            "arma_domus_teen_driver__monthly",
+            "arma_domus_teen_driver__annual"
+          ],
+          "priceAmounts": null,
+          "detail": "Keys follow the established convention. One Stripe product only — owned under ARMA Domus. No amount set. Do not create until approval."
+        },
+        "9_coreHubConnections": {
+          "status": "Inherits ARMA System 360 hub connection status — all missing-software-functionality",
+          "hubs": ["FSTS Compliance Core", "FSTS API Hub", "FSTS AI Hub", "QUALIVANTA", "REGIVANTA"],
+          "detail": "No new hub connection created by this add-on. Coordinate registration with Chat 1."
+        }
+      }
+    },
+    {
+      "addOn": "Child Watch",
+      "commercialOwner": "ARMA Domus",
+      "functionality": "geofence",
+      "requiredBaseSubscription": "ARMA Domus (bundled in Individual/Family $15.99/mo marketing)",
+      "requirements": {
+        "1_existingRepositoryImplementation": {
+          "status": "Blocked by repository access",
+          "detail": "ARMA System 360 application repositories not accessible from this chat. Not found on the live marketing site or production JS bundle (0 matches for 'child watch'). The Domus page describes a 'Child Arrives Home' scenario (supported entry awareness notifying an authorized parent or guardian) — a scenario, not a confirmed named add-on. Implementation cannot be verified here.",
+          "verifiedThisSession": "0 matches for 'child watch' and 'geofence' in the ARMA production JS bundle."
+        },
+        "2_previouslyApprovedPricing": {
+          "status": "Blocked by repository access",
+          "monthlyPrice": null,
+          "annualPrice": null,
+          "detail": "No price published on the accessible marketing surface. Not invented.",
+          "classification": "Blocked by repository access"
+        },
+        "3_environmentVariablesAndProviderIntegrations": {
+          "status": "Blocked by repository access",
+          "inheritsFrom": "ARMA System 360 (shared backend wry-starling-882) + existing ARMA Geofence project (1824179)",
+          "detail": "Child Watch uses geofence functionality. It must bind to the existing ARMA Geofence Convex project (1824179 / arma-geofence, dev precise-roadrunner-520), not a new geofence service. Add-on-specific env vars cannot be confirmed without repository access."
+        },
+        "4_databaseAndServiceBindings": {
+          "status": "Verified (infrastructure) / Blocked (implementation)",
+          "database": "Shared ARMA System 360 backend wry-starling-882 (project 1799071). Geofence service: existing ARMA Geofence project 1824179 (dev precise-roadrunner-520, 0 functions, HTTP 200 verified this session). No separate database, no duplicate geofence service.",
+          "detail": "Geofence function implementation is a software dependency: the existing ARMA Geofence project has 0 functions deployed and no production deployment."
+        },
+        "5_subscriptionEntitlementRequirements": {
+          "status": "Owner-confirmed parent",
+          "requiresBaseProduct": "ARMA Domus",
+          "detail": "Commercial ownership = ARMA Domus. The add-on requires an active ARMA Domus base subscription. Geofence entitlement is part of the Child Watch add-on, not a separate billable entitlement.",
+          "includedVsOptional": "Optional add-on (owner-confirmed as an add-on)"
+        },
+        "6_permissionsPrivacyCompliance": {
+          "status": "Requirements identified from published ARMA policy",
+          "requirements": [
+            "Guardian authorization: Child Watch monitors a minor; the parent or guardian is the authorized account holder and must authorize the geofence and any alerting.",
+            "Consent: the child's consent where applicable and applicable recording-consent/data-protection law must be respected.",
+            "Human oversight: all final decisions remain with trained human operators; AI is advisory only.",
+            "Tenant isolation: household tenant boundary enforced; Domus is designed not to surveil beyond the property line.",
+            "Geofence scope: geofence must be limited to the household's authorized boundaries; no surveillance of the public sphere beyond the property line (published Domus policy).",
+            "Data retention: data minimization; location/geofence history retained only as configured; unflagged video overwritten automatically.",
+            "Encryption at rest and in transit."
+          ],
+          "detail": "Geofence for a minor is the highest-sensitivity case: guardian authorization, consent, tenant isolation, retention limits and human oversight are all mandatory and must be enforced in configuration."
+        },
+        "7_pricingModel": {
+          "status": "Pattern-inferred — exact model to confirm",
+          "model": "recurring add-on attached to a required base subscription (ARMA Domus)",
+          "standalone": false,
+          "usageBased": "no evidence",
+          "bundled": "possible — to confirm",
+          "detail": "No standalone or usage-based price is published. Geofence is included in the Child Watch add-on entitlement, not separately billed."
+        },
+        "8_stripeProductAndPriceMapping": {
+          "status": "PENDING_APPROVAL — NOT CREATED",
+          "proposedProductKey": "arma_domus_child_watch",
+          "proposedPriceKeys": [
+            "arma_domus_child_watch__monthly",
+            "arma_domus_child_watch__annual"
+          ],
+          "priceAmounts": null,
+          "detail": "Keys follow the established convention. One Stripe product only — owned under ARMA Domus; geofence is not a separate Stripe product. No amount set. Do not create until approval."
+        },
+        "9_coreHubConnections": {
+          "status": "Inherits ARMA System 360 hub connection status — all missing-software-functionality",
+          "hubs": ["FSTS Compliance Core", "FSTS API Hub", "FSTS AI Hub", "QUALIVANTA", "REGIVANTA"],
+          "detail": "No new hub connection created by this add-on. Coordinate registration with Chat 1."
+        }
+      }
+    }
+  ],
+  "duplicateBillingReconciliation": [
+    {
+      "entitlement": "Teen Driver",
+      "risk": "MEDIUM — previously recorded as an ARMA Alert add-on on the marketing surface",
+      "resolution": "Single commercial owner = ARMA Domus. One Stripe product (arma_domus_teen_driver). ARMA Alert integration is a technical integration, not a second commercial offering. Do not create a second Stripe product under ARMA Alert for Teen Driver.",
+      "action": "Correct the marketing surface grouping (Teen Driver Protection listed under 'Options for ARMA Alert') to reflect ARMA Domus commercial ownership."
+    },
+    {
+      "entitlement": "Child Watch geofence",
+      "risk": "LOW",
+      "resolution": "Geofence is included in the Child Watch add-on entitlement (ARMA Domus). Do not create a separate geofence Stripe product and do not create a duplicate geofence service. Reuse ARMA Geofence project 1824179."
+    },
+    {
+      "entitlement": "Weapons Detection",
+      "risk": "LOW",
+      "resolution": "Single commercial owner = ARMA Sentinel. One Stripe product (arma_sentinel_weapons_detection). No overlap with ARMA Domus or ARMA Alert add-ons."
+    }
+  ],
+  "stripeMappingPlan": {
+    "status": "PREPARED — PENDING_APPROVAL — NOT CREATED",
+    "keyConvention": "<product>_<plan>__<interval>",
+    "proposedProducts": [
+      { "productKey": "arma_sentinel_weapons_detection", "owner": "ARMA Sentinel", "priceKeys": ["arma_sentinel_weapons_detection__monthly", "arma_sentinel_weapons_detection__annual"], "amount": null },
+      { "productKey": "arma_domus_teen_driver", "owner": "ARMA Domus", "priceKeys": ["arma_domus_teen_driver__monthly", "arma_domus_teen_driver__annual"], "amount": null },
+      { "productKey": "arma_domus_child_watch", "owner": "ARMA Domus", "priceKeys": ["arma_domus_child_watch__monthly", "arma_domus_child_watch__annual"], "amount": null }
+    ],
+    "forbiddenUntilApproval": ["products.create", "products.update", "prices.create", "prices.update", "any archive/delete"]
+  },
+  "hubConnectionRequirements": {
+    "note": "No new hub connection is created by these add-ons. Each add-on inherits the ARMA System 360 product-side hub connection status, which is missing-software-functionality for all five hubs (verified absence in prior batches).",
+    "inheritedStatus": {
+      "FSTS Compliance Core": "missing-software-functionality",
+      "FSTS API Hub": "missing-software-functionality",
+      "FSTS AI Hub": "missing-software-functionality",
+      "QUALIVANTA": "missing-software-functionality",
+      "REGIVANTA": "missing-software-functionality"
+    },
+    "proposedScopes": ["compliance.evidence.write", "compliance.policy.read", "apihub.invoke", "aihub.route", "qualivanta.assurance.submit", "regivanta.cost.export"],
+    "coordination": "Chat 1 owns the hub registrations. Chat 2 prepares the request only."
+  },
+  "ownerOnlyActions": [
+    "Confirm the exact commercial name, price and eligible base tier for Weapons Detection (ARMA Sentinel) and Child Watch (ARMA Domus) — or grant ARMA System 360 repository access so the values can be recovered.",
+    "Confirm the exact price for Teen Driver (ARMA Domus).",
+    "Confirm whether each add-on is included in a base tier or separately priced, and whether annual billing applies.",
+    "Approve the proposed Stripe product/price keys and authorize creation only after the complete pricing matrix is approved.",
+    "Approve correction of the marketing surface grouping for Teen Driver Protection (currently under 'Options for ARMA Alert').",
+    "Grant repository access to the ARMA System 360 repositories to verify implementation, env vars and function bindings.",
+    "Supply Vercel/Convex access to apply the carried configuration corrections (VITE_CONVEX_URL -> wry-starling-882; ARMA_TRUSTED_ISSUER)."
+  ],
+  "handoffNotes": [
+    "This addendum corrects product ownership only; it does not assert any price.",
+    "Teen Driver commercial ownership is ARMA Domus even though it may use authorized ARMA Alert integrations.",
+    "Child Watch includes geofence functionality; reuse ARMA Geofence project 1824179 (do not duplicate).",
+    "All three add-ons bind to the shared ARMA System 360 backend wry-starling-882 (preserved, HTTP 200 re-verified).",
+    "No new database, no duplicate geofence service, no duplicate billing for the same entitlement.",
+    "Stripe approval gate remains CLOSED; no Stripe product or price was created."
+  ]
+}
