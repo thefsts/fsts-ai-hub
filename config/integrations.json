@@ -1,5 +1,5 @@
 {
-  "$comment": "FSTS cross-system integration configuration manifest. Names and references only — never credential values. Validated by scripts/validate-config.mjs (rule: integration-manifest).",
+  "$comment": "FSTS cross-system integration configuration manifest. Names and references only \u2014 never credential values. Validated by scripts/validate-config.mjs (rule: integration-manifest).",
   "standard": "docs/operations/SHARED-CONFIG-STANDARD.md",
   "contractVersion": "v1",
   "lastVerified": "2026-12-29",
@@ -335,13 +335,13 @@
         "variables": 0,
         "environments": [
           "CONVEX_DEPLOY_KEY",
-          "Preview – qualivanta",
-          "Preview – qualivanta-site",
-          "Preview – qualivanta-system",
+          "Preview \u2013 qualivanta",
+          "Preview \u2013 qualivanta-site",
+          "Preview \u2013 qualivanta-system",
           "Production",
-          "Production – qualivanta",
-          "Production – qualivanta-site",
-          "Production – qualivanta-system"
+          "Production \u2013 qualivanta",
+          "Production \u2013 qualivanta-site",
+          "Production \u2013 qualivanta-system"
         ],
         "note": "All environments carry zero secrets and zero variables. The environment named CONVEX_DEPLOY_KEY is a misnamed environment created where a secret was intended."
       },
@@ -471,11 +471,11 @@
         "variables": 0,
         "environments": [
           "Preview",
-          "Preview – regivanta-system",
-          "Preview – regivanta-website",
+          "Preview \u2013 regivanta-system",
+          "Preview \u2013 regivanta-website",
           "Production",
-          "Production – regivanta-system",
-          "Production – regivanta-website"
+          "Production \u2013 regivanta-system",
+          "Production \u2013 regivanta-website"
         ],
         "note": "All environments carry zero secrets and zero variables. The Production environment has no protection rules."
       },
@@ -513,7 +513,7 @@
       }
     },
     "arma-system-360": {
-      "role": "ARMA System 360 — multi-tenant security operations platform (platform core, public website, and sub-applications)",
+      "role": "ARMA System 360 \u2014 multi-tenant security operations platform (platform core, public website, and sub-applications)",
       "deployment": "vercel",
       "healthPath": null,
       "healthBaseUrlEnvVar": null,
@@ -739,7 +739,7 @@
             "branding/tenantBranding.js (4 functions)"
           ]
         },
-        "note": "CONFIRMED (Batch 006): wry-starling-882 is the shared ARMA System 360 production backend. It is live (HTTP 200 on /version) and carries 1112 functions across 178 modules, including commandCenter/commandIntelligence.js (9) and sentinel/* + sentinel/core/* (63) — so both arma-sentinel and arma-command-center have real backend infrastructure on this deployment. Clerk auth (auth/clerkWebhook.js, auth/roles.js) and tenant isolation (enterprise/tenantConfig.js, branding/tenantBranding.js) are present. arma-sentinel and arma-command-center Vercel projects still point VITE_CONVEX_URL at joyous-jellyfish-974, which returns HTTP 404 and is not attached to any Convex project — a dead deployment. arma-platform has no dev deployment (devDeployment=null). No separate approved Sentinel or Command Center Convex project exists in team 447824; the 27 projects were enumerated and only arma-platform matches. Display name corrected to \"ARMA System 360\" (Batch 007); slug arma-platform preserved. A new EMPTY project \"arma 360 command-center\" (3734235, prod fearless-porcupine-132, 0 functions) appeared on 2026-12-28 and is a duplicate of this confirmed shared backend; flagged for owner decision, not deleted.",
+        "note": "CONFIRMED (Batch 006): wry-starling-882 is the shared ARMA System 360 production backend. It is live (HTTP 200 on /version) and carries 1112 functions across 178 modules, including commandCenter/commandIntelligence.js (9) and sentinel/* + sentinel/core/* (63) \u2014 so both arma-sentinel and arma-command-center have real backend infrastructure on this deployment. Clerk auth (auth/clerkWebhook.js, auth/roles.js) and tenant isolation (enterprise/tenantConfig.js, branding/tenantBranding.js) are present. arma-sentinel and arma-command-center Vercel projects still point VITE_CONVEX_URL at joyous-jellyfish-974, which returns HTTP 404 and is not attached to any Convex project \u2014 a dead deployment. arma-platform has no dev deployment (devDeployment=null). No separate approved Sentinel or Command Center Convex project exists in team 447824; the 27 projects were enumerated and only arma-platform matches. Display name corrected to \"ARMA System 360\" (Batch 007); slug arma-platform preserved. A new EMPTY project \"arma 360 command-center\" (3734235, prod fearless-porcupine-132, 0 functions) appeared on 2026-12-28 and is a duplicate of this confirmed shared backend; flagged for owner decision, not deleted.",
         "verifiedBy": "Convex Platform API /v1/teams/447824/projects + convex function-spec (1112 functions, module histogram) + convex env list --names-only + HTTP liveness probe",
         "duplicateProject": {
           "projectId": 3734235,
@@ -861,7 +861,7 @@
       }
     },
     "patches": {
-      "role": "PATCHES — compliance-signals and defense-entitlement product",
+      "role": "PATCHES \u2014 compliance-signals and defense-entitlement product",
       "deployment": "vercel",
       "healthPath": null,
       "healthBaseUrlEnvVar": null,
@@ -972,7 +972,7 @@
       },
       "duplication": {
         "finding": "patches-website and arma-system-360-website carry an identical 30-variable Vercel environment set (CHECKR_API_KEY, CLERK_SECRET_KEY, CONVEX_DEPLOY_KEY, FSTS_ALERT_*, GITHUB_ACCESS_TOKEN, NEXT_PUBLIC_*, OPENAI_API_KEY, PRIVATE_BUCKET, PUBLIC_BUCKET, REGIVANTA_DEMO_*, RESEND_API_KEY, SENTRY_*, STRIPE_*, SUPABASE_*).",
-        "action": "Flagged for reconciliation. Not modified in Batch 005 — removing variables from a live production project requires the owning development chat to confirm which values each product actually consumes."
+        "action": "Flagged for reconciliation. Not modified in Batch 005 \u2014 removing variables from a live production project requires the owning development chat to confirm which values each product actually consumes."
       },
       "replit": {
         "status": "none-found",
@@ -980,7 +980,7 @@
       }
     },
     "operon-crm": {
-      "role": "OPERON CRM — customer relationship management and FFL compliance workspace",
+      "role": "OPERON CRM \u2014 customer relationship management and FFL compliance workspace",
       "deployment": "vercel",
       "healthPath": null,
       "healthBaseUrlEnvVar": null,
@@ -1022,7 +1022,7 @@
         "secrets": 1,
         "variables": 0,
         "environments": 7,
-        "note": "One repository-level Actions secret (CONVEX_DEPLOY_KEY) — the only GitHub Actions secret across all ten in-scope systems. 7 environments, zero variables."
+        "note": "One repository-level Actions secret (CONVEX_DEPLOY_KEY) \u2014 the only GitHub Actions secret across all ten in-scope systems. 7 environments, zero variables."
       },
       "branchProtection": {
         "state": "unavailable-on-plan",
@@ -1055,7 +1055,7 @@
       }
     },
     "arma-cannabis-system": {
-      "role": "ARMA Cannabis — security and logistics compliance product",
+      "role": "ARMA Cannabis \u2014 security and logistics compliance product",
       "deployment": "vercel",
       "healthPath": null,
       "healthBaseUrlEnvVar": null,
@@ -1110,6 +1110,159 @@
         "status": "none-found",
         "detail": "Zero Replit paths and zero Replit content references in thefsts/arma-cannabis-security-logistics."
       }
+    },
+    "taya": {
+      "role": "FSTS TAYA \u2014 internal system (independent configuration, consumes authorized centralized services)",
+      "deployment": "vercel",
+      "healthPath": null,
+      "healthBaseUrlEnvVar": null,
+      "deploymentIdentifierEnvVar": null,
+      "envVars": [
+        "CLERK_PUBLISHABLE_KEY",
+        "CLERK_SECRET_KEY",
+        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+        "VITE_CLERK_PROXY_URL",
+        "VITE_CLERK_PUBLISHABLE_KEY",
+        "VITE_CONVEX_URL"
+      ],
+      "vercelProjects": [
+        {
+          "name": "taya-system",
+          "id": "prj_zQ7iyIhAOw5SyIaQp5xu3Oy101W1",
+          "envVarCount": 6,
+          "note": "VITE_CONVEX_URL (len 1092) and VITE/NEXT_PUBLIC Clerk publishable key (len 1132) populated; CLERK_SECRET_KEY and CLERK_PUBLISHABLE_KEY are empty (len 0)."
+        },
+        {
+          "name": "taya-website",
+          "id": "prj_rGehufk9VI5Jwu4vIlyoCLYldtAh",
+          "envVarCount": 0,
+          "note": "Marketing site; zero environment variables."
+        }
+      ],
+      "vercelTeam": {
+        "slug": "fullstacksolutions",
+        "id": "team_00AzAewtangFumhXtrI6kseh",
+        "plan": "pro"
+      },
+      "repository": {
+        "fullName": "thefsts/TAYA",
+        "defaultBranch": "main",
+        "visibility": "private"
+      },
+      "convex": {
+        "projectId": 2527710,
+        "slug": "Taya",
+        "displayName": "FSTS TAYA",
+        "devDeployment": "clean-marlin-94",
+        "prodDeployment": "uncommon-cobra-336",
+        "functionCount": {
+          "dev": 408,
+          "prod": 664
+        },
+        "livenessHttp": {
+          "dev": 200,
+          "prod": 200
+        }
+      },
+      "coreServiceRequirements": {
+        "fsts-ai-hub": "not required for current approved functionality",
+        "arma-api-hub": "required only for outbound third-party provider calls; none wired",
+        "FSTS-COMPLIANCE-CORE": "required only for governed policy evaluation; none wired"
+      },
+      "hubClientCode": {
+        "apiHub": 0,
+        "complianceCore": 0,
+        "aiHub": 0,
+        "searchedAt": "2026-12-29",
+        "note": "grep over thefsts/TAYA @ 9f86e01 for API_HUB_BASE_URL / COMPLIANCE_HUB_BASE_URL / api-hub / compliance-core / ai-hub returned zero hits."
+      },
+      "registrationStatus": "declared \u2014 development registration only; no hub connection authorized",
+      "note": "Addendum 009 s4 centralized registration. TAYA keeps its own configuration, auth and database. No provider gateway, compliance engine or AI service is duplicated."
+    },
+    "servexa": {
+      "role": "FSTS SERVEXA \u2014 internal system (independent configuration, consumes authorized centralized services)",
+      "deployment": "vercel",
+      "healthPath": null,
+      "healthBaseUrlEnvVar": null,
+      "deploymentIdentifierEnvVar": null,
+      "envVars": [
+        "CLERK_JWT_ISSUER_DOMAIN",
+        "CLERK_SECRET_KEY",
+        "CONVEX_DEPLOYMENT",
+        "FSTS_ALERT_FROM_EMAIL",
+        "FSTS_ALERT_TO_EMAIL",
+        "FSTS_DEFAULT_TENANT_SLUG",
+        "FSTS_PLATFORM_OWNER_EMAIL",
+        "GITHUB_ACCESS_TOKEN",
+        "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL",
+        "NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL",
+        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+        "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
+        "NEXT_PUBLIC_CLERK_SIGN_UP_URL",
+        "NEXT_PUBLIC_CONVEX_URL",
+        "NEXT_PUBLIC_SENTRY_DSN",
+        "REGIVANTA_DEMO_FROM_EMAIL",
+        "REGIVANTA_DEMO_TO_EMAIL",
+        "RESEND_API_KEY",
+        "SENTRY_AUTH_TOKEN",
+        "SENTRY_ORG",
+        "SENTRY_PROJECT"
+      ],
+      "vercelProjects": [
+        {
+          "name": "portal-servexa-system",
+          "id": "prj_CDUyecieFiCJThcvhuu51oHRm3dh",
+          "envVarCount": 22,
+          "note": "Only NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY (len 1124) is populated; the other 21 keys are empty (len 0)."
+        },
+        {
+          "name": "portalservexa-website",
+          "id": "prj_SG3oHCBsLChsgEdeXZZPHRzN8Lj6",
+          "envVarCount": 2,
+          "note": "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY (len 1116) populated; CLERK_SECRET_KEY empty (len 0)."
+        }
+      ],
+      "vercelTeam": {
+        "slug": "fullstacksolutions",
+        "id": "team_00AzAewtangFumhXtrI6kseh",
+        "plan": "pro"
+      },
+      "repository": {
+        "fullName": null,
+        "defaultBranch": null,
+        "visibility": null,
+        "note": "No readable thefsts repository for SERVEXA in this session's scope."
+      },
+      "convex": {
+        "projectId": 2866614,
+        "slug": "SERVEXA",
+        "displayName": "FSTS SERVEXA",
+        "devDeployment": "wooden-eel-922",
+        "prodDeployment": "whimsical-ibex-864",
+        "functionCount": {
+          "dev": 0,
+          "prod": 0
+        },
+        "livenessHttp": {
+          "dev": 200,
+          "prod": 200
+        }
+      },
+      "coreServiceRequirements": {
+        "fsts-ai-hub": "not required for current approved functionality",
+        "arma-api-hub": "required only for outbound third-party provider calls; none wired",
+        "FSTS-COMPLIANCE-CORE": "required only for governed policy evaluation; none wired"
+      },
+      "hubClientCode": {
+        "apiHub": 0,
+        "complianceCore": 0,
+        "aiHub": 0,
+        "searchedAt": "2026-12-29",
+        "note": "No repository readable; Convex dev and prod both report 0 deployed functions."
+      },
+      "registrationStatus": "declared \u2014 development registration only; blocked by missing software functionality (0 deployed functions)",
+      "note": "Addendum 009 s4 centralized registration. SERVEXA keeps its own configuration, auth and database. No provider gateway, compliance engine or AI service is duplicated."
     }
   },
   "connections": [
@@ -1137,9 +1290,9 @@
         "operational": false
       },
       "evidence": [
-        "connectors/api-hub/src/delivery.ts (phase2/chat4-hub-integrations, phase2/integration-candidate) — fail-closed envelope delivery client with injected transport and injected signer; outbound disabled unless explicitly enabled.",
-        "connectors/api-hub/src/delivery.test.ts — contract tests for receipt binding, idempotency conflict, circuit breaker.",
-        "docs/integrations/API-HUB.md (phase2/chat4-hub-integrations) — governed ingress and receipt contract.",
+        "connectors/api-hub/src/delivery.ts (phase2/chat4-hub-integrations, phase2/integration-candidate) \u2014 fail-closed envelope delivery client with injected transport and injected signer; outbound disabled unless explicitly enabled.",
+        "connectors/api-hub/src/delivery.test.ts \u2014 contract tests for receipt binding, idempotency conflict, circuit breaker.",
+        "docs/integrations/API-HUB.md (phase2/chat4-hub-integrations) \u2014 governed ingress and receipt contract.",
         "Not applied: fsts-ai-hub Convex dev deployment standing-dotterel-776 has 0 environment variables, so API_HUB_BASE_URL is unset."
       ]
     },
@@ -1167,8 +1320,8 @@
         "operational": false
       },
       "evidence": [
-        "connectors/compliance-hub/src/gate.ts (phase2/chat4-hub-integrations, phase2/integration-candidate) — fail-closed compliance decision gate; mints an unforgeable ComplianceAuthorization only after signature, scope, freshness and policy-version checks.",
-        "connectors/compliance-hub/src/approval.ts, connectors/compliance-hub/src/decision.ts — approval binding and decision validation.",
+        "connectors/compliance-hub/src/gate.ts (phase2/chat4-hub-integrations, phase2/integration-candidate) \u2014 fail-closed compliance decision gate; mints an unforgeable ComplianceAuthorization only after signature, scope, freshness and policy-version checks.",
+        "connectors/compliance-hub/src/approval.ts, connectors/compliance-hub/src/decision.ts \u2014 approval binding and decision validation.",
         "docs/integrations/COMPLIANCE-CORE-CONTRACT-CONFIRMATION.md and COMPLIANCE-CORE-VERDICT-PROPOSAL.md (phase2/chat4-hub-integrations).",
         "Not applied: fsts-ai-hub Convex dev deployment has 0 environment variables, so COMPLIANCE_HUB_BASE_URL is unset."
       ]
@@ -1226,9 +1379,9 @@
         "operational": false
       },
       "evidence": [
-        "connectors/qualivanta/src/index.ts (phase2/chat5-qa-regulatory, phase2/integration-candidate) — governed AI Hub client for QUALIVANTA certification requests and result validation; transport injected, disabled by default, SIMULATION_ONLY transport for contract tests.",
-        "connectors/qualivanta/src/qualivanta.test.ts — contract tests.",
-        "convex/serviceIdentities.ts, convex/lib/signing.ts, convex/ingress.ts (phase2/chat1-secure-ingress) — inbound service identity, signed requests, replay protection and idempotency that the boundary depends on.",
+        "connectors/qualivanta/src/index.ts (phase2/chat5-qa-regulatory, phase2/integration-candidate) \u2014 governed AI Hub client for QUALIVANTA certification requests and result validation; transport injected, disabled by default, SIMULATION_ONLY transport for contract tests.",
+        "connectors/qualivanta/src/qualivanta.test.ts \u2014 contract tests.",
+        "convex/serviceIdentities.ts, convex/lib/signing.ts, convex/ingress.ts (phase2/chat1-secure-ingress) \u2014 inbound service identity, signed requests, replay protection and idempotency that the boundary depends on.",
         "QUALIVANTA_CONNECTOR_BLOCKER records that the live producer contract and endpoint are still unconfirmed; the connector stays disabled until an owner approves a live transport."
       ]
     },
@@ -1256,7 +1409,7 @@
         "operational": false
       },
       "evidence": [
-        "arma-api-hub/contracts/products/qualivanta.release-assurance.register.json — service-registration descriptor exists (API Hub side).",
+        "arma-api-hub/contracts/products/qualivanta.release-assurance.register.json \u2014 service-registration descriptor exists (API Hub side).",
         "No outbound API Hub client exists in the qualivanta repository; no live endpoint configured."
       ]
     },
@@ -1312,9 +1465,9 @@
         "operational": false
       },
       "evidence": [
-        "connectors/regivanta/src/index.ts (phase2/chat5-qa-regulatory, phase2/integration-candidate) — governed AI Hub client for the REGIVANTA regulatory handoff boundary; transport injected, disabled by default.",
-        "connectors/regivanta/src/regivanta.test.ts — contract tests.",
-        "services/regulatory-handoff/src/index.ts and packages/contracts/src/regulatory-handoff.ts — frozen v1 handoff surface."
+        "connectors/regivanta/src/index.ts (phase2/chat5-qa-regulatory, phase2/integration-candidate) \u2014 governed AI Hub client for the REGIVANTA regulatory handoff boundary; transport injected, disabled by default.",
+        "connectors/regivanta/src/regivanta.test.ts \u2014 contract tests.",
+        "services/regulatory-handoff/src/index.ts and packages/contracts/src/regulatory-handoff.ts \u2014 frozen v1 handoff surface."
       ]
     },
     {
@@ -1341,7 +1494,7 @@
         "operational": false
       },
       "evidence": [
-        "arma-api-hub/contracts/products/regivanta.production-assurance.register.json — service-registration descriptor exists; cost contracts model REGIVANTA as a cost export target.",
+        "arma-api-hub/contracts/products/regivanta.production-assurance.register.json \u2014 service-registration descriptor exists; cost contracts model REGIVANTA as a cost export target.",
         "No cost-export or API Hub client exists in the regivanta repository."
       ]
     },
@@ -1397,7 +1550,7 @@
         "operational": false
       },
       "evidence": [
-        "docs/integrations/BRIDGE-V1-RECONCILIATION.md (phase2/chat5-qa-regulatory) — status BLOCKED; Bridge V1 counterpart contract unavailable; regulatory handoff frozen at v1.",
+        "docs/integrations/BRIDGE-V1-RECONCILIATION.md (phase2/chat5-qa-regulatory) \u2014 status BLOCKED; Bridge V1 counterpart contract unavailable; regulatory handoff frozen at v1.",
         "BRIDGE_V1_RECONCILIATION_BLOCKER (code: bridge_v1_unavailable, status: unreconciled) and assertRegulatoryHandoffFrozenAtV1 in packages/contracts/src/qa-operations.ts.",
         "regivanta/docs/FSTS-ASSURANCE-BRIDGE-V1.md documents the protocol; no bridge transport exists in either product repository."
       ]
@@ -1426,8 +1579,8 @@
         "operational": false
       },
       "evidence": [
-        "lawshield convex/arma_receiver/http.ts, contract.ts, auditChain.ts — receiver routes, schema version and tamper-evident audit chain.",
-        "lawshield tests/arma-api-hub-e2e.test.mjs — proves ARMA -> API Hub -> Law Shield receiver chain in one process.",
+        "lawshield convex/arma_receiver/http.ts, contract.ts, auditChain.ts \u2014 receiver routes, schema version and tamper-evident audit chain.",
+        "lawshield tests/arma-api-hub-e2e.test.mjs \u2014 proves ARMA -> API Hub -> Law Shield receiver chain in one process.",
         "Not applied: LAW_SHIELD_INTEGRATION_PROCESSOR_URL and LAW_SHIELD_INTEGRATION_PROCESSOR_TOKEN are present but empty in the lawshield-system Vercel project."
       ]
     },
@@ -1455,8 +1608,8 @@
         "operational": false
       },
       "evidence": [
-        "lawshield tests/arma-api-hub-e2e.test.mjs — references apiHub.connector.lawshield v1.0.0.",
-        "arma-api-hub/contracts/products/lawshield.compliance-assurance.register.json — service-registration descriptor.",
+        "lawshield tests/arma-api-hub-e2e.test.mjs \u2014 references apiHub.connector.lawshield v1.0.0.",
+        "arma-api-hub/contracts/products/lawshield.compliance-assurance.register.json \u2014 service-registration descriptor.",
         "Not applied: no live API Hub endpoint configured in the lawshield-system Vercel project."
       ]
     },
@@ -1484,7 +1637,7 @@
         "operational": false
       },
       "evidence": [
-        "lawshield api/compliance-evidence-emission.js and api/_complianceEvidence.js — evidence emission endpoint; operates in DRY-RUN mode when the Compliance Core base URL is not configured (validates and returns the record, no network I/O).",
+        "lawshield api/compliance-evidence-emission.js and api/_complianceEvidence.js \u2014 evidence emission endpoint; operates in DRY-RUN mode when the Compliance Core base URL is not configured (validates and returns the record, no network I/O).",
         "Requires LAW_SHIELD_COMPLIANCE_EMISSION_TOKEN; no live legal evidence is transferred during testing.",
         "Not applied: Compliance Core base URL is not configured in the lawshield-system Vercel project."
       ]
@@ -1513,8 +1666,8 @@
         "operational": false
       },
       "evidence": [
-        "PATCHES convex/partnerApi.ts, convex/entitlements.ts, convex/usageLedger.ts, convex/http.ts — partner API and usage ledger surfaces.",
-        "arma-api-hub/contracts/products/patches.compliance-signals.register.json — service-registration descriptor.",
+        "PATCHES convex/partnerApi.ts, convex/entitlements.ts, convex/usageLedger.ts, convex/http.ts \u2014 partner API and usage ledger surfaces.",
+        "arma-api-hub/contracts/products/patches.compliance-signals.register.json \u2014 service-registration descriptor.",
         "Not applied: NEXT_PUBLIC_SITE_URL and EXPO_PUBLIC_CONVEX_URL are empty in the patches-system Vercel project."
       ]
     },
@@ -1533,7 +1686,7 @@
       "tenantIsolation": null,
       "healthCheck": null,
       "status": "missing-software-functionality",
-      "notes": "Verified absence: GitHub code search across thefsts/thefsts-arma-system-360-platform and thefsts/thefsts-arma-system-360-website returns 0 hits for compliance-core, api-hub, ai-hub, qualivanta and regivanta. No Vercel environment variable in any of the seven ARMA System 360 projects names a hub base URL. Configuration cannot create this connection — it requires a client adapter in the owning development chat.",
+      "notes": "Verified absence: GitHub code search across thefsts/thefsts-arma-system-360-platform and thefsts/thefsts-arma-system-360-website returns 0 hits for compliance-core, api-hub, ai-hub, qualivanta and regivanta. No Vercel environment variable in any of the seven ARMA System 360 projects names a hub base URL. Configuration cannot create this connection \u2014 it requires a client adapter in the owning development chat.",
       "verification": {
         "declared": true,
         "applied": false,
@@ -1561,7 +1714,7 @@
       "tenantIsolation": null,
       "healthCheck": null,
       "status": "missing-software-functionality",
-      "notes": "Verified absence: GitHub code search across thefsts/thefsts-arma-system-360-platform and thefsts/thefsts-arma-system-360-website returns 0 hits for compliance-core, api-hub, ai-hub, qualivanta and regivanta. No Vercel environment variable in any of the seven ARMA System 360 projects names a hub base URL. Configuration cannot create this connection — it requires a client adapter in the owning development chat.",
+      "notes": "Verified absence: GitHub code search across thefsts/thefsts-arma-system-360-platform and thefsts/thefsts-arma-system-360-website returns 0 hits for compliance-core, api-hub, ai-hub, qualivanta and regivanta. No Vercel environment variable in any of the seven ARMA System 360 projects names a hub base URL. Configuration cannot create this connection \u2014 it requires a client adapter in the owning development chat.",
       "verification": {
         "declared": true,
         "applied": false,
@@ -1589,7 +1742,7 @@
       "tenantIsolation": null,
       "healthCheck": null,
       "status": "missing-software-functionality",
-      "notes": "Verified absence: GitHub code search across thefsts/thefsts-arma-system-360-platform and thefsts/thefsts-arma-system-360-website returns 0 hits for compliance-core, api-hub, ai-hub, qualivanta and regivanta. No Vercel environment variable in any of the seven ARMA System 360 projects names a hub base URL. Configuration cannot create this connection — it requires a client adapter in the owning development chat.",
+      "notes": "Verified absence: GitHub code search across thefsts/thefsts-arma-system-360-platform and thefsts/thefsts-arma-system-360-website returns 0 hits for compliance-core, api-hub, ai-hub, qualivanta and regivanta. No Vercel environment variable in any of the seven ARMA System 360 projects names a hub base URL. Configuration cannot create this connection \u2014 it requires a client adapter in the owning development chat.",
       "verification": {
         "declared": true,
         "applied": false,
@@ -1617,7 +1770,7 @@
       "tenantIsolation": null,
       "healthCheck": null,
       "status": "missing-software-functionality",
-      "notes": "Verified absence: GitHub code search across thefsts/thefsts-arma-system-360-platform and thefsts/thefsts-arma-system-360-website returns 0 hits for compliance-core, api-hub, ai-hub, qualivanta and regivanta. No Vercel environment variable in any of the seven ARMA System 360 projects names a hub base URL. Configuration cannot create this connection — it requires a client adapter in the owning development chat.",
+      "notes": "Verified absence: GitHub code search across thefsts/thefsts-arma-system-360-platform and thefsts/thefsts-arma-system-360-website returns 0 hits for compliance-core, api-hub, ai-hub, qualivanta and regivanta. No Vercel environment variable in any of the seven ARMA System 360 projects names a hub base URL. Configuration cannot create this connection \u2014 it requires a client adapter in the owning development chat.",
       "verification": {
         "declared": true,
         "applied": false,
@@ -1644,7 +1797,7 @@
       "tenantIsolation": null,
       "healthCheck": null,
       "status": "missing-software-functionality",
-      "notes": "Verified absence: GitHub code search across thefsts/thefsts-arma-system-360-platform and thefsts/thefsts-arma-system-360-website returns 0 hits for compliance-core, api-hub, ai-hub, qualivanta and regivanta. No Vercel environment variable in any of the seven ARMA System 360 projects names a hub base URL. Configuration cannot create this connection — it requires a client adapter in the owning development chat.",
+      "notes": "Verified absence: GitHub code search across thefsts/thefsts-arma-system-360-platform and thefsts/thefsts-arma-system-360-website returns 0 hits for compliance-core, api-hub, ai-hub, qualivanta and regivanta. No Vercel environment variable in any of the seven ARMA System 360 projects names a hub base URL. Configuration cannot create this connection \u2014 it requires a client adapter in the owning development chat.",
       "verification": {
         "declared": true,
         "applied": false,
@@ -1680,7 +1833,7 @@
         "operational": false
       },
       "evidence": [
-        "operon-crm matches for compliance are FFL compliance UI pages (FFLComplianceCenter.tsx, FFLDashboard.tsx, FFLReports.tsx) and docs/reports/OPERON_PHASE1_COMPLIANCE_REPORT.md — product-internal compliance, not Compliance Core integration.",
+        "operon-crm matches for compliance are FFL compliance UI pages (FFLComplianceCenter.tsx, FFLDashboard.tsx, FFLReports.tsx) and docs/reports/OPERON_PHASE1_COMPLIANCE_REPORT.md \u2014 product-internal compliance, not Compliance Core integration.",
         "AI Hub side only: connectors/systems/src/index.ts (phase2/integration-candidate) defines the generic product-system adapter boundary."
       ]
     },
@@ -1927,6 +2080,174 @@
       "evidence": [
         "Ownership unresolved between thefsts/arma-cannabis-security-logistics and fstechsolutions/fs-cannabis-dashboard-app.",
         "Blocked: provider access required."
+      ]
+    },
+    {
+      "id": "taya-to-arma-api-hub",
+      "from": "taya",
+      "to": "arma-api-hub",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "missing-software-functionality",
+      "notes": "TAYA has no client code for the arma-api-hub hub, so no connection can be configured. Registration is declared only; no operation is authorized.",
+      "verification": {
+        "declared": true,
+        "applied": false,
+        "sourceVerified": false,
+        "deploymentVerified": false,
+        "operational": false
+      },
+      "evidence": [
+        "thefsts/TAYA @ 9f86e01 has no hub client code (0 hits for API_HUB_BASE_URL / COMPLIANCE_HUB_BASE_URL / api-hub / compliance-core / ai-hub).",
+        "Blocked: missing software functionality (no client code)."
+      ]
+    },
+    {
+      "id": "taya-to-fsts-compliance-core",
+      "from": "taya",
+      "to": "FSTS-COMPLIANCE-CORE",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "missing-software-functionality",
+      "notes": "TAYA has no client code for the FSTS-COMPLIANCE-CORE hub, so no connection can be configured. Registration is declared only; no operation is authorized.",
+      "verification": {
+        "declared": true,
+        "applied": false,
+        "sourceVerified": false,
+        "deploymentVerified": false,
+        "operational": false
+      },
+      "evidence": [
+        "thefsts/TAYA @ 9f86e01 has no hub client code (0 hits for API_HUB_BASE_URL / COMPLIANCE_HUB_BASE_URL / api-hub / compliance-core / ai-hub).",
+        "Blocked: missing software functionality (no client code)."
+      ]
+    },
+    {
+      "id": "taya-to-fsts-ai-hub",
+      "from": "taya",
+      "to": "fsts-ai-hub",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "missing-software-functionality",
+      "notes": "TAYA has no client code for the fsts-ai-hub hub, so no connection can be configured. Registration is declared only; no operation is authorized.",
+      "verification": {
+        "declared": true,
+        "applied": false,
+        "sourceVerified": false,
+        "deploymentVerified": false,
+        "operational": false
+      },
+      "evidence": [
+        "thefsts/TAYA @ 9f86e01 has no hub client code (0 hits for API_HUB_BASE_URL / COMPLIANCE_HUB_BASE_URL / api-hub / compliance-core / ai-hub).",
+        "Blocked: missing software functionality (no client code)."
+      ]
+    },
+    {
+      "id": "servexa-to-arma-api-hub",
+      "from": "servexa",
+      "to": "arma-api-hub",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "missing-software-functionality",
+      "notes": "SERVEXA has no client code for the arma-api-hub hub, so no connection can be configured. Registration is declared only; no operation is authorized.",
+      "verification": {
+        "declared": true,
+        "applied": false,
+        "sourceVerified": false,
+        "deploymentVerified": false,
+        "operational": false
+      },
+      "evidence": [
+        "No readable SERVEXA repository; Convex dev wooden-eel-922 and prod whimsical-ibex-864 both report 0 deployed functions.",
+        "Blocked: missing software functionality (no client code)."
+      ]
+    },
+    {
+      "id": "servexa-to-fsts-compliance-core",
+      "from": "servexa",
+      "to": "FSTS-COMPLIANCE-CORE",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "missing-software-functionality",
+      "notes": "SERVEXA has no client code for the FSTS-COMPLIANCE-CORE hub, so no connection can be configured. Registration is declared only; no operation is authorized.",
+      "verification": {
+        "declared": true,
+        "applied": false,
+        "sourceVerified": false,
+        "deploymentVerified": false,
+        "operational": false
+      },
+      "evidence": [
+        "No readable SERVEXA repository; Convex dev wooden-eel-922 and prod whimsical-ibex-864 both report 0 deployed functions.",
+        "Blocked: missing software functionality (no client code)."
+      ]
+    },
+    {
+      "id": "servexa-to-fsts-ai-hub",
+      "from": "servexa",
+      "to": "fsts-ai-hub",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": null,
+      "auth": null,
+      "tenantIsolation": null,
+      "healthCheck": null,
+      "status": "missing-software-functionality",
+      "notes": "SERVEXA has no client code for the fsts-ai-hub hub, so no connection can be configured. Registration is declared only; no operation is authorized.",
+      "verification": {
+        "declared": true,
+        "applied": false,
+        "sourceVerified": false,
+        "deploymentVerified": false,
+        "operational": false
+      },
+      "evidence": [
+        "No readable SERVEXA repository; Convex dev wooden-eel-922 and prod whimsical-ibex-864 both report 0 deployed functions.",
+        "Blocked: missing software functionality (no client code)."
       ]
     }
   ],
@@ -2326,7 +2647,7 @@
       {
         "projectId": 3096074,
         "displayName": "ARMA Cannabis System",
-        "previousDisplayName": "ARMA — Cannabis System",
+        "previousDisplayName": "ARMA \u2014 Cannabis System",
         "slug": "ARMA_Cannabis_System",
         "devDeployment": null,
         "prodDeployment": "proficient-marmot-12",
@@ -5560,7 +5881,7 @@
     }
   },
   "batch009Addendum005": {
-    "$comment": "Batch 009 Addendum 005 — foundational configuration closeout and second-lane (Configuration Chat 2) preparation. NAMES AND REFERENCES ONLY. No credential values are recorded here or anywhere in this repository.",
+    "$comment": "Batch 009 Addendum 005 \u2014 foundational configuration closeout and second-lane (Configuration Chat 2) preparation. NAMES AND REFERENCES ONLY. No credential values are recorded here or anywhere in this repository.",
     "lastVerified": "2026-12-29",
     "standard": "fsts.batch009.addendum005.v1",
     "repositoryAccessRestoration": {
@@ -5626,7 +5947,7 @@
       }
     },
     "hubServiceAuthStandard": {
-      "status": "STANDARD DEFINED — BOOTSTRAP FUNCTIONALITY MISSING (fail-closed preserved)",
+      "status": "STANDARD DEFINED \u2014 BOOTSTRAP FUNCTIONALITY MISSING (fail-closed preserved)",
       "standardId": "fsts.service-auth.v1",
       "appliesTo": ["arma-api-hub", "FSTS-COMPLIANCE-CORE", "fsts-ai-hub"],
       "identityModel": {
@@ -5675,7 +5996,7 @@
       }
     },
     "transportReconciliation": {
-      "status": "APPROVED EXISTING MECHANISM IDENTIFIED — NO NEW HTTP INTERFACE REQUIRED",
+      "status": "APPROVED EXISTING MECHANISM IDENTIFIED \u2014 NO NEW HTTP INTERFACE REQUIRED",
       "conclusion": "The approved authenticated service invocation already exists: Compliance Core exposes public Convex mutations that run the governed pipeline. A new HTTP interface must NOT be built. The only missing piece is a concrete transport adapter on the API Hub side.",
       "existingMechanism": {
         "provider": "FSTS Compliance Core",
@@ -5684,7 +6005,7 @@
             "function": "apiService.invoke",
             "kind": "public Convex mutation",
             "args": "{ envelope }",
-            "handler": "runGovernedPipeline(envelope, ports) — signature, nonce, clock-skew, idempotency, scope, rate-limit, contract-version checks all inside the pipeline"
+            "handler": "runGovernedPipeline(envelope, ports) \u2014 signature, nonce, clock-skew, idempotency, scope, rate-limit, contract-version checks all inside the pipeline"
           },
           {
             "function": "service.invokeComplianceService",
@@ -5729,19 +6050,19 @@
       "configurationDependencies": [
         "Compliance Core: FSTS_API_SECRET_<SAFE_ID> (or FSTS_API_REFERENCE_SECRET) set for the API Hub service identity.",
         "API Hub: matching signing secret reference for the same service identity, plus API_HUB_SIGNING_KEY_ID / API_HUB_SIGNING_ALGORITHM (defaults local-dev-key-0001 / HMAC-SHA256).",
-        "API Hub: ARMA_TRUSTED_ISSUER (owner decision — ADR-0005).",
+        "API Hub: ARMA_TRUSTED_ISSUER (owner decision \u2014 ADR-0005).",
         "API Hub: principalAuthorizations row for the API Hub caller (needs the missing registration mutation).",
         "Contract versions already reconciled: API Hub 1.0.0 <-> Compliance Core 1.0.0."
       ]
     },
     "r2Isolation": {
-      "status": "PLAN PREPARED — OWNER DASHBOARD ACTION REQUIRED (no duplicate buckets)",
+      "status": "PLAN PREPARED \u2014 OWNER DASHBOARD ACTION REQUIRED (no duplicate buckets)",
       "currentState": {
         "accountId": "e795d72e1d78e7db7be43141e19a5c47",
         "endpoint": "https://e795d72e1d78e7db7be43141e19a5c47.r2.cloudflarestorage.com",
         "buckets": ["fsts-qualivanta-production", "fsts-regivanta-production"],
         "bucketContents": "both empty",
-        "sharedCredentialFinding": "The supplied R2 access key pair can read AND write BOTH buckets. It is a cross-product shared credential — one key compromises both products' storage.",
+        "sharedCredentialFinding": "The supplied R2 access key pair can read AND write BOTH buckets. It is a cross-product shared credential \u2014 one key compromises both products' storage.",
         "apiLimitation": "The supplied Cloudflare API token cannot manage R2 API tokens (GET /r2/tokens -> 404, code 10015), so bucket-scoped credentials cannot be minted programmatically with the current token."
       },
       "targetState": {
@@ -5753,7 +6074,7 @@
           "bucket": "fsts-regivanta-production",
           "credential": "one R2 API token scoped to Object Read & Write on fsts-regivanta-production ONLY"
         },
-        "invariant": "No credential may read or write both buckets. Buckets are NOT recreated or duplicated — the two existing buckets are reused."
+        "invariant": "No credential may read or write both buckets. Buckets are NOT recreated or duplicated \u2014 the two existing buckets are reused."
       },
       "ownerActionRequired": {
         "required": true,
@@ -5763,7 +6084,7 @@
           "Create token 1: name 'fsts-qualivanta-r2', permission 'Object Read & Write', scope 'Apply to specific buckets only' -> select ONLY fsts-qualivanta-production.",
           "Create token 2: name 'fsts-regivanta-r2', permission 'Object Read & Write', scope 'Apply to specific buckets only' -> select ONLY fsts-regivanta-production.",
           "Provide the two Access Key IDs and Secret Access Keys to the configuration lane (do not commit them).",
-          "Do NOT delete the existing shared key yet — it is retired only after the new keys are verified."
+          "Do NOT delete the existing shared key yet \u2014 it is retired only after the new keys are verified."
         ]
       },
       "verificationBeforeRetirement": [
@@ -5775,12 +6096,12 @@
       "rollback": "Keep the shared key active until both scoped keys pass the cross-bucket denial checks; if a scoped key fails, revert the env reference to the shared key and re-issue."
     },
     "environmentVariableReconciliation": {
-      "status": "CLASSIFIED — NO DESTRUCTIVE DELETION",
+      "status": "CLASSIFIED \u2014 NO DESTRUCTIVE DELETION",
       "principle": "A shared variable NAME is not evidence of a shared credential VALUE. Identical names across products are expected (CONVEX_URL, CLERK_*, SENTRY_DSN, R2_*). Only a confirmed identical VALUE is a duplication defect.",
       "classification": {
         "sharedNameOnly_expected": [
           "NEXT_PUBLIC_CONVEX_URL / VITE_CONVEX_URL (different values per product/deployment)",
-          "CLERK_* (separate Clerk instances per product — verified in Addendum 004)",
+          "CLERK_* (separate Clerk instances per product \u2014 verified in Addendum 004)",
           "SENTRY_DSN (separate Sentry projects per product)",
           "R2_BUCKET / R2_ENDPOINT (same endpoint, different bucket per product)"
         ],
@@ -5796,11 +6117,11 @@
         "unresolved_doNotDelete": [
           {
             "name": "FSTS_API_REFERENCE_SECRET",
-            "note": "unset on Compliance Core; may be intended as a fallback reference — do not delete or repurpose without owner confirmation"
+            "note": "unset on Compliance Core; may be intended as a fallback reference \u2014 do not delete or repurpose without owner confirmation"
           },
           {
             "name": "ARMA_TRUSTED_ISSUER",
-            "note": "unset; owner decision pending (ADR-0005) — do not set a placeholder"
+            "note": "unset; owner decision pending (ADR-0005) \u2014 do not set a placeholder"
           },
           {
             "name": "SERVICE_NAME",
@@ -5832,7 +6153,7 @@
         "accountId": "acct_1TGTcD9BDJqAz1O3",
         "mode": "test",
         "keyIdPrefix": "mk_1UrpIU9BDJqAz1O3OGUaVCL7",
-        "valueLocation": "root-only file chmod 600 — NOT recorded in this repository"
+        "valueLocation": "root-only file chmod 600 \u2014 NOT recorded in this repository"
       },
       "permissionMatrix": {
         "readable": [
@@ -5853,7 +6174,7 @@
           "invoices",
           "charges"
         ],
-        "note": "A POST /v1/products with no body returned 400 parameter_missing: name (not 403) — the key can write products. No product was created; products remain 0."
+        "note": "A POST /v1/products with no body returned 400 parameter_missing: name (not 403) \u2014 the key can write products. No product was created; products remain 0."
       },
       "catalogState": {
         "products": 0,
@@ -5866,14 +6187,14 @@
       "pricingMatrix": "See config/pricing-approval-gate.json (fsts.pricing-approval-gate.v1)."
     },
     "configurationChat2Handoff": {
-      "status": "PREPARED — NO CREDENTIAL VALUES",
+      "status": "PREPARED \u2014 NO CREDENTIAL VALUES",
       "standardToReuse": [
         "fsts.master-registry.v1",
         "fsts.service-auth.v1",
         "fsts.batch009.addendum005.v1"
       ],
       "mustReuseNotDuplicate": [
-        "Reuse the three core hubs (API Hub, Compliance Core, AI Hub) — do NOT stand up parallel hub infrastructure per product.",
+        "Reuse the three core hubs (API Hub, Compliance Core, AI Hub) \u2014 do NOT stand up parallel hub infrastructure per product.",
         "Reuse the governed envelope + HMAC signing contract (@arma/compliance-core-client) rather than inventing a per-product auth scheme.",
         "Reuse the master registry schema (config/integrations.json masterRegistry) for each product's endpoint/credential-reference entry.",
         "Reuse the identity conventions (one service identity per system per environment, credential referenced by name only)."
@@ -5911,19 +6232,19 @@
       ],
       "providerAccessRequirements": {
         "ARMA System 360 (Sentinel + Command Center)": [
-          "GitHub: thefsts/arma-system-360-website (404 on current PAT — owner must grant access)",
+          "GitHub: thefsts/arma-system-360-website (404 on current PAT \u2014 owner must grant access)",
           "Vercel project arma-system-360-website -> arma360systems.com",
           "Convex backend: wry-starling-882 (validated candidate; joyous-jellyfish-974 is dead)",
           "Stripe: pricing approval gate (ARMA 360 tiers)"
         ],
         "OPERON CRM": [
-          "GitHub: thefsts/operon-crm (404 on current PAT — owner must grant access)",
+          "GitHub: thefsts/operon-crm (404 on current PAT \u2014 owner must grant access)",
           "Vercel project operon-marketing -> operoncrm.com",
           "Convex backend binding to confirm",
           "Stripe: OPERON Founding Beta $99 approval gate"
         ],
         "PATCHES": [
-          "GitHub: thefsts/patches-website (404 on current PAT — owner must grant access)",
+          "GitHub: thefsts/patches-website (404 on current PAT \u2014 owner must grant access)",
           "Vercel project patches-website -> patchesdefense.com",
           "Convex backend binding to confirm",
           "Stripe: PATCHES tier approval gate"
@@ -5931,7 +6252,7 @@
         "ARMA Cannabis System": [
           "Vercel project arma-cannabis-security-logistics -> fs-cannabis-dashboard-app.vercel.app",
           "GitHub repo not in current allow-list",
-          "No published pricing — internal operations dashboard"
+          "No published pricing \u2014 internal operations dashboard"
         ],
         "TAYA": [
           "GitHub: thefsts/TAYA (accessible) + thefsts/TAYA-Website (accessible)",
@@ -5945,12 +6266,12 @@
         "Law Shield partner integration": [
           "Vercel project law-shield-website -> armalawshield.com",
           "GitHub repo not in current allow-list",
-          "No published pricing — partner program only"
+          "No published pricing \u2014 partner program only"
         ]
       },
       "deferred": [
         "FSTS Corporate Website (thefsts.github.io)",
-        "Resend (email) — no changes in this batch"
+        "Resend (email) \u2014 no changes in this batch"
       ]
     },
     "finalConfigurationReport": {
@@ -6098,7 +6419,7 @@
         "account": "acct_1TGTcD9BDJqAz1O3",
         "scope": "products/prices read+write; catalog read; customers/subscriptions/invoices denied",
         "purpose": "P0 Stripe authentication verification",
-        "status": "RETAINED — READ-ONLY, NOT A RUNTIME KEY",
+        "status": "RETAINED \u2014 READ-ONLY, NOT A RUNTIME KEY",
         "revocation": "Revoke in Stripe dashboard -> Developers -> API keys when the pricing approval gate closes or the key is replaced by a production key.",
         "valueLocation": "root-only file chmod 600"
       },
@@ -6109,14 +6430,14 @@
         "identity": "thefsts",
         "scope": "11 allow-listed repositories, read+write code, issues, PRs",
         "purpose": "repository access restoration for Batch 009 Addendum 005",
-        "status": "ACTIVE — TEMPORARY",
+        "status": "ACTIVE \u2014 TEMPORARY",
         "revocation": "Revoke in GitHub -> Settings -> Developer settings -> Personal access tokens when the batch closes.",
         "valueLocation": "root-only file chmod 600"
       }
     ]
   },
   "batch009Addendum007": {
-    "$comment": "Batch 009 Addendum 007 — full commercial pricing reconciliation and foundational configuration continuation. No credential values. No Stripe catalog change authorised.",
+    "$comment": "Batch 009 Addendum 007 \u2014 full commercial pricing reconciliation and foundational configuration continuation. No credential values. No Stripe catalog change authorised.",
     "lastVerified": "2026-12-29",
     "standard": "fsts.batch009.addendum007.v1",
     "pricingRegistryExpansion": {
@@ -6136,12 +6457,12 @@
         "LAW SHIELD (partner integration)"
       ],
       "approvalStatusBreakdown": {
-        "OWNER-APPROVED (baseline 2026-12-23) — NOT ACTIVATED": 40,
-        "OWNER-APPROVED (paid beta) — NOT ACTIVATED": 1,
-        "MARKETING PUBLISHED — UNVERIFIED (no repo baseline)": 121,
-        "MARKETING PUBLISHED — CONFLICTS WITH BASELINE (PRICE-01)": 1,
-        "BETA PUBLISHED — UNVERIFIED (no repo baseline)": 7,
-        "NOT PUBLISHED — NO SOURCE": 14
+        "OWNER-APPROVED (baseline 2026-12-23) \u2014 NOT ACTIVATED": 40,
+        "OWNER-APPROVED (paid beta) \u2014 NOT ACTIVATED": 1,
+        "MARKETING PUBLISHED \u2014 UNVERIFIED (no repo baseline)": 121,
+        "MARKETING PUBLISHED \u2014 CONFLICTS WITH BASELINE (PRICE-01)": 1,
+        "BETA PUBLISHED \u2014 UNVERIFIED (no repo baseline)": 7,
+        "NOT PUBLISHED \u2014 NO SOURCE": 14
       },
       "planClassCoverage": "18 plan classes recorded in config/pricing-approval-gate.json -> planClassCoverage (standard, founding/beta, monthly, annual, enterprise, government, education, individual/organizational, setup/onboarding, per-user, per-device, per-location, usage-based, add-ons, managed services, bundles, custom-contract, approved discounts).",
       "planClassesWithNoSource": [
@@ -6158,7 +6479,7 @@
         "PRICE-04 ARMA 360 beta tiers",
         "PRICE-07 education plan class"
       ],
-      "rule": "No price was invented. Anything with no recovered source is recorded as NOT PUBLISHED — NO SOURCE."
+      "rule": "No price was invented. Anything with no recovered source is recorded as NOT PUBLISHED \u2014 NO SOURCE."
     },
     "armaChat2Coordination": {
       "owner": "Configuration Chat 2",
@@ -6175,12 +6496,12 @@
         "tiers": "Individual/Family $15.99, Professional/Family+ $29.99, Enterprise $79.99 (beta, arma360systems.com)",
         "addOns": "ARMA Alert + PATCHES $29.99/mo, ARMA Domus + Home Ghost $39.99/mo, ARMA Total Ghost Protection $59.99/mo",
         "enterprisePilot": "custom quote (facility count, integrations, deployment scope)",
-        "standaloneApps": "NOT PUBLISHED — bundled into the three tiers"
+        "standaloneApps": "NOT PUBLISHED \u2014 bundled into the three tiers"
       },
       "relationshipPreserved": "Individual applications roll up into shared platform subscriptions; add-ons attach to a required base product."
     },
     "stripeApprovalGateUpdate": {
-      "status": "CLOSED — READ-ONLY",
+      "status": "CLOSED \u2014 READ-ONLY",
       "catalogChangesAuthorised": false,
       "stripeAccount": "acct_1TGTcD9BDJqAz1O3 (test mode)",
       "testCatalog": {
@@ -6192,7 +6513,7 @@
       },
       "liveAccountCaveat": "An empty TEST catalog does not prove the LIVE catalog is empty. Live-account access has not been granted; the live catalog is UNKNOWN until the owner authorises a live-scope key.",
       "mappingPlan": {
-        "status": "PREPARED — PENDING_APPROVAL — NOT CREATED",
+        "status": "PREPARED \u2014 PENDING_APPROVAL \u2014 NOT CREATED",
         "location": "config/pricing-approval-gate.json -> matrix[].stripeMapping",
         "proposedProductKeys": 184,
         "proposedPriceKeys": 184,
@@ -6202,7 +6523,7 @@
           "2. Owner authorises a live-scope Stripe key (or confirms test-only).",
           "3. Create one Stripe Product per approved offering, then one Price per interval.",
           "4. Write the real prod_/price_ IDs back into stripeMapping and record the Stripe price ID in the registry.",
-          "5. Only then wire the billing engine (single canonical engine — no competing engine)."
+          "5. Only then wire the billing engine (single canonical engine \u2014 no competing engine)."
         ],
         "forbiddenUntilApproval": [
           "products.create",
@@ -6217,14 +6538,14 @@
       "note": "No new configuration changes were required in this addendum; the Addendum 005 configuration stands and is re-verified. This section records the Phase 1B and Phase 2 dependencies and the exact software handoffs.",
       "serviceAuth": {
         "standard": "fsts.service-auth.v1",
-        "state": "UNCHANGED — fail-closed",
+        "state": "UNCHANGED \u2014 fail-closed",
         "remaining": [
           "ARMA_TRUSTED_ISSUER unset (owner decision, ADR-0005)",
           "FSTS_API_SECRET_<SAFE_ID> and FSTS_API_REFERENCE_SECRET unset on dusty-kookabura-339"
         ]
       },
       "transport": {
-        "state": "UNCHANGED — existing governed Convex transport (apiService.invoke / service.invokeComplianceService)",
+        "state": "UNCHANGED \u2014 existing governed Convex transport (apiService.invoke / service.invokeComplianceService)",
         "remaining": [
           "GAP-005-01 concrete ComplianceCoreTransport adapter in packages/compliance-core-client"
         ],
@@ -6237,19 +6558,19 @@
         ]
       },
       "environmentVariableBindings": {
-        "state": "RECONCILED — one confirmed shared-value duplication (R2 key pair)",
+        "state": "RECONCILED \u2014 one confirmed shared-value duplication (R2 key pair)",
         "remaining": [
           "apply bucket-scoped R2 credentials after the owner creates them"
         ]
       },
       "providerConfiguration": {
-        "state": "RECONCILED — Convex, Clerk, Sentry, UptimeRobot, Vercel, GitHub App per product",
+        "state": "RECONCILED \u2014 Convex, Clerk, Sentry, UptimeRobot, Vercel, GitHub App per product",
         "remaining": [
           "production Convex backend candidate for QUALIVANTA and REGIVANTA"
         ]
       },
       "credentialPreparation": {
-        "state": "PREPARED — independent QUALIVANTA and REGIVANTA R2 tokens; no shared credential after replacement",
+        "state": "PREPARED \u2014 independent QUALIVANTA and REGIVANTA R2 tokens; no shared credential after replacement",
         "remaining": ["owner creates the two bucket-scoped R2 tokens"]
       },
       "deploymentReadiness": {
@@ -6260,7 +6581,7 @@
         "REGIVANTA": "NOT READY (shared R2 credential, empty prod backend, no price table)"
       },
       "phase1BIntegrationRequirements": [
-        "Concrete ComplianceCoreTransport adapter (GAP-005-01) — development work.",
+        "Concrete ComplianceCoreTransport adapter (GAP-005-01) \u2014 development work.",
         "Identity bootstrap / seed mutation in Compliance Core (createPrincipal, createServiceIdentity, assignRole all require identity:write before insert).",
         "principalAuthorizations insert mutation in API Hub.",
         "Owner-approved identity issuer (ARMA_TRUSTED_ISSUER) so authz can stop failing closed.",
@@ -6324,5 +6645,1004 @@
         "detail": "After the two bucket-scoped R2 tokens pass cross-bucket denial checks, retire the shared R2 key. Revoke the Stripe test key when the gate closes or a production key replaces it (TCR-005-01). Revoke the GitHub PAT when the batch closes (TCR-005-02)."
       }
     ]
+  },
+  "batch009Addendum008": {
+    "$comment": "Batch 009 Addendum 008 \u2014 pricing completeness correction. The 184-row v2 registry was NOT accepted as the complete FSTS commercial catalog. v3 adds 26 rows without removing or overwriting any existing row. No Stripe catalog change is authorised.",
+    "lastVerified": "2026-12-29",
+    "standard": "fsts.batch009.addendum008.v1",
+    "pricingRegistryUpgrade": {
+      "file": "config/pricing-approval-gate.json",
+      "from": "fsts.pricing-approval-gate.v2",
+      "to": "fsts.pricing-approval-gate.v3",
+      "rowsBefore": 184,
+      "rowsAfter": 210,
+      "rowsAdded": 26,
+      "discrepanciesBefore": 12,
+      "discrepanciesAfter": 16,
+      "rowsRemoved": 0,
+      "rowsOverwritten": 0,
+      "rule": "Additive only. Every v2 row and every recovered pricing evidence item is preserved."
+    },
+    "armaIndividualApplicationEvidence": {
+      "requestedBy": "Chat 2 (ARMA Domus, Sentinel, Alert, Command Center, Armor Public Safety)",
+      "chat1Rescan": {
+        "source": "arma360systems.com /assets/index-DJqynN-Q.js (bundle 628384 bytes, re-scanned 2026-12-29)",
+        "dollarAmountsFound": [
+          "$15.99",
+          "$29.99",
+          "$39.99",
+          "$59.99",
+          "$79.99"
+        ],
+        "occurrences": {
+          "ARMA Domus": 2,
+          "ARMA Sentinel": 2,
+          "ARMA Alert": 2,
+          "ARMA Command Center": 1,
+          "Armor Public Safety": 0
+        },
+        "conclusion": "No standalone per-application subscription price exists in the ARMA System 360 marketing bundle. 'Armor Public Safety' does not appear in the bundle at all."
+      },
+      "openSlots": 5,
+      "slots": [
+        "ARMA Domus",
+        "ARMA Sentinel",
+        "ARMA Alert",
+        "ARMA Command Center",
+        "Armor Public Safety"
+      ],
+      "rowStatus": "AWAITING CHAT 2 EVIDENCE \u2014 NO SOURCE RECOVERED",
+      "discrepancy": "PRICE-10",
+      "rule": "Slots stay open. They are not closed because a single website or repository does not carry the price. Chat 2 supplies evidence; Chat 1 merges without duplication."
+    },
+    "operonAddOnReconciliation": {
+      "source": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29)",
+      "pricedAddOns": [
+        {
+          "name": "Social Publisher Pro",
+          "monthly": "$49"
+        },
+        {
+          "name": "Reputation Management",
+          "monthly": "$49"
+        },
+        {
+          "name": "Email Marketing Pro",
+          "monthly": "$29"
+        },
+        {
+          "name": "Integrations Plus",
+          "monthly": "$39"
+        },
+        {
+          "name": "Lead Generation",
+          "monthly": "from $59"
+        },
+        {
+          "name": "Geofence Marketing",
+          "monthly": "from $1,000"
+        }
+      ],
+      "unpricedAddOns": [
+        {
+          "name": "Phone System",
+          "status": "named Phase 2 add-on; 'coming soon with separate pricing' \u2014 no price published",
+          "rowStatus": "NOT PUBLISHED \u2014 NO SOURCE"
+        }
+      ],
+      "bundleDiscount": "2 or more qualifying add-ons = 15% off the add-on subtotal, non-stacking.",
+      "chat2InventoryComparison": {
+        "chat1RecoveredOperonAddOns": 7,
+        "chat1RecoveredManagedGeofenceServices": 4,
+        "reconciliationStatus": "PENDING \u2014 Chat 2's expanded add-on inventory has not yet been supplied as a discrete list; the six priced add-ons and one unpriced add-on above are the Chat 1 recovered set.",
+        "duplicationGuard": "Matching is by normalised add-on name + billing interval; a Chat 2 item that matches an existing row is merged into that row rather than appended."
+      },
+      "rowsAdded": 1
+    },
+    "annualDiscountConflict": {
+      "discrepancy": "PRICE-13",
+      "severity": "MATERIAL",
+      "status": "INVESTIGATED \u2014 NOT RECONCILED",
+      "findings": [
+        {
+          "product": "QUALIVANTA / REGIVANTA / Combined Suite",
+          "annualRule": "annual = monthly x 10 (ANNUAL_MONTHS_CHARGED = 10)",
+          "effectiveDiscount": "16.67% (two months free)",
+          "source": "regivanta lib/system/commercial-pricing-baseline-v1.ts @ eea1e6d",
+          "status": "OWNER-APPROVED (baseline 2026-12-23)"
+        },
+        {
+          "product": "OPERON CRM",
+          "annualRule": "annual = monthly x 12 x 0.85 (Ly = r => Math.round(r*12*.85))",
+          "effectiveDiscount": "15% off the annual total",
+          "source": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29)",
+          "status": "MARKETING PUBLISHED \u2014 UNVERIFIED"
+        },
+        {
+          "product": "OPERON CRM \u2014 $99 Founding Beta",
+          "annualRule": "no annual discount",
+          "effectiveDiscount": "0%",
+          "source": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29)",
+          "status": "MARKETING PUBLISHED \u2014 UNVERIFIED"
+        }
+      ],
+      "rootCause": "Three different annual treatments coexist. The OPERON bundle contains both a 15%-off-annual helper (Ly) and a separate 15%-off-single-month helper (Jm), while the owner-approved QUALIVANTA/REGIVANTA baseline uses ANNUAL_MONTHS_CHARGED = 10. The conflict is real and is recorded, not silently normalised.",
+      "ownerDecisionRequired": "Single annual discount rule across the portfolio (or an explicit per-product exception)."
+    },
+    "operonDualLadders": {
+      "discrepancy": "PRICE-14",
+      "severity": "MATERIAL",
+      "finding": "OPERON publishes two competing ladders. A priced ladder exists (Real Estate Starter $49 / Growth $69 / Pro $99 / Elite $149 / White-Label $299; Mortgage Loan Officer $49 / Growth $69 / Pro $99 / White-Label $249) alongside an all-null ladder (Agent / Team / Brokerage / Elite / White-Label / Enterprise) whose descriptions read 'Launch price being finalized'. Gun/FFL and Restaurant/Retail/Clubs also carry a null 'White-Label / Enterprise' tier.",
+      "rowsAdded": 8,
+      "rowStatus": "NOT PUBLISHED \u2014 NO SOURCE",
+      "rule": "Null-priced tiers are recorded as custom-contract offerings, not invented."
+    },
+    "operonNewFamilies": {
+      "discrepancy": "PRICE-15",
+      "severity": "MINOR",
+      "finding": "Healthcare CRM and Legal CRM were absent from v2. Both are defined as object spreads of the Professional CRM object ({...Th, id:'healthcare'|'legal'}) and therefore inherit Professional CRM pricing.",
+      "inheritedPrices": {
+        "Self-Employed": "$49",
+        "Small Business": "$69",
+        "Growth": "$99",
+        "Business": "$149",
+        "White-Label": "$299"
+      },
+      "rowsAdded": 10,
+      "rowStatus": "MARKETING PUBLISHED \u2014 UNVERIFIED (not owner-approved)"
+    },
+    "patchesPaidBetaSeparation": {
+      "requirement": "Report the approved PATCHES paid beta separately from retail pricing.",
+      "retail": {
+        "source": "patchesdefense.com (scanned 2026-12-29)",
+        "tiers": [
+          {
+            "name": "Essential",
+            "monthly": "$14.99"
+          },
+          {
+            "name": "Protect",
+            "monthly": "$29.99"
+          },
+          {
+            "name": "Ghost",
+            "monthly": "$49.99"
+          },
+          {
+            "name": "Ghost Guard",
+            "monthly": "$69.99"
+          },
+          {
+            "name": "Black",
+            "monthly": "$99.99"
+          }
+        ],
+        "trial": "Start 7-day trial (all tiers)",
+        "status": "MARKETING PUBLISHED \u2014 UNVERIFIED (no repo baseline)"
+      },
+      "paidBeta": {
+        "source": "regivanta lib/system/paid-beta-pricing-v1.ts @ 536abaf (regivanta.paid-beta-pricing.v1)",
+        "rows": [
+          {
+            "product": "PATCHES Ghost \u2014 paid beta",
+            "monthly": "$49.99",
+            "classification": "OWNER-APPROVED PAID BETA (revenue) \u2014 NOT ACTIVATED",
+            "note": "PATCHES_GHOST_BETA_MONTHLY_CENTS = 4999. Revenue product."
+          },
+          {
+            "product": "PATCHES Black \u2014 entitlement valuation",
+            "monthly": "$99.99",
+            "classification": "ENTITLEMENT VALUATION \u2014 NOT REVENUE",
+            "note": "PATCHES_BLACK_RETAIL_MONTHLY_CENTS = 9999; 50.01% concession. Recorded as entitlement valuation, not revenue."
+          }
+        ],
+        "betaRevenueProducts": ["OPERON_CRM", "PATCHES"],
+        "operonFoundingBeta": {
+          "monthly": "$99",
+          "cents": 9900
+        }
+      },
+      "separationRule": "Paid-beta rows live in their own family ('PATCHES \u2014 PAID BETA (revenue)') and never overwrite or replace a retail tier row.",
+      "rowsAdded": 2
+    },
+    "preservationGuarantee": {
+      "v2RowsPreserved": 184,
+      "evidencePreserved": true,
+      "noItemClosedForUnavailableSource": true,
+      "rule": "No missing pricing item is closed merely because one repository or website is unavailable."
+    },
+    "stripeApprovalGate": {
+      "status": "UNCHANGED \u2014 ALL STRIPE CATALOG CHANGES PROHIBITED",
+      "testModeProducts": 0,
+      "testModePrices": 0,
+      "account": "acct_1TGTcD9BDJqAz1O3",
+      "rule": "No Stripe product or price may be created, updated or archived until the complete pricing matrix is reviewed and approved by the owner."
+    }
+  },
+  "batch009Addendum009": {
+    "$comment": "Batch 009 Addendum 009 \u2014 P0 foundational configuration execution priority. Configuration is the primary mission; pricing reconciliation is a supporting workstream. No credential values. No new spending. No production activation.",
+    "lastVerified": "2026-12-29",
+    "standard": "fsts.batch009.addendum009.v1",
+    "configurationChangesApplied": [
+      {
+        "change": "Set API_HUB_ENV=development on the API Hub dev deployment",
+        "deployment": "merry-mockingbird-631",
+        "system": "arma-api-hub",
+        "valueClass": "non-secret, code-read default",
+        "sourceOfTruth": "repos/arma-api-hub/packages/config/src/index.ts configSchema (API_HUB_ENV default 'development')",
+        "appliedAt": "2026-12-29",
+        "verifiedBy": "convex env list --names-only --deployment merry-mockingbird-631"
+      },
+      {
+        "change": "Set API_HUB_SIGNING_ALGORITHM=HMAC-SHA256 on the API Hub dev deployment",
+        "deployment": "merry-mockingbird-631",
+        "system": "arma-api-hub",
+        "valueClass": "non-secret, code-read default",
+        "sourceOfTruth": "repos/arma-api-hub/packages/config/src/index.ts configSchema (API_HUB_SIGNING_ALGORITHM default 'HMAC-SHA256')",
+        "appliedAt": "2026-12-29",
+        "verifiedBy": "convex env list --names-only --deployment merry-mockingbird-631"
+      }
+    ],
+    "liveEnvironmentInventory": {
+      "capturedAt": "2026-12-29",
+      "method": "npx --yes convex@latest env list --names-only --deployment <name>",
+      "deployments": {
+        "standing-dotterel-776": {
+          "system": "fsts-ai-hub",
+          "env": ["SERVICE_NAME"]
+        },
+        "merry-mockingbird-631": {
+          "system": "arma-api-hub",
+          "env": [
+            "API_HUB_ENV",
+            "API_HUB_SIGNING_ALGORITHM",
+            "DATA_GOV_API_KEY",
+            "NVD_API_KEY",
+            "OPENSTATES_API_KEY"
+          ]
+        },
+        "dusty-kookabura-339": {
+          "system": "FSTS-COMPLIANCE-CORE",
+          "env": []
+        },
+        "optimistic-caiman-593": {
+          "system": "qualivanta (dev)",
+          "env": [
+            "CLERK_JWT_ISSUER_DOMAIN",
+            "CLERK_SECRET_KEY",
+            "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+            "QUALIVANTA_OWNER_EMAILS"
+          ]
+        },
+        "helpful-woodpecker-132": {
+          "system": "qualivanta (prod)",
+          "env": [
+            "CLERK_JWT_ISSUER_DOMAIN",
+            "PROVIDER_PROBE_ATTESTATION_SECRET",
+            "QUALIVANTA_OWNER_EMAILS",
+            "QUALIVANTA_OWNER_EMAIL_VERIFICATION_MAX_AGE_DAYS",
+            "QUALIVANTA_PROVIDER_VERIFIER_SECRET",
+            "WEBHOOK_CLAIM_SECRET",
+            "qualivanta_production_ci_v2"
+          ]
+        },
+        "vivid-pony-158": {
+          "system": "regivanta (dev)",
+          "env": [
+            "ASSURANCE_RUNTIME_ENVIRONMENT",
+            "ASSURANCE_SYNTHETIC_TEST_MODE",
+            "CLERK_JWT_ISSUER_DOMAIN",
+            "CLERK_SECRET_KEY",
+            "FSTS_ALLOWED_EMAILS",
+            "FSTS_ALLOWED_EMAIL_DOMAINS",
+            "FSTS_REQUIRE_VERIFIED_EMAIL",
+            "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"
+          ]
+        },
+        "perfect-ferret-465": {
+          "system": "regivanta (prod)",
+          "env": [
+            "ASSURANCE_RUNTIME_ENVIRONMENT",
+            "ASSURANCE_SYNTHETIC_TEST_MODE",
+            "CLERK_JWT_ISSUER_DOMAIN",
+            "CLERK_SECRET_KEY",
+            "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"
+          ]
+        }
+      },
+      "note": "Names only. No values are recorded here or committed."
+    },
+    "deploymentVerification": {
+      "verifiedAt": "2026-12-29",
+      "results": [
+        {
+          "system": "fsts-ai-hub",
+          "probe": "GET https://standing-dotterel-776.convex.site/v1/health",
+          "result": "200 \u2014 {\"architecture\":\"headless-convex\",\"service\":\"fsts-ai-hub\",\"status\":\"ok\",\"version\":\"0.1.0\"}",
+          "classification": "deployment verified"
+        },
+        {
+          "system": "FSTS-COMPLIANCE-CORE",
+          "probe": "convex query apiHealth:serviceHealth",
+          "result": "status HEALTHY; service fsts-compliance-governed-api; schemaVersion 1.0.0; 6 table checks HEALTHY; certificationClaim NONE; complianceClaim NONE",
+          "classification": "deployment verified"
+        },
+        {
+          "system": "FSTS-COMPLIANCE-CORE",
+          "probe": "convex query service:complianceServiceReadiness",
+          "result": "status READY; checks version-negotiation, operation-registry (closed catalog projected), contract-registry",
+          "classification": "deployment verified"
+        },
+        {
+          "system": "FSTS-COMPLIANCE-CORE",
+          "probe": "convex query service:complianceServiceHealth",
+          "result": "status HEALTHY; governed-pipeline, operation-registry (26 operations), failure-taxonomy (17 bounded failure codes), honesty-guards (PASS != COMPLIANT enforced)",
+          "classification": "deployment verified"
+        },
+        {
+          "system": "arma-api-hub",
+          "probe": "HTTP health probe",
+          "result": "No HTTP surface exists \u2014 121 internal Convex functions, no convex/http.ts. Cannot be deployment-verified over HTTP.",
+          "classification": "blocked by software functionality (no health endpoint)"
+        },
+        {
+          "system": "regivanta",
+          "probe": "convex query monitoring:fleetSummary (dev + prod)",
+          "result": "Could not find public function \u2014 the deployed dev build predates the query that exists on origin/main.",
+          "classification": "blocked by software functionality (deployed build behind source)"
+        }
+      ]
+    },
+    "coreHubConfiguration": {
+      "fsts-ai-hub": {
+        "deployment": "standing-dotterel-776 (dev); no production deployment",
+        "serviceIdentity": "SERVICE_NAME=fsts-ai-hub (set)",
+        "requiredEnvVars": [
+          "SERVICE_NAME",
+          "NODE_ENV",
+          "LOG_LEVEL",
+          "API_HUB_BASE_URL",
+          "API_HUB_CREDENTIAL_REF",
+          "COMPLIANCE_HUB_BASE_URL",
+          "COMPLIANCE_HUB_CREDENTIAL_REF",
+          "MODEL_GATEWAY_APPROVED_PROVIDERS",
+          "MODEL_GATEWAY_DEFAULT_CREDENTIAL_REF",
+          "OTEL_EXPORTER_OTLP_ENDPOINT",
+          "OTEL_SERVICE_NAME",
+          "CONVEX_URL",
+          "CONVEX_SITE_URL"
+        ],
+        "configured": ["SERVICE_NAME"],
+        "credentialReferences": "references only (API_HUB_CREDENTIAL_REF, COMPLIANCE_HUB_CREDENTIAL_REF, MODEL_GATEWAY_DEFAULT_CREDENTIAL_REF) \u2014 no values stored",
+        "endpointConfig": "GET /v1/health only (convex/http.ts)",
+        "governedTransport": "HMAC-SHA256 signing, nonce replay protection, clock-skew tolerance, idempotency (contract-defined)",
+        "productRegistration": "AI governance, orchestration, routing, audit, cost attribution",
+        "tenantEnvironmentAuthorization": "deny-by-default; tenant/system/environment isolation",
+        "compliancePolicyDelivery": "consumes Compliance Core policy supply (COMPLIANCE_HUB_BASE_URL)",
+        "providerGovernance": "MODEL_GATEWAY_APPROVED_PROVIDERS allow-list, default empty",
+        "aiUsageCostGovernance": "cost attribution per tenant/system; cost-ownership split",
+        "healthReadiness": "deployment verified \u2014 /v1/health ok",
+        "monitoringPrep": "OTEL_EXPORTER_OTLP_ENDPOINT / OTEL_SERVICE_NAME declared, not yet set",
+        "failClosedState": "PRESERVED \u2014 provider allow-list empty, credential refs unset, no production deployment"
+      },
+      "arma-api-hub": {
+        "deployment": "merry-mockingbird-631 (dev); no production deployment",
+        "serviceIdentity": "API_HUB_ENV=development, API_HUB_SIGNING_ALGORITHM=HMAC-SHA256 (both set this checkpoint)",
+        "requiredEnvVars": [
+          "API_HUB_ENV",
+          "API_HUB_SIGNING_KEY_ID",
+          "API_HUB_SIGNING_ALGORITHM",
+          "API_HUB_OUTBOUND_DELIVERY_DISABLED",
+          "API_HUB_CONNECTOR_DELIVERY_DISABLED",
+          "ARMA_TRUSTED_ISSUER",
+          "DATA_GOV_API_KEY",
+          "NVD_API_KEY",
+          "OPENSTATES_API_KEY"
+        ],
+        "configured": [
+          "API_HUB_ENV",
+          "API_HUB_SIGNING_ALGORITHM",
+          "DATA_GOV_API_KEY",
+          "NVD_API_KEY",
+          "OPENSTATES_API_KEY"
+        ],
+        "credentialReferences": "provider keys held by the API Hub only; consumers reference them",
+        "endpointConfig": "No HTTP surface (121 internal functions, no convex/http.ts)",
+        "governedTransport": "HMAC-SHA256 outbound signing; API_HUB_OUTBOUND_DELIVERY_DISABLED and API_HUB_CONNECTOR_DELIVERY_DISABLED default true",
+        "productRegistration": "provider gateway \u2014 sole owner of third-party provider credentials",
+        "tenantEnvironmentAuthorization": "ARMA_TRUSTED_ISSUER unset \u2192 fail closed (ADR-0005: no human identity provider approved for Phase 0)",
+        "compliancePolicyDelivery": "consumes Compliance Core policy supply",
+        "providerGovernance": "per-provider credential references; outbound delivery disabled by default",
+        "aiUsageCostGovernance": "cost attribution for provider calls",
+        "healthReadiness": "blocked by software functionality \u2014 no health endpoint to probe",
+        "monitoringPrep": "not yet instrumented",
+        "failClosedState": "PRESERVED \u2014 outbound delivery disabled by default; ARMA_TRUSTED_ISSUER unset"
+      },
+      "FSTS-COMPLIANCE-CORE": {
+        "deployment": "dusty-kookabura-339 (dev); no production deployment",
+        "serviceIdentity": "fsts-compliance-governed-api (reported by serviceHealth)",
+        "requiredEnvVars": [
+          "FSTS_API_REFERENCE_SECRET",
+          "FSTS_API_SECRET_<SERVICE_ID> (per service identity)"
+        ],
+        "configured": [],
+        "credentialReferences": "envKeyFor(serviceIdentityId) \u2192 FSTS_API_SECRET_<SAFE_ID>; falls back to FSTS_API_REFERENCE_SECRET; null \u2192 CREDENTIAL_INVALID",
+        "endpointConfig": "Convex query API (apiHealth, service, apiService modules)",
+        "governedTransport": "governed ports via buildGovernedPorts(ctx, dispatch); nonce + rate-limit counters",
+        "productRegistration": "compliance engine \u2014 sole owner of policy evaluation and audit",
+        "tenantEnvironmentAuthorization": "tenant/system/environment isolation; 6 tables verified HEALTHY",
+        "compliancePolicyDelivery": "closed operation catalog \u2014 26 operations projected",
+        "providerGovernance": "17 mandated bounded failure codes",
+        "aiUsageCostGovernance": "audit event trail",
+        "healthReadiness": "deployment verified \u2014 READY / HEALTHY",
+        "monitoringPrep": "not yet instrumented",
+        "failClosedState": "PRESERVED \u2014 no service secrets configured, so every service-authenticated call returns CREDENTIAL_INVALID"
+      }
+    },
+    "configurationVerificationMatrix": {
+      "$comment": "Addendum 009 s5 \u2014 one authoritative registry. A declared environment variable is NOT proof of an operational integration.",
+      "legend": [
+        "required",
+        "declared",
+        "configured",
+        "sourceVerified",
+        "deploymentVerified",
+        "operational",
+        "blockedBy"
+      ],
+      "items": [
+        {
+          "item": "fsts-ai-hub \u2014 SERVICE_NAME",
+          "required": true,
+          "declared": true,
+          "configured": true,
+          "sourceVerified": true,
+          "deploymentVerified": true,
+          "operational": false,
+          "blockedBy": "no production deployment"
+        },
+        {
+          "item": "fsts-ai-hub \u2014 GET /v1/health",
+          "required": true,
+          "declared": true,
+          "configured": true,
+          "sourceVerified": true,
+          "deploymentVerified": true,
+          "operational": true,
+          "blockedBy": null
+        },
+        {
+          "item": "fsts-ai-hub \u2014 API_HUB_BASE_URL / API_HUB_CREDENTIAL_REF",
+          "required": true,
+          "declared": true,
+          "configured": false,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "no production deployment; credential ref unset"
+        },
+        {
+          "item": "fsts-ai-hub \u2014 COMPLIANCE_HUB_BASE_URL / COMPLIANCE_HUB_CREDENTIAL_REF",
+          "required": true,
+          "declared": true,
+          "configured": false,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "no production deployment; credential ref unset"
+        },
+        {
+          "item": "fsts-ai-hub \u2014 MODEL_GATEWAY_APPROVED_PROVIDERS",
+          "required": true,
+          "declared": true,
+          "configured": false,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "owner approval of provider list (fail-closed by design)"
+        },
+        {
+          "item": "arma-api-hub \u2014 API_HUB_ENV",
+          "required": true,
+          "declared": true,
+          "configured": true,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "no health endpoint"
+        },
+        {
+          "item": "arma-api-hub \u2014 API_HUB_SIGNING_ALGORITHM",
+          "required": true,
+          "declared": true,
+          "configured": true,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "no health endpoint"
+        },
+        {
+          "item": "arma-api-hub \u2014 ARMA_TRUSTED_ISSUER",
+          "required": true,
+          "declared": true,
+          "configured": false,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "owner decision \u2014 ADR-0005 no approved human identity provider for Phase 0"
+        },
+        {
+          "item": "arma-api-hub \u2014 provider keys (DATA_GOV, NVD, OPENSTATES)",
+          "required": true,
+          "declared": true,
+          "configured": true,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "outbound delivery disabled by default; no health endpoint"
+        },
+        {
+          "item": "FSTS-COMPLIANCE-CORE \u2014 service secrets (FSTS_API_SECRET_*)",
+          "required": true,
+          "declared": true,
+          "configured": false,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "owner must supply service secrets; fail-closed until then"
+        },
+        {
+          "item": "FSTS-COMPLIANCE-CORE \u2014 governed API health",
+          "required": true,
+          "declared": true,
+          "configured": true,
+          "sourceVerified": true,
+          "deploymentVerified": true,
+          "operational": true,
+          "blockedBy": null
+        },
+        {
+          "item": "FSTS-COMPLIANCE-CORE \u2014 operation registry (26 operations)",
+          "required": true,
+          "declared": true,
+          "configured": true,
+          "sourceVerified": true,
+          "deploymentVerified": true,
+          "operational": true,
+          "blockedBy": null
+        },
+        {
+          "item": "qualivanta \u2014 Clerk auth (dev + prod)",
+          "required": true,
+          "declared": true,
+          "configured": true,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "origin/main has no convex/*.ts; feature branch only"
+        },
+        {
+          "item": "qualivanta \u2014 Convex bindings",
+          "required": true,
+          "declared": true,
+          "configured": true,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "Vercel CONVEX_URL empty (len 0)"
+        },
+        {
+          "item": "qualivanta \u2014 evidence storage (Cloudflare R2)",
+          "required": true,
+          "declared": true,
+          "configured": false,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "4 CLOUDFLARE_R2_* Vercel keys present but empty (len 0)"
+        },
+        {
+          "item": "qualivanta \u2014 GitHub App integration",
+          "required": true,
+          "declared": true,
+          "configured": false,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "GITHUB_APP_ID / INSTALLATION_ID / PRIVATE_KEY present but empty (len 0)"
+        },
+        {
+          "item": "qualivanta \u2014 Sentry",
+          "required": true,
+          "declared": true,
+          "configured": true,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "no deployment probe"
+        },
+        {
+          "item": "qualivanta \u2014 UptimeRobot",
+          "required": true,
+          "declared": true,
+          "configured": true,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "no deployment probe"
+        },
+        {
+          "item": "qualivanta \u2014 release assurance handoff to REGIVANTA",
+          "required": true,
+          "declared": true,
+          "configured": false,
+          "sourceVerified": false,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "blocked-pending-counterpart-contract"
+        },
+        {
+          "item": "regivanta \u2014 Clerk auth (dev + prod)",
+          "required": true,
+          "declared": true,
+          "configured": true,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "deployed build predates fleetSummary"
+        },
+        {
+          "item": "regivanta \u2014 Convex bindings",
+          "required": true,
+          "declared": true,
+          "configured": true,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "duplicate NEXT_PUBLIC_CONVEX_URL (production + preview)"
+        },
+        {
+          "item": "regivanta \u2014 provider integrations",
+          "required": true,
+          "declared": true,
+          "configured": false,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "no hub client code on origin/main"
+        },
+        {
+          "item": "regivanta \u2014 monitoring / operational evidence",
+          "required": true,
+          "declared": true,
+          "configured": false,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "UPTIMEROBOT_API_KEY empty (len 0); fleetSummary not deployed"
+        },
+        {
+          "item": "regivanta \u2014 cost and profitability reporting",
+          "required": true,
+          "declared": true,
+          "configured": false,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "STRIPE_PRICE_ID_PREMIUM / VIP empty (len 0)"
+        },
+        {
+          "item": "arma-system-360 \u2014 hub connections",
+          "required": false,
+          "declared": true,
+          "configured": false,
+          "sourceVerified": false,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "missing-software-functionality"
+        },
+        {
+          "item": "operon-crm \u2014 hub connections",
+          "required": false,
+          "declared": true,
+          "configured": false,
+          "sourceVerified": false,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "missing-software-functionality"
+        },
+        {
+          "item": "patches \u2014 hub connections",
+          "required": false,
+          "declared": true,
+          "configured": false,
+          "sourceVerified": false,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "configured-pending-endpoint"
+        },
+        {
+          "item": "arma-cannabis-system \u2014 hub connections",
+          "required": false,
+          "declared": true,
+          "configured": false,
+          "sourceVerified": false,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "blocked-by-access"
+        },
+        {
+          "item": "taya \u2014 hub connections",
+          "required": false,
+          "declared": true,
+          "configured": false,
+          "sourceVerified": false,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "missing-software-functionality"
+        },
+        {
+          "item": "servexa \u2014 hub connections",
+          "required": false,
+          "declared": true,
+          "configured": false,
+          "sourceVerified": false,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "missing-software-functionality (0 deployed functions)"
+        },
+        {
+          "item": "law-shield \u2014 hub connections",
+          "required": false,
+          "declared": true,
+          "configured": false,
+          "sourceVerified": true,
+          "deploymentVerified": false,
+          "operational": false,
+          "blockedBy": "configured-pending-endpoint"
+        }
+      ]
+    },
+    "productRegistrationsPrepared": {
+      "rule": "Development registrations use existing approved functionality only. Unauthorized operations stay disabled. No provider gateway, compliance engine or AI service is duplicated.",
+      "systems": [
+        {
+          "system": "arma-system-360",
+          "requires": [
+            "FSTS-COMPLIANCE-CORE (policy evaluation)",
+            "arma-api-hub (provider gateway)"
+          ],
+          "aiHub": "optional \u2014 AI routing only when AI features are approved",
+          "status": "registered \u2014 connections declared, missing-software-functionality"
+        },
+        {
+          "system": "operon-crm",
+          "requires": ["FSTS-COMPLIANCE-CORE", "arma-api-hub"],
+          "aiHub": "optional",
+          "status": "registered \u2014 connections declared, missing-software-functionality"
+        },
+        {
+          "system": "patches",
+          "requires": [
+            "arma-api-hub (partner + screening providers)",
+            "FSTS-COMPLIANCE-CORE"
+          ],
+          "aiHub": "optional",
+          "status": "registered \u2014 configured-pending-endpoint"
+        },
+        {
+          "system": "arma-cannabis-system",
+          "requires": ["FSTS-COMPLIANCE-CORE", "arma-api-hub"],
+          "aiHub": "optional",
+          "status": "registered \u2014 blocked-by-access (repository ownership unresolved)"
+        },
+        {
+          "system": "taya",
+          "requires": [
+            "arma-api-hub (only if outbound provider calls are added)",
+            "FSTS-COMPLIANCE-CORE (only if governed policy evaluation is added)"
+          ],
+          "aiHub": "not required",
+          "status": "registered this checkpoint \u2014 declared, missing-software-functionality"
+        },
+        {
+          "system": "servexa",
+          "requires": [
+            "arma-api-hub (only if outbound provider calls are added)",
+            "FSTS-COMPLIANCE-CORE (only if governed policy evaluation is added)"
+          ],
+          "aiHub": "not required",
+          "status": "registered this checkpoint \u2014 declared, blocked by 0 deployed functions"
+        },
+        {
+          "system": "law-shield",
+          "requires": [
+            "arma-api-hub (partner integration)",
+            "FSTS-COMPLIANCE-CORE"
+          ],
+          "aiHub": "not required",
+          "status": "registered \u2014 partner system, configured-pending-endpoint"
+        }
+      ]
+    },
+    "qualivantaConfiguration": {
+      "deployments": {
+        "dev": "optimistic-caiman-593",
+        "prod": "helpful-woodpecker-132"
+      },
+      "convexBindings": "dev + prod deployments live (HTTP 200 /version); Vercel CONVEX_URL empty (len 0) \u2014 owner action",
+      "clerkAuth": "CLERK_JWT_ISSUER_DOMAIN + CLERK_SECRET_KEY + NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY set on dev; prod has CLERK_JWT_ISSUER_DOMAIN only",
+      "githubIntegration": "GITHUB_APP_ID / INSTALLATION_ID / PRIVATE_KEY present in Vercel but empty (len 0)",
+      "vercelIntegration": "QUALIVANTA-system + qualivanta-site projects; qualivanta-site has 0 env vars",
+      "environmentIsolation": "dev and prod are separate Convex deployments with separate secrets; prod-only secrets: PROVIDER_PROBE_ATTESTATION_SECRET, QUALIVANTA_PROVIDER_VERIFIER_SECRET, WEBHOOK_CLAIM_SECRET, QUALIVANTA_OWNER_EMAIL_VERIFICATION_MAX_AGE_DAYS",
+      "evidenceStorage": "CLOUDFLARE_R2_* (4 keys) present but empty (len 0)",
+      "sentry": "SENTRY_* populated in Vercel",
+      "uptimeRobot": "QUALIVANTA_UPTIMEROBOT_* present in Vercel",
+      "coreHubConnections": {
+        "aiHub": "verified-in-source-system",
+        "apiHub": "missing-software-functionality",
+        "complianceCore": "missing-software-functionality"
+      },
+      "releaseAssuranceHandoffToRegivanta": "blocked-pending-counterpart-contract",
+      "commercialStatus": "remains an independently configured commercial product"
+    },
+    "regivantaConfiguration": {
+      "deployments": {
+        "dev": "vivid-pony-158",
+        "prod": "perfect-ferret-465"
+      },
+      "convexBindings": "dev + prod deployments live; duplicate NEXT_PUBLIC_CONVEX_URL across production and preview targets",
+      "auth": "CLERK_JWT_ISSUER_DOMAIN + CLERK_SECRET_KEY + NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY on both; dev adds FSTS_ALLOWED_EMAILS / FSTS_ALLOWED_EMAIL_DOMAINS / FSTS_REQUIRE_VERIFIED_EMAIL",
+      "providerIntegrations": "no hub client code on origin/main \u2014 provider calls not wired",
+      "coreHubConnections": {
+        "aiHub": "verified-in-source-system",
+        "apiHub": "missing-software-functionality",
+        "complianceCore": "missing-software-functionality"
+      },
+      "qualivantaReleaseHandoff": "blocked-pending-counterpart-contract",
+      "monitoring": "UPTIMEROBOT_API_KEY empty (len 0); monitoring:fleetSummary not deployed",
+      "operationalEvidence": "ASSURANCE_RUNTIME_ENVIRONMENT + ASSURANCE_SYNTHETIC_TEST_MODE set on both dev and prod",
+      "costAndProfitabilityReporting": "STRIPE_PRICE_ID_PREMIUM / VIP empty (len 0)",
+      "commercialStatus": "remains an independently configured commercial product"
+    },
+    "softwareDependencies": {
+      "$comment": "Addendum 009 s6 \u2014 minimum isolated software repairs needed to unblock configuration. Each is a discrete task for master PM approval; no unrelated feature development is resumed.",
+      "tasks": [
+        {
+          "id": "SW-01",
+          "system": "arma-api-hub",
+          "task": "Add a convex/http.ts health endpoint (GET /v1/health) so the API Hub can be deployment-verified.",
+          "unblocks": [
+            "arma-api-hub healthReadiness",
+            "API Hub deployment verification"
+          ],
+          "size": "small"
+        },
+        {
+          "id": "SW-02",
+          "system": "fsts-ai-hub",
+          "task": "Provide a production Convex deployment for the AI Hub (currently dev only).",
+          "unblocks": [
+            "fsts-ai-hub operational",
+            "hub-to-hub transport verification"
+          ],
+          "size": "small"
+        },
+        {
+          "id": "SW-03",
+          "system": "qualivanta",
+          "task": "Land the convex/*.ts backend on origin/main (currently only on feature branches).",
+          "unblocks": [
+            "qualivanta Convex bindings",
+            "qualivanta deployment verification"
+          ],
+          "size": "medium"
+        },
+        {
+          "id": "SW-04",
+          "system": "qualivanta",
+          "task": "Add hub client code for api-hub and compliance-core.",
+          "unblocks": [
+            "qualivanta-to-api-hub",
+            "qualivanta-to-compliance-core"
+          ],
+          "size": "medium"
+        },
+        {
+          "id": "SW-05",
+          "system": "regivanta",
+          "task": "Deploy the build containing monitoring:fleetSummary to dev and prod.",
+          "unblocks": ["regivanta monitoring"],
+          "size": "small"
+        },
+        {
+          "id": "SW-06",
+          "system": "regivanta",
+          "task": "Add hub client code for api-hub and compliance-core.",
+          "unblocks": ["regivanta-to-api-hub", "regivanta-to-compliance-core"],
+          "size": "medium"
+        },
+        {
+          "id": "SW-07",
+          "system": "qualivanta / regivanta",
+          "task": "Define and implement the QUALIVANTA\u2192REGIVANTA release-assurance counterpart contract.",
+          "unblocks": ["qualivanta-to-regivanta"],
+          "size": "medium"
+        },
+        {
+          "id": "SW-08",
+          "system": "servexa",
+          "task": "Deploy the SERVEXA Convex functions (dev and prod both report 0).",
+          "unblocks": ["servexa registration"],
+          "size": "small"
+        }
+      ]
+    },
+    "ownerActions": {
+      "$comment": "Addendum 009 s6/s8 \u2014 genuine owner actions only. Routine configuration was completed without returning to the owner.",
+      "items": [
+        {
+          "id": "OA-01",
+          "action": "Decide the single annual discount rule across the portfolio (PRICE-13).",
+          "blocks": "pricing approval"
+        },
+        {
+          "id": "OA-02",
+          "action": "Approve the complete 210-row pricing matrix before any Stripe catalog change.",
+          "blocks": "Stripe activation"
+        },
+        {
+          "id": "OA-03",
+          "action": "Supply FSTS-COMPLIANCE-CORE service secrets (FSTS_API_SECRET_<SERVICE_ID>) so governed calls stop failing closed with CREDENTIAL_INVALID.",
+          "blocks": "all hub-to-Compliance-Core calls"
+        },
+        {
+          "id": "OA-04",
+          "action": "Decide ARMA_TRUSTED_ISSUER (ADR-0005: no human identity provider approved for Phase 0).",
+          "blocks": "API Hub inbound authentication"
+        },
+        {
+          "id": "OA-05",
+          "action": "Populate the empty Vercel values: QUALIVANTA CLOUDFLARE_R2_*, GITHUB_APP_*, CONVEX_URL, WEBHOOK_CLAIM_SECRET; REGIVANTA UPTIMEROBOT_API_KEY, STRIPE_PRICE_ID_PREMIUM/VIP, CLOUDFLARE_R2_*.",
+          "blocks": "QUALIVANTA/REGIVANTA evidence storage, monitoring, cost reporting"
+        },
+        {
+          "id": "OA-06",
+          "action": "Confirm the authoritative ARMA Cannabis System repository (thefsts/arma-cannabis-security-logistics vs fstechsolutions/fs-cannabis-dashboard-app).",
+          "blocks": "ARMA Cannabis registration"
+        },
+        {
+          "id": "OA-07",
+          "action": "Supply Chat 2's expanded OPERON add-on inventory and the ARMA individual-application pricing evidence.",
+          "blocks": "pricing completeness"
+        }
+      ]
+    },
+    "configurationReadinessForThursday": {
+      "checkpoint": "2026-12-29",
+      "target": "2026-12-31 (Thursday)",
+      "ready": [
+        "fsts-ai-hub /v1/health deployment verified",
+        "FSTS-COMPLIANCE-CORE governed API READY / HEALTHY (26 operations, 17 failure codes, honesty guards)",
+        "arma-api-hub dev env bindings applied and verified",
+        "all seven Convex deployments live (HTTP 200 /version)",
+        "centralized registration complete for ARMA 360, OPERON, PATCHES, ARMA Cannabis, TAYA, SERVEXA, Law Shield",
+        "fail-closed security preserved across all three hubs"
+      ],
+      "notReady": [
+        "no production deployment for any of the three core hubs",
+        "Compliance Core service secrets unset \u2192 CREDENTIAL_INVALID (fail closed)",
+        "API Hub has no health endpoint and ARMA_TRUSTED_ISSUER is unset",
+        "QUALIVANTA/REGIVANTA hub client code absent on origin/main",
+        "pricing matrix awaiting owner approval (210 rows, 16 discrepancies)"
+      ],
+      "verdict": "Foundational configuration is as complete as it can be without owner-supplied secrets and the listed software repairs. Fail-closed security is intact. Pricing approval remains the gate on all Stripe changes."
+    },
+    "pricingReconciliationStatus": {
+      "role": "supporting workstream \u2014 must not delay foundational configuration",
+      "registry": "config/pricing-approval-gate.json (fsts.pricing-approval-gate.v3, 210 rows, 16 discrepancies)",
+      "addendum008Applied": true,
+      "stripeChangesProhibited": true
+    }
   }
 }

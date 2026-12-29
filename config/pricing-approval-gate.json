@@ -1,6 +1,6 @@
 {
   "$comment": "FSTS master commercial pricing registry and approval gate. No Stripe catalog change is authorised until the owner and master PM approve this matrix. Prices are recorded from recovered sources only; NOT PUBLISHED means no source exists.",
-  "standard": "fsts.pricing-approval-gate.v2",
+  "standard": "fsts.pricing-approval-gate.v3",
   "lastVerified": "2026-12-29",
   "approvalGate": {
     "status": "READ-ONLY / AWAITING OWNER + MASTER PM APPROVAL",
@@ -201,6 +201,34 @@
       "severity": "INFORMATIONAL",
       "detail": "No billing implementation exists to reconcile against: QUALIVANTA apps/platform has zero Stripe references; REGIVANTA convex/billing.ts has plan identifiers but no price table and setSubscription accepts an arbitrary monthlyPriceCents.",
       "decisionNeeded": "Development work — single canonical billing engine, no competing engine."
+    },
+    {
+      "id": "PRICE-13",
+      "product": "Portfolio (annual billing)",
+      "severity": "MATERIAL",
+      "detail": "Three different annual rules coexist: QUALIVANTA/REGIVANTA/Combined = monthly x 10 (16.67% off); OPERON = monthly x 12 x 0.85 (15% off); OPERON $99 Founding Beta = no annual discount (0%).",
+      "decisionNeeded": "Owner selects one canonical annual rule, or an explicit per-product rule table, before the single billing engine is written."
+    },
+    {
+      "id": "PRICE-14",
+      "product": "OPERON CRM",
+      "severity": "MATERIAL",
+      "detail": "The OPERON bundle contains two competing tier ladders for Real Estate, Mortgage, Restaurant/Retail/Clubs and Gun/FFL: one priced ladder (Starter/Growth/Pro/Elite/White-Label) and one all-null ladder (Agent/Team/Brokerage, Loan Officer/Team/Branch, White-Label / Enterprise) whose descriptions read 'Launch price being finalized'.",
+      "decisionNeeded": "Owner confirms which ladder is canonical for each family."
+    },
+    {
+      "id": "PRICE-15",
+      "product": "OPERON CRM",
+      "severity": "MINOR",
+      "detail": "Two families absent from the 184-row v2 registry were recovered: Healthcare CRM and Legal CRM. Both inherit Professional CRM pricing by object spread rather than publishing their own prices.",
+      "decisionNeeded": "Owner confirms whether Healthcare and Legal are sold as separate SKUs at Professional CRM prices or as variants of the Professional CRM SKU."
+    },
+    {
+      "id": "PRICE-16",
+      "product": "ARMA SYSTEM 360",
+      "severity": "MINOR",
+      "detail": "Re-scan of the ARMA 360 bundle on 2026-12-29 confirms no standalone application price for Domus, Sentinel, Alert or Command Center, and 'Armor Public Safety' does not appear in the bundle at all.",
+      "decisionNeeded": "Chat 2 supplies individual application evidence; owner confirms whether standalone application SKUs exist."
     }
   ],
   "armaChat2EvidenceSlots": {
@@ -241,7 +269,10 @@
     "relationship": "Individual applications roll up into shared platform subscriptions (Individual/Family, Professional/Family+, Enterprise); add-ons attach to a required base product. Chat 2 must preserve this relationship."
   },
   "counts": {
-    "rows": 184
+    "rows": 210,
+    "rowsAddedByAddendum008": 26,
+    "rowsInV2": 184,
+    "discrepancies": 16
   },
   "matrix": [
     {
@@ -4107,6 +4138,727 @@
         "proposedPriceKey": "lawshield_partner__unknown",
         "status": "PENDING_APPROVAL — NOT CREATED"
       }
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — individual application",
+      "plan": "ARMA Domus",
+      "priceClass": "individual application subscription",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no standalone price published — bundled into platform tiers",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com /assets/index-DJqynN-Q.js (re-scanned 2026-12-29) — ARMA System 360 marketing bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "AWAITING CHAT 2 EVIDENCE — NO SOURCE RECOVERED",
+      "discrepancies": "PRICE-10: Bundled into Individual/Family $15.99 and Professional/Family+ $29.99; add-on bundle ARMA Domus + Home Ghost $39.99/mo. No standalone price. Chat 2 owns authoritative recovery.",
+      "recommendedFinalPrice": "AWAITING CHAT 2 EVIDENCE — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma360_arma_domus",
+        "proposedPriceKey": "arma360_arma_domus__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — individual application",
+      "plan": "ARMA Sentinel",
+      "priceClass": "individual application subscription",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no standalone price published — bundled into platform tiers",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com /assets/index-DJqynN-Q.js (re-scanned 2026-12-29) — ARMA System 360 marketing bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "AWAITING CHAT 2 EVIDENCE — NO SOURCE RECOVERED",
+      "discrepancies": "PRICE-10: Single Site inside Professional/Family+ $29.99; Multi-Site inside Enterprise $79.99. No standalone price. Chat 2 owns authoritative recovery.",
+      "recommendedFinalPrice": "AWAITING CHAT 2 EVIDENCE — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma360_arma_sentinel",
+        "proposedPriceKey": "arma360_arma_sentinel__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — individual application",
+      "plan": "ARMA Alert",
+      "priceClass": "individual application subscription",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no standalone price published — bundled into platform tiers",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com /assets/index-DJqynN-Q.js (re-scanned 2026-12-29) — ARMA System 360 marketing bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "AWAITING CHAT 2 EVIDENCE — NO SOURCE RECOVERED",
+      "discrepancies": "PRICE-10: Personal access inside Individual/Family $15.99; add-on bundle ARMA Alert + PATCHES $29.99/mo. No standalone price. Chat 2 owns authoritative recovery.",
+      "recommendedFinalPrice": "AWAITING CHAT 2 EVIDENCE — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma360_arma_alert",
+        "proposedPriceKey": "arma360_arma_alert__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — individual application",
+      "plan": "ARMA Command Center",
+      "priceClass": "individual application subscription",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no standalone price published — bundled into platform tiers",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com /assets/index-DJqynN-Q.js (re-scanned 2026-12-29) — ARMA System 360 marketing bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "AWAITING CHAT 2 EVIDENCE — NO SOURCE RECOVERED",
+      "discrepancies": "PRICE-10: Command Center dashboard is an Enterprise ($79.99) feature. No standalone price. Chat 2 owns authoritative recovery.",
+      "recommendedFinalPrice": "AWAITING CHAT 2 EVIDENCE — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma360_arma_command_center",
+        "proposedPriceKey": "arma360_arma_command_center__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "ARMA SYSTEM 360",
+      "family": "ARMA SYSTEM 360 — individual application",
+      "plan": "Armor Public Safety",
+      "priceClass": "individual application subscription",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no standalone price published — bundled into platform tiers",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "arma360systems.com /assets/index-DJqynN-Q.js (re-scanned 2026-12-29) — ARMA System 360 marketing bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "AWAITING CHAT 2 EVIDENCE — NO SOURCE RECOVERED",
+      "discrepancies": "PRICE-10: Not present anywhere in the arma360systems.com bundle (0 occurrences, re-scanned 2026-12-29). No source. Chat 2 owns authoritative recovery.",
+      "recommendedFinalPrice": "AWAITING CHAT 2 EVIDENCE — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "arma360_armor_public_safety",
+        "proposedPriceKey": "arma360_armor_public_safety__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "Healthcare CRM",
+      "plan": "Self-Employed",
+      "priceClass": "standard commercial plan",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "$49/mo",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (not owner-approved)",
+      "discrepancies": "Healthcare CRM was absent from the 184-row v2 registry. The bundle declares it uses 'Professional CRM pricing' (object spread of the Professional CRM ladder), so the tier prices are inherited, not independently published.",
+      "recommendedFinalPrice": "$49/mo",
+      "stripeMapping": {
+        "proposedProductKey": "operon_healthcare_crm_self_employed",
+        "proposedPriceKey": "operon_healthcare_crm_self_employed__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "Healthcare CRM",
+      "plan": "Small Business",
+      "priceClass": "standard commercial plan",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "$69/mo",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (not owner-approved)",
+      "discrepancies": "Healthcare CRM was absent from the 184-row v2 registry. The bundle declares it uses 'Professional CRM pricing' (object spread of the Professional CRM ladder), so the tier prices are inherited, not independently published.",
+      "recommendedFinalPrice": "$69/mo",
+      "stripeMapping": {
+        "proposedProductKey": "operon_healthcare_crm_small_business",
+        "proposedPriceKey": "operon_healthcare_crm_small_business__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "Healthcare CRM",
+      "plan": "Growth",
+      "priceClass": "standard commercial plan",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "$99/mo",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (not owner-approved)",
+      "discrepancies": "Healthcare CRM was absent from the 184-row v2 registry. The bundle declares it uses 'Professional CRM pricing' (object spread of the Professional CRM ladder), so the tier prices are inherited, not independently published.",
+      "recommendedFinalPrice": "$99/mo",
+      "stripeMapping": {
+        "proposedProductKey": "operon_healthcare_crm_growth",
+        "proposedPriceKey": "operon_healthcare_crm_growth__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "Healthcare CRM",
+      "plan": "Business",
+      "priceClass": "standard commercial plan",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "$149/mo",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (not owner-approved)",
+      "discrepancies": "Healthcare CRM was absent from the 184-row v2 registry. The bundle declares it uses 'Professional CRM pricing' (object spread of the Professional CRM ladder), so the tier prices are inherited, not independently published.",
+      "recommendedFinalPrice": "$149/mo",
+      "stripeMapping": {
+        "proposedProductKey": "operon_healthcare_crm_business",
+        "proposedPriceKey": "operon_healthcare_crm_business__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "Healthcare CRM",
+      "plan": "White-Label",
+      "priceClass": "standard commercial plan",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "$299/mo",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (not owner-approved)",
+      "discrepancies": "Healthcare CRM was absent from the 184-row v2 registry. The bundle declares it uses 'Professional CRM pricing' (object spread of the Professional CRM ladder), so the tier prices are inherited, not independently published.",
+      "recommendedFinalPrice": "$299/mo",
+      "stripeMapping": {
+        "proposedProductKey": "operon_healthcare_crm_white_label",
+        "proposedPriceKey": "operon_healthcare_crm_white_label__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "Legal CRM",
+      "plan": "Self-Employed",
+      "priceClass": "standard commercial plan",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "$49/mo",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (not owner-approved)",
+      "discrepancies": "Legal CRM was absent from the 184-row v2 registry. The bundle declares it uses 'Professional CRM pricing' (object spread of the Professional CRM ladder), so the tier prices are inherited, not independently published.",
+      "recommendedFinalPrice": "$49/mo",
+      "stripeMapping": {
+        "proposedProductKey": "operon_legal_crm_self_employed",
+        "proposedPriceKey": "operon_legal_crm_self_employed__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "Legal CRM",
+      "plan": "Small Business",
+      "priceClass": "standard commercial plan",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "$69/mo",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (not owner-approved)",
+      "discrepancies": "Legal CRM was absent from the 184-row v2 registry. The bundle declares it uses 'Professional CRM pricing' (object spread of the Professional CRM ladder), so the tier prices are inherited, not independently published.",
+      "recommendedFinalPrice": "$69/mo",
+      "stripeMapping": {
+        "proposedProductKey": "operon_legal_crm_small_business",
+        "proposedPriceKey": "operon_legal_crm_small_business__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "Legal CRM",
+      "plan": "Growth",
+      "priceClass": "standard commercial plan",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "$99/mo",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (not owner-approved)",
+      "discrepancies": "Legal CRM was absent from the 184-row v2 registry. The bundle declares it uses 'Professional CRM pricing' (object spread of the Professional CRM ladder), so the tier prices are inherited, not independently published.",
+      "recommendedFinalPrice": "$99/mo",
+      "stripeMapping": {
+        "proposedProductKey": "operon_legal_crm_growth",
+        "proposedPriceKey": "operon_legal_crm_growth__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "Legal CRM",
+      "plan": "Business",
+      "priceClass": "standard commercial plan",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "$149/mo",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (not owner-approved)",
+      "discrepancies": "Legal CRM was absent from the 184-row v2 registry. The bundle declares it uses 'Professional CRM pricing' (object spread of the Professional CRM ladder), so the tier prices are inherited, not independently published.",
+      "recommendedFinalPrice": "$149/mo",
+      "stripeMapping": {
+        "proposedProductKey": "operon_legal_crm_business",
+        "proposedPriceKey": "operon_legal_crm_business__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "Legal CRM",
+      "plan": "White-Label",
+      "priceClass": "standard commercial plan",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "$299/mo",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "MARKETING PUBLISHED — UNVERIFIED (not owner-approved)",
+      "discrepancies": "Legal CRM was absent from the 184-row v2 registry. The bundle declares it uses 'Professional CRM pricing' (object spread of the Professional CRM ladder), so the tier prices are inherited, not independently published.",
+      "recommendedFinalPrice": "$299/mo",
+      "stripeMapping": {
+        "proposedProductKey": "operon_legal_crm_white_label",
+        "proposedPriceKey": "operon_legal_crm_white_label__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "Real Estate CRM",
+      "plan": "Agent",
+      "priceClass": "custom-contract offering",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published (monthlyPrice: null)",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Individual-agent workflow. 'Launch price being finalized.' This tier exists on a SECOND, competing ladder in the same bundle whose prices are all null, alongside a priced ladder for the same family (PRICE-14).",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — custom quote only",
+      "stripeMapping": {
+        "proposedProductKey": "operon_real_estate_crm_agent",
+        "proposedPriceKey": "operon_real_estate_crm_agent__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "Real Estate CRM",
+      "plan": "Team",
+      "priceClass": "custom-contract offering",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published (monthlyPrice: null)",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Shared team workflow. This tier exists on a SECOND, competing ladder in the same bundle whose prices are all null, alongside a priced ladder for the same family (PRICE-14).",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — custom quote only",
+      "stripeMapping": {
+        "proposedProductKey": "operon_real_estate_crm_team",
+        "proposedPriceKey": "operon_real_estate_crm_team__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "Real Estate CRM",
+      "plan": "Brokerage",
+      "priceClass": "custom-contract offering",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published (monthlyPrice: null)",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Adds Brokerage / Office Management. This tier exists on a SECOND, competing ladder in the same bundle whose prices are all null, alongside a priced ladder for the same family (PRICE-14).",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — custom quote only",
+      "stripeMapping": {
+        "proposedProductKey": "operon_real_estate_crm_brokerage",
+        "proposedPriceKey": "operon_real_estate_crm_brokerage__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "Mortgage CRM",
+      "plan": "Loan Officer",
+      "priceClass": "custom-contract offering",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published (monthlyPrice: null)",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Individual loan officer workflow. This tier exists on a SECOND, competing ladder in the same bundle whose prices are all null, alongside a priced ladder for the same family (PRICE-14).",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — custom quote only",
+      "stripeMapping": {
+        "proposedProductKey": "operon_mortgage_crm_loan_officer",
+        "proposedPriceKey": "operon_mortgage_crm_loan_officer__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "Mortgage CRM",
+      "plan": "Team",
+      "priceClass": "custom-contract offering",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published (monthlyPrice: null)",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Shared mortgage team workflow. This tier exists on a SECOND, competing ladder in the same bundle whose prices are all null, alongside a priced ladder for the same family (PRICE-14).",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — custom quote only",
+      "stripeMapping": {
+        "proposedProductKey": "operon_mortgage_crm_team",
+        "proposedPriceKey": "operon_mortgage_crm_team__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "Mortgage CRM",
+      "plan": "Branch",
+      "priceClass": "custom-contract offering",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published (monthlyPrice: null)",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Adds Branch / Office Management. This tier exists on a SECOND, competing ladder in the same bundle whose prices are all null, alongside a priced ladder for the same family (PRICE-14).",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — custom quote only",
+      "stripeMapping": {
+        "proposedProductKey": "operon_mortgage_crm_branch",
+        "proposedPriceKey": "operon_mortgage_crm_branch__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "Restaurant / Retail / Clubs CRM + POS",
+      "plan": "White-Label / Enterprise",
+      "priceClass": "custom-contract offering",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published (monthlyPrice: null)",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Branded multi-location deployment. This tier exists on a SECOND, competing ladder in the same bundle whose prices are all null, alongside a priced ladder for the same family (PRICE-14).",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — custom quote only",
+      "stripeMapping": {
+        "proposedProductKey": "operon_restaurant_retail_clubs_crm_pos_white_label_enterprise",
+        "proposedPriceKey": "operon_restaurant_retail_clubs_crm_pos_white_label_enterprise__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "Gun / FFL CRM",
+      "plan": "White-Label / Enterprise",
+      "priceClass": "custom-contract offering",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "no price published (monthlyPrice: null)",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Branded FFL and range deployment. This tier exists on a SECOND, competing ladder in the same bundle whose prices are all null, alongside a priced ladder for the same family (PRICE-14).",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — custom quote only",
+      "stripeMapping": {
+        "proposedProductKey": "operon_gun_ffl_crm_white_label_enterprise",
+        "proposedPriceKey": "operon_gun_ffl_crm_white_label_enterprise__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "OPERON CRM",
+      "family": "OPERON CRM — add-ons",
+      "plan": "Phone System",
+      "priceClass": "add-on",
+      "previouslyApprovedPrice": "none recorded",
+      "newestRepositoryPrice": "none recorded",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "'coming soon with separate pricing' — no amount published",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "NOT PUBLISHED — NO SOURCE",
+      "discrepancies": "Named Phase 2 add-on in the bundle ('Phone System and Geofencing / Location Marketing are coming soon with separate pricing'). Geofencing / Location Marketing is already captured as Geofence Marketing from $1,000; Phone System has no price.",
+      "recommendedFinalPrice": "AWAITING OWNER DECISION — do not create a Stripe price",
+      "stripeMapping": {
+        "proposedProductKey": "operon_addon_phone_system",
+        "proposedPriceKey": "operon_addon_phone_system__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "PATCHES",
+      "family": "PATCHES — PAID BETA (revenue)",
+      "plan": "Ghost (paid beta)",
+      "priceClass": "founding / beta plan",
+      "previouslyApprovedPrice": "$49.99/mo (owner-approved paid beta)",
+      "newestRepositoryPrice": "$49.99/mo",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "$49.99/mo retail tier",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "regivanta lib/system/paid-beta-pricing-v1.ts @ 536abaf (regivanta.paid-beta-pricing.v1)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "OWNER-APPROVED PAID BETA (revenue) — NOT ACTIVATED",
+      "discrepancies": "Reported separately from retail per Addendum 008. PATCHES_GHOST_BETA_MONTHLY_CENTS = 4_999 is the only PATCHES revenue figure recorded in the paid-beta module.",
+      "recommendedFinalPrice": "$49.99/mo",
+      "stripeMapping": {
+        "proposedProductKey": "patches_paid_beta_ghost",
+        "proposedPriceKey": "patches_paid_beta_ghost__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
+    },
+    {
+      "product": "PATCHES",
+      "family": "PATCHES — PAID BETA (revenue)",
+      "plan": "Black (entitlement granted by the Ghost beta)",
+      "priceClass": "founding / beta plan",
+      "previouslyApprovedPrice": "$99.99/mo entitlement valuation — NOT revenue",
+      "newestRepositoryPrice": "$99.99/mo entitlement valuation",
+      "currentStripePrice": "none — 0 products / 0 prices in acct_1TGTcD9BDJqAz1O3 (test mode)",
+      "marketingWebsitePrice": "$99.99/mo retail tier",
+      "billingInterval": "monthly",
+      "sourceDocumentAndCommit": "regivanta lib/system/paid-beta-pricing-v1.ts @ 536abaf (regivanta.paid-beta-pricing.v1)",
+      "pricingDecisionDate": "2026-12-29",
+      "approvalStatus": "ENTITLEMENT VALUATION — NOT REVENUE",
+      "discrepancies": "PATCHES_BLACK_RETAIL_MONTHLY_CENTS = 9_999 is the retail reference. The Ghost beta grants Black at a 50.01% concession. Black is NOT a collected revenue line during the beta.",
+      "recommendedFinalPrice": "$99.99/mo retail reference — not a beta revenue line",
+      "stripeMapping": {
+        "proposedProductKey": "patches_paid_beta_black_entitlement",
+        "proposedPriceKey": "patches_paid_beta_black_entitlement__monthly",
+        "status": "PENDING_APPROVAL — NOT CREATED"
+      }
     }
-  ]
+  ],
+  "annualDiscountReconciliation": {
+    "$comment": "Addendum 008 asked for the annual-discount conflict to be investigated. Three different annual treatments exist across the portfolio. None is reconciled to a single rule.",
+    "findings": [
+      {
+        "product": "QUALIVANTA / REGIVANTA / Combined Suite",
+        "annualRule": "annual = monthly x 10 (ANNUAL_MONTHS_CHARGED = 10)",
+        "effectiveDiscount": "16.67% (two months free)",
+        "source": "regivanta lib/system/commercial-pricing-baseline-v1.ts @ eea1e6d",
+        "status": "OWNER-APPROVED (baseline 2026-12-23)"
+      },
+      {
+        "product": "OPERON CRM",
+        "annualRule": "annual = monthly x 12 x 0.85 (Ly = r => Math.round(r*12*.85))",
+        "effectiveDiscount": "15% off the annual total",
+        "source": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+        "status": "MARKETING PUBLISHED — UNVERIFIED"
+      },
+      {
+        "product": "OPERON CRM — $99 Founding Beta",
+        "annualRule": "no annual discount",
+        "effectiveDiscount": "0%",
+        "source": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+        "status": "MARKETING PUBLISHED — UNVERIFIED"
+      },
+      {
+        "product": "OPERON CRM — multi-add-on",
+        "annualRule": "2+ qualifying add-ons = 15% off the add-on subtotal, non-stacking",
+        "effectiveDiscount": "15% on the add-on subtotal only",
+        "source": "operoncrm.com /assets/index-C-pA7hz6.js (re-scanned 2026-12-29) — OPERON marketing pricing page bundle",
+        "status": "MARKETING PUBLISHED — UNVERIFIED"
+      },
+      {
+        "product": "ARMA SYSTEM 360",
+        "annualRule": "no annual interval published (monthly only)",
+        "effectiveDiscount": "n/a",
+        "source": "arma360systems.com /assets/index-DJqynN-Q.js (re-scanned 2026-12-29) — ARMA System 360 marketing bundle",
+        "status": "BETA PUBLISHED — UNVERIFIED"
+      },
+      {
+        "product": "PATCHES",
+        "annualRule": "no annual interval published (monthly only, 7-day trial)",
+        "effectiveDiscount": "n/a",
+        "source": "patchesdefense.com (scanned 2026-12-29)",
+        "status": "MARKETING PUBLISHED — UNVERIFIED"
+      }
+    ],
+    "conflict": "PRICE-13: a single FSTS customer buying QUALIVANTA annually receives 16.67% off, an OPERON customer receives 15% off, and an OPERON Founding Beta customer receives 0%. The billing engine cannot implement three rules without an owner decision.",
+    "decisionNeeded": "Owner selects one canonical annual rule (or an explicit per-product rule table) before the single billing engine is written."
+  },
+  "chat2Reconciliation": {
+    "$comment": "Addendum 008 reconciliation of Chat 2's expanded OPERON add-on inventory against this registry. Chat 1 holds the recovered baseline; Chat 2's expanded list has not yet been received in this lane.",
+    "chat1RecoveredOperonAddOns": [
+      {
+        "name": "Social Publisher Pro",
+        "price": "$49/mo",
+        "status": "MARKETING PUBLISHED — UNVERIFIED"
+      },
+      {
+        "name": "Reputation Management",
+        "price": "$49/mo",
+        "status": "MARKETING PUBLISHED — UNVERIFIED"
+      },
+      {
+        "name": "Email Marketing Pro",
+        "price": "$29/mo",
+        "status": "MARKETING PUBLISHED — UNVERIFIED"
+      },
+      {
+        "name": "Integrations Plus",
+        "price": "$39/mo",
+        "status": "MARKETING PUBLISHED — UNVERIFIED"
+      },
+      {
+        "name": "Lead Generation",
+        "price": "From $59/mo",
+        "status": "MARKETING PUBLISHED — UNVERIFIED"
+      },
+      {
+        "name": "Geofence Marketing",
+        "price": "From $1,000",
+        "status": "MARKETING PUBLISHED — UNVERIFIED"
+      },
+      {
+        "name": "Phone System",
+        "price": "no price — 'coming soon with separate pricing'",
+        "status": "NOT PUBLISHED — NO SOURCE"
+      }
+    ],
+    "chat1RecoveredManagedGeofenceServices": [
+      {
+        "name": "Local Geofence Campaign",
+        "price": "Starting at $1,000 + client budget"
+      },
+      {
+        "name": "Advanced / Multi-Location",
+        "price": "$1,500–$2,500+ + client budget"
+      },
+      {
+        "name": "Enterprise / Event / Multi-Market",
+        "price": "$3,000+ custom + client budget"
+      },
+      {
+        "name": "Ongoing Geofence Management",
+        "price": "$500+ / month"
+      }
+    ],
+    "reconciliationStatus": "PENDING — Chat 2's expanded OPERON add-on inventory has not been received in this lane. No row was removed or overwritten; new Chat 1 evidence was added only where the plan name did not already exist.",
+    "duplicationGuard": "Rows are keyed by (product, family, plan). New rows were added only for plan names absent from v2: Healthcare CRM, Legal CRM, Real Estate Agent/Team/Brokerage, Mortgage Loan Officer/Team/Branch, Restaurant and Gun/FFL White-Label / Enterprise, OPERON Phone System, PATCHES paid beta, and the five ARMA individual applications."
+  },
+  "patchesPaidBeta": {
+    "$comment": "Addendum 008: the approved PATCHES paid beta is reported separately from retail pricing. The beta module is the only owner-approved PATCHES revenue record.",
+    "module": "regivanta lib/system/paid-beta-pricing-v1.ts @ 536abaf",
+    "standard": "regivanta.paid-beta-pricing.v1",
+    "revenueProducts": ["OPERON_CRM", "PATCHES"],
+    "paidBetaRevenue": {
+      "PATCHES_GHOST_BETA_MONTHLY_CENTS": 4999,
+      "note": "Ghost at $49.99/mo is the collected revenue line."
+    },
+    "entitlementValuationNotRevenue": {
+      "PATCHES_BLACK_RETAIL_MONTHLY_CENTS": 9999,
+      "concession": "50.01%",
+      "note": "Black $99.99 is an entitlement valuation, not a revenue line."
+    },
+    "retailPricingSeparate": {
+      "source": "patchesdefense.com (scanned 2026-12-29)",
+      "tiers": [
+        {
+          "plan": "Essential",
+          "price": "$14.99/mo"
+        },
+        {
+          "plan": "Protect",
+          "price": "$29.99/mo"
+        },
+        {
+          "plan": "Ghost",
+          "price": "$49.99/mo"
+        },
+        {
+          "plan": "Ghost Guard",
+          "price": "$69.99/mo"
+        },
+        {
+          "plan": "Black",
+          "price": "$99.99/mo"
+        }
+      ],
+      "status": "MARKETING PUBLISHED — UNVERIFIED (not owner-approved)"
+    }
+  },
+  "armaIndividualApplicationEvidence": {
+    "$comment": "Addendum 008: Chat 2 was directed to recover individual ARMA Domus, Sentinel, Alert, Command Center and Armor Public Safety pricing. Chat 1 re-scanned the ARMA 360 marketing bundle on 2026-12-29 and found no standalone application price. Evidence slots remain open.",
+    "chat1Rescan": {
+      "date": "2026-12-29",
+      "bundle": "https://arma360systems.com/assets/index-DJqynN-Q.js",
+      "bytes": 628384,
+      "dollarAmountsFound": ["$15.99", "$29.99", "$39.99", "$59.99", "$79.99"],
+      "occurrences": {
+        "Domus": 2,
+        "Sentinel": 2,
+        "Alert": 2,
+        "Command Center": 1,
+        "Armor Public Safety": 0
+      },
+      "conclusion": "The bundle publishes three platform tiers and three add-on bundles only. No standalone application price exists in the marketing bundle, and 'Armor Public Safety' does not appear at all."
+    },
+    "openSlots": [
+      "ARMA Domus",
+      "ARMA Sentinel",
+      "ARMA Alert",
+      "ARMA Command Center",
+      "Armor Public Safety"
+    ],
+    "rule": "Do not close a missing pricing item merely because one repository or website is unavailable. These slots stay open until Chat 2 or the owner supplies evidence."
+  }
 }

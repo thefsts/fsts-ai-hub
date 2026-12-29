@@ -1200,3 +1200,168 @@ OA-007-01 to OA-007-06: the QUALIVANTA R2 token, the REGIVANTA R2 token, the
 genuine GitHub access restrictions (five repositories return 404), Stripe
 live-account authorisation when required, commercial pricing approval, and
 credential replacement and revocation.
+
+---
+
+## 20. Batch 009 Addendum 008 — Pricing completeness correction
+
+### 20.1 The v2 registry was not accepted as the complete catalog
+
+The 184-row `fsts.pricing-approval-gate.v2` registry was treated as incomplete.
+`config/pricing-approval-gate.json` is now `fsts.pricing-approval-gate.v3`
+with **210 rows** (26 added) and **16 discrepancies** (12 carried forward plus
+PRICE-13 to PRICE-16). The upgrade is additive: no v2 row was removed or
+overwritten, and every previously recovered evidence item is preserved. No
+missing pricing item was closed merely because one repository or website was
+unavailable. All Stripe catalog changes remain prohibited until the complete
+matrix is reviewed and approved.
+
+### 20.2 ARMA individual-application pricing (PRICE-10)
+
+Chat 2 was asked to recover ARMA Domus, Sentinel, Alert, Command Center and
+Armor Public Safety pricing. A Chat 1 re-scan of the ARMA System 360 marketing
+bundle (`arma360systems.com /assets/index-DJqynN-Q.js`, 628384 bytes) found only
+five dollar amounts — $15.99, $29.99, $39.99, $59.99, $79.99 — with occurrences
+Domus 2, Sentinel 2, Alert 2, Command Center 1 and **Armor Public Safety 0**.
+There is no standalone per-application subscription price in the bundle. Five
+open slots are recorded with status `AWAITING CHAT 2 EVIDENCE — NO SOURCE
+RECOVERED`; they stay open until Chat 2 supplies evidence.
+
+### 20.3 OPERON add-on reconciliation
+
+The OPERON bundle (`operoncrm.com /assets/index-C-pA7hz6.js`) carries six priced
+add-ons — Social Publisher Pro $49, Reputation Management $49, Email Marketing
+Pro $29, Integrations Plus $39, Lead Generation from $59, Geofence Marketing from
+$1,000 — and one named Phase 2 add-on with no price (Phone System, "coming soon
+with separate pricing"). Two or more qualifying add-ons receive 15% off the
+add-on subtotal, non-stacking. The Phone System row is recorded as `NOT
+PUBLISHED — NO SOURCE`. Chat 2's expanded inventory has not yet arrived as a
+discrete list; the reconciliation status is `PENDING` and matching is by
+normalised name plus billing interval so a Chat 2 item merges into an existing
+row rather than duplicating it.
+
+### 20.4 Annual-discount conflict (PRICE-13, material)
+
+Three annual treatments coexist and none is reconciled to a single rule:
+QUALIVANTA / REGIVANTA / Combined use `ANNUAL_MONTHS_CHARGED = 10` (16.67%, two
+months free, owner-approved baseline 2026-12-23); OPERON uses `annual = monthly
+× 12 × 0.85` (15% off the annual total); and the OPERON $99 Founding Beta has no
+annual discount. The OPERON bundle contains both a 15%-off-annual helper (`Ly`)
+and a separate 15%-off-single-month helper (`Jm`), which is the root cause of
+the apparent conflict. The conflict is recorded, not silently normalised. An
+owner decision on one portfolio-wide rule (or an explicit per-product exception)
+is required.
+
+### 20.5 OPERON dual ladders and new families (PRICE-14, PRICE-15)
+
+OPERON publishes two competing ladders: a priced ladder (Real Estate Starter $49
+/ Growth $69 / Pro $99 / Elite $149 / White-Label $299; Mortgage Loan Officer
+$49 / Growth $69 / Pro $99 / White-Label $249) alongside an all-null ladder
+(Agent / Team / Brokerage / Elite / White-Label / Enterprise) whose descriptions
+read "Launch price being finalized". Eight null-priced tiers are recorded as
+custom-contract offerings (PRICE-14). Healthcare CRM and Legal CRM were absent
+from v2; both are object spreads of the Professional CRM object and therefore
+inherit $49 / $69 / $99 / $149 / $299, recorded as ten new rows (PRICE-15).
+
+### 20.6 PATCHES paid beta reported separately from retail
+
+Retail (`patchesdefense.com`, scanned 2026-12-29): Essential $14.99, Protect
+$29.99, Ghost $49.99, Ghost Guard $69.99, Black $99.99, each with a 7-day trial,
+status `MARKETING PUBLISHED — UNVERIFIED`. Paid beta (`regivanta
+lib/system/paid-beta-pricing-v1.ts @ 536abaf`): PATCHES Ghost paid beta $49.99
+(`OWNER-APPROVED PAID BETA (revenue) — NOT ACTIVATED`,
+`PATCHES_GHOST_BETA_MONTHLY_CENTS = 4999`) and PATCHES Black $99.99
+(`ENTITLEMENT VALUATION — NOT REVENUE`, `PATCHES_BLACK_RETAIL_MONTHLY_CENTS =
+9999`, 50.01% concession). Beta revenue products are `OPERON_CRM` and `PATCHES`;
+the OPERON Founding Beta is $99 (9900 cents). Paid-beta rows live in their own
+family and never overwrite a retail tier row.
+
+---
+
+## 21. Batch 009 Addendum 009 — Foundational configuration execution priority
+
+### 21.1 Configuration changes actually applied
+
+Two non-secret, code-read defaults were applied to the API Hub dev deployment
+`merry-mockingbird-631` and verified with `convex env list --names-only`:
+`API_HUB_ENV=development` and `API_HUB_SIGNING_ALGORITHM=HMAC-SHA256`. Both match
+the defaults in `repos/arma-api-hub/packages/config/src/index.ts`. The
+deployment now carries `API_HUB_ENV`, `API_HUB_SIGNING_ALGORITHM`,
+`DATA_GOV_API_KEY`, `NVD_API_KEY` and `OPENSTATES_API_KEY`. No other environment
+value was changed and no secret value is recorded here.
+
+### 21.2 Live environment inventory
+
+Names only, captured 2026-12-29: AI Hub `standing-dotterel-776` — `SERVICE_NAME`.
+API Hub `merry-mockingbird-631` — the five names above. Compliance Core
+`dusty-kookabura-339` — none. QUALIVANTA dev `optimistic-caiman-593` — Clerk
+issuer/secret/publishable key and `QUALIVANTA_OWNER_EMAILS`; prod
+`helpful-woodpecker-132` — Clerk issuer, `PROVIDER_PROBE_ATTESTATION_SECRET`,
+`QUALIVANTA_OWNER_EMAILS`, `QUALIVANTA_OWNER_EMAIL_VERIFICATION_MAX_AGE_DAYS`,
+`QUALIVANTA_PROVIDER_VERIFIER_SECRET`, `WEBHOOK_CLAIM_SECRET`,
+`qualivanta_production_ci_v2`. REGIVANTA dev `vivid-pony-158` — assurance
+runtime/synthetic flags, Clerk issuer/secret/publishable key, `FSTS_ALLOWED_EMAILS`,
+`FSTS_ALLOWED_EMAIL_DOMAINS`, `FSTS_REQUIRE_VERIFIED_EMAIL`; prod
+`perfect-ferret-465` — assurance runtime/synthetic flags and Clerk
+issuer/secret/publishable key.
+
+### 21.3 Deployment verification
+
+`fsts-ai-hub` `GET /v1/health` returns 200 with `status: ok`, version 0.1.0.
+FSTS-COMPLIANCE-CORE `apiHealth:serviceHealth` returns HEALTHY (service
+`fsts-compliance-governed-api`, schemaVersion 1.0.0, six table checks HEALTHY,
+`certificationClaim NONE`, `complianceClaim NONE`); `service:complianceServiceReadiness`
+returns READY; `service:complianceServiceHealth` returns HEALTHY with 26
+operations projected from the closed catalog, 17 mandated bounded failure codes
+and the honesty guard ("PASS != COMPLIANT"). The API Hub has no HTTP surface
+(121 internal functions, no `convex/http.ts`) and cannot be deployment-verified
+over HTTP. REGIVANTA `monitoring:fleetSummary` returns "Could not find public
+function" on dev and prod because the deployed build predates the query on
+`origin/main`.
+
+### 21.4 Centralized registration of remaining systems
+
+ARMA System 360, OPERON CRM, PATCHES, ARMA Cannabis System, TAYA, SERVEXA and
+the Law Shield partner integration are registered. TAYA and SERVEXA were added
+this checkpoint as `systems.taya` and `systems.servexa` with three hub
+connections each (all `missing-software-functionality`), bringing the manifest to
+12 systems and 35 connections. TAYA (`thefsts/TAYA @ 9f86e01`) has no hub client
+code; SERVEXA has no readable repository and both its Convex deployments report
+0 functions. Development registrations use existing approved functionality only;
+unauthorized operations stay disabled and no provider gateway, compliance engine
+or AI service is duplicated.
+
+### 21.5 Configuration verification matrix
+
+`config/integrations.json → batch009Addendum009.configurationVerificationMatrix`
+holds the authoritative per-item registry distinguishing required, declared,
+configured, source-verified, deployment-verified, operational and blocked-by. A
+declared environment variable is explicitly not treated as proof of an
+operational integration: for example QUALIVANTA Clerk auth is declared and
+configured but not deployment-verified, and the Compliance Core service secrets
+are required and declared but not configured, so every service-authenticated
+call fails closed with `CREDENTIAL_INVALID`.
+
+### 21.6 Software dependencies and owner actions
+
+Eight isolated software repairs are queued as SW-01 to SW-08: an API Hub health
+endpoint; an AI Hub production deployment; QUALIVANTA `convex/*.ts` on
+`origin/main`; QUALIVANTA and REGIVANTA hub client code; a REGIVANTA deploy
+carrying `fleetSummary`; the QUALIVANTA→REGIVANTA release-assurance contract; and
+SERVEXA Convex functions. Seven genuine owner actions are recorded as OA-01 to
+OA-07: the annual-discount decision, approval of the 210-row pricing matrix,
+Compliance Core service secrets, the `ARMA_TRUSTED_ISSUER` decision, the empty
+Vercel values, the ARMA Cannabis repository confirmation, and Chat 2's OPERON
+add-on and ARMA individual-application evidence.
+
+### 21.7 Readiness for Thursday (2026-12-31)
+
+Ready: AI Hub `/v1/health` deployment-verified; Compliance Core READY / HEALTHY;
+API Hub dev env bindings applied and verified; all seven Convex deployments live;
+centralized registration complete for all seven remaining systems; fail-closed
+security preserved across all three hubs. Not ready: no production deployment for
+any core hub; Compliance Core service secrets unset; API Hub has no health
+endpoint and `ARMA_TRUSTED_ISSUER` is unset; QUALIVANTA/REGIVANTA hub client code
+absent on `origin/main`; the pricing matrix awaits owner approval. Pricing
+reconciliation remains a supporting workstream and did not delay foundational
+configuration.
