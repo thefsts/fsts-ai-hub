@@ -10946,5 +10946,464 @@
       "thisAddendum": "git revert of the addendum commit on branch infra/batch-010-addendum-010; nothing outside the repository is affected",
       "armaCorrection": "per-step rollback in armaEnvironmentIsolation.correction; prior values preserved verbatim in armaEnvironmentIsolation.currentState"
     }
+  },
+  "batch009Addendum014":   {
+    "$comment": "Batch 009 Addendum 014 - P0 authorized ARMA System 360 repair, OPERON credential recovery and foundational closeout. Credential REFERENCES only; no secret values are stored here.",
+    "standard": "fsts.batch009.addendum014.v1",
+    "lastVerified": "2026-12-29",
+    "scope": [
+      "ARMA System 360 development deployment creation (project 1799071)",
+      "ARMA Sentinel production VITE_CONVEX_URL correction + controlled redeployment",
+      "ARMA Command Center production VITE_CONVEX_URL correction + controlled redeployment",
+      "ARMA preview/development environment isolation",
+      "Removal of production-scoped deploy credentials from non-production environments",
+      "OPERON CRM deployment credential verification and scoped replacement",
+      "Foundational configuration closeout (core hub, QUALIVANTA, REGIVANTA, monitoring)"
+    ],
+    "armaSystem360": {
+      "convexProjectId": 1799071,
+      "convexProjectName": "ARMA System 360",
+      "convexSlug": "arma-platform",
+      "teamId": 447824,
+      "productionDeployment": "wry-starling-882",
+      "productionUrl": "https://wry-starling-882.convex.cloud",
+      "developmentDeployment": "striped-lemur-561",
+      "developmentUrl": "https://striped-lemur-561.convex.cloud",
+      "developmentSiteUrl": "https://striped-lemur-561.convex.site",
+      "developmentReference": "dev/amorebey",
+      "developmentCreated": "2026-12-29T07:07Z",
+      "newConvexProjectCreated": false,
+      "newSpending": false,
+      "backendSource": {
+        "repository": "thefsts/thefsts-arma-system-360-platform",
+        "branch": "main",
+        "commit": "7368a9004b75c81f7fd1270edb7e89f578d7d9c2",
+        "commitDate": "2026-09-29T13:47:04Z",
+        "backendRoot": "convex/",
+        "note": "Same commit that produced the promoted production deployments of arma-sentinel and arma-command-center."
+      },
+      "deploymentVerification": {
+        "devFunctionIdentifiers": 1105,
+        "prodFunctionIdentifiers": 1105,
+        "devOnlyFunctions": 0,
+        "prodOnlyFunctions": 0,
+        "devTables": 229,
+        "devDocuments": 0,
+        "devStorageObjects": 0,
+        "devEnvVars": [
+          "CLERK_JWT_ISSUER_DOMAIN"
+        ],
+        "devHealth": "200",
+        "prodHealth": "200",
+        "deadEndpointHealth": "404",
+        "productionDataCopied": false,
+        "syntheticDataOnly": true
+      }
+    },
+    "armaProductionCorrections": {
+      "arma-sentinel": {
+        "vercelProjectId": "prj_5zRG6u2flNYnzs3LYHHVwCOPsFk6",
+        "envVar": "VITE_CONVEX_URL",
+        "envVarId": "A8zAmlrWmFH7knri",
+        "target": "production",
+        "before": "https://joyous-jellyfish-974.convex.cloud",
+        "after": "https://wry-starling-882.convex.cloud",
+        "repoBinding": "thefsts/thefsts-arma-system-360-platform",
+        "rootDirectory": "apps/web-sentinel",
+        "productionBranch": "main",
+        "redeploymentId": "dpl_FugAieQemALd21JdMaQNAczCgvNK",
+        "redeploymentState": "READY",
+        "previousProductionDeployment": "dpl_2d2Pbf1YYrkpLdjYzhoEFanAMk15",
+        "bundleCheck": {
+          "wryStarling": 1,
+          "joyousJellyfish": 0,
+          "asset": "assets/index-B6gNgVLv.js"
+        },
+        "siteStatus": 200,
+        "ssoProtection": "all_except_custom_domains"
+      },
+      "arma-command-center": {
+        "vercelProjectId": "prj_f4oNvf1wqlo9brXxjflgozijAex3",
+        "envVar": "VITE_CONVEX_URL",
+        "envVarId": "ZzCh1Cb6agIZovxd",
+        "target": "production",
+        "before": "https://joyous-jellyfish-974.convex.cloud",
+        "after": "https://wry-starling-882.convex.cloud",
+        "repoBinding": "thefsts/thefsts-arma-system-360-platform",
+        "rootDirectory": "apps/web-command-center",
+        "productionBranch": "main",
+        "redeploymentId": "dpl_2WfUbnHUfizBLhVKQcaVxBL3Dc41",
+        "redeploymentState": "READY",
+        "previousProductionDeployment": "dpl_A7najMmEKd4izwVzwpzpFMnE4VbS",
+        "bundleCheck": {
+          "wryStarling": 1,
+          "joyousJellyfish": 0,
+          "asset": "assets/index-BKiM4d9F.js"
+        },
+        "siteStatus": 200,
+        "ssoProtection": "all_except_custom_domains"
+      },
+      "preRedeploymentChecks": {
+        "repositoryBinding": true,
+        "applicationRootBinding": true,
+        "backendFunctionCompatibility": "0 diff vs production (1105 = 1105)",
+        "clerkIssuerCompatibility": "https://prepared-molly-42.clerk.accounts.dev matches convex/auth/config.ts",
+        "pendingCodeChanges": "none - redeploy reused promoted commit 7368a900",
+        "unrelatedUnfinishedFeaturesReleased": false,
+        "clientSideFallbackUrl": null
+      }
+    },
+    "armaEnvironmentIsolation": {
+      "developmentUrl": "https://striped-lemur-561.convex.cloud",
+      "previewDevelopmentBindings": {
+        "arma-sentinel": {
+          "projectId": "prj_5zRG6u2flNYnzs3LYHHVwCOPsFk6",
+          "envVarId": "Ed7DvBXqFHibdCpQ"
+        },
+        "arma-command-center": {
+          "projectId": "prj_f4oNvf1wqlo9brXxjflgozijAex3",
+          "envVarId": "Nbvm3SUlU1xMh5aC"
+        },
+        "arma-domus": {
+          "projectId": "prj_37biAdhE24eXaJePOmEcV4r7U7Hk",
+          "envVarId": "jnicW1EfD1hoEh98"
+        },
+        "arma-alert": {
+          "projectId": "prj_6mfxjwmAGT8Hwq1qYZHOF7GcaRzf",
+          "envVarId": "Jy3erGTz919vOsyq"
+        },
+        "arma-attorney-portal": {
+          "projectId": "prj_EDJ6lsUFcId6oKymEobSVDWmeRdj",
+          "envVarId": "Tfj2SsCtG8KodqXO"
+        },
+        "arma360-admin": {
+          "projectId": "prj_ju5RobshDVJXftVKZPOS1ynf6aXe",
+          "envVarId": "QS6wfFg314zyMpDV"
+        },
+        "arma360-schools": {
+          "projectId": "prj_3rqTILRsZG8Yr0ntj9Z3t0dJ7tvZ",
+          "envVarId": "lhzs1RfeSC3ng9uO"
+        },
+        "arma360-partner": {
+          "projectId": "prj_Vddqaf90dkdoqkZM1p9heUQ1CPpf",
+          "envVarId": "bDWRmOvwBPQj7T4m"
+        }
+      },
+      "previewDevelopmentClerkBindings": {
+        "arma360-admin": "jh7Lt2TkbZmkMDTR",
+        "arma360-schools": "a626FVcsXSekBr0C",
+        "arma360-partner": "fiwaVLtH1ChNPjft"
+      },
+      "noDatabaseDependency": {
+        "arma360-healthcare": "apps/web-healthcare/src/main.tsx renders <App/> with no Convex client",
+        "arma360-municipal": "apps/web-municipal/src/main.tsx renders <App/> with no Convex client",
+        "arma-system-360-platform": "0 env vars; repo binding thefsts-arma-system-360-website",
+        "arma-cannabis-security-logistics": "0 env vars; legacy fs-cannabis-dashboard-app master"
+      },
+      "deployCredentialsRemovedFromNonProduction": [
+        {
+          "project": "arma-sentinel",
+          "envVarId": "6Kih90jerJGnE6Ix",
+          "target": "development",
+          "result": "deleted"
+        },
+        {
+          "project": "arma-sentinel",
+          "envVarId": "Ep4MS0i4IHL5AN0P",
+          "target": "preview",
+          "result": "deleted"
+        },
+        {
+          "project": "arma-command-center",
+          "envVarId": "tTgzZn7y93iXLRDK",
+          "target": "preview",
+          "result": "deleted"
+        },
+        {
+          "project": "arma-command-center",
+          "envVarId": "1U5QM3tCx5Q2aw3p",
+          "target": "development",
+          "result": "deleted"
+        }
+      ],
+      "deployCredentialsPreserved": [
+        {
+          "project": "arma-sentinel",
+          "envVarId": "skPN4DQ0Fj5sz4rf",
+          "target": "production"
+        },
+        {
+          "project": "arma-command-center",
+          "envVarId": "cjUrnq2IKLPgieMo",
+          "target": "production"
+        }
+      ],
+      "previewProtection": {
+        "arma-sentinel": {
+          "deploymentType": "all_except_custom_domains",
+          "observed": "302 to vercel.com/sso-api"
+        },
+        "arma-command-center": {
+          "deploymentType": "all_except_custom_domains",
+          "observed": "302 to vercel.com/sso-api"
+        },
+        "protectionRemoved": false
+      },
+      "historicalPreviewExposure": "none - VITE_CONVEX_URL existed only on the production target before this repair, so preview builds compiled with undefined and could not reach production data",
+      "remainingGap": {
+        "project": "arma-system-360-website",
+        "projectId": "prj_O7QeUlvDuhDvWFINSrMBPYBoImWl",
+        "vars": [
+          "NEXT_PUBLIC_CONVEX_URL",
+          "CONVEX_DEPLOY_KEY",
+          "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"
+        ],
+        "issue": "sensitive type shared across production+preview; API-redacted; cannot be read or split",
+        "action": "owner splits in Vercel dashboard"
+      }
+    },
+    "armaCoreSecureRetirementEvidence": {
+      "projectId": 1824171,
+      "name": "ARMA Core Secure",
+      "slug": "arma-core-secure",
+      "prodDeployment": null,
+      "devDeployment": "robust-jaguar-701",
+      "functions": 0,
+      "tables": 0,
+      "documents": 0,
+      "storageObjects": 0,
+      "envVars": 0,
+      "status": "empty shell - retirement evidence prepared, NOT deleted"
+    },
+    "armaGeofenceRetirementEvidence": {
+      "projectId": 1824179,
+      "devDeployment": "precise-roadrunner-520",
+      "storageObjects": 0,
+      "status": "empty shell - owner performs deletion via Convex dashboard"
+    },
+    "operon": {
+      "repository": "thefsts/operon-crm",
+      "convexProjectId": 1818848,
+      "convexProjectName": "FSTS OPERON CRM",
+      "convexSlug": "operon-crm",
+      "production": {
+        "deployment": "groovy-mouse-304",
+        "url": "https://groovy-mouse-304.convex.cloud",
+        "deploymentId": 2977107,
+        "lastDeployTime": "2026-09-29T07:55:50Z",
+        "functions": 2163,
+        "geofenceFunctions": 22,
+        "health": 200
+      },
+      "development": {
+        "deployment": "nautical-buffalo-821",
+        "url": "https://nautical-buffalo-821.convex.cloud",
+        "deploymentId": 3171929,
+        "lastDeployTime": "2026-04-05T05:52:07Z",
+        "functions": 1136,
+        "geofenceFunctions": 0,
+        "health": 200
+      },
+      "credentialFailureVerification": {
+        "workflow": ".github/workflows/convex-deploy.yml",
+        "workflowId": 256394906,
+        "environment": "Production",
+        "secretName": "CONVEX_DEPLOY_KEY",
+        "lastSuccessfulRun": 36539415137,
+        "lastSuccessfulRunAt": "2026-09-29T07:54:13Z",
+        "runsSince": 0,
+        "tokenListingApiAvailable": false,
+        "conclusion": "consistent with a key rotated/revoked/expired after 2026-09-29; existing secret value not readable via any available API"
+      },
+      "replacementKeys": [
+        {
+          "name": "operon-gha-prod-2026-12-29",
+          "scope": "prod:groovy-mouse-304",
+          "storedAt": "/root/.fsts-temp/operon_prod_deploy_key.txt",
+          "verified": true
+        },
+        {
+          "name": "operon-gha-dev-2026-12-29",
+          "scope": "dev:nautical-buffalo-821",
+          "storedAt": "/root/.fsts-temp/operon_dev_deploy_key.txt",
+          "verified": true
+        }
+      ],
+      "secretWriteBlocked": "GitHub token scoped to thefsts/fsts-ai-hub only; owner/Chat 2 must write the secret",
+      "productionDataModified": false,
+      "productionDeployPerformedByChat1": false
+    },
+    "patchesDefence": {
+      "convexProjectId": 2888066,
+      "displayName": "PATCHES DEFENCE",
+      "previousDisplayName": "FSTS PATCHES",
+      "slug": "patches",
+      "prodDeployment": "handsome-gopher-116",
+      "devDeployment": "combative-peacock-959",
+      "identifiersPreserved": true
+    },
+    "armaAuthentication": {
+      "clerkInstanceId": "ins_3ArUEzXuTjLeC12KPAbRyvehfkt",
+      "clerkInstanceDomain": "https://prepared-molly-42.clerk.accounts.dev",
+      "instanceClass": "development",
+      "productionPublishableKeyClass": "pk_test",
+      "convexTrustedIssuerSource": "convex/auth/config.ts -> process.env.CLERK_JWT_ISSUER_DOMAIN",
+      "jwksKeyIds": [
+        "ins_3ArUEzXuTjLeC12KPAbRyvehfkt",
+        "ins_3ArUEzXuTjLeC12KPAbRyvehfkt:jwk_3NEwFTI1CuIkVpeSmQ6ldgi22fe"
+      ],
+      "migrationExecuted": false,
+      "issuerChanged": false,
+      "credentialsRotated": false,
+      "planPrepared": true,
+      "blockedOn": "Clerk API token or dashboard access"
+    },
+    "monitoring": {
+      "sentry": {
+        "org": "full-stack-tech-solutions",
+        "orgId": 4511976272494592,
+        "projects": [
+          "qualivanta-system",
+          "regivanta-system"
+        ],
+        "access": "read-only (POST 403)"
+      },
+      "uptimerobot": {
+        "monitors": [
+          805104796,
+          805104865,
+          805104633,
+          805104775
+        ],
+        "access": "read-only (not_authorized)"
+      },
+      "newMonitorsCreated": 0,
+      "instrumentationAlreadyConfigured": {
+        "qualivanta": [
+          "SENTRY_AUTH_TOKEN",
+          "SENTRY_ORG",
+          "SENTRY_PROJECT",
+          "NEXT_PUBLIC_SENTRY_DSN",
+          "QUALIVANTA_UPTIMEROBOT_API_KEY",
+          "QUALIVANTA_UPTIMEROBOT_MONITOR_IDS"
+        ],
+        "regivanta": [
+          "SENTRY_AUTH_TOKEN",
+          "SENTRY_ORG",
+          "SENTRY_PROJECT",
+          "NEXT_PUBLIC_SENTRY_DSN",
+          "UPTIMEROBOT_API_KEY"
+        ]
+      }
+    },
+    "qualivanta": {
+      "convexProjectId": 2890657,
+      "prodDeployment": "helpful-woodpecker-132",
+      "devDeployment": "optimistic-caiman-593",
+      "vercelProjects": {
+        "qualivanta-system": "prj_ThQzdH5yZyPVI4xcWPIZAa3TmLUP",
+        "qualivanta-system-staging": "prj_mCKDY9UuskaHa91dClaKhRoOgwXY",
+        "qualivanta-site": "prj_RSN65ZJwhto58T3w8umWVNbPjzJn"
+      },
+      "domains": [
+        "app.qualivanta.tech"
+      ],
+      "siteStatus": 200,
+      "convexBindingsPresent": [
+        "CONVEX_URL",
+        "NEXT_PUBLIC_CONVEX_URL"
+      ],
+      "githubAppConfigured": true,
+      "clerkIsolatedPerTarget": true,
+      "r2Configured": true,
+      "sentryConfigured": true,
+      "uptimerobotConfigured": true,
+      "requireAuthConfigured": true,
+      "clientBundleConvexHostnameExposed": false,
+      "valuesReadableViaApi": false
+    },
+    "regivanta": {
+      "convexProjectId": 2873550,
+      "prodDeployment": "perfect-ferret-465",
+      "devDeployment": "vivid-pony-158",
+      "vercelProjects": {
+        "regivanta-system": "prj_IwRO2mNfehpcFxqzGYTvdqbS0an8",
+        "regivanta-website": "prj_CmzlvOZZoGnFnFJjfzAiltKKt2VK"
+      },
+      "domains": [
+        "app.regivanta.com"
+      ],
+      "siteStatus": 200,
+      "convexBindingsPresent": [
+        "NEXT_PUBLIC_CONVEX_URL (production)",
+        "NEXT_PUBLIC_CONVEX_URL (preview)"
+      ],
+      "deployKeyProductionOnly": true,
+      "clerkIsolatedPerTarget": true,
+      "r2Configured": true,
+      "sentryConfigured": true,
+      "uptimerobotConfigured": true,
+      "stripeConfigured": true,
+      "stripeModified": false,
+      "valuesReadableViaApi": false
+    },
+    "r2ProductTokens": {
+      "tokens": [
+        "fsts-qualivanta-production-rw",
+        "fsts-regivanta-production-rw"
+      ],
+      "status": "existing per-product tokens; no new token issued in this addendum; no duplicate bucket"
+    },
+    "coreHub": {
+      "providerChangesExecuted": 0,
+      "remainingSoftwareBlockers": [
+        "POST /internal/bootstrap HMAC-SHA256 handshake with single-use nonce store",
+        "services.register mutation with idempotency key and audit event",
+        "tenantId claim enforcement on cross-hub invocations",
+        "per-serviceId token-bucket rate limiter, fail closed",
+        "/ready readiness probe checking Convex reachability and credential-reference resolution"
+      ],
+      "duplicateGatewayCreated": false,
+      "duplicateDatabaseCreated": false
+    },
+    "pricing": {
+      "armacannabisCom": "planned for purchase January 2027 - no purchase now",
+      "stripeApprovalGate": "CLOSED",
+      "stripeWrites": 0,
+      "betaVsProductionSeparated": true
+    },
+    "productionChangesApplied": [
+      "Convex: created development deployment striped-lemur-561 in project 1799071",
+      "Convex: deployed 1105 functions to striped-lemur-561",
+      "Convex: set CLERK_JWT_ISSUER_DOMAIN on striped-lemur-561",
+      "Convex: created deploy key operon-gha-prod-2026-12-29 (groovy-mouse-304)",
+      "Convex: created deploy key operon-gha-dev-2026-12-29 (nautical-buffalo-821)",
+      "Convex: renamed project 2888066 to PATCHES DEFENCE",
+      "Vercel: arma-sentinel production VITE_CONVEX_URL -> wry-starling-882",
+      "Vercel: arma-command-center production VITE_CONVEX_URL -> wry-starling-882",
+      "Vercel: redeployed arma-sentinel production dpl_FugAieQemALd21JdMaQNAczCgvNK",
+      "Vercel: redeployed arma-command-center production dpl_2WfUbnHUfizBLhVKQcaVxBL3Dc41",
+      "Vercel: added preview+development VITE_CONVEX_URL on 8 ARMA projects",
+      "Vercel: added preview+development VITE_CLERK_PUBLISHABLE_KEY on Admin, Schools, Partner",
+      "Vercel: deleted 4 non-production CONVEX_DEPLOY_KEY entries"
+    ],
+    "ownerActions": [
+      "Replace thefsts/operon-crm GitHub Actions secret CONVEX_DEPLOY_KEY (Production env) from /root/.fsts-temp/operon_prod_deploy_key.txt",
+      "Optionally add Development env secret from /root/.fsts-temp/operon_dev_deploy_key.txt",
+      "Split arma-system-360-website sensitive CONVEX_DEPLOY_KEY / NEXT_PUBLIC_CONVEX_URL into production-only and preview entries",
+      "Approve ARMA production Clerk instance migration",
+      "Issue a Clerk API token for production instance inspection",
+      "Issue write-scoped Sentry token and UptimeRobot key",
+      "Delete ARMA Geofence project 1824179 in the Convex dashboard if desired",
+      "Purchase armacannabis.com in January 2027"
+    ],
+    "rollback": {
+      "armaProduction": "A rollback to joyous-jellyfish-974 is NOT a restoration (404). Correct rollback is access containment via ssoProtection covering custom domains.",
+      "armaDevelopment": "Delete striped-lemur-561 in the Convex dashboard; no production data present.",
+      "operon": "No production change made. If a new key misbehaves: convex deployment token delete operon-gha-prod-2026-12-29 --deployment groovy-mouse-304.",
+      "patchesRename": "PATCH /v1/projects/2888066 {\"name\":\"FSTS PATCHES\"} restores prior display name; slug unchanged."
+    },
+    "report": "outputs/BATCH-009-ADDENDUM-014-REPORT.md",
+    "matrixSection": "26"
   }
 }

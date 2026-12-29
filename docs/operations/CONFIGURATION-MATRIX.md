@@ -2059,3 +2059,173 @@ PATCHES DEFENCE blocked on a pricing decision; ARMA Cannabis blocked on reposito
 access; TAYA, SERVEXA and Law Shield configured. Zero production configuration
 changes were applied. One temporary Convex deploy key was created and destroyed. The
 Stripe approval gate remains closed and development remains paused.
+
+---
+
+## 26. Batch 009 Addendum 014 — authorized infrastructure repair and foundational configuration closeout
+
+**Date of work:** 2026-12-29. **Registry block:** `batch009Addendum014`.
+**Report:** `outputs/BATCH-009-ADDENDUM-014-REPORT.md`.
+
+This section records the first addendum in which the owner authorised **actual
+configuration execution** rather than a further proposal. Three production
+corrections were applied, one isolated development deployment was created, eight
+projects received non-production bindings, four over-scoped deploy keys were
+removed, one Convex project was renamed to its commercial display name, and two
+scoped OPERON deploy keys were minted. Nothing was deleted, no new project was
+created, no new spending was incurred, the Stripe gate stayed closed, and
+development remains paused.
+
+### 26.1 ARMA System 360 — isolated development deployment
+
+Project `1799071` (`ARMA System 360`, slug `arma-platform`, team `447824`) had a
+production deployment `wry-starling-882` and **no development deployment**. The
+owner authorised creating one inside the existing project rather than a second
+project. Capacity was verified first: every other project on the team already
+carries a dev deployment and no billing prompt appeared, so the plan supports it.
+
+A development deployment `striped-lemur-561` was created, reference `dev/amorebey`,
+URL `https://striped-lemur-561.convex.cloud`, site
+`https://striped-lemur-561.convex.site`, dashboard
+`https://dashboard.convex.dev/t/ARMA/arma-platform/striped-lemur-561`. The
+authoritative backend source was identified as `thefsts/thefsts-arma-system-360-platform`
+at `main` @ `7368a9004b75c81f7fd1270edb7e89f578d7d9c2` (2026-09-29), the same
+commit that produced the promoted production deployments of Sentinel and Command
+Center. That backend was deployed to **dev only**. The push required two
+environmental prerequisites that were satisfied in the working directory rather
+than by changing any provider setting: the `stripe` package resolved from the
+root dependency, and `CLERK_JWT_ISSUER_DOMAIN` set on the dev deployment to the
+existing Clerk development issuer.
+
+Verification is symmetric and complete: **1,105** function identifiers on dev
+against **1,105** on prod, with **0** dev-only and **0** prod-only functions;
+**229** tables; **0** documents and **0** storage objects, so no production data
+was copied or exposed; the only environment variable on dev is
+`CLERK_JWT_ISSUER_DOMAIN`. Dev and prod both answer `/version` with 200, and the
+retired `joyous-jellyfish-974` answers 404. Fail-closed authentication was
+confirmed on dev: `orgVertical:getMyOrgVertical` unauthenticated raises
+`Unauthenticated at requireAuth (convex/auth/helpers.ts:43:17)`. Authenticated
+smoke tests were not possible because Chat 1 holds no authorised ARMA test
+identity; that is recorded as a Chat 2 action.
+
+### 26.2 Sentinel and Command Center — production binding corrected
+
+Both Vercel projects carried a production `VITE_CONVEX_URL` pointing at the dead
+deployment `https://joyous-jellyfish-974.convex.cloud`. The value was corrected to
+`https://wry-starling-882.convex.cloud` in place, preserving the variable id and
+targets: `A8zAmlrWmFH7knri` on `arma-sentinel`, `ZzCh1Cb6agIZovxd` on
+`arma-command-center`. Each project was redeployed to production and the emitted
+bundles were checked byte-for-byte: `assets/index-B6gNgVLv.js` contains
+`wry-starling-882` once and `joyous-jellyfish-974` zero times; the Command Center
+bundle `assets/index-BKiM4d9F.js` likewise. Deployments
+`dpl_FugAieQemALd21JdMaQNAczCgvNK` and `dpl_2WfUbnHUfizBLhVKQcaVxBL3Dc41` are
+READY and both sites return 200. Neither build requires `CONVEX_DEPLOY_KEY` at
+build time, so no privileged credential was exposed to the client applications.
+
+### 26.3 Environment isolation
+
+Preview and development targets were pointed at the new isolated dev deployment
+by adding `VITE_CONVEX_URL = https://striped-lemur-561.convex.cloud` on eight
+projects: sentinel (`Ed7DvBXqFHibdCpQ`), command-center (`Nbvm3SUlU1xMh5aC`),
+domus (`jnicW1EfD1hoEh98`), alert (`Jy3erGTz919vOsyq`), attorney-portal
+(`Tfj2SsCtG8KodqXO`), admin (`QS6wfFg314zyMpDV`), schools (`lhzs1RfeSC3ng9uO`)
+and partner (`bDWRmOvwBPQj7T4m`). The three projects whose client code reads a
+Clerk publishable key were also given `VITE_CLERK_PUBLISHABLE_KEY` on preview and
+development: admin (`jh7Lt2TkbZmkMDTR`), schools (`a626FVcsXSekBr0C`) and partner
+(`fiwaVLtH1ChNPjft`). Healthcare and municipal were inspected and confirmed not
+to use Convex or Clerk at all, so no binding was added there.
+
+Four deploy keys that were attached to non-production targets were deleted:
+sentinel development `6Kih90jerJGnE6Ix`, sentinel preview `Ep4MS0i4IHL5AN0P`,
+command-center preview `tTgzZn7y93iXLRDK` and command-center development
+`1U5QM3tCx5Q2aw3p`. The production-only keys were preserved: sentinel
+`skPN4DQ0Fj5sz4rf` and command-center `cjUrnq2IKLPgieMo`. Deployment protections
+were verified rather than altered: both projects report
+`ssoProtection.deploymentType = all_except_custom_domains`, and preview URLs
+return 302 to `https://vercel.com/sso-api` with a `_vercel_sso_nonce` cookie.
+Historical preview deployments were checked for production-data exposure and none
+was found, because `VITE_CONVEX_URL` existed only on the production target before
+this repair, so earlier preview builds compiled the value as `undefined`.
+
+One isolation gap remains and is left deliberately untouched:
+`arma-system-360-website` (`prj_O7QeUlvDuhDvWFINSrMBPYBoImWl`, 30 variables) holds
+`NEXT_PUBLIC_CONVEX_URL`, `CONVEX_DEPLOY_KEY` and `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
+as `sensitive` values shared across production and preview. The API returns these
+redacted and cannot rewrite them, and the directive forbids overwriting redacted
+values merely because they cannot be read, so the owner must split them in the
+Vercel dashboard.
+
+### 26.4 OPERON CRM
+
+Project `1818848` (`FSTS OPERON CRM`) was verified: production `groovy-mouse-304`
+(id `2977107`, last deploy 2026-09-29T07:55:50Z) and development
+`nautical-buffalo-821` (id `3171929`, last deploy 2026-04-05T05:52:07Z). The last
+successful "Deploy to Convex" run was `36539415137` at 2026-09-29T07:54:13Z, with
+no runs since, and the last commit touching `crm-platform/apps/convex` was
+`9d6f82c9e2` at 2026-09-29T07:38:02Z. The production deploy timestamp immediately
+follows that run, so the reported credential failure is consistent with a key
+rotated, revoked or expired after 2026-09-29; the existing secret value cannot be
+read and the token-listing API returns 404, so the failure cannot be proven beyond
+that. Two scoped replacement keys were created and verified by resolving each to
+its deployment URL: `operon-gha-prod-2026-12-29` (scope `prod:groovy-mouse-304`)
+and `operon-gha-dev-2026-12-29` (scope `dev:nautical-buffalo-821`). Writing them
+into the `thefsts/operon-crm` Actions secret is blocked because this chat's GitHub
+token is confined to `thefsts/fsts-ai-hub`; the owner or Chat 2 must set
+`CONVEX_DEPLOY_KEY` in the `Production` environment.
+
+A material finding corrects the earlier report: **production already carries the
+Geofence backend**. Production exposes 2,163 functions including 22 `geofence/*`
+functions, while development exposes 1,136 with zero geofence functions. The real
+gap is that development is roughly seven months stale, not that production is
+stuck on an older build. The recommended next step for Chat 2 is therefore to
+deploy `main` @ `9d6f82c9e2` to `nautical-buffalo-821` with the new dev key and
+run the geofence tests there before any controlled production repair. Chat 1 made
+no production deploy and changed no production data.
+
+### 26.5 Retirement evidence and naming
+
+ARMA Core Secure `1824171` (`robust-jaguar-701`) was inspected and found to be an
+empty shell: 0 functions, 0 tables, 0 documents, 0 storage objects, 0 environment
+variables. Retirement evidence is prepared and the project is not deleted. ARMA
+Geofence `1824179` (`precise-roadrunner-520`) was re-verified as empty, with 0
+storage objects in addition to the previously recorded 0 functions and tables; the
+owner deletes it through the Convex dashboard and Chat 1 did not. Project `2888066`
+was renamed from `FSTS PATCHES` to the official commercial display name
+`PATCHES DEFENCE`, with the slug `patches` and its deployments
+`handsome-gopher-116` (prod) and `combative-peacock-959` (dev) preserved.
+
+### 26.6 Foundational hubs, QUALIVANTA, REGIVANTA, monitoring and pricing
+
+No provider writes were made for the core hubs this addendum. Five exact software
+blockers are recorded: the bootstrap HMAC handshake, the `services.register`
+mutation, tenantId claim enforcement, a per-service rate limiter and a `/ready`
+probe. No identity issuer was invented and no authorisation was bypassed.
+
+QUALIVANTA (project `2890657`, prod `helpful-woodpecker-132`, dev
+`optimistic-caiman-593`) and REGIVANTA (project `2873550`, prod `perfect-ferret-465`,
+dev `vivid-pony-158`) were verified rather than modified: Convex bindings, GitHub
+App, Vercel integration, Clerk isolation, independent R2 credentials, Sentry and
+UptimeRobot instrumentation are all present, and `app.qualivanta.tech` and
+`app.regivanta.com` return 200. REGIVANTA's `CONVEX_DEPLOY_KEY` is production-only.
+The existing R2 tokens `fsts-qualivanta-production-rw` and
+`fsts-regivanta-production-rw` were reused without duplication.
+
+Monitoring produced zero new monitors: Sentry returns 403 on write and UptimeRobot
+returns `not_authorized`, both read-only. Pricing consolidation continued with no
+Stripe writes; `armacannabis.com` is recorded as planned for purchase in January
+2027 and was not purchased.
+
+### 26.7 Summary of applied changes
+
+Applied to providers: ARMA dev deployment `striped-lemur-561` created and
+populated; Sentinel and Command Center production `VITE_CONVEX_URL` corrected and
+redeployed; eight preview/development `VITE_CONVEX_URL` bindings and three
+`VITE_CLERK_PUBLISHABLE_KEY` bindings added; four non-production deploy keys
+deleted; Convex project `2888066` renamed `PATCHES DEFENCE`; two OPERON deploy keys
+created. Prepared only: the Clerk production-migration configuration, the OPERON
+GitHub Actions secret write, the core-hub software repairs, the
+`arma-system-360-website` variable split, and the ARMA Core Secure retirement.
+Rollback for every applied change is recorded in the report and the registry
+block: the previous `VITE_CONVEX_URL` value, the deleted deploy keys' targets, the
+prior project name and the OPERON key names are all listed so each step can be
+reversed.
