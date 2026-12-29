@@ -44,10 +44,10 @@ team projects, included so the registry is complete. `—` means **not provision
 | 4   | FSTS QUALIVANTA (`qualivanta`)                 | 2890657   | `optimistic-caiman-593`   | `dev/amorebey`                 | 2026-12-29 16:58 UTC | `helpful-woodpecker-132`    | never                |
 | 5   | FSTS REGIVANTA (`fsts-REGIVANTA`)              | 2873550   | `vivid-pony-158`          | `dev/amorebey`                 | 2026-12-29 16:55 UTC | `perfect-ferret-465`        | never                |
 | 6   | ARMA System 360 (`arma-platform`)              | 1799071   | `striped-lemur-561`       | `dev/amorebey`                 | 2026-12-29 07:08 UTC | `wry-starling-882`          | 2026-09-29 13:55 UTC |
-| 7   | FSTS OPERON CRM (`operon-crm`)                 | 1818848   | `nautical-buffalo-821`    | `dev/amorebey`                 | 2026-12-29 16:45 UTC | `groovy-mouse-304`          | 2026-09-29 07:55 UTC |
+| 7   | FSTS OPERON CRM (`operon-crm`)                 | 1818848   | `nautical-buffalo-821`    | `dev/amorebey`                 | 2026-12-29 23:16 UTC | `groovy-mouse-304`          | 2026-09-29 07:55 UTC |
 | 8   | PATCHES DEFENCE (`patches`)                    | 2888066   | `combative-peacock-959`   | `dev/amorebey`                 | never                | `handsome-gopher-116`       | 2026-09-29 04:03 UTC |
-| 9   | ARMA Cannabis System (`ARMA_Cannabis_System`)  | 3096074   | `gregarious-seahorse-139` | `dev/standalone` (non-default) | 2026-09-28 20:35 UTC | `proficient-marmot-12`      | never                |
-| 10  | FSTS TAYA (`Taya`)                             | 2527710   | `clean-marlin-94`         | `dev/amorebey`                 | 2026-07-13 22:31 UTC | `uncommon-cobra-336`        | 2026-09-22 00:42 UTC |
+| 9   | ARMA Cannabis System (`ARMA_Cannabis_System`)  | 3096074   | `gregarious-seahorse-139` | `dev/standalone` (non-default) | 2026-12-29 22:45 UTC | `proficient-marmot-12`      | never                |
+| 10  | FSTS TAYA (`Taya`)                             | 2527710   | `clean-marlin-94`         | `dev/amorebey`                 | 2026-12-29 22:45 UTC | `uncommon-cobra-336`        | 2026-09-22 00:42 UTC |
 | 11  | FSTS SERVEXA (`SERVEXA`)                       | 2866614   | `wooden-eel-922`          | `dev/amorebey`                 | never                | `whimsical-ibex-864`        | never                |
 | 12  | Law Shield (Partner System) (`law-shield`)     | 3095920   | `modest-aardvark-280`     | `dev/amorebey`                 | never                | `perfect-capybara-241`      | 2026-09-29 05:14 UTC |
 | 13  | APEX TRIBUTUM AI (`apex-tributum-ai`)          | 1809949   | `cheery-jaguar-311`       | `dev/amorebey`                 | never                | `ceaseless-hummingbird-357` | never                |
@@ -76,6 +76,28 @@ This deployment is the existing Cannabis development candidate. It must not be r
 duplicate Cannabis project or development deployment may be created. See
 `BATCH-009-ADDENDUM-022A-ENVIRONMENT-INVENTORY-CORRECTION.md` §5 for its inspected schema,
 function surface and deployment history.
+
+### 2.2 Clerk configuration and repository revision (Addendum 026, verified 2026-12-29)
+
+Clerk identity binding per core deployment (read live from Convex env):
+
+| System          | Dev deployment          | Dev Clerk issuer / state                                                                                                                                                    | Prod deployment          | Prod Clerk issuer                                   |
+| --------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------- |
+| Compliance Core | `dusty-kookabura-339`   | **activation candidate only** \u2014 `auth.config.ts` prepared for `https://content-eel-9091.clerk.accounts.dev` (audience `convex`); live deployment still `providers: []` | \u2014                   | \u2014                                              |
+| API Hub         | `merry-mockingbird-631` | `ARMA_TRUSTED_ISSUER` unset \u2192 fail closed; no `auth.config.ts` (all functions internal)                                                                                | \u2014                   | \u2014                                              |
+| AI Hub          | `standing-dotterel-776` | no Clerk binding \u2014 service-to-service ECDSA P-256 signed requests                                                                                                      | \u2014                   | \u2014                                              |
+| QUALIVANTA      | `optimistic-caiman-593` | `https://premium-alien-8453.clerk.accounts.dev` (dev instance)                                                                                                              | `helpful-woodpecker-132` | `https://clerk.app.qualivanta.tech` (live instance) |
+| REGIVANTA       | `vivid-pony-158`        | `https://vast-bluejay-5262.clerk.accounts.dev` (dev instance)                                                                                                               | `perfect-ferret-465`     | `https://clerk.app.regivanta.com` (live instance)   |
+
+Candidate repository revisions (all five core PRs OPEN, MERGEABLE, CI green):
+
+| System          | Repository                     | PR   | Head commit | Branch                                                        |
+| --------------- | ------------------------------ | ---- | ----------- | ------------------------------------------------------------- |
+| Compliance Core | `thefsts/FSTS-COMPLIANCE-CORE` | #53  | `e19f28b`   | `fix/batch009-addendum026-core-identity-activation-candidate` |
+| API Hub         | `thefsts/arma-api-hub`         | #24  | `9935f62`   | `feat/batch009-addendum019-compliance-core-transport`         |
+| AI Hub          | `thefsts/fsts-ai-hub`          | #50  | `53cc771`   | `integration/batch009-addendum019-ai-hub-reconciliation`      |
+| QUALIVANTA      | `thefsts/qualivanta`           | #101 | `55b482e`   | `fix/batch009-addendum016-qualivanta-convex-deploy`           |
+| REGIVANTA       | `thefsts/regivanta`            | #63  | `06edf02`   | `fix/batch009-addendum016-convex-module-names`                |
 
 ## 3. Deployment inventory summary
 
@@ -115,18 +137,27 @@ bindings are quoted verbatim; encrypted/sensitive bindings are recorded as `<enc
 
 ### 4.2 Core systems with encrypted/sensitive bindings (target separation present)
 
-| Vercel project                                                                                                                                                                                 | Variable                 | Targets                                                        | Assessment                                                                                                                           |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| qualivanta-system                                                                                                                                                                              | `NEXT_PUBLIC_CONVEX_URL` | production only                                                | preview has no Convex URL → app fails closed (no hardcoded fallback in `app/_lib/data/convex.ts`); `CONVEX_URL` also production only |
-| qualivanta-system-staging                                                                                                                                                                      | `NEXT_PUBLIC_CONVEX_URL` | preview + production (one value)                               | **shared** between preview and production — separation unverifiable                                                                  |
-| regivanta-system                                                                                                                                                                               | `NEXT_PUBLIC_CONVEX_URL` | production and preview (two distinct entries)                  | separated; `CONVEX_DEPLOY_KEY` production only                                                                                       |
-| qualivanta-site, regivanta-website                                                                                                                                                             | —                        | —                                                              | marketing sites; no Convex binding                                                                                                   |
-| operon-crm                                                                                                                                                                                     | `VITE_CONVEX_URL`        | preview/development and production (two distinct entries)      | separated                                                                                                                            |
-| taya-system                                                                                                                                                                                    | `VITE_CONVEX_URL`        | production + preview (one value)                               | **shared** between preview and production                                                                                            |
-| patches-system                                                                                                                                                                                 | `NEXT_PUBLIC_CONVEX_URL` | production only; `EXPO_PUBLIC_CONVEX_URL` production + preview | partially shared                                                                                                                     |
-| lawshield-system                                                                                                                                                                               | `VITE_CONVEX_URL`        | production only                                                | no preview binding                                                                                                                   |
-| portal-servexa-system, safeplay-platform, patches-website, arma-system-360-website, euphoric-platform, euphoric-ls, apex-tributum-crm, apex-site, loanexis-website, corsair-tactical-solutions | Convex URL variable      | production + preview (one value)                               | **shared** between preview and production — separation unverifiable                                                                  |
-| qualivanta-system, regivanta-system                                                                                                                                                            | `CLERK_SECRET_KEY`       | preview (qualivanta) / production + preview (regivanta)        | present                                                                                                                              |
+| Vercel project                                                                                                                                                                                 | Variable                 | Targets                                                                                          | Assessment                                                                                                                                                                                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| qualivanta-system                                                                                                                                                                              | `NEXT_PUBLIC_CONVEX_URL` | production only                                                                                  | preview has no Convex URL → app fails closed (no hardcoded fallback in `app/_lib/data/convex.ts`); `CONVEX_URL` also production only                                                                                                           |
+| qualivanta-system-staging                                                                                                                                                                      | `NEXT_PUBLIC_CONVEX_URL` | preview and production (two distinct entries, both `https://optimistic-caiman-593.convex.cloud`) | **resolved (Addendum 027):** decrypted value = dev backend `optimistic-caiman-593`; the shared entry was split into explicit preview and production entries so separation is verifiable; staging/preview cannot reach `helpful-woodpecker-132` |
+| regivanta-system                                                                                                                                                                               | `NEXT_PUBLIC_CONVEX_URL` | production and preview (two distinct entries)                                                    | separated; `CONVEX_DEPLOY_KEY` production only                                                                                                                                                                                                 |
+| qualivanta-site, regivanta-website                                                                                                                                                             | —                        | —                                                                                                | marketing sites; no Convex binding                                                                                                                                                                                                             |
+| operon-crm                                                                                                                                                                                     | `VITE_CONVEX_URL`        | preview/development and production (two distinct entries)                                        | separated                                                                                                                                                                                                                                      |
+| taya-system                                                                                                                                                                                    | `VITE_CONVEX_URL`        | production + preview (one value)                                                                 | **shared** between preview and production                                                                                                                                                                                                      |
+| patches-system                                                                                                                                                                                 | `NEXT_PUBLIC_CONVEX_URL` | production only; `EXPO_PUBLIC_CONVEX_URL` production + preview                                   | partially shared                                                                                                                                                                                                                               |
+| lawshield-system                                                                                                                                                                               | `VITE_CONVEX_URL`        | production only                                                                                  | no preview binding                                                                                                                                                                                                                             |
+| portal-servexa-system, safeplay-platform, patches-website, arma-system-360-website, euphoric-platform, euphoric-ls, apex-tributum-crm, apex-site, loanexis-website, corsair-tactical-solutions | Convex URL variable      | production + preview (one value)                                                                 | **shared** between preview and production — separation unverifiable                                                                                                                                                                            |
+| qualivanta-system, regivanta-system                                                                                                                                                            | `CLERK_SECRET_KEY`       | preview (qualivanta) / production + preview (regivanta)                                          | present                                                                                                                                                                                                                                        |
+
+**Addendum 027 — REGIVANTA preview Clerk blocker (verified 2026-12-29):** `regivanta-system`
+preview (`NEXT_PUBLIC_CONVEX_URL` = `https://vivid-pony-158.convex.cloud`, the dev backend) shares
+`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` = `pk_live_...` (live instance `clerk.app.regivanta.com`) and
+`CLERK_SECRET_KEY` with the production target. The dev Convex backend `vivid-pony-158` validates
+tokens against the **development** Clerk instance `https://vast-bluejay-5262.clerk.accounts.dev`,
+so preview sign-in fails closed. Fixing this needs the REGIVANTA **development** Clerk publishable
+key and secret (not held in any authorised store) — owner delivery required. No production data
+is exposed (the mismatch fails closed); recorded as blocker B6.
 
 ### 4.3 `build.env` evidence from live Vercel deployments
 
@@ -162,7 +193,7 @@ be read back through the Cloudflare API — the owner must re-deliver them once.
 credential `FSTS-Ninja-Cloudflare-Temp` is retained (not revoked) until that validation passes.
 Full detail: `BATCH-009-ADDENDUM-025-FINAL-CLOSEOUT.md` §5.3.
 
-## 5. Backup register (all 21 backups verified 2026-12-29)
+## 5. Backup register (26 backups on 19 deployments, verified 2026-12-29 23:20 UTC)
 
 Every backup was downloaded via `GET https://{deployment}.convex.cloud/api/v1/backups/{id}/download`
 with the team token, then checked with SHA-256 and `zipfile.testzip()`.
@@ -225,6 +256,28 @@ archive expiring 2026-12-31 14:52 UTC is the superseded non-storage
 `gg2a6agab0ydrj80008w8745jh8mqfnc` on `helpful-woodpecker-132`, which is allowed to lapse (the
 same deployment holds the storage-included `gg23wdbmwyj9041p4a64pnw44s8n0tyd` expiring
 2027-01-05 18:08 UTC). No deletion was performed and the last valid recovery point is preserved.
+
+**Addendum 027 refresh (2026-12-29 23:20 UTC):** five development deployments had been
+re-deployed after their last backup (OPERON dev `nautical-buffalo-821` deploy 23:16, TAYA dev
+`clean-marlin-94` deploy 22:45, ARMA Cannabis dev `gregarious-seahorse-139` deploy 22:45, API Hub
+dev `merry-mockingbird-631` deploy 22:09, AI Hub dev `standing-dotterel-776` deploy 20:04). A fresh
+storage-included backup was requested on each (manual cap 2 per deployment, one slot free) and all
+five completed:
+
+| Deployment                | New backup id                      | State    | Storage | Bytes  | Requested            | Expires              |
+| ------------------------- | ---------------------------------- | -------- | ------- | ------ | -------------------- | -------------------- |
+| `nautical-buffalo-821`    | `gg21n8pyje0dq0bedbcmm9v4j58n0jc9` | complete | yes     | 100346 | 2026-12-29 23:20 UTC | 2027-01-05 23:20 UTC |
+| `clean-marlin-94`         | `gg25n4xs7s4awmzwsapdphbb7n8n146n` | complete | yes     | 59574  | 2026-12-29 23:20 UTC | 2027-01-05 23:20 UTC |
+| `gregarious-seahorse-139` | `gg22rt5pvrsmvkbr616nr6bapn8n09w4` | complete | yes     | 3079   | 2026-12-29 23:20 UTC | 2027-01-05 23:20 UTC |
+| `merry-mockingbird-631`   | `gg2epej0nzfk6s6w5b9x0w6cks8n0dkf` | complete | yes     | 20639  | 2026-12-29 23:20 UTC | 2027-01-05 23:20 UTC |
+| `standing-dotterel-776`   | `gg22cvwzr5rhqbgbs8x4d37fy98n06jt` | complete | yes     | 12305  | 2026-12-29 23:20 UTC | 2027-01-05 23:20 UTC |
+
+No prior backup was deleted or replaced; the earlier recovery point on each deployment is preserved.
+**Cannabis contradiction resolved by provider evidence:** the existing backup
+`gg23pgwyt5dbka7f0hw4t5pwfd8n1xg3` on `gregarious-seahorse-139` is confirmed present and `complete`
+(requested 22:15 UTC, 3,079 bytes, storage included, expiring 2027-01-05 22:15 UTC); it is retained
+alongside the new 23:20 backup. **16 deployments still carry no backup** (unchanged list above);
+all are non-core/partner or never-deployed.
 
 ## 6. Renewal
 
