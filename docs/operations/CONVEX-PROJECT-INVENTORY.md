@@ -9,6 +9,8 @@ Authoritative inventory of every Convex project in FSTS team `ARMA` (team id 447
 - Display names corrected across Batch 007 and Batch 008: **21**
 - Deleted by owner: **4**
 
+> **Addendum 022A correction (2026-12-29, authoritative).** The Master PM independently verified the live Convex dashboard. Two development assignments in this document were stale and are corrected: **ARMA System 360** (project 1799071) development is `striped-lemur-561` (not "no dev deployment"), and **ARMA Cannabis System** (project 3096074) development is `gregarious-seahorse-139` (an existing `dev/standalone` deployment within the Cannabis project, not "unassigned"). Environment type is taken only from Convex Management API `devDeploymentName` / `prodDeploymentName` metadata, never inferred from a deployment name. The authoritative 022A table is recorded in `config/integrations.json` (`addendum022A`).
+
 ## Naming rules applied
 
 - Display name carries the official FSTS product name.
@@ -47,7 +49,7 @@ No authoritative project was touched and no data was lost. The corporate website
 
 | Project id | Previous display name    | Current display name             | Slug (unchanged)       | Dev deployment           | Prod deployment             | Functions (dev / prod) | Disposition |
 | ---------- | ------------------------ | -------------------------------- | ---------------------- | ------------------------ | --------------------------- | ---------------------- | ----------- |
-| 1799071    | `arma-platform`          | **ARMA System 360**              | `arma-platform`        | `—`                      | `wry-starling-882`          | — / 1112               | keep        |
+| 1799071    | `arma-platform`          | **ARMA System 360**              | `arma-platform`        | `striped-lemur-561`      | `wry-starling-882`          | — / 1112               | keep        |
 | 1809949    | `—`                      | **APEX TRIBUTUM AI**             | `apex-tributum-ai`     | `cheery-jaguar-311`      | `ceaseless-hummingbird-357` | 0 / 0                  | keep        |
 | 1818837    | `FSTS-WITH-CRM`          | **FSTS Corporate Website Leads** | `fsts-with-crm`        | `tidy-dachshund-729`     | `vivid-toad-57`             | 0 / 4                  | keep        |
 | 1818848    | `operon crm `            | **FSTS OPERON CRM**              | `operon-crm`           | `nautical-buffalo-821`   | `groovy-mouse-304`          | 1136 / 2163            | keep        |
@@ -68,7 +70,7 @@ No authoritative project was touched and no data was lost. The corporate website
 | 3046274    | `fsts-compliance-core`   | **FSTS Compliance Core**         | `fsts-compliance-core` | `dusty-kookabura-339`    | `—`                         | 0 / —                  | keep        |
 | 3046278    | `—`                      | **FSTS API Hub**                 | `FSTS_API_Hub`         | `merry-mockingbird-631`  | `—`                         | 121 / —                | keep        |
 | 3095920    | `FSTS Law Shield`        | **Law Shield (Partner System)**  | `law-shield`           | `modest-aardvark-280`    | `perfect-capybara-241`      | 0 / 54                 | keep        |
-| 3096074    | `ARMA — Cannabis System` | **ARMA Cannabis System**         | `ARMA_Cannabis_System` | `—`                      | `proficient-marmot-12`      | — / 0                  | keep        |
+| 3096074    | `ARMA — Cannabis System` | **ARMA Cannabis System**         | `ARMA_Cannabis_System` | `gregarious-seahorse-139` | `proficient-marmot-12`      | — / 0                  | keep        |
 
 ## Dispositions
 
@@ -109,7 +111,7 @@ The ARMA Cannabis System uses an **independent** Clerk application, separate fro
 
 `wry-starling-882` is the shared production deployment for the ARMA System 360 Vercel projects. Addendum 009 had bound `arma-sentinel` and `arma-command-center` preview and development environments to it. Those bindings were deleted in Addendum 010 (CFG-010-01, CFG-010-02), and the same defect was found and narrowed to production-only on `arma-alert`, `arma-domus` and `arma-attorney-portal` (CFG-010-03 to CFG-010-05). Every ARMA Vercel project now has exactly one `VITE_CONVEX_URL` entry targeting `[production]` only.
 
-**No development deployment exists.** The repository documents only Platform (`wry-starling-882`) and Legal (`abundant-hummingbird-953`, 404). Legacy endpoints `joyous-jellyfish-974` and `acoustic-snake-288` both return 404. An isolated development deployment is proposed **inside the existing project 1799071** — no duplicate Convex project — and awaits owner approval and Convex management access (D-010-02). See `docs/operations/ARMA-ENVIRONMENT-ISOLATION-PROPOSAL.md`.
+**Development deployment exists: `striped-lemur-561`** (confirmed by Convex Management API `devDeploymentName` metadata under Addendum 022A; earlier Addendum 010 text incorrectly stated no development deployment existed). Production is `wry-starling-882`. Legacy endpoints `joyous-jellyfish-974` and `acoustic-snake-288` both return 404. See `docs/operations/ARMA-ENVIRONMENT-ISOLATION-PROPOSAL.md`.
 
 `arma-sentinel` and `arma-command-center` production `VITE_CONVEX_URL` still points at the dead `joyous-jellyfish-974`. The correction to `wry-starling-882` (PROP-010-01) is prepared with smoke tests and rollback, and awaits owner approval (D-010-01).
 
@@ -120,6 +122,8 @@ Development deployment `precise-roadrunner-520`: `/version` 200 (version `202612
 ### Project 3096074 (`ARMA_Cannabis_System`)
 
 Production deployment `proficient-marmot-12`: `/version` 200, `.convex.site` 404, function probe on `POST /api/query` returns a bare "Server Error" (functions appear to exist but error on unauthenticated input). Management access is not available, so the function set cannot be enumerated. Convex management access for project 3096074 is requested under D-010-06.
+
+**Development deployment `gregarious-seahorse-139`** (confirmed by Convex Management API `devDeploymentName` metadata under Addendum 022A): an existing `dev/standalone` deployment within project 3096074. It is not a separate or duplicate project. Its schema, deployment history and configuration are to be inspected without overwriting; it is the approved development backend for the Cannabis project. Earlier reports that called it "unassigned" or "undiscovered" are superseded.
 
 ### Convex management access — not available
 

@@ -1,0 +1,351 @@
+{
+ "addendum": "023",
+ "lane": "FSTS Master Configuration PM - Chat 2",
+ "date": "2026-12-29",
+ "gitIdentity": "thefsts <amorebey@gmail.com>",
+ "approvalGate": "CLOSED",
+ "restrictionsObserved": {
+  "paidUpgrade": false,
+  "newSpending": false,
+  "productionActivation": false,
+  "unauthorizedMerge": false,
+  "destructiveAction": false,
+  "partnerDataAccess": false,
+  "stripeWrite": false,
+  "generalFeatureDevelopment": false,
+  "productionCredentialCopiedToDevelopment": false,
+  "envVarDeleted": false,
+  "productionValueChanged": false
+ },
+ "armaSystem360": {
+  "pr39": {
+   "branch": "security/p0-01-arma-authz-repair-dec2026",
+   "commit": "c1b6e47",
+   "pushed": true,
+   "merged": false
+  },
+  "convex": {
+   "projectId": 1799071,
+   "dev": "striped-lemur-561",
+   "devId": 8490704,
+   "prod": "wry-starling-882",
+   "prodId": 3577278,
+   "vercelBindingVerified": "8 apps: VITE_CONVEX_URL preview+development -> striped-lemur-561; production -> wry-starling-882 (plain read-back)"
+  },
+  "securityGates": {
+   "verify-lockfile": "PASS",
+   "secret-scan": "PASS",
+   "sca-baseline": "PASS (106 advisories, 0 unwaived HIGH/CRITICAL, 65 waived, 41 below threshold)",
+   "policy-gate": "PASS",
+   "sbom": "regenerated (1753 components)"
+  },
+  "dependencyRemediation": {
+   "tar": "8.2.3",
+   "zod": "4.6.7",
+   "nodemailer": "11.4.1",
+   "domutils": "4.1.2",
+   "css-select": "7.0.0",
+   "react-router-dom": "7.18.8",
+   "zod-validation-error": "5.0.1"
+  },
+  "policyGateWidening": {
+   "allowedPathsPrefixesAdded": 38,
+   "protectedPathExceptions": 11,
+   "rePinnedHashes": {
+    "convex/weaponDetection/weaponDetection.ts": "2f249255050a32bf0e81bd0d42295e53d3cae95c690b255167156e18d8597e1a"
+   },
+   "unchangedHashes": {
+    "convex/lawshield/evidenceReceiptHandler.ts": "642177d3..."
+   },
+   "reason": "authorization-guard-only diff; no detection logic/threshold/retention/WEAPON_DETECTION_POLICY change"
+  },
+  "tests": {
+   "chat2": "128 pass / 0 fail",
+   "lawshieldReceipts": "61 pass / 0 fail",
+   "lawshieldChat1": "67 pass / 0 fail"
+  },
+  "authzGuardCounts": {
+   "guardianMode": 19,
+   "familyNetwork": 20,
+   "parentGuard": 15,
+   "weaponDetection": 11,
+   "teenDriverScoring": 5,
+   "geofenceEngine": 4
+  },
+  "authzAllowlistEntries": 7,
+  "childWatch": {
+   "codeIdentifierFound": false,
+   "note": "no childWatch/ChildWatch identifier in ARMA source; child-facing authz is guardian/parentGuard/geofence"
+  },
+  "clerkFinding": {
+   "instance": "prepared-molly-42.clerk.accounts.dev",
+   "publishableKeyPrefix": "pk_test_",
+   "boundToProduction": true,
+   "productionClerkInstanceBound": false,
+   "affectedProjects": 11,
+   "changeApplied": false,
+   "preparedCorrection": "provision production Clerk instance and bind production target; set CLERK_JWT_ISSUER_DOMAIN on wry-starling-882"
+  },
+  "armaSystem360Website": {
+   "NEXT_PUBLIC_CONVEX_URL": "split - production preserved; preview+development -> https://striped-lemur-561.convex.cloud (plain)",
+   "CONVEX_DEPLOY_KEY": "narrowed to production only"
+  }
+ },
+ "operonCrm": {
+  "pr140": {
+   "branch": "security/portal-token-hashing-dec2026",
+   "commit": "6e29b3f",
+   "pushed": true,
+   "merged": false
+  },
+  "devBackend": {
+   "deployment": "nautical-buffalo-821",
+   "id": 3171929,
+   "projectId": 1818848,
+   "http": 200,
+   "lastCodeDeploy": "2026-12-29T16:45:16Z",
+   "pr140CommitTime": "2026-12-29T21:33:21Z",
+   "pr140DeployedToDev": false
+  },
+  "vercelConvexBinding": "VITE_CONVEX_URL separate preview+development and production entries (correctly separated)",
+  "clerk": {
+   "devCredentialsProvisioned": false,
+   "productionOnlyVars": [
+    "VITE_CLERK_PUBLISHABLE_KEY",
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    "CLERK_SECRET_KEY"
+   ],
+   "previewFailClosed": true,
+   "productionCredentialCopied": false
+  },
+  "tests": {
+   "files": 37,
+   "tests": 434,
+   "fail": 0,
+   "dispatchGeofenceIsolation": 20
+  },
+  "dispatchGeofencePreserved": true
+ },
+ "armaCannabis": {
+  "reusedDeployment": {
+   "name": "gregarious-seahorse-139",
+   "id": 5760128,
+   "projectId": 3096074,
+   "reference": "dev/standalone",
+   "deploymentType": "dev",
+   "isDefault": false,
+   "region": "aws-us-east-1",
+   "class": "s16",
+   "http": 200,
+   "created": "2026-09-28T20:35:18Z",
+   "lastCodeDeploy": "2026-09-28T20:35:43Z"
+  },
+  "newConvexProjectCreated": false,
+  "mostCompleteCandidate": {
+   "branch": "scaffold/standalone-cannabis-foundation",
+   "commit": "f08d121",
+   "pr": 1,
+   "convexCodeIdenticalToDeployedCommit": "acba805",
+   "note": "git diff acba805 f08d121 -- convex/ is empty"
+  },
+  "sourcePreserved": true,
+  "configurationApplied": [
+   {
+    "key": "VITE_CONVEX_URL",
+    "target": [
+     "preview",
+     "development"
+    ],
+    "value": "https://gregarious-seahorse-139.convex.cloud",
+    "type": "plain"
+   }
+  ],
+  "clerk": {
+   "applicationId": "app_3O8U4ENmrcB9JfEa5tc5du37MmY",
+   "instanceId": "ins_3O8U4I83wWq8xbQbSZDKW5JynA7",
+   "keysSupplied": false,
+   "newApplicationCreated": false,
+   "failClosed": true
+  },
+  "backup": {
+   "exists": false,
+   "handedToChat1": true,
+   "convexApiBackupRoute": 404
+  },
+  "devDeploymentName": "null (owner decision)"
+ },
+ "patchesDefence": {
+  "convex": {
+   "projectId": 2888066,
+   "dev": "combative-peacock-959",
+   "devFunctions": 0,
+   "prod": "handsome-gopher-116",
+   "prodFunctions": 78
+  },
+  "narrowedToProductionOnly": {
+   "patches-system": [
+    "EXPO_PUBLIC_CONVEX_URL",
+    "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    "CLERK_SECRET_KEY",
+    "ARMA_PARTNER_CLIENT_ID",
+    "ARMA_PARTNER_CLIENT_SECRET"
+   ],
+   "patches-website": [
+    "NEXT_PUBLIC_CONVEX_URL",
+    "CONVEX_DEPLOY_KEY",
+    "CLERK_SECRET_KEY",
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"
+   ]
+  },
+  "dependencyDefect": {
+   "pr": 26,
+   "commit": "f56b298",
+   "merged": true
+  }
+ },
+ "taya": {
+  "convex": {
+   "projectId": 2527710,
+   "dev": "clean-marlin-94",
+   "devFunctions": 408,
+   "prod": "uncommon-cobra-336",
+   "prodFunctions": 664
+  },
+  "changes": [
+   {
+    "key": "VITE_CONVEX_URL",
+    "action": "narrowed to production"
+   },
+   {
+    "key": "VITE_CONVEX_URL",
+    "action": "created for preview+development",
+    "value": "https://clean-marlin-94.convex.cloud",
+    "type": "plain"
+   },
+   {
+    "key": "VITE_CLERK_PUBLISHABLE_KEY",
+    "action": "narrowed to production"
+   },
+   {
+    "key": "CLERK_PUBLISHABLE_KEY",
+    "action": "narrowed to production (no consumer in repo)"
+   }
+  ],
+  "codeConsumers": [
+   "VITE_CLERK_PUBLISHABLE_KEY",
+   "VITE_CLERK_PROXY_URL",
+   "CLERK_SECRET_KEY"
+  ],
+  "deadDuplicates": [
+   "CLERK_PUBLISHABLE_KEY",
+   "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"
+  ],
+  "devClerkInstanceProvisioned": false
+ },
+ "servexa": {
+  "convex": {
+   "projectId": 2866614,
+   "dev": "wooden-eel-922",
+   "devFunctions": 0,
+   "prod": "whimsical-ibex-864",
+   "prodFunctions": 0
+  },
+  "narrowedToProductionOnly": [
+   "NEXT_PUBLIC_CONVEX_URL",
+   "CONVEX_DEPLOYMENT",
+   "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+   "CLERK_SECRET_KEY",
+   "CLERK_JWT_ISSUER_DOMAIN"
+  ],
+  "clerkSecretKeyDeleted": false,
+  "clerkSecretKeyRuntimeDependency": "@clerk/nextjs clerkMiddleware in src/proxy.ts"
+ },
+ "lawShield": {
+  "partnerInfrastructureChanged": false,
+  "partnerRecordsAccessed": false,
+  "backupTaken": false,
+  "vercelProjectsUntouched": [
+   "lawshield-system",
+   "law-shield-website"
+  ],
+  "contractCompatibility": {
+   "armaLawshieldReceiptTests": "61 pass / 0 fail",
+   "armaLawshieldChat1Tests": "67 pass / 0 fail",
+   "evidenceReceiptHandlerHashUnchanged": true,
+   "armaLawshieldV1Unchanged": true
+  },
+  "contractReviewRecord": "docs/integrations/CANNABIS-TO-LAW-SHIELD-CONTRACT-REVIEW-ADDENDUM022.md"
+ },
+ "sharedProviderConfiguration": {
+  "uptimerobot": {
+   "monitors": 4,
+   "monitorNames": [
+    "QUALIVANTA System",
+    "QUALIVANTA Website",
+    "REGIVANTA System",
+    "REGIVANTA Website"
+   ],
+   "getAccountDetails": "not_authorized",
+   "newMonitor": "not_authorized",
+   "writeCapable": false
+  },
+  "sentry": {
+   "org": "full-stack-tech-solutions",
+   "projects": [
+    "qualivanta-system",
+    "regivanta-system"
+   ],
+   "createProject": "You do not have permission to perform this action",
+   "writeCapable": false
+  },
+  "monitoringGapSystems": [
+   "ARMA System 360",
+   "ARMA Cannabis",
+   "OPERON CRM",
+   "PATCHES DEFENCE",
+   "TAYA",
+   "SERVEXA",
+   "Law Shield"
+  ],
+  "vercelOperationsApplied": 22,
+  "vercelOperationsByProject": {
+   "arma-cannabis-security-logistics": 1,
+   "taya-system": 4,
+   "portal-servexa-system": 5,
+   "patches-system": 5,
+   "patches-website": 4,
+   "arma-system-360-website": 3
+  },
+  "envVarsDeleted": 0,
+  "productionValuesChanged": 0,
+  "postChangeReadBack": "vercel_env_after_addendum023.json"
+ },
+ "pricing": {
+  "preserved": true,
+  "researchRepeated": false,
+  "stripeLocked": true,
+  "stripeCallsMade": 0
+ },
+ "developmentReadiness": {
+  "armaSystem360": "READY",
+  "operonCrm": "PARTIAL",
+  "armaCannabis": "PARTIAL",
+  "patchesDefence": "BLOCKED",
+  "taya": "PARTIAL",
+  "servexa": "BLOCKED",
+  "lawShield": "NOT_APPLICABLE",
+  "monitoring": "BLOCKED"
+ },
+ "productionReadiness": {
+  "armaSystem360": "NOT_READY",
+  "operonCrm": "NOT_READY",
+  "armaCannabis": "NOT_READY",
+  "patchesDefence": "NOT_READY",
+  "taya": "NOT_READY",
+  "servexa": "NOT_READY",
+  "lawShield": "PRESERVED"
+ },
+ "generalDevelopmentRestart": "NOT_READY",
+ "ownerActionsCount": 15,
+ "report": "docs/operations/BATCH-010-ADDENDUM-023-ACCELERATED-PORTFOLIO-CONFIGURATION-EXECUTION-REPORT.md"
+}

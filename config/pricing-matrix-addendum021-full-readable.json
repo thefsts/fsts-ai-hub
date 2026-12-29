@@ -1226,7 +1226,9 @@
      "proposedProductKey": "arma360_addon_arma_alert_patches",
      "proposedPriceKey": "arma360_addon_arma_alert_patches__monthly",
      "status": "PENDING_APPROVAL \u2014 NOT CREATED"
-    }
+    },
+    "providedBy": "PATCHES (provided integration)",
+    "ownershipCorrectedBy": "Batch 010 Addendum 022 (P0-08)"
    },
    {
     "product": "ARMA SYSTEM 360",
@@ -1248,7 +1250,9 @@
      "proposedProductKey": "arma360_addon_arma_domus_home_ghost",
      "proposedPriceKey": "arma360_addon_arma_domus_home_ghost__monthly",
      "status": "PENDING_APPROVAL \u2014 NOT CREATED"
-    }
+    },
+    "providedBy": "PATCHES (provided integration)",
+    "ownershipCorrectedBy": "Batch 010 Addendum 022 (P0-08)"
    },
    {
     "product": "ARMA SYSTEM 360",
@@ -1270,7 +1274,9 @@
      "proposedProductKey": "arma360_addon_arma_total_ghost_protection",
      "proposedPriceKey": "arma360_addon_arma_total_ghost_protection__monthly",
      "status": "PENDING_APPROVAL \u2014 NOT CREATED"
-    }
+    },
+    "providedBy": "PATCHES (provided integration)",
+    "ownershipCorrectedBy": "Batch 010 Addendum 022 (P0-08)"
    },
    {
     "product": "ARMA SYSTEM 360",
@@ -4116,7 +4122,11 @@
      "proposedProductKey": "lawshield_partner",
      "proposedPriceKey": "lawshield_partner__unknown",
      "status": "PENDING_APPROVAL \u2014 NOT CREATED"
-    }
+    },
+    "productOwner": "Law Shield (independent partner offering)",
+    "independentPartnerOffering": true,
+    "ownershipNote": "Law Shield is an independent partner offering. Pricing, contracting and partner records remain under Law Shield's own authority; FSTS does not set or publish Law Shield consumer prices and does not access partner records without authorization.",
+    "ownershipCorrectedBy": "Batch 010 Addendum 022 (P0-08)"
    }
   ]
  },
@@ -4266,16 +4276,25 @@
       "retentionDays": 365
      }
     },
-    "unit": "USD/month"
+    "unit": "USD/month",
+    "productOwner": "Sentinel (ARMA Sentinel)",
+    "ownershipNote": "Weapons Detection is a Sentinel capability delivered through the Sentinel AI-detection add-on. It is not a standalone product line. Tiers/prices preserved unchanged: STARTER $49, STANDARD $99, ENTERPRISE $199 per month.",
+    "ownershipCorrectedBy": "Batch 010 Addendum 022 (P0-08)"
    },
    "teenDriver": {
     "classification": "NOT_PUBLISHED",
     "featureSource": "convex/family/teenDriverScoring.ts + convex/family/familyNetwork.ts (teenDriverModeEnabled)",
-    "note": "Feature implemented (scoring engine, alerts). No price found in repository source. Website lists 'Teen Driver Protection' as an add-on with no price."
+    "note": "Feature implemented (scoring engine, alerts). No price found in repository source. Website lists 'Teen Driver Protection' as an add-on with no price.",
+    "productOwner": "Domus (ARMA Domus family protection)",
+    "ownershipNote": "Teen Driver is a Domus family-protection capability (teenDriverScoring.ts / familyNetwork.ts). No price published; ownership only corrected.",
+    "ownershipCorrectedBy": "Batch 010 Addendum 022 (P0-08)"
    },
    "childWatch": {
     "classification": "NOT_PUBLISHED",
-    "note": "No 'Child Watch' feature or price found in repository source or website. Parent Guard (12.99/mo) is the closest child-safety add-on."
+    "note": "No 'Child Watch' feature or price found in repository source or website. Parent Guard (12.99/mo) is the closest child-safety add-on.",
+    "productOwner": "Domus (ARMA Domus family protection)",
+    "ownershipNote": "Child Watch with Geofence is a Domus family-protection capability. No price published; ownership only corrected. Parent Guard $12.99/mo remains a separate Domus add-on.",
+    "ownershipCorrectedBy": "Batch 010 Addendum 022 (P0-08)"
    }
   },
   "patchesIntegrations": {
@@ -4287,22 +4306,41 @@
      "name": "ARMA Alert + PATCHES",
      "price": "$29.99/mo",
      "monthlyCents": 2999,
-     "requires": "ARMA Alert"
+     "requires": "ARMA Alert",
+     "providedBy": "PATCHES",
+     "productOwner": "PATCHES (provided integration)",
+     "ownershipCorrectedBy": "Batch 010 Addendum 022 (P0-08)",
+     "integration": "Home Ghost"
     },
     {
      "name": "ARMA Domus + Home Ghost",
      "price": "$39.99/mo",
      "monthlyCents": 3999,
-     "requires": "ARMA Domus"
+     "requires": "ARMA Domus",
+     "providedBy": "PATCHES",
+     "productOwner": "PATCHES (provided integration)",
+     "ownershipCorrectedBy": "Batch 010 Addendum 022 (P0-08)",
+     "integration": "Home Ghost + Ghost Perimeter"
     },
     {
      "name": "ARMA Total Ghost Protection",
      "price": "$59.99/mo",
      "monthlyCents": 5999,
-     "requires": "ARMA Alert + ARMA Domus"
+     "requires": "ARMA Alert + ARMA Domus",
+     "providedBy": "PATCHES",
+     "productOwner": "PATCHES (provided integration)",
+     "ownershipCorrectedBy": "Batch 010 Addendum 022 (P0-08)",
+     "integration": "Home Ghost + Ghost Perimeter + Traffic Stop Mode"
     }
    ],
-   "note": "Website states PATCHES remains a separate Full Stack Tech & Solutions platform. Prices are PUBLISHED_MARKETING, not owner-approved."
+   "note": "Website states PATCHES remains a separate Full Stack Tech & Solutions platform. Prices are PUBLISHED_MARKETING, not owner-approved.",
+   "productOwner": "PATCHES (provided integration)",
+   "ownershipNote": "Home Ghost, Ghost Perimeter and Traffic Stop Mode are PATCHES-provided integrations, not ARMA-authored products. PATCHES remains a separate Full Stack Tech & Solutions platform. Prices preserved unchanged.",
+   "integrationOwnership": {
+    "Home Ghost": "PATCHES-provided integration",
+    "Ghost Perimeter": "PATCHES-provided integration",
+    "Traffic Stop Mode": "PATCHES-provided integration"
+   }
   },
   "futureAddOns": {
    "classification": "PROPOSED",
@@ -4531,7 +4569,11 @@
    "proposal": "Family-plan options beginning at Protect, up to six devices",
    "implemented": false,
    "evidence": "Repository-wide grep for 'family plan', 'six devices', '6 devices', 'up to six' returns zero matches in repos/PATCHES. The existing family_guard plan is a different artefact (8 devices).",
-   "note": "Must not be published or priced until the owner approves it commercially."
+   "note": "Must not be published or priced until the owner approves it commercially.",
+   "productOwner": "PATCHES",
+   "coverage": "Proposed coverage up to six devices",
+   "status": "PROPOSED \u2014 pending final pricing (no price set, no SKU created)",
+   "ownershipCorrectedBy": "Batch 010 Addendum 022 (P0-08)"
   },
   "nonPricedTiers": [
    {
@@ -4632,5 +4674,75 @@
    "notStandaloneCommercial"
   ],
   "stripeActionTaken": "NONE \u2014 gate CLOSED"
+ },
+ "addendum022OwnershipCorrections": {
+  "addendum": "Batch 010 Addendum 022 \u2014 P0-08 Commercial pricing ownership corrections",
+  "date": "2026-12-29",
+  "appliedBy": "FSTS Master Configuration PM \u2014 Chat 2",
+  "priceValuesPreserved": true,
+  "priceValueDigestBefore": "6c90a5fb56cc25f1c4dff1111f22a224c6062059fb3340b6cc60dc18e1d1baae",
+  "priceValueDigestAfter": "6c90a5fb56cc25f1c4dff1111f22a224c6062059fb3340b6cc60dc18e1d1baae",
+  "numericPriceFields": 145,
+  "stripeActionTaken": "none \u2014 no product, price, coupon or payment link created, modified or activated",
+  "skusActivated": [],
+  "corrections": [
+   {
+    "item": "Weapons Detection",
+    "previousOwner": "ARMA SYSTEM 360 add-ons (unattributed)",
+    "correctedOwner": "Sentinel",
+    "pricesPreserved": [
+     "STARTER $49/mo",
+     "STANDARD $99/mo",
+     "ENTERPRISE $199/mo"
+    ]
+   },
+   {
+    "item": "Teen Driver",
+    "previousOwner": "ARMA SYSTEM 360 add-ons (unattributed)",
+    "correctedOwner": "Domus",
+    "pricesPreserved": [
+     "NOT_PUBLISHED (unchanged)"
+    ]
+   },
+   {
+    "item": "Child Watch with Geofence",
+    "previousOwner": "ARMA SYSTEM 360 add-ons (unattributed)",
+    "correctedOwner": "Domus",
+    "pricesPreserved": [
+     "NOT_PUBLISHED (unchanged)"
+    ]
+   },
+   {
+    "item": "Home Ghost, Ghost Perimeter, Traffic Stop Mode",
+    "previousOwner": "ARMA SYSTEM 360 add-ons (unattributed)",
+    "correctedOwner": "PATCHES-provided integrations",
+    "pricesPreserved": [
+     "$29.99/mo",
+     "$39.99/mo",
+     "$59.99/mo"
+    ]
+   },
+   {
+    "item": "Law Shield",
+    "previousOwner": "FSTS portfolio partner integration",
+    "correctedOwner": "Independent partner offering",
+    "pricesPreserved": [
+     "NOT_PUBLISHED (unchanged)"
+    ]
+   },
+   {
+    "item": "PATCHES family protection",
+    "previousOwner": "unattributed proposal",
+    "correctedOwner": "PATCHES",
+    "pricesPreserved": [
+     "PROPOSED \u2014 pending final pricing; coverage up to six devices"
+    ]
+   }
+  ],
+  "notInvented": [
+   "No missing price was filled in.",
+   "No new SKU, tier or add-on was created.",
+   "No price was changed, rounded or re-currency-converted."
+  ]
  }
 }

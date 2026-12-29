@@ -737,7 +737,7 @@
         "projectId": 1799071,
         "teamSlug": "ARMA",
         "teamId": 447824,
-        "devDeployment": null,
+        "devDeployment": "striped-lemur-561",
         "prodDeployment": "wry-starling-882",
         "functionCount": 1112,
         "envVarNames": [
@@ -784,7 +784,8 @@
           "functionCount": 0,
           "createdAt": "2026-12-28",
           "verdict": "empty-duplicate-created-after-confirmation"
-        }
+        },
+        "environmentSource": "Convex Management API devDeploymentName (Addendum 022A)"
       },
       "replit": {
         "status": "removed-in-open-pr",
@@ -1146,17 +1147,48 @@
         "projectId": 3096074,
         "teamSlug": "ARMA",
         "teamId": 447824,
-        "devDeployment": null,
+        "devDeployment": "gregarious-seahorse-139",
         "prodDeployment": "proficient-marmot-12",
         "functionCount": 0,
         "envVarNames": [],
-        "note": "Convex project renamed \"ARMA Cannabis System\" (Batch 007); slug ARMA_Cannabis_System preserved. Prod deployment proficient-marmot-12 is live but carries 0 functions. No dev deployment. Ownership dispute with fstechsolutions/fs-cannabis-dashboard-app is unresolved.",
-        "verifiedBy": "Convex Platform API /v1/teams/447824/projects"
+        "note": "Convex project renamed \"ARMA Cannabis System\" (Batch 007); slug ARMA_Cannabis_System preserved. Prod proficient-marmot-12; dev gregarious-seahorse-139 (dev/standalone, confirmed Addendum 022A). Ownership dispute with fstechsolutions/fs-cannabis-dashboard-app is unresolved.",
+        "verifiedBy": "Convex Platform API /v1/teams/447824/projects",
+        "environmentSource": "Convex Management API devDeploymentName (Addendum 022A)"
       },
       "replit": {
         "status": "none-found",
         "detail": "Zero Replit paths and zero Replit content references in thefsts/arma-cannabis-security-logistics."
       }
+    },
+    "taya": {
+      "role": "FSTS TAYA \u2014 portfolio application",
+      "deployment": "vercel",
+      "envVars": [],
+      "convex": {
+        "projectSlug": "Taya",
+        "projectId": 2527710,
+        "teamSlug": "ARMA",
+        "teamId": 447824,
+        "devDeployment": "clean-marlin-94",
+        "prodDeployment": "uncommon-cobra-336",
+        "environmentSource": "Convex Management API (Addendum 022A)"
+      },
+      "note": "Added to systems under Addendum 022A from convexProjects (project 2527710)."
+    },
+    "servexa": {
+      "role": "FSTS SERVEXA \u2014 portfolio application",
+      "deployment": "vercel",
+      "envVars": [],
+      "convex": {
+        "projectSlug": "SERVEXA",
+        "projectId": 2866614,
+        "teamSlug": "ARMA",
+        "teamId": 447824,
+        "devDeployment": "wooden-eel-922",
+        "prodDeployment": "whimsical-ibex-864",
+        "environmentSource": "Convex Management API (Addendum 022A)"
+      },
+      "note": "Added to systems under Addendum 022A from convexProjects (project 2866614)."
     }
   },
   "connections": [
@@ -2002,7 +2034,7 @@
         "displayName": "ARMA System 360",
         "previousDisplayName": "arma-platform",
         "slug": "arma-platform",
-        "devDeployment": null,
+        "devDeployment": "striped-lemur-561",
         "prodDeployment": "wry-starling-882",
         "functionCount": {
           "dev": null,
@@ -2013,7 +2045,8 @@
           "prod": 200
         },
         "disposition": "keep",
-        "note": "Shared ARMA System 360 backend. Confirmed live 1112 functions / 178 modules incl. sentinel/* (43), sentinel/core/* (20), commandCenter/* (9). Authoritative backend for arma-sentinel and arma-command-center."
+        "note": "Shared ARMA System 360 backend. Confirmed live 1112 functions / 178 modules incl. sentinel/* (43), sentinel/core/* (20), commandCenter/* (9). Authoritative backend for arma-sentinel and arma-command-center. | Addendum 022A: development deployment confirmed as striped-lemur-561 (previously recorded null).",
+        "environmentSource": "Convex Management API devDeploymentName (Addendum 022A, 2026-12-29)"
       },
       {
         "projectId": 1809949,
@@ -2380,7 +2413,7 @@
         "displayName": "ARMA Cannabis System",
         "previousDisplayName": "ARMA \u2014 Cannabis System",
         "slug": "ARMA_Cannabis_System",
-        "devDeployment": null,
+        "devDeployment": "gregarious-seahorse-139",
         "prodDeployment": "proficient-marmot-12",
         "functionCount": {
           "dev": null,
@@ -2391,7 +2424,8 @@
           "prod": 200
         },
         "disposition": "keep",
-        "note": "ARMA Cannabis System backend. 0 functions deployed."
+        "note": "ARMA Cannabis System backend. 0 functions deployed. | Addendum 022A: development deployment gregarious-seahorse-139 confirmed as dev/standalone within the ARMA Cannabis project (previously recorded null / 'unassigned').",
+        "environmentSource": "Convex Management API devDeploymentName (Addendum 022A, 2026-12-29)"
       }
     ],
     "ownerDeletions": [
@@ -7012,5 +7046,86 @@
       "stripeGate": "CLOSED"
     },
     "readinessVerdict": "CONFIGURATION VERIFIED WITH OPEN BLOCKERS \u2014 PRODUCTION ACTIVATION GATE CLOSED"
+  },
+  "addendum022A": {
+    "title": "Authoritative Convex Environment Correction (Master PM, 2026-12-29)",
+    "authoritative": true,
+    "supersedes": "All conflicting historical environment assignments",
+    "source": "Master PM authenticated Convex dashboard verification, 2026-12-29",
+    "inventory": [
+      {
+        "system": "Compliance Core",
+        "dev": "dusty-kookabura-339",
+        "prod": null
+      },
+      {
+        "system": "API Hub",
+        "dev": "merry-mockingbird-631",
+        "prod": null
+      },
+      {
+        "system": "AI Hub",
+        "dev": "standing-dotterel-776",
+        "prod": null
+      },
+      {
+        "system": "QUALIVANTA",
+        "dev": "optimistic-caiman-593",
+        "prod": "helpful-woodpecker-132"
+      },
+      {
+        "system": "REGIVANTA",
+        "dev": "vivid-pony-158",
+        "prod": "perfect-ferret-465"
+      },
+      {
+        "system": "ARMA System 360",
+        "dev": "striped-lemur-561",
+        "prod": "wry-starling-882"
+      },
+      {
+        "system": "OPERON CRM",
+        "dev": "nautical-buffalo-821",
+        "prod": "groovy-mouse-304"
+      },
+      {
+        "system": "PATCHES DEFENCE",
+        "dev": "combative-peacock-959",
+        "prod": "handsome-gopher-116"
+      },
+      {
+        "system": "ARMA Cannabis System",
+        "dev": "gregarious-seahorse-139",
+        "prod": "proficient-marmot-12"
+      },
+      {
+        "system": "TAYA",
+        "dev": "clean-marlin-94",
+        "prod": "uncommon-cobra-336"
+      },
+      {
+        "system": "SERVEXA",
+        "dev": "wooden-eel-922",
+        "prod": "whimsical-ibex-864"
+      },
+      {
+        "system": "Law Shield",
+        "dev": "modest-aardvark-280",
+        "prod": "perfect-capybara-241"
+      }
+    ],
+    "correctionsApplied": [
+      "convexProjects 1799071 devDeployment null -> striped-lemur-561",
+      "convexProjects 3096074 devDeployment null -> gregarious-seahorse-139 (dev/standalone)",
+      "systems.arma-system-360.convex.devDeployment null -> striped-lemur-561",
+      "systems.arma-cannabis-system.convex.devDeployment null -> gregarious-seahorse-139",
+      "systems.taya added (dev clean-marlin-94, prod uncommon-cobra-336)",
+      "systems.servexa added (dev wooden-eel-922, prod whimsical-ibex-864)"
+    ],
+    "rules": [
+      "Environment type is taken only from Convex Management API devDeploymentName / prodDeploymentName; never inferred from a deployment name.",
+      "ARMA Cannabis gregarious-seahorse-139 is an existing dev/standalone deployment within project 3096074; do not create a duplicate.",
+      "Development and preview environments must never access production databases."
+    ]
   }
 }

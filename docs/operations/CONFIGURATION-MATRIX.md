@@ -430,7 +430,7 @@ this deployment. Clerk auth (`auth/clerkWebhook.js`, `auth/roles.js`) and tenant
 isolation (`enterprise/tenantConfig.js`, `branding/tenantBranding.js`) are
 present. `joyous-jellyfish-974`, still referenced by both Vercel projects'
 `VITE_CONVEX_URL`, returns HTTP 404 and is attached to no Convex project.
-`arma-platform` has no dev deployment. No separate approved Sentinel or Command
+`arma-platform` development deployment is `striped-lemur-561` (confirmed by Convex Management API `devDeploymentName` metadata under Addendum 022A; the earlier "no dev deployment" statement is superseded). No separate approved Sentinel or Command
 Center Convex project exists in team 447824.
 
 ---

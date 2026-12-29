@@ -244,7 +244,7 @@ Additional hub edges (Compliance Core, AI Hub, QUALIVANTA, REGIVANTA) are not de
 
 ### 5.1 Authoritative identifiers (prior-batch evidence)
 
-- **Convex project:** `3096074`, slug `ARMA_Cannabis_System`, prod `proficient-marmot-12` (0 functions deployed), no dev deployment.
+- **Convex project:** `3096074`, slug `ARMA_Cannabis_System`, prod `proficient-marmot-12` (0 functions deployed), dev `gregarious-seahorse-139` (dev/standalone, confirmed Addendum 022A).
 - **Vercel project:** `arma-cannabis-security-logistics` (`prj_vMlRBamHJeB1OdXizWGSgH2sC0WP`), 0 env vars, domain `fs-cannabis-dashboard-app.vercel.app`. Bound to repository `fstechsolutions/fs-cannabis-dashboard-app` (a different GitHub org), not to `thefsts/arma-cannabis-security-logistics`.
 - **GitHub:** `thefsts/arma-cannabis-security-logistics` (private) contains only `.gitignore` and `README.md`.
 

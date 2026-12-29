@@ -6,6 +6,8 @@
 **Git identity:** `thefsts <amorebey@gmail.com>`
 **Approval gate:** CLOSED — no Stripe writes, no production activation, no destructive DB changes, no new spending, no unauthorized merges.
 
+> **Superseded in part by Addendum 022A (2026-12-29).** Statements in this report that ARMA System 360 has no development deployment or that ARMA Cannabis System project 3096074 has `devDeploymentName: null` are corrected: ARMA dev is `striped-lemur-561`; Cannabis dev is `gregarious-seahorse-139` (existing `dev/standalone`). See `config/integrations.json` (`addendum022A`).
+
 ---
 
 ## Executive summary

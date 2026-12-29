@@ -221,27 +221,64 @@ HMAC_SHA256(secret, "${schemaVersion}\n${timestamp}\n${nonce}\n${bodyHash}")
 
 ### 8.3 Signed receipt (synthetic fixture)
 
+> **Addendum 022 (P0-07) correction.** The Addendum 021 draft signed only
+> `${schemaVersion}`, `${orgId}`, `${matterRef}`, `${status}`, `${receivedAt}`
+> and `${correlationId}`. `receiptId`, `operation`, `sender`, `recipient`,
+> `idempotencyKey`, `evidenceRef`, `sha256`, `environment`, `tenantId`,
+> `authorizationRef`, `policyRef` and `keyId` were outside the MAC, so any of
+> them could be altered in flight or at rest without detection. The canonical
+> form below covers **every security-sensitive field**.
+
+Canonical receipt signing form (fields absent for the operation are the empty
+string; a field that is not covered by the MAC is untrusted and MUST be ignored):
+
 ```
-${schemaVersion}\n${orgId}\n${matterRef}\n${status}\n${receivedAt}\n${correlationId}
+HMAC_SHA256(LAW_SHIELD_TO_CANNABIS_HMAC_SECRET,
+  "${schemaVersion}\n${receiptId}\n${environment}\n${tenantId}\n${orgId}\n${matterRef}\n${evidenceRef}\n${sha256}\n${operation}\n${status}\n${receivedAt}\n${correlationId}\n${idempotencyKey}\n${authorizationRef}\n${policyRef}\n${sender}\n${recipient}\n${keyId}")
 ```
 
 signed with `LAW_SHIELD_TO_CANNABIS_HMAC_SECRET` (resolved by the API Hub on the
-return path):
+return path; the producer holds a reference only):
 
 ```json
 {
   "schemaVersion": "arma-cannabis-lawshield.v1",
   "receiptId": "rcpt_synthetic_001",
+  "environment": "development",
+  "tenantId": "tenant_synthetic_001",
   "orgId": "org_synthetic_cannabis_001",
   "matterRef": "CAN-2026-0001",
+  "evidenceRef": "",
+  "sha256": "",
+  "operation": "matter:create",
   "status": "ACCEPTED",
   "receivedAt": "2026-12-29T00:00:01Z",
   "correlationId": "corr_synthetic_001",
-  "operation": "matter:create",
+  "idempotencyKey": "idem_synthetic_001",
+  "authorizationRef": "authz_synthetic_001",
+  "policyRef": "policy_synthetic_001",
   "sender": "law-shield",
-  "recipient": "arma-cannabis"
+  "recipient": "arma-cannabis",
+  "keyId": "lsw-cannabis-2026-12",
+  "signature": "<hex HMAC-SHA256 over the canonical form above>"
 }
 ```
+
+Receipt verification rules (producer side, fail-closed):
+
+1. `keyId` must resolve to a configured, non-revoked key; unknown `keyId` is
+   `401 UNKNOWN_KEY_ID` (never a permissive fallback).
+2. The MAC is recomputed over the canonical form above. Any mismatch is a hard
+   rejection; the receipt is not stored, not acknowledged, and not acted on.
+3. The covered fields must equal what the producer sent: `correlationId`,
+   `idempotencyKey`, `operation`, `matterRef`, `evidenceRef`, `sha256`, `orgId`,
+   `tenantId`, `environment`, `sender`, `recipient`. A receipt that is validly
+   signed but bound to a different request is `409 RECEIPT_BINDING_MISMATCH`.
+4. A receipt is accepted at most once per `(receiptId, idempotencyKey)`; a
+   replayed receipt is acknowledged idempotently but never re-applied.
+5. `receivedAt` is the receiver's clock, not the producer's; the producer rejects
+   a receipt whose `receivedAt` is in the future beyond skew or older than the
+   receipt acceptance window (±5 min, the same skew rule as §10).
 
 ## 9. Sender / recipient / operation / correlation binding
 
@@ -254,15 +291,40 @@ return path):
 - The `idempotencyKey` is bound to `(path, operation, payload identity)` so a
   reused key with a different payload is `409 IDEMPOTENCY_CONFLICT`.
 
-## 10. Freshness and replay protection
+## 10. Freshness, replay protection and capture-time separation
+
+> **Addendum 022 (P0-07) correction.** The Addendum 021 draft required
+> `capturedAt` to fall inside the ±5 minute freshness window. That conflates
+> *when the evidence was captured* with *when the request was sent*, and would
+> make any evidence older than five minutes permanently untransferable. The two
+> clocks are now separated.
+
+**Request freshness (replay window) — applies to the request, not the evidence:**
 
 - `x-arma-timestamp` must be within ±5 minutes of receiver time
   (`409 STALE_OR_FUTURE_REQUEST`).
 - `x-arma-nonce` (`[A-Za-z0-9_-]{20,128}`) is burned exactly once inside the ACID
   transaction; replay → `409 NONCE_REPLAY`.
-- `requestedAt` / `capturedAt` must be within the freshness window and not in the
-  future beyond skew.
+- `requestedAt` must be within the freshness window and not in the future beyond
+  skew.
 - Nonce burn window equals the skew window; a burned nonce is never reusable.
+- The same rules apply to the **receipt** direction: receipt `receivedAt` is
+  checked against the acceptance window and the producer de-duplicates on
+  `(receiptId, idempotencyKey)` (§8.3).
+
+**Evidence capture time — an evidentiary fact, not a freshness signal:**
+
+- `capturedAt` is the time the evidence was captured at source. It may be any
+  past instant; it is **never** compared to the request freshness window.
+- `capturedAt` must not be in the future beyond skew (`422 CAPTURE_TIME_IN_FUTURE`).
+- `capturedAt` must fall inside the matter's retention/authorization horizon
+  (not before the matter was opened, not after `validUntil` of the authorizing
+  authorization) — a policy bound, not a freshness bound.
+- `capturedAt` and `receivedAt` are stored and receipted as **separate** fields;
+  neither may be substituted for the other, and the receipt covers both (§8.3).
+- Clock provenance: `capturedAt` is asserted by the producer and recorded as
+  asserted; `receivedAt` is the receiver's clock and is authoritative for
+  acceptance, retention and chain-of-custody ordering.
 
 ## 11. Durable idempotency
 
@@ -275,14 +337,37 @@ return path):
 - One ACID mutation per request: a mid-flight crash rolls back every write, so a
   retry re-runs the whole unit atomically.
 
-## 12. Evidence hash verification
+## 12. Evidence content integrity (actual bytes, not metadata)
+
+> **Addendum 022 (P0-07) correction.** The Addendum 021 draft said the receiver
+> "recomputes/validates the hash against the evidence reference", which permits
+> accepting a metadata claim without hashing the content. Verification is now
+> defined against the **actual bytes**.
 
 - `sha256` is a bare 64-hex or `sha256:`-prefixed digest; anything else is
   `422 INVALID_PAYLOAD_SHAPE`.
-- The receiver recomputes/validates the hash against the evidence reference and
-  stores `sha256Hash`; a mismatch is a terminal denial (no disclosure).
-- The `x-arma-content-sha256` header must match the exact body bytes
-  (`401 BODY_HASH_MISMATCH`).
+- **Producer:** computes `sha256` over the exact stored evidence object bytes
+  (no re-encoding, no transcoding, no normalisation). The digest is bound to the
+  object at capture time and re-verified at send time; a mismatch at send time
+  aborts the transfer locally.
+- **API Hub:** transports the content byte-for-byte. It must not decompress,
+  re-serialise, re-encode or rewrite the evidence payload; if it cannot pass the
+  bytes unchanged it must fail the operation rather than transform it.
+- **Receiver:** hashes the **actual received content bytes** (streamed under a
+  hard size cap) and compares the computed digest to the declared `sha256` and to
+  `x-arma-content-sha256`. A mismatch is a terminal denial — no receipt, no
+  custody event, no disclosure (`422 EVIDENCE_CONTENT_MISMATCH`).
+- **Reference resolution:** `evidenceRef` must resolve to an evidence object
+  owned by the same `tenantId`/`orgId` and bound to the same `matterRef`. A
+  reference that resolves outside that scope is denied without revealing
+  existence (`404 EVIDENCE_NOT_FOUND`).
+- The stored `sha256Hash` is the digest the receiver **computed**, never the
+  digest the caller **claimed**; the claimed value is kept only for audit.
+- `x-arma-content-sha256` must match the exact request body bytes
+  (`401 BODY_HASH_MISMATCH`). Body integrity and evidence-content integrity are
+  two separate checks and both must pass.
+- The receipt covers `sha256` and `evidenceRef` (§8.3), so the producer can
+  confirm which digest the receiver actually verified.
 
 ## 13. Chain-of-custody events
 
@@ -297,39 +382,97 @@ return path):
 
 ## 14. Legal holds, retention and revocation
 
-- **Legal hold:** a matter under `ON_HOLD` is a hard receiver gate — evidence
-  transfer for that matter is denied `403 MATTER_ON_HOLD`. The hold is a
-  firm-human decision in Law Shield's own workflow.
+> **Addendum 022 (P0-07) correction.** The Addendum 021 draft treated a legal
+> hold only as an inbound gate (`403 MATTER_ON_HOLD`). A hold must also
+> **preserve** evidence that is already in the firm's custody.
+
+- **Legal hold — inbound gate:** a matter under `ON_HOLD` denies new evidence
+  transfer for that matter (`403 MATTER_ON_HOLD`). The hold is a firm-human
+  decision in Law Shield's own workflow, recorded with the authorizing human id,
+  reason and timestamp.
+- **Legal hold — preservation of existing evidence:** while a hold is active,
+  every evidence object and custody event already accepted for that matter is
+  preserved: retention expiry is suspended, deletion/redaction is blocked, and
+  `retentionHorizonAt` does not advance the object toward destruction. Release of
+  the hold requires a firm-side human action and is audited; the suspended
+  retention clock resumes from the release timestamp.
+- **Hold scope:** a hold on a matter covers every evidence object bound to that
+  matter, including objects accepted before the hold was placed and objects
+  whose `retentionHorizonAt` has already passed.
 - **Retention:** receipt rows carry `retentionHorizonAt` (retention clock starts
   at `acceptedAt`, owner-configurable per firm) and `holdReference`. Destruction
   and expiry are not performed by the receiver; it flags the horizon and leaves
-  action to the owner-configured retention process.
+  action to the owner-configured retention process, which must honour the hold.
 - **Revocation:** revoking an authorization or a service identity fails closed
   immediately; in-flight requests carrying the revoked reference are denied.
+  Revocation never deletes evidence already accepted under a hold.
 - **Partner data:** no partner records are read, exported, or backed up without
   partner authorization.
 
-## 15. Independent partner authorization
+## 15. Independent firm and human authorization
 
-- Law Shield performs its **own** authorization chain independent of ARMA
-  Cannabis and the API Hub: it resolves `authorizationRef`, checks tenant/firm
-  binding, status, window, capability scope, and non-AI human authorizer.
-- ARMA Cannabis and the API Hub may not assert Law Shield-side permission; they
-  may only present references. Law Shield's denial is final.
-- Cross-tenant denials do not reveal existence.
+> **Addendum 022 (P0-07) correction.** The Addendum 021 draft accepted a single
+> `authorizationRef` issued on the producer side. That is one party authorizing
+> itself. The contract now requires **two independent authorizations**: the
+> originating tenant's human authorization, and the receiving firm's own human
+> authorization.
 
-## 16. Fail-closed inbound and outbound kill switches
+- **Producer-side authorization (origin):** `authorizationRef` resolves to an
+  authorization record with a non-AI `authorizedByHumanUserId`, a named
+  operation (`matter:create`, `evidence:send`, `evidence:read-status`), permitted
+  evidence categories, and a `validFrom`/`validUntil` window.
+- **Firm-side authorization (independent):** `firmAuthorizationRef` resolves,
+  inside Law Shield's own system, to an authorization issued by an **independent
+  law firm** that is a distinct legal entity from the FSTS tenant. It names a
+  firm-side human (`firmAuthorizedByHumanUserId`) who is a verified member of
+  that firm and is **not** the same identity as `authorizedByHumanUserId`. The
+  firm-side authorization names the matter, the operation and the permitted
+  evidence categories, and carries its own window.
+- **Neither party can substitute for the other:** the producer and the API Hub
+  may not assert, mint or infer firm-side permission; they may only present a
+  reference. Law Shield may not accept producer-side authorization as a
+  substitute for its own. Both authorizations must be valid, in-window and
+  non-revoked at the moment of the operation.
+- **Non-AI actors:** AI, service and system identities can never be an
+  authorizer on either side. A service identity may only *present* a human's
+  authorization.
+- **Firm independence:** the firm record, its membership and its authorizations
+  live in Law Shield's own deployment. The FSTS side holds no firm user records
+  and no firm authorization data.
+- **Cross-tenant denials** do not reveal existence (`404 AUTHORIZATION_NOT_FOUND`).
+- **Revocation** of either authorization fails closed immediately (§14).
 
-| Switch | Owner | Effect |
-| --- | --- | --- |
-| `CANNABIS_LAW_SHIELD_OUTBOUND_DISABLED=true` | ARMA Cannabis | Stops outbound at the producer. |
-| `API_HUB_CANNABIS_LAWSHIELD_DISABLED=true` | API Hub | Stops egress at the API Hub (fail-closed). |
-| `LAW_SHIELD_ARMA_INTEGRATION_DISABLED=true` | Law Shield | Stops inbound (`503 INTEGRATION_DISABLED`). |
+## 16. Independent, fail-closed kill switches
 
-- Every switch defaults to **fail-closed**: absent configuration, missing secret,
-  or unknown state denies the operation.
+| Switch | Owner | Scope | Effect |
+| --- | --- | --- | --- |
+| `CANNABIS_LAW_SHIELD_OUTBOUND_DISABLED=true` | ARMA Cannabis | its own deployment | Stops outbound at the producer. |
+| `API_HUB_CANNABIS_LAWSHIELD_DISABLED=true` | API Hub | its own deployment | Stops egress at the API Hub (fail-closed). |
+| `LAW_SHIELD_ARMA_INTEGRATION_DISABLED=true` | Law Shield | its own deployment | Stops inbound (`503 INTEGRATION_DISABLED`). |
+
+- **Independence:** each switch is owned, stored and operated by exactly one
+  party in its own deployment. No switch is shared, mirrored, or dependent on
+  another party's configuration or availability. Any single party can stop the
+  flow unilaterally, without the other parties' cooperation, and without a
+  contract change.
+- **No cross-dependency:** the producer's switch must not require the API Hub to
+  be reachable; the API Hub's switch must not require the producer or Law Shield
+  to be reachable; Law Shield's switch must not require either upstream party.
+- **Default fail-closed:** absent configuration, missing secret, unreadable
+  switch value or unknown state denies the operation.
+- **Auditability:** each switch change is logged with actor, timestamp and prior
+  state on the owning side.
+- **Testability:** each side must be able to prove its own switch stops the flow
+  in isolation (owner-run test), without a live partner.
 - Missing signing secret → `503 RECEIVER_NOT_CONFIGURED` (never a permissive
   fallback).
+
+## 16.1 Review record
+
+This contract was reviewed against the seven P0-07 review points on 2026-12-29.
+The findings, the defects corrected above, and the points left open for the owner
+are recorded in
+`docs/integrations/CANNABIS-TO-LAW-SHIELD-CONTRACT-REVIEW-ADDENDUM022.md`.
 
 ## 17. What is explicitly NOT done
 
