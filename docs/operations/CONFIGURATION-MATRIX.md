@@ -478,3 +478,99 @@ Nine Vercel projects are bound to Convex deployments that return HTTP 404 and th
 The two ARMA projects are in scope for Batch 007 and the replacement `wry-starling-882` is verified compatible. The other seven sit outside the ten-system scope and are recorded for the owner. `thefsts-mark-weems-rih-api-server` is the most urgent of them: it serves the custom domain `rihmarkweems.com`, deployed today, against a backend that no longer exists.
 
 By contrast, `arma-domus`, `arma-attorney-portal` and `arma-alert` already point at `wry-starling-882`, so the ARMA 360 family is internally consistent apart from Sentinel and Command Center.
+
+## 14. Batch 008 — configuration corrections, security containment and consolidation
+
+Batch 008 was executed against the owner-authorized Convex Platform API, the Convex CLI, the Vercel REST API for both teams (64 projects, 243 deployments) and the deployed JavaScript bundles of the ARMA web applications. No credential values were read and no personal data was recorded.
+
+### 14.1 Configuration changes actually applied
+
+| Change                         | Target                                                                         | Verified result                                                                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Convex display-name correction | Project `3095920`                                                              | `FSTS Law Shield` → `Law Shield (Partner System)`. Slug `law-shield`, dev `modest-aardvark-280`, prod `perfect-capybara-241` unchanged.          |
+| Convex display-name correction | Project `2533419`                                                              | `ARMA Law Shield` → `ARMA Law Shield (Partner System - legacy duplicate)`. Slug `ARMA_Law_Shield` and both deployments unchanged.                |
+| Pre-publication redaction      | PR #30 (`docs/operations/CONFIGURATION-MATRIX.md`, `config/integrations.json`) | Owner personal email and Cloudflare account id removed and replaced with credential-reference placeholders. `validate-config` remains clean.     |
+| Backup encryption              | `/workspace/backups/vivid-toad-57-2026-12-28.zip`                              | AES-256-CBC, PBKDF2 200000 iterations, decrypt round-trip verified. Passphrase delivered to the owner separately and the temporary copy removed. |
+
+Nothing else was changed. Every other correction identified below is production-affecting or depends on an owner decision and is therefore prepared, not applied.
+
+### 14.2 ARMA System 360 — validated backend and prepared correction
+
+`wry-starling-882` (project `1799071`, ARMA System 360) is the shared Sentinel and Command Center backend. It exposes 1112 functions across 1104 identifiers. The deployed bundles were inspected directly: `sentinel.arma360systems.com` loads `assets/index-Ww1UPW-S.js` (784,773 bytes) and `command.arma360systems.com` loads `index-CqMLKdz9.js`, `auth-DgpW6ICe.js` and `vendor-Bmb6xRQD.js`. Every Convex function reference in those bundles — 23 for Sentinel, 12 for Command Center — resolves to a real identifier in the function spec.
+
+The defect is a single environment variable. Both Vercel projects (`arma-sentinel` `prj_5zRG6u2flNYnzs3LYHHVwCOPsFk6`, root `apps/web-sentinel`; `arma-command-center` `prj_f4oNvf1wqlo9brXxjflgozijAex3`, root `apps/web-command-center`) set `VITE_CONVEX_URL` to `https://joyous-jellyfish-974.convex.cloud`, which returns HTTP 404 and does not appear in the team project list. The prepared correction is to set that variable to `https://wry-starling-882.convex.cloud` in production and preview for both projects.
+
+Authentication is already consistent. `CLERK_JWT_ISSUER_DOMAIN` on both Vercel projects is `https://prepared-molly-42.clerk.accounts.dev`, which exactly matches the `CLERK_JWT_ISSUER_DOMAIN` set on `wry-starling-882` and decodes from the publishable key `pk_test_cHJlcGFyZWQtbW9sbHktNDIuY2xlcmsuYWNjb3VudHMuZGV2JA`. No Clerk change is required.
+
+The repository binding defect is different from what was assumed. The Vercel project named `arma-system-360-platform` (`prj_c93X5xCTKleT8WGZyslGWsQ32DSH`) is bound to repository `thefsts-arma-system-360-website`, not to `thefsts-arma-system-360-platform`, and it builds the same commit as `arma-system-360-website` (`prj_O7QeUlvDuhDvWFINSrMBPYBoImWl`). It is a duplicate of the website project, not a platform binding. The real platform applications already have correctly bound projects with the right monorepo roots. Rebinding it to the platform repository would be wrong because the monorepo root has no single application root. The correct disposition is retirement after owner approval.
+
+### 14.3 Centralized hubs
+
+| Hub                  | Convex project | Deployment                                         | Functions         | Environment                                              | Finding                                                                                                                                                                                                                        |
+| -------------------- | -------------- | -------------------------------------------------- | ----------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| FSTS Compliance Core | `3046274`      | `dusty-kookabura-339`                              | 0                 | 0 vars                                                   | 33 Convex modules exist in the repository with `convex.json` but were never pushed. Contract constants: `API_CONTRACT_VERSION = "1.0.0"`, `DELIVERY_API_HUB_CONTRACT_VERSION = "1.0.0"`, `SERVICE_CONTRACT_VERSION = "1.0.0"`. |
+| FSTS API Hub         | `3046278`      | `merry-mockingbird-631`                            | 121, all internal | 3 vars                                                   | `ARMA_TRUSTED_ISSUER` is unset. Authorization fails closed.                                                                                                                                                                    |
+| FSTS AI Hub          | `3045957`      | `standing-dotterel-776`                            | 2                 | 0 vars                                                   | `health.js:status` internal query plus `GET /v1/health` HttpAction.                                                                                                                                                            |
+| FSTS QUALIVANTA      | `2890657`      | `optimistic-caiman-593` / `helpful-woodpecker-132` | 0 / 0             | 27 vars on `qualivanta-system`, 7 on staging             | Repository references `QUALIVANTA_GITHUB_ISSUE_WRITES`, `QUALIVANTA_GITHUB_TOKEN`, `QUALIVANTA_VERCEL_TEAM_ID`, `QUALIVANTA_VERCEL_TOKEN`.                                                                                     |
+| FSTS REGIVANTA       | `2873550`      | `vivid-pony-158` / `perfect-ferret-465`            | 0 / 0             | 38 vars on `regivanta-system`, 13 on `regivanta-website` | Repository references `FSTS_ALERT_FROM_EMAIL`, `FSTS_ALERT_TO_EMAIL`, `REGIVANTA_DEMO_FROM_EMAIL`, `REGIVANTA_DEMO_TO_EMAIL`, `RESEND_API_KEY`.                                                                                |
+
+`ARMA_TRUSTED_ISSUER` was deliberately not set. `convex/lib/authz.ts` documents that an unset issuer fails closed and ADR-0005 states that no human identity provider is approved for Phase 0 and that a placeholder issuer would be a fake authentication provider. Setting it requires an owner decision on the identity provider and the exact issuer string. Because all 121 API Hub functions are internal, no client-callable surface is exposed while the decision is pending.
+
+The three hubs have development deployments only. No production deployment exists for Compliance Core, API Hub or AI Hub, so the centralized hub configuration cannot be completed without an approved production backend candidate deployment.
+
+### 14.4 Duplicate environment reconciliation
+
+An identical 30-variable environment set is present on three Vercel projects: `arma-system-360-website` (`prj_O7QeUlvDuhDvWFINSrMBPYBoImWl`), `patches-website` (`prj_kfLTYREOHmaWAQg5d6ZwodDqhmeD`) and `safeplay-platform` (`prj_d14moT2z20bdVndsYciFBEZMuAEC`). All 30 keys are `sensitive`, all are scoped to `production,preview`, and all three were written within about eight hours of each other, which is the signature of a bulk paste rather than three deliberate configurations.
+
+The variables cover Supabase, Stripe, OpenAI, Checkr, Resend, Sentry, GitHub and Clerk credentials. Consumer analysis of the deployed bundles shows the set is wrong for at least two of the three projects: `safeplay-platform` references only Clerk and Convex, and `arma-system-360-website` references no environment variables at all. Each project can currently read credentials that belong to other services, which violates the FSTS rule that production credentials are isolated by service and environment. Per-variable reconciliation is prepared; removing variables is production-affecting and awaits owner approval.
+
+Smaller duplicated sets were also recorded: a 7-variable set on `arma-sentinel`, `arma-command-center`, `web-admin`, `web-security-company` and `web-school`; a 2-variable set on `arma-domus` and `arma-alert`; a 3-variable set on `safeplay-network` and `apex-site`; and a 3-variable set on the four secondary-team ARMA projects.
+
+### 14.5 Retirement evidence
+
+Full per-project evidence is recorded in `docs/operations/BATCH-008-RETIREMENT-EVIDENCE.md`. In summary: `tough-seahorse-444` (0 tables, 0 functions), `fearless-porcupine-132` (0 tables, 0 functions), `abundant-hummingbird-953` (4 tables, all 0 documents, 1 HttpAction), `shiny-pony-764` (already deleted by the owner), the legacy Vercel `web` project (vite, no repository link, 1 env var, last deployed 2026-03-17) and the five superseded secondary-team ARMA projects (all `artifacts/*` roots of `arma-platform-workspace`, latest deployments ERROR, last READY 2026-07-20). No project was deleted.
+
+### 14.6 Provider sessions and permission failures
+
+The Vercel and Convex sessions remain usable. The Cloudflare wrangler token is dead (error code 1000), and no session exists for Clerk, Sentry, UptimeRobot or Resend. The GitHub token reaches only `thefsts/fsts-ai-hub`; every other repository returns 404 and GitHub Actions variables return 403. Those failures are recorded as permission limits, not retried and not worked around.
+
+### 14.7 Owner decisions required
+
+1. Approve the `VITE_CONVEX_URL` correction on `arma-sentinel` and `arma-command-center` (production-affecting).
+2. Approve the identity provider and issuer string for `ARMA_TRUSTED_ISSUER` on FSTS API Hub.
+3. Approve the removal of non-applicable variables from the duplicated 30-variable environment set.
+4. Approve retirement of the six legacy Vercel projects and the three Convex retirement candidates.
+5. Approve a production backend candidate deployment for Compliance Core, API Hub and AI Hub.
+6. Revoke the three credentials reported in `thefsts/Be-Secure-Services-/.replit` (separate urgent incident, owner-assisted).
+
+## 15. Batch 008 Addendum 003 and Addendum 005 — shared configuration standard, independent isolation and 22-project state
+
+### 15.1 Verified Convex state
+
+The owner deleted the four duplicate Convex projects through the Convex dashboard. Verification in Addendum 005 called `GET /v1/teams/447824/projects` and received **22 projects** — down from 25 at Batch 008 and 26 at Batch 007. The diff against the Batch 008 inventory shows exactly three projects removed (`2533419`, `3046371`, `3734235`) and none added; `1824186` was removed earlier in Batch 008. All five affected deployments return HTTP 404 on `/version`: `shiny-pony-764`, `tough-seahorse-444`, `fearless-porcupine-132`, `abundant-hummingbird-953` and its dev deployment `greedy-heron-832`. Every authoritative replacement remains live, and no data was lost — the deleted projects held zero documents. The refreshed 22-project inventory is in `docs/operations/CONVEX-PROJECT-INVENTORY.md`.
+
+### 15.2 Shared configuration standard and independent isolation
+
+Addendum 003 fixes the architecture as: **centralized services, standardized configuration, independent system security and data boundaries.** The three centralized hubs — FSTS Compliance Core (`3046274`), FSTS AI Hub (`3045957`) and FSTS API Hub (`3046278`) — share a common configuration standard and an authorized cross-system integration model, but each keeps its own Convex project and database, deployment credentials, service identity, authorization scopes, environment bindings and operational configuration. Their databases are not consolidated and credentials are not copied between them. Independent commercial products (QUALIVANTA, REGIVANTA, ARMA System 360, ARMA Cannabis System, OPERON CRM, PATCHES) and independent internal systems (TAYA, SERVEXA, FSTS Corporate Website) keep their own databases, auth, tenant isolation, environments, domains, credential references, billing, retention and monitoring identification. OPERON CRM may integrate with a hub without unrestricted cross-system database access.
+
+### 15.3 Configuration classification inventory
+
+Every applicable configuration item across the five priority systems is classified in `config/integrations.json` under `configurationClassification` and rendered in `docs/operations/CONFIGURATION-CLASSIFICATION.md`. The seven categories are: shared configuration standard (S), centralized service configuration (C), independent system configuration (I), independent environment configuration (E), customer-specific configuration (K), not applicable (N) and blocked by missing software or permissions (B). Across 49 classified items the counts are S:3, C:6, I:20, E:8, K:0, N:9, B:13. Shared items are the contract versions and the service handoff identity; centralized items are the hub-to-hub connectors, all of which are blocked; independent items are each system's own Convex project, credentials and provider bindings; the blocked items are the hub production deployments, the auth issuer bindings and the unset `ARMA_TRUSTED_ISSUER`.
+
+### 15.4 Reuse of QUALIVANTA and REGIVANTA configuration
+
+QUALIVANTA and REGIVANTA already carry the completed provider pattern — Clerk for auth, Sentry for error tracking, UptimeRobot for uptime, Cloudflare R2 for object storage, Stripe for billing and a GitHub App for source integration. That pattern is recorded as the reusable reference for the three hubs, so the owner does not repeat completed setup. Resend remains not applicable and deferred to the owner and master PM.
+
+### 15.5 Production deployment preparation
+
+The three core hubs' production deployment configuration is prepared but not activated, recorded under `hubProductionPreparation` in the manifest. Each hub has a live dev deployment, a production deployment marked `to-be-created`, a list of pre-deploy requirements and its blocking items. No production deployment was created, no unapproved software was activated and no spending was incurred.
+
+### 15.6 Owner-only actions remaining after Addendum 005
+
+1. Approve the `VITE_CONVEX_URL` correction on `arma-sentinel` and `arma-command-center`.
+2. Decide the identity provider and issuer string for `ARMA_TRUSTED_ISSUER` on FSTS API Hub.
+3. Approve removal of non-applicable variables from the duplicated 30-variable environment set.
+4. Approve a production backend candidate deployment for Compliance Core, API Hub and AI Hub.
+5. Approve retirement of the six legacy Vercel projects.
+6. Revoke the three credentials reported in `thefsts/Be-Secure-Services-/.replit`.
+7. Re-authenticate Cloudflare, Clerk, Sentry, UptimeRobot and Resend when provider sessions are needed.
