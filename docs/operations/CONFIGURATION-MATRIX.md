@@ -1765,3 +1765,297 @@ Cross-bucket denial is blocked pending the scoped probe. Production/preview
 isolation, no-duplicates and no-public-exposure are complete. Temporary token
 retirement is pending and sequenced after verification. The Stripe approval gate
 remains closed and regular development remains paused.
+
+---
+
+## 25. Batch 010 Addendum 010 — P0 portfolio configuration execution and system isolation
+
+**Date of work:** 2026-12-29. **Registry block:** `batch010Addendum010`.
+**Report:** `outputs/BATCH-010-ADDENDUM-010-REPORT.md`.
+
+This section records the portfolio-wide configuration state as verified on
+December 29, 2026, the ARMA System 360 environment-isolation defect and its
+prepared correction, the ARMA Geofence reconciliation and retirement evidence, the
+ARMA Cannabis repository and authentication status, DNS ownership, the complete
+commercial pricing recovery, the monitoring access position, and the owner
+decisions that remain open. **No production configuration was changed by this
+addendum.**
+
+### 25.1 Provider access, as actually verified
+
+GitHub access is broader on read than Addendum 009 claimed and narrower on write
+than it implied. `thefsts` is a **user account, not an organisation**:
+`GET /orgs/thefsts/repos` returns 404. `search/repositories?q=org:thefsts` returns
+**36** repositories, and the token can read them. Writes are confined to
+`thefsts/fsts-ai-hub`. Repository creation, deletion, rename, fork and settings
+changes are not permitted. GitHub code search returns zero results even for
+strings known to exist in these private repositories, so it is not indexed for
+them; that is a search limitation, not a permission failure, and it was not worked
+around. The consequence that matters is that the ARMA applications are **not
+separate repositories** — they live inside `thefsts/thefsts-arma-system-360-platform`
+and `thefsts/arma-platform-workspace`, both readable.
+
+Vercel management access is real and broad for the `fullstacksolutions` team: 57
+projects, environment variables readable, `decrypt=true` decrypting `encrypted`
+values while `sensitive` values still return empty and cannot be verified, domain
+bindings and deployment metadata readable. Convex **management** access is also
+real — 22 projects, deployment lookups for both production and development, and
+deployment-scoped keys that made the Geofence inspection possible. Cloudflare
+account tokens and the audit log are readable; token values are not retrievable.
+Sentry and UptimeRobot are both **read-only**: a Sentry project-create probe
+returns 403 and an UptimeRobot `editMonitor` probe returns `not_authorized`. The
+Stripe key is a restricted test key and behaves correctly; no Stripe object was
+created, modified or deleted.
+
+### 25.2 The ARMA System 360 environment-isolation defect
+
+The directive asserted that Addendum 009 had connected Sentinel and Command Center
+preview/development variables to the production database. The live state is
+different, and slightly better: **the defect is the opposite failure**. On
+`arma-sentinel` and `arma-command-center` the seven environment variables are
+`VITE_CONVEX_URL` on **production only**, pointing at
+`https://joyous-jellyfish-974.convex.cloud`, which returns **HTTP 404** and is not
+in the deployment list of project 1799071; three `CONVEX_DEPLOY_KEY` entries
+(production, preview, development); and the Clerk trio on all three targets. There
+is **no preview or development Convex URL at all** on any of the four ARMA
+front-ends, so those builds receive `undefined` and fail closed. There is therefore
+no preview/development variable to unbind from production — the missing binding is
+what must be added once a development backend exists.
+
+The root cause is singular: Convex project **1799071 "ARMA System 360"** has
+`prodDeploymentName: wry-starling-882` and **`devDeploymentName: null`**;
+`?defaultDev=true` returns 404 `DeploymentNotFound`. A deploy key issued against
+this project can only resolve to `wry-starling-882`, which means the preview and
+development deploy keys are two additional keys to the same production deployment.
+Separately, every ARMA project authenticates against a Clerk **development**
+instance: the plaintext publishable key decodes to
+`prepared-molly-42.clerk.accounts.dev` with a `pk_test_` prefix, on production
+targets as well. `arma-domus`, `arma-alert` and `arma-attorney-portal` are
+correctly pointed at `wry-starling-882` but have no preview or development binding.
+Seven ARMA Vercel projects have zero environment variables, and
+`arma-system-360-website` holds Convex and Clerk values of type `sensitive` that are
+api-redacted and must be treated as unknown.
+
+The correction is prepared and held for owner approval (OA10-01). It respects both
+of the directive's constraints: it creates a development deployment **inside**
+project 1799071 rather than a duplicate project, and it does not restore the dead
+endpoint. It proceeds in four steps — create the dev deployment with
+`npx convex dev --once --project arma-platform`; write the seven Vercel
+environment-variable bindings (repointing Sentinel and Command Center production to
+`wry-starling-882`, binding preview and development to the new dev deployment);
+delete the preview and development `CONVEX_DEPLOY_KEY` entries; and treat the Clerk
+production-instance question as a separate owner decision (OA10-05) because it
+changes the authentication surface for live users. Seven authenticated smoke tests
+follow, including the decisive one: a preview deployment of `arma-sentinel` must
+show requests to the dev deployment and **not** to `wry-starling-882`, and no
+request anywhere may reach `joyous-jellyfish-974`. Rollback is per step, with the
+prior values preserved verbatim in the registry so the pre-change state can be
+restored byte-for-byte; the order matters — restore environment variables first,
+then delete the dev deployment.
+
+### 25.3 ARMA Geofence — engine, consumers, and the OPERON answer
+
+`convex/geofence/geofenceEngine.ts` is a 16-line, **circle-only** engine present in
+five identical copies across the two ARMA monorepos. It exports seven functions,
+uses a `geofence_zones` table, guards writes with `requireAuth` +
+`requireOrgMembership` + `requireRole(['ADMIN','OPERATOR','SECURITY_COMPANY_ADMIN'])`,
+validates radius to `0 < r ≤ 100000` m, writes `audit_logs` on entry and exit, and
+supports seven zone types. It has no polygon support, no accuracy confidence and no
+impossible-travel detection.
+
+Every `convex/**/*.ts` file in both monorepos was extracted and searched. **The only
+runtime consumer of the engine is `CommandMap.tsx`** in the command-center app,
+which calls `api.geofence.geofenceEngine.listZones` to draw zone overlays — one
+read-only call site. `geofence_zones` is named elsewhere only in a header comment in
+`convex/alert/cannabisTransport.ts`. **None of the five modules named in the
+directive import or call the engine.** Child Watch
+(`convex/guardian/parentGuard.ts`) carries a `safeZoneIds` string array and a
+`GEOFENCE_EXIT` literal; Teen Driver (`convex/family/teenDriverScoring.ts`) carries
+`GEOFENCE_BREACH: -35` in a scoring table; Elder Guardian
+(`convex/guardian/guardianMode.ts`) carries a `GEOFENCE_BREACH` literal in an
+alert-type union. All three reference geofence as a **label**, not as an engine
+call. The engine is registered in `convex/_generated/api.d.ts`, which is why a naive
+code search finds it, but it is not load-bearing for Sentinel, Domus, Child Watch,
+Teen Driver or Elder Guardian today. It is not to be rebuilt — the directive forbids
+it and it is unnecessary — but it must not be represented as load-bearing either.
+
+**OPERON CRM did not reuse the ARMA geofence technology.** It built an independent
+and more capable engine: 319 lines, typed and tested, with circle **and polygon**
+geometry, `accuracyConfidence`, `impossibleTravel` detection, an `uncertain`
+boundary state, four tables (`geofences`, `geofenceCampaigns`, `geofenceTriggers`,
+`locationHistory`), 21 functions and a 6/6 passing test suite. It was built from
+scratch between 2026-08-30 and 2026-09-06 and merged to `main` via **PR #77**
+(merge commit `08abe14`, fix `a8779a7`). No commit imports, copies or ports ARMA
+code, and the data models are incompatible by construction. OPERON's geofence is a
+**marketing** module — geofence-triggered campaigns — not a physical-security zone
+engine. OPERON's own certification report records that the frontend is live on
+`app.operoncrm.com` with all four geofence routes deployed, but the Convex
+production backend is still on the September 1 build because the
+`CONVEX_DEPLOY_KEY` GitHub Actions secret is **expired** (401). The four geofence
+tables were never in a deployed backend. That is a configuration blocker (OA10-06),
+not a software blocker. The same report records two P0 defects that PR #77 fixed —
+21 geofence functions calling the auth helper with the legacy two-argument shape, and
+the four tables never wired into the root schema. OPERON and ARMA databases remain
+independent; nothing was merged.
+
+### 25.4 Retirement evidence — project 1824179 and `precise-roadrunner-520`
+
+Inspected live with a temporary deployment-scoped key that was created, used and
+then deleted. Project **1824179 "ARMA Geofence"** (created 2026-03-17) has
+`prodDeploymentName: null` and `devDeploymentName: precise-roadrunner-520`
+(deployment id 2976844, type `dev`, reference `dev/amorebey`, region
+`aws-us-east-1`, class `s16`). The deployment answers HTTP 200 on `/version` but is
+empty: **zero functions** (`{"functions": []}`), **zero tables**, zero documents,
+zero storage, **zero environment variables**. No Vercel project references it; no
+file in either ARMA monorepo or in `operon-crm` references the deployment name or
+the project id; no `convex.json` points at it. Deleting project 1824179 loses no
+data and no code, and needs no migration. Deletion is the owner's (OA10-02) and has
+not been performed. Sibling project 1824171 "ARMA Core Secure" (dev
+`robust-jaguar-701`) shows the same alive-but-empty pattern and should be inspected
+in the same cleanup pass.
+
+### 25.5 ARMA Cannabis System
+
+The Clerk application `app_3O8U4ENmrcB9JfEa5tc5du37MmY` (instance
+`ins_3O8U4I83wWq8xbQbSZDKW5JynA7`) is confirmed; no credential is held and none was
+requested, because the directive sequences that after bindings exist and the
+bindings do not exist. Convex project **3096074** has production
+`proficient-marmot-12` (HTTP 200) and **no development deployment** — the same
+isolation gap as ARMA System 360, with the same remedy. The Vercel project
+`arma-cannabis-security-logistics` has **zero environment variables** and its `link`
+object reveals it is attached to `fstechsolutions/fs-cannabis-dashboard-app` on
+branch `master`, `sourceless: true`, created 2023-11-23, last production deployment
+2023-11-24 by `moniqx4` from commit `08b1556ccfed20b0031ed036b598511cdaf485e2`. That
+is a **2023 legacy dashboard from a different GitHub organisation**, not the ARMA
+Cannabis System. Both `thefsts/fs-cannabis-dashboard-app` and
+`fstechsolutions/fs-cannabis-dashboard-app` return 404 to this token. Per the
+standing access notice no retry or workaround was attempted, and **the
+implementation is not assumed missing** — the repository is private and outside
+this token's reach, so its contents are unknown. The ARMA monorepo does contain
+cannabis-adjacent code (`convex/alert/cannabisTransport.ts` and siblings) but its
+own header states it is Alert ARMA's delivery capability and that "Alert ARMA NEVER
+reads ARMA Cannabis tables". Required environment variables are prepared in the
+registry. No Cannabis price was found and none was invented.
+
+### 25.6 DNS ownership — resolved without another Cloudflare token
+
+All eight product domains — `arma360systems.com`, `operoncrm.com`,
+`patchesdefense.com`, `qualivanta.tech`, `regivanta.com`, `armalawshield.com`,
+`fstsclientsystem.com`, `portalservexa.com` — resolve to
+`ns1.vercel-dns.com` / `ns2.vercel-dns.com`. **DNS is Vercel-managed for every
+product domain, so no additional Cloudflare token is needed for DNS.** The
+Cloudflare account in use is for R2 object storage only. Twelve subdomains were
+confirmed bound to the correct projects with `verified: true`. Where a deployment
+could not be found it was recorded as a deployment problem, never as a DNS failure.
+
+### 25.7 Commercial pricing — recovered from source, conflicts left unresolved
+
+**No Stripe object was created, modified or deleted, and no price was invented.**
+
+ARMA System 360 (`convex/entitlements/pricingTiers.ts`) carries beta and production
+prices for Alert ARMA (beta 15.99/29.99/79.99; production 19/49/89), Sentinel per
+building (beta 125/250/500; production 199/399/799 with 2,150/4,300 yearly at a 10%
+discount and enterprise contract-based at 15%), and Domus (beta 15.99/29.99/79.99;
+production 19.99/49.99/99.99). Add-ons are Elder Guardian at $100/year (66+ or
+documented medical need), Parent Guard at $12.99/month (Domus Pro and Full System),
+and Legal Protection at beta 15/25 and production 25/35 per month for one and two
+systems. The Attorney Portal is a standalone SaaS with a 14-day trial and roughly a
+17% yearly discount: Civil Rights 149/1,490, Criminal Defense 129/1,290, Car
+Crash/PI 119/1,190. The CRM/POS security module is 39.99 in beta and 69.99 or 89.99
+in production. The bundle discount for Alert ARMA plus Domus is 5%. Six future
+add-ons are `priceTBD` and carry no price. There is no municipal or enterprise price
+beyond Sentinel Enterprise 799+ contract-based. Beta customers keep beta pricing for
+two years and do not receive the production-only yearly discounts.
+
+Three conflicts sit inside ARMA's own sources and none was resolved: the business
+plan lists Alert ARMA beta as 10.99/29.99/49.99 against 15.99/29.99/79.99 in
+`pricingTiers.ts` (beta Basic and beta Premium disagree; production agrees); the
+public marketing page `artifacts/arma360/src/pages/pricing.tsx` shows the **beta**
+figures as standard pricing; and the business plan's $25.99 Domus average matches no
+tier. The owner-confirmed capability assignments are recorded as owner-confirmed,
+not as code fact, and the code cross-check is consistent with them:
+`parentGuard.ts` is Domus-scoped, `teenDriverScoring.ts` and `guardianMode.ts`
+exist, `PricingPage.tsx` renders `LawShieldPage` at the attorney portal root, and
+Weapons Detection appears only as a Sentinel feature string rather than a separately
+priced add-on. Tier-included items are the Sentinel weapon-detection advisories and
+the CRM/POS module at enterprise; separately billed are Elder Guardian, Parent
+Guard, Legal Protection, the CRM/POS Security Module and the Attorney Portal plans.
+No price appears twice and no duplicate-billing construct was found.
+
+PATCHES DEFENCE has a real, unresolved conflict between three sources. Against
+`convex/stripe/priceCatalog.ts` (14.99/161.89, 24.99/269.89, 39.99/431.89,
+59.99/647.89, 89.99/971.89, 129.99/1,403.89) and the marketing page, which agree,
+`packages/privacy-core/src/plans.ts` is higher on four of six plans
+(29.99/49.99/69.99/99.99) and uses a different annual model — **10× monthly** rather
+than the canonical **10% discount**. `priceCatalog.ts` describes itself as the single
+source of truth and is unit-tested; `plans.ts` is 14 lines with no test. The
+recommendation is that `priceCatalog.ts` is authoritative and `plans.ts` is stale,
+but that is a recommendation for Chat 1, not a change. The device ladder
+1/2/3/5/7/8 is **not owner-approved** and is recorded as unapproved in both places.
+The `family_guard` entry at $129.99 with **8** devices contradicts the directive's
+six-device, price-pending family proposal, and **no family admin functionality was
+implemented**. The `armaAddOns` in `plans.ts` (alert_patches 29.99, domus_home_ghost
+39.99, total_ghost 59.99) are the PATCHES-side expression of the owner-confirmed Home
+Ghost and Ghost Perimeter assignments. No previously approved beta pricing file was
+located.
+
+OPERON CRM has five global plans — Starter 49/39, Professional 69/55, Growth 99/79,
+Business 150/120, Enterprise 299/239 — where the second figure is the **effective
+monthly rate** when billed annually, not an annual total. The same five-tier ladder
+applies to six industry editions (Real Estate, Mortgage, Title Companies, Health,
+Legal, Services), each with its own feature matrix. Reputation has three plans
+(99/79, 150/120, 199/159) **and** a $20/month module add-on — a conflict. Fourteen
+module add-ons are priced from $0 (HIPAA Compliance Mode, free) to $249/month
+(Social Media Marketing White Label). Multi-business is 50% of the plan price per
+additional business for standard orgs and a flat $75/month for White Label, with
+`WHITE_LABEL_LIMITS.MAX_LICENSES = 20`. `PLAN_MONTHLY_PRICES.pro = 199` has no
+counterpart in `GLOBAL_PLANS`. **Geofencing has no separate price**: Geofence
+Marketing is entitlement-gated behind `phase2_marketing` and is therefore
+tier-included, and the code says so explicitly. No managed-services SKU was found,
+and the $99 Founding Beta was not found in the accessible sources and is recorded as
+owner-confirmed and to be preserved separately. The most consequential defect is a
+unit conflict: `apps/web/src/config/pricing.ts` stores `annualPrice` as the
+effective monthly rate while `apps/convex/convex/pricingConfig.ts` stores it as the
+annual total, and `docs/VERTICAL_PRICING_MATRIX.md` implies a third interpretation.
+That is flagged, not silently resolved.
+
+ARMA Cannabis pricing was not found and none was invented. TAYA and SERVEXA are
+internal and not commercial. Law Shield is partner-owned; Convex project 3095920
+exists and no pricing was invented.
+
+### 25.8 Monitoring
+
+Nothing was created and nothing was modified; existing monitoring is preserved.
+Sentry holds two projects (`qualivanta-system`, `regivanta-system`) and UptimeRobot
+holds four monitors covering QUALIVANTA and REGIVANTA only. Both tokens are
+**read-only**, so no monitoring can be configured for ARMA, OPERON, PATCHES,
+Cannabis, TAYA, SERVEXA or Law Shield with the credentials currently held — a
+configuration blocker, not a software blocker. Capacity was checked before proposing
+anything and nothing was created, so no capacity was consumed. The three distinct
+questions are kept separate: website uptime (UptimeRobot HTTP checks, covering only
+QUALIVANTA and REGIVANTA), authenticated functional readiness (nothing in the
+portfolio has this today; it needs a paid synthetic check or a CI job with a service
+account), and actual error-reporting instrumentation (only two systems have a Sentry
+project at all, and whether their code initialises the SDK was not audited here).
+
+### 25.9 Open owner decisions
+
+Eleven decisions remain with the owner: OA10-01 the ARMA isolation correction;
+OA10-02 deletion of project 1824179; OA10-03 Cannabis repository access; OA10-04 the
+Cannabis Clerk secret key, sequenced after bindings; OA10-05 the ARMA Clerk
+production-instance question; OA10-06 rotation of the expired OPERON deploy key;
+OA10-07 the PATCHES pricing resolution including the annual model, device ladder and
+family option; OA10-08 the ARMA beta-versus-production conflicts; OA10-09 the OPERON
+`annualPrice` unit conflict and the Reputation module-versus-plan conflict; OA10-10
+write-capable Sentry and UptimeRobot credentials; OA10-11 the four R2 credential
+values and retirement of `FSTS-Ninja-Cloudflare-Temp`, carried forward from section 24.
+
+### 25.10 Gate state
+
+Eleven configuration blockers and seven software blockers are recorded separately in
+`batch010Addendum010.blockers`. Readiness by system: QUALIVANTA and REGIVANTA ready;
+ARMA System 360 one approved correction away; OPERON CRM blocked on a credential;
+PATCHES DEFENCE blocked on a pricing decision; ARMA Cannabis blocked on repository
+access; TAYA, SERVEXA and Law Shield configured. Zero production configuration
+changes were applied. One temporary Convex deploy key was created and destroyed. The
+Stripe approval gate remains closed and development remains paused.
