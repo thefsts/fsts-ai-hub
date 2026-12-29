@@ -1,0 +1,528 @@
+{
+  "$comment": "FSTS Master Configuration PM — Chat 2. Batch 010 Addendum 004 (owner-identified missing commercial offerings) + Addendum 003 (complete commercial catalog recovery). Evidence for Configuration Chat 1 (owner of the master pricing registry). READ-ONLY. No Stripe catalog changes. Prices below are transcribed verbatim from the cited public sources; nothing is invented.",
+  "standard": "fsts.pricing-evidence.chat2.v1",
+  "generatedBy": "FSTS Master Configuration PM — Chat 2 (SuperNinja)",
+  "generatedAt": "2026-12-29",
+  "handoffTo": "FSTS Master Configuration PM — Chat 1 (master pricing registry owner)",
+  "approvalGate": {
+    "status": "READ-ONLY / AWAITING OWNER + MASTER PM APPROVAL",
+    "rule": "No Stripe product creation, price change, public checkout activation, new spending, or production activation until owner and master PM approve the complete pricing matrix.",
+    "stripeAccount": "acct_1TGTcD9BDJqAz1O3 (test mode, empty catalog)",
+    "stripeCatalog": {
+      "products": 0,
+      "prices": 0,
+      "coupons": 0,
+      "payment_links": 0,
+      "webhook_endpoints": 0
+    }
+  },
+  "classificationVocabulary": [
+    "Not investigated",
+    "Blocked by repository access",
+    "Published but unverified",
+    "Historical pricing",
+    "Owner-approved pricing",
+    "Custom quote",
+    "Not published after verified investigation"
+  ],
+  "sourcesInspected": {
+    "armaMarketingSite": {
+      "url": "https://www.arma360systems.com",
+      "hosting": "Vercel (server: Vercel, x-vercel-cache: HIT)",
+      "rendering": "Client-rendered React SPA. Plain HTTP GET returns a 2,264-byte shell for every route; content recovered by rendering in a browser and by reading the production JS bundle /assets/index-DJqynN-Q.js (628,384 bytes).",
+      "routesCaptured": [
+        "/pricing",
+        "/add-ons",
+        "/domus",
+        "/alert",
+        "/sentinel",
+        "/law-shield",
+        "/ecosystem",
+        "/industries",
+        "/milan",
+        "/partners",
+        "/responsible-use"
+      ],
+      "routesCapturedFromBundle": [
+        "/",
+        "/demo",
+        "/contact",
+        "/privacy",
+        "/terms",
+        "/ai-disclosure"
+      ],
+      "note": "All route data is contained in the single production JS bundle. A full-text search of that bundle for 'child watch', 'weapons', 'elderly safety' returned no matches, confirming those exact names are not present on the live site."
+    },
+    "patchesRetailSite": {
+      "url": "https://www.patchesdefense.com",
+      "rendering": "Next.js server-rendered (scrapeable).",
+      "routesCaptured": [
+        "/",
+        "/plans",
+        "/security",
+        "/privacy",
+        "/government"
+      ],
+      "note": "/pricing, /partners, /arma-360, /home return 404. Pricing lives at /plans."
+    },
+    "fstsCorporateSite": {
+      "url": "https://www.fstacktsolutions.com",
+      "routesCaptured": [
+        "/arma/",
+        "/platforms/patches/"
+      ],
+      "note": "Server-rendered. /arma/law-shield/ and /industries/school-districts/ return 404."
+    },
+    "waybackMachine": {
+      "armaAddOnsSnapshots": 0,
+      "note": "archive.org CDX returned no archived snapshots for arma360systems.com/add-ons. No historical pricing recovered from the archive."
+    }
+  },
+  "armaSystem360": {
+    "finding": "PUBLISHED MARKETING PRICING RECOVERED. The live ARMA marketing site publishes three beta core plans, one contact-priced intelligence add-on, one custom-quoted enterprise expansion, and three priced PATCHES-licensed integrations. All other documented add-ons are listed without a published price. The authoritative ARMA System 360 application repository was NOT accessible from this chat (see accessChecklist), so any system-side price constants, entitlement definitions, or historical pricing remain 'Blocked by repository access'.",
+    "classification": "Published but unverified (marketing site) / Blocked by repository access (system repo)",
+    "betaCorePlans": [
+      {
+        "planName": "Individual / Family",
+        "monthlyPrice": 15.99,
+        "annualPrice": null,
+        "pricingUnit": "per account / month",
+        "classification": "Published but unverified",
+        "commercialOrBeta": "BETA",
+        "sourceUrl": "https://www.arma360systems.com/pricing",
+        "includedEntitlements": [
+          "ARMA Domus core features",
+          "ARMA Alert personal access",
+          "Standard video retention",
+          "Basic automated alerts",
+          "Encrypted private storage"
+        ],
+        "conflictingEvidence": "None. Annual billing is not published on the ARMA site."
+      },
+      {
+        "planName": "Professional / Family+",
+        "monthlyPrice": 29.99,
+        "annualPrice": null,
+        "pricingUnit": "per account / month",
+        "classification": "Published but unverified",
+        "commercialOrBeta": "BETA",
+        "sourceUrl": "https://www.arma360systems.com/pricing",
+        "includedEntitlements": [
+          "ARMA Sentinel (Single Site)",
+          "Commercial Alert Integration",
+          "Extended evidence retention",
+          "Attorney portal access",
+          "Standard incident reports",
+          "Priority support"
+        ],
+        "conflictingEvidence": "None."
+      },
+      {
+        "planName": "Enterprise",
+        "monthlyPrice": 79.99,
+        "annualPrice": null,
+        "pricingUnit": "per account / month",
+        "classification": "Published but unverified",
+        "commercialOrBeta": "BETA",
+        "sourceUrl": "https://www.arma360systems.com/pricing",
+        "includedEntitlements": [
+          "ARMA Sentinel (Multi-Site)",
+          "Command Center dashboard",
+          "Full API & Integrations",
+          "Custom data retention",
+          "Dedicated account manager",
+          "White-label capabilities (Partners)"
+        ],
+        "conflictingEvidence": "None."
+      }
+    ],
+    "contactPricedAndCustomQuote": [
+      {
+        "offering": "MILAN AI (intelligence add-on)",
+        "monthlyPrice": null,
+        "classification": "Custom quote",
+        "commercialOrBeta": "BETA / IN DEVELOPMENT",
+        "sourceUrl": "https://www.arma360systems.com/pricing and https://www.arma360systems.com/milan",
+        "notes": "Pricing shown as 'Contact for pricing'. Capability tiers: Included (All Plans) = Beta; Premium Tier = In Development, labelled 'PREMIUM ADD-ON'; Enterprise Tier = Coming Soon. No numeric price published."
+      },
+      {
+        "offering": "ARMA Sentinel Multi-Site (enterprise expansion / pilot program)",
+        "monthlyPrice": null,
+        "classification": "Custom quote",
+        "commercialOrBeta": "PILOT PROGRAM",
+        "sourceUrl": "https://www.arma360systems.com/pricing",
+        "notes": "Pricing 'customized based on facility count, integration needs, and deployment scope'. No numeric price published."
+      }
+    ],
+    "pricedLicensedIntegrations": [
+      {
+        "product": "ARMA System 360 + PATCHES",
+        "planOrAddOnName": "ARMA Alert + PATCHES",
+        "monthlyPrice": 29.99,
+        "annualPrice": null,
+        "pricingUnit": "per month (retail add-on)",
+        "classification": "Published but unverified",
+        "commercialOrBeta": "RETAIL ADD-ON",
+        "requiresBaseSubscription": "ARMA Alert",
+        "eligibleParentProducts": [
+          "ARMA Alert"
+        ],
+        "includedEntitlements": [
+          "Traffic Stop Mode",
+          "Selected Privacy Drive and exposure-intelligence capabilities",
+          "Incident privacy controls",
+          "Event/timeline services",
+          "Entitlement services",
+          "Ghost AI partner services",
+          "Approved limited Vault integration"
+        ],
+        "sourceUrl": "https://www.arma360systems.com/pricing and https://www.arma360systems.com/add-ons",
+        "conflictingEvidence": "None. ARMA marketing site and PATCHES marketing site both describe this as a licensed ARMA-billed integration."
+      },
+      {
+        "product": "ARMA System 360 + PATCHES",
+        "planOrAddOnName": "ARMA Domus + Home Ghost",
+        "monthlyPrice": 39.99,
+        "annualPrice": null,
+        "pricingUnit": "per month (retail add-on)",
+        "classification": "Published but unverified",
+        "commercialOrBeta": "RETAIL ADD-ON",
+        "requiresBaseSubscription": "ARMA Domus",
+        "eligibleParentProducts": [
+          "ARMA Domus"
+        ],
+        "includedEntitlements": [
+          "Home Ghost",
+          "Ghost Perimeter",
+          "Home privacy posture",
+          "Managed-network device awareness",
+          "Smart-home audits",
+          "Supported router/network checks",
+          "IoT inventory",
+          "Network-event intelligence"
+        ],
+        "sourceUrl": "https://www.arma360systems.com/pricing and https://www.arma360systems.com/add-ons",
+        "conflictingEvidence": "None. Home Ghost and Ghost Perimeter are bundled in this single add-on and are NOT separately priced."
+      },
+      {
+        "product": "ARMA System 360 + PATCHES",
+        "planOrAddOnName": "ARMA Total Ghost Protection",
+        "monthlyPrice": 59.99,
+        "annualPrice": null,
+        "pricingUnit": "per month (retail add-on)",
+        "classification": "Published but unverified",
+        "commercialOrBeta": "RETAIL ADD-ON",
+        "requiresBaseSubscription": "ARMA Alert + ARMA Domus",
+        "eligibleParentProducts": [
+          "ARMA Alert",
+          "ARMA Domus"
+        ],
+        "includedEntitlements": [
+          "Combines the licensed vehicle (ARMA Alert + PATCHES) and home (ARMA Domus + Home Ghost) PATCHES integrations"
+        ],
+        "sourceUrl": "https://www.arma360systems.com/pricing and https://www.arma360systems.com/add-ons",
+        "conflictingEvidence": "Bundle arithmetic: separate add-ons total $69.98/mo ($29.99 + $39.99); the combined add-on is $59.99/mo, an implied $10/mo bundle discount. Owner confirmation of the bundle discount is not yet recorded."
+      }
+    ],
+    "addOnCatalogByParentProduct": {
+      "note": "Documented on https://www.arma360systems.com/add-ons and the individual product pages. No price is published for any item in this section; classification = 'Not published after verified investigation' (for the marketing site) and 'Blocked by repository access' (for the system repo).",
+      "ARMA Alert": [
+        "Teen Driver Protection",
+        "Live Emergency Streaming",
+        "Vehicle Crash Intelligence",
+        "Vehicle Evidence Vault",
+        "Fleet Safety Management",
+        "Trusted Contact Escalation",
+        "Location & Route Context"
+      ],
+      "ARMA Domus": [
+        "Elderly Family Protection",
+        "Family Safety",
+        "Home Evidence Vault",
+        "Smoke & Heat Detection",
+        "Water & Leak Detection",
+        "Air Quality & Humidity",
+        "Entry & Vibration Sensors",
+        "Motion & Pet-Aware Motion",
+        "Panic Buttons & Smart Sirens"
+      ],
+      "ARMA Sentinel": [
+        "Campus & School Safety",
+        "Commercial Facility Protection",
+        "Expanded Evidence Retention",
+        "Incident Coordination",
+        "Access Control Integration",
+        "Camera & Sensor Integration",
+        "Local Event Recording",
+        "Multi-Site Command",
+        "Security Team Mobility"
+      ],
+      "ARMA Law Shield": [
+        "Extended Legal Evidence Retention",
+        "Priority Legal Workflow",
+        "Attorney Network Support",
+        "Expanded Evidence Vault",
+        "Chain-of-Custody Controls",
+        "Legal Hold Support",
+        "Verified Attorney Access"
+      ],
+      "SharedPlatformCapabilities": [
+        "ARMA 360 Gateway",
+        "Automation & Logic Rules",
+        "Secure Cloud Services",
+        "OTA Device Updates",
+        "IoT Connectivity",
+        "VoIP Communications"
+      ]
+    },
+    "ownerIdentifiedOfferings": [
+      {
+        "ownerTerm": "Elderly Safety System",
+        "matchedCommercialName": "Elderly Family Protection (ARMA Domus add-on); also referenced as 'Older Adult Support' on the Domus page",
+        "parentProduct": "ARMA Domus",
+        "monthlyPrice": null,
+        "annualPrice": null,
+        "classification": "Not published after verified investigation",
+        "sourceUrl": "https://www.arma360systems.com/add-ons and https://www.arma360systems.com/domus",
+        "notes": "Name matches the owner's 'Elderly Safety System' by description (household awareness workflows for aging loved ones). No price published on the accessible marketing site. System-repo pricing = Blocked by repository access."
+      },
+      {
+        "ownerTerm": "Teen Driver",
+        "matchedCommercialName": "Teen Driver Protection (ARMA Alert add-on); 'Teen driver awareness' also appears as a Domus + Alert scenario",
+        "parentProduct": "ARMA Alert (with ARMA Domus cross-sell)",
+        "monthlyPrice": null,
+        "annualPrice": null,
+        "classification": "Not published after verified investigation",
+        "sourceUrl": "https://www.arma360systems.com/add-ons and https://www.arma360systems.com/alert",
+        "notes": "Name matches the owner's 'Teen Driver'. No price published on the accessible marketing site. System-repo pricing = Blocked by repository access."
+      },
+      {
+        "ownerTerm": "Child Watch",
+        "matchedCommercialName": null,
+        "parentProduct": null,
+        "monthlyPrice": null,
+        "annualPrice": null,
+        "classification": "Blocked by repository access",
+        "sourceUrl": null,
+        "notes": "NOT found on the live ARMA marketing site, its production JS bundle, the PATCHES site, the FSTS corporate site, or the Wayback archive. A 'Child Arrives Home' Domus scenario exists but is not a named add-on. The owner confirms the offering exists; the exact name, price, parent product and eligibility must be recovered from the ARMA System 360 application repository, which is not accessible from this chat. Not to be recorded as 'not published'."
+      },
+      {
+        "ownerTerm": "Weapons Detection",
+        "matchedCommercialName": null,
+        "parentProduct": null,
+        "monthlyPrice": null,
+        "annualPrice": null,
+        "classification": "Blocked by repository access",
+        "sourceUrl": null,
+        "notes": "NOT found on the live ARMA marketing site, its production JS bundle, the PATCHES site, the FSTS corporate site, or the Wayback archive. Likely a Sentinel (Campus & School Safety / Commercial Facility Protection) capability, but not confirmed. Must be recovered from the ARMA System 360 application repository. Not to be recorded as 'not published'."
+      },
+      {
+        "ownerTerm": "Home Ghost",
+        "matchedCommercialName": "ARMA Domus + Home Ghost (licensed PATCHES add-on); also a PATCHES Ghost AI capability",
+        "parentProduct": "ARMA Domus",
+        "monthlyPrice": 39.99,
+        "annualPrice": null,
+        "classification": "Published but unverified",
+        "sourceUrl": "https://www.arma360systems.com/add-ons",
+        "notes": "Bundled with Ghost Perimeter in the $39.99/mo add-on. Not separately priced."
+      },
+      {
+        "ownerTerm": "Ghost Perimeter",
+        "matchedCommercialName": "Bundled inside ARMA Domus + Home Ghost",
+        "parentProduct": "ARMA Domus",
+        "monthlyPrice": null,
+        "annualPrice": null,
+        "classification": "Published but unverified",
+        "sourceUrl": "https://www.arma360systems.com/add-ons",
+        "notes": "No standalone price. Included in the $39.99/mo ARMA Domus + Home Ghost add-on."
+      },
+      {
+        "ownerTerm": "Traffic Stop Mode",
+        "matchedCommercialName": "Traffic Stop Mode (included in ARMA Alert + PATCHES; also in ARMA Total Ghost Protection)",
+        "parentProduct": "ARMA Alert",
+        "monthlyPrice": 29.99,
+        "annualPrice": null,
+        "classification": "Published but unverified",
+        "sourceUrl": "https://www.arma360systems.com/add-ons and https://www.patchesdefense.com/",
+        "notes": "No standalone price. Included in the $29.99/mo ARMA Alert + PATCHES add-on and the $59.99/mo ARMA Total Ghost Protection add-on. PATCHES marketing describes 'Traffic Stop Mode' as a PATCHES-powered capability for eligible ARMA Alert customers."
+      }
+    ],
+    "missingCategories": [
+      "Annual billing for ARMA core plans (not published on the marketing site)",
+      "Numeric prices for the ~34 documented ARMA add-ons",
+      "Child Watch add-on (name/price/parent) — blocked by repository access",
+      "Weapons Detection add-on (name/price/parent) — blocked by repository access",
+      "Armor Public Safety municipal/government licensing — not found on accessible sources",
+      "Hardware and installation fees — not published",
+      "Bundle/combined-plan definitions beyond the three priced PATCHES add-ons",
+      "Promotional/beta discount terms beyond 'beta pricing may change'"
+    ]
+  },
+  "patches": {
+    "finding": "COMPLETE RETAIL CATALOG RECOVERED from the live PATCHES retail site (https://www.patchesdefense.com/plans). Six standard tiers with monthly and annual prices, plus add-on/enterprise pricing positions. This is the independent retail catalog, distinct from the ARMA-billed licensed add-ons.",
+    "classification": "Published but unverified",
+    "sourceUrl": "https://www.patchesdefense.com/plans",
+    "retailTiers": [
+      {
+        "tier": "Essential",
+        "monthlyPrice": 14.99,
+        "annualPrice": 149,
+        "devices": 1,
+        "entitlements": "Privacy health, breach alerts, basic Ghost AI and exposure awareness.",
+        "trial": "7-day trial"
+      },
+      {
+        "tier": "Protect",
+        "monthlyPrice": 29.99,
+        "annualPrice": 299,
+        "devices": 2,
+        "entitlements": "Privacy Drive, Ghost Exposure, Ghost Identity, Scam Shield and Vault.",
+        "trial": "7-day trial"
+      },
+      {
+        "tier": "Ghost",
+        "monthlyPrice": 49.99,
+        "annualPrice": 499,
+        "devices": 3,
+        "entitlements": "Ghost Access, Duress Mode, advanced Vault and high-security controls.",
+        "trial": "7-day trial"
+      },
+      {
+        "tier": "Ghost Guard (FLAGSHIP)",
+        "monthlyPrice": 69.99,
+        "annualPrice": 699,
+        "devices": 5,
+        "entitlements": "Flagship persistent protection using supported OS capabilities and server intelligence.",
+        "trial": "7-day trial"
+      },
+      {
+        "tier": "Black",
+        "monthlyPrice": 99.99,
+        "annualPrice": 999,
+        "devices": 7,
+        "entitlements": "Maximum consumer privacy posture, advanced duress protection and premium support.",
+        "trial": "7-day trial"
+      },
+      {
+        "tier": "Family Guard",
+        "monthlyPrice": 129.99,
+        "annualPrice": 1299,
+        "devices": 8,
+        "entitlements": "Ghost Guard-level family protection with shared administration boundaries.",
+        "trial": "7-day trial"
+      }
+    ],
+    "addOnsAndEnterprisePricing": [
+      {
+        "name": "Emergency Wipe add-on",
+        "price": 14.99,
+        "pricingUnit": "per eligible enrolled device / month",
+        "classification": "Published but unverified",
+        "notes": "Listed as 'Planned at +$14.99 per eligible enrolled device'. Available only where device management, explicit consent, OS capability and law permit."
+      },
+      {
+        "name": "Executive",
+        "price": 149,
+        "pricingUnit": "per user / month",
+        "classification": "Published but unverified",
+        "notes": "Listed as 'Starting planning position: $149/user/month for higher-touch privacy administration and support.'"
+      },
+      {
+        "name": "Business",
+        "price": 199,
+        "pricingUnit": "per month base, plus protected users/devices",
+        "classification": "Published but unverified",
+        "notes": "Listed as 'Business starts at $199/month plus protected users/devices.'"
+      },
+      {
+        "name": "Enterprise / OEM / partner-API licensing",
+        "price": null,
+        "pricingUnit": "custom contract",
+        "classification": "Custom quote"
+      }
+    ],
+    "annualDiscountObservation": "Annual prices are not a fixed percentage of 12x monthly: Essential 149/179.88 = 17.2%; Protect 299/359.88 = 16.9%; Ghost 499/599.88 = 16.8%; Ghost Guard 699/839.88 = 16.8%; Black 999/1199.88 = 16.7%; Family Guard 1299/1559.88 = 16.7%. Roughly two months free (~16.7%), not the OPERON 10% or 15% rules. Recorded as an observation only; no rule assumed.",
+    "paidBeta": {
+      "finding": "Prior-batch evidence records a separate $49.99 paid beta with Black-tier access. It is NOT shown on the current /plans page (which lists only the six retail tiers).",
+      "classification": "Historical pricing",
+      "notes": "Preserved as a distinct beta offering; not merged with the retail Black tier. Requires owner confirmation of current status."
+    },
+    "armaIntegrationEntitlements": {
+      "note": "PATCHES marketing states: 'ARMA System 360 does not own PATCHES. Partner access is scoped, metered and entitlement-controlled.' Eligible ARMA Alert customers get PATCHES-powered Traffic Stop Mode; eligible ARMA Domus customers can add Home Ghost and Ghost Perimeter.",
+      "sourceUrl": "https://www.patchesdefense.com/ and https://www.patchesdefense.com/security"
+    }
+  },
+  "duplicateBillingReconciliation": {
+    "rule": "Do not create duplicate charges or duplicate commercial offerings for the same entitlement. Where a PATCHES capability is licensed through ARMA, the ARMA-billed add-on grants the scoped capability; a customer must not also be charged the PATCHES retail tier for the same scoped entitlement.",
+    "mappings": [
+      {
+        "capability": "Traffic Stop Mode",
+        "armaBilledPath": "ARMA Alert + PATCHES — $29.99/mo (requires ARMA Alert)",
+        "patchesRetailPath": "Not sold standalone on the PATCHES retail plans; PATCHES positions Traffic Stop Mode as an ARMA Alert integration.",
+        "duplicateRisk": "LOW — no standalone PATCHES retail SKU for Traffic Stop Mode.",
+        "recommendation": "Bill through ARMA add-on only."
+      },
+      {
+        "capability": "Home Ghost / Ghost Perimeter",
+        "armaBilledPath": "ARMA Domus + Home Ghost — $39.99/mo (requires ARMA Domus)",
+        "patchesRetailPath": "PATCHES 'Home Ghost' appears as a Ghost AI capability in the PATCHES retail experience (Ghost AI capability list on https://www.patchesdefense.com/).",
+        "duplicateRisk": "MEDIUM — 'Home Ghost' is named on both sides.",
+        "recommendation": "Owner decision required on the licensing boundary: whether ARMA Domus + Home Ghost is the only purchase path for Home Ghost in the ARMA context, and whether a PATCHES retail subscriber also receives the ARMA integration. Do not activate both SKUs against the same entitlement."
+      },
+      {
+        "capability": "Combined vehicle + home privacy protection",
+        "armaBilledPath": "ARMA Total Ghost Protection — $59.99/mo (requires ARMA Alert + Domus)",
+        "patchesRetailPath": "None combined.",
+        "duplicateRisk": "LOW — ARMA-only bundle.",
+        "recommendation": "Ensure a customer on ARMA Total Ghost Protection is not also billed the two component ARMA add-ons ($29.99 + $39.99)."
+      },
+      {
+        "capability": "Privacy Drive / Ghost Exposure / Ghost Identity / Scam Shield / Vault",
+        "armaBilledPath": "Partially included in ARMA Alert + PATCHES ('selected Privacy Drive and exposure-intelligence capabilities', 'approved limited Vault integration').",
+        "patchesRetailPath": "PATCHES Protect ($29.99/mo) and above include Privacy Drive, Ghost Exposure, Ghost Identity, Scam Shield, Vault.",
+        "duplicateRisk": "MEDIUM — 'selected' and 'limited' scoping means partial overlap with PATCHES retail tiers.",
+        "recommendation": "Owner/master PM must define the exact entitlement boundary between the ARMA-billed scoped integration and a full PATCHES retail subscription before any Stripe SKU is created."
+      }
+    ]
+  },
+  "armaCannabisSystem": {
+    "finding": "No accessible public pricing source found for ARMA Cannabis System. No marketing site, retail plan page, or public repository was reachable from this chat.",
+    "classification": "Blocked by repository access",
+    "notes": "Do not record as 'not published'. The authoritative ARMA Cannabis System repository and any marketing site were not accessible (see accessChecklist). OPERON Cannabis CRM pricing is a separate product and must not be conflated with ARMA Cannabis System pricing."
+  },
+  "accessChecklist": {
+    "githubTokenScope": "thefsts/fsts-ai-hub only (installation/repositories total_count = 1). All other thefsts repositories return 404 / 'Not Found' / 'Resource not accessible by integration'.",
+    "repositoriesBlocked": [
+      "thefsts/arma-system-360-website (404)",
+      "thefsts/arma-system-360 (404)",
+      "thefsts/arma-domus (404)",
+      "thefsts/arma-sentinel (404)",
+      "thefsts/patches-website (404)",
+      "thefsts/ARMA-Cannabis-System (404)"
+    ],
+    "providerDashboardsBlocked": [
+      "Vercel (vercel.com/dashboard redirects to /login)",
+      "Convex (dashboard.convex.dev/t/arma redirects to auth.convex.dev)",
+      "GitHub web (github.com/settings/profile redirects to /login)",
+      "Sentry, Clerk, UptimeRobot, Cloudflare — no credentials present in this session (env contains only GITHUB_TOKEN)"
+    ],
+    "publicHostsVerified": {
+      "https://www.arma360systems.com/": "200 (Vercel)",
+      "https://portal.arma360systems.com/": "404 DEPLOYMENT_NOT_FOUND (Vercel)",
+      "https://app.arma360systems.com/": "404 DEPLOYMENT_NOT_FOUND (Vercel)",
+      "https://www.patchesdefense.com/": "200",
+      "https://app.patchesdefense.com/": "200",
+      "https://portal.patchesdefense.com/": "404",
+      "https://app.fstsclientsystem.com/sign-in": "200"
+    }
+  },
+  "handoffNotes": [
+    "Chat 1 owns the master pricing registry. This file is evidence only; do not treat any row as owner-approved.",
+    "All ARMA prices are beta/marketing prices and the site states 'All current prices are beta pricing and may change'.",
+    "ARMA annual pricing is not published; do not derive an annual figure.",
+    "Child Watch and Weapons Detection are confirmed by the owner to exist but could not be located in any accessible source; they are classified 'Blocked by repository access', not 'not published'.",
+    "The three priced PATCHES-licensed ARMA add-ons are ARMA-billed and must not be duplicated against PATCHES retail SKUs for the same scoped entitlement.",
+    "PATCHES annual pricing is ~16.7% off (about two months free), which differs from the OPERON 10%/15% annual rules; do not apply the OPERON rule to PATCHES.",
+    "Stripe approval gate remains CLOSED."
+  ]
+}
