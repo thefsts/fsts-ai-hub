@@ -1,0 +1,493 @@
+{
+  "$comment": "Batch 010 Addendum 014 \u2014 P0 Portfolio Configuration Execution: full commercial pricing inventory recovered from source, published websites and verified provider state. Prices recovered from source code are NOT owner-approved unless supporting approval evidence exists. The Stripe approval gate remains CLOSED. No price was invented, approved or activated.",
+  "standard": "FSTS Master Configuration Standard v1",
+  "generatedBy": "Chat 2 \u2014 FSTS Master Configuration PM",
+  "addendum": "014",
+  "subject": "Batch 010 \u2014 P0 Portfolio Configuration Execution (pricing inventory)",
+  "date": "2026-12-29",
+  "approvalGate": "CLOSED \u2014 Stripe/pricing approval gate remains closed. No Stripe writes were performed.",
+  "classificationVocabulary": [
+    "Not investigated",
+    "Blocked by repository access",
+    "Published but unverified",
+    "Historical pricing",
+    "Owner-approved pricing",
+    "Custom quote",
+    "Not published after verified investigation"
+  ],
+  "monetaryUnitConvention": {
+    "armaSystem360": "US dollars (decimal numbers) in convex/entitlements/pricingTiers.ts; rendered as $X.XX on the marketing website.",
+    "patchesDefence": "INTEGER CENTS in convex/stripe/priceCatalog.ts (monthlyCents / annualCents). 1499 == $14.99. Explicitly flagged to prevent cents-versus-dollars errors. The dead legacy file packages/privacy-core/src/plans.ts also uses integer cents.",
+    "operonCrm": "US dollars (integer whole dollars) in crm-platform/apps/convex/convex/pricingConfig.ts; the marketing site renders the same whole-dollar numbers.",
+    "taya": "US dollars (integer whole dollars) in convex/addons.ts monthlyPriceUsd.",
+    "servexa": "US dollars (whole dollars, rendered with a $ prefix) in src/app/pricing/page.tsx.",
+    "lawShield": "No public price list in source. Partner system \u2014 custom quote.",
+    "armaCannabis": "No pricing in source (repository is a README-only stub)."
+  },
+  "systems": {
+    "armaSystem360": {
+      "source": "repos/thefsts-arma-system-360-platform/convex/entitlements/pricingTiers.ts",
+      "approvalStatus": "Published but unverified (no owner approval artefact in repository)",
+      "categories": {
+        "armaAlert": {
+          "beta": {
+            "basic": 15.99,
+            "standard": 29.99,
+            "premium": 79.99,
+            "unit": "USD/month"
+          },
+          "production": {
+            "basic": 19.0,
+            "standard": 49.0,
+            "premium": 89.0,
+            "unit": "USD/month"
+          },
+          "websitePublished": {
+            "basic": 15.99,
+            "standard": 29.99,
+            "premium": 79.99,
+            "label": "Beta Pricing Phase (explicitly labelled on thefsts-arma-system-360-website src/pages/pricing.tsx)"
+          },
+          "note": "Website publishes the BETA numbers only and labels them as beta. Production numbers are not published on the website."
+        },
+        "sentinel": {
+          "beta": {
+            "tier1": 125,
+            "tier2": 250,
+            "tier3": 500,
+            "unit": "USD/month"
+          },
+          "production": {
+            "tier1": {
+              "monthly": 199,
+              "annual": 2150
+            },
+            "tier2": {
+              "monthly": 399,
+              "annual": 4300
+            },
+            "tier3": {
+              "monthly": 799,
+              "annual": null,
+              "note": "contract-based, 10-15% annual discount"
+            }
+          },
+          "unit": "USD"
+        },
+        "domus": {
+          "beta": {
+            "basic": 15.99,
+            "standard": 29.99,
+            "premium": 79.99,
+            "unit": "USD/month"
+          },
+          "production": {
+            "basic": 19.99,
+            "standard": 49.99,
+            "premium": 99.99,
+            "unit": "USD/month"
+          }
+        },
+        "attorneyPortal": {
+          "civilRights": {
+            "monthly": 149,
+            "annual": 1490
+          },
+          "criminalDefense": {
+            "monthly": 129,
+            "annual": 1290
+          },
+          "carCrashPI": {
+            "monthly": 119,
+            "annual": 1190
+          },
+          "trialDays": 14,
+          "yearlyDiscountPct": 17,
+          "unit": "USD"
+        },
+        "crmPos": {
+          "beta": 39.99,
+          "production": {
+            "crmOnly": 69.99,
+            "crmWithMarketing": 89.99
+          },
+          "yearlyDiscount": "10-15% annual discount (post-beta only)",
+          "unit": "USD/month"
+        },
+        "addOns": {
+          "elderGuardian": {
+            "priceYearly": 100.0,
+            "unit": "USD/year"
+          },
+          "parentGuard": {
+            "priceMonthly": 12.99,
+            "unit": "USD/month"
+          },
+          "legalProtection": {
+            "beta": {
+              "singleSystem": 15.0,
+              "twoSystem": 25.0
+            },
+            "production": {
+              "singleSystem": 25.0,
+              "twoSystem": 35.0
+            },
+            "unit": "USD/month"
+          }
+        },
+        "futureAddOns": {
+          "items": [
+            "ADVANCED_THREAT_DETECTION",
+            "FLEET_MONITORING",
+            "SECURITY_COMPANY_DISPATCH",
+            "SMART_CITY_INTEGRATION",
+            "MUNICIPAL_SAFETY_GRID",
+            "BUSINESS_SECURITY_MODULE"
+          ],
+          "priceStatus": "priceTBD (all six)"
+        },
+        "billingConfig": {
+          "yearlyDiscountRange": [
+            0.1,
+            0.15
+          ],
+          "bundleDiscounts": {
+            "alertArmaAndDomus": 0.05
+          },
+          "betaCustomerLockPeriodYears": 2
+        }
+      },
+      "patchesAddOnsOnArmaWebsite": {
+        "source": "repos/thefsts-arma-system-360-website/src/pages/pricing.tsx and src/pages/add-ons.tsx",
+        "items": [
+          {
+            "name": "ARMA Alert + PATCHES",
+            "price": "$29.99/mo",
+            "requires": "ARMA Alert"
+          },
+          {
+            "name": "ARMA Domus + Home Ghost",
+            "price": "$39.99/mo",
+            "requires": "ARMA Domus"
+          },
+          {
+            "name": "ARMA Total Ghost Protection",
+            "price": "$59.99/mo",
+            "requires": "ARMA Alert + ARMA Domus"
+          }
+        ],
+        "consistencyWithPatchesSource": "Matches packages/privacy-core/src/plans.ts armaAddOns (2999 / 3999 / 5999 cents) exactly."
+      }
+    },
+    "patchesDefence": {
+      "source": "repos/PATCHES/convex/stripe/priceCatalog.ts (CANONICAL_PLAN_PRICES, integer cents)",
+      "approvalStatus": "Published but unverified (no owner approval artefact in repository)",
+      "unit": "INTEGER CENTS",
+      "annualDiscountRate": 0.1,
+      "plans": [
+        {
+          "planKey": "essential",
+          "label": "Essential",
+          "monthlyCents": 1499,
+          "annualCents": 16189,
+          "devices": 1
+        },
+        {
+          "planKey": "protect",
+          "label": "Protect",
+          "monthlyCents": 2499,
+          "annualCents": 26989,
+          "devices": 2
+        },
+        {
+          "planKey": "ghost",
+          "label": "Ghost",
+          "monthlyCents": 3999,
+          "annualCents": 43189,
+          "devices": 3
+        },
+        {
+          "planKey": "ghost_guard",
+          "label": "Ghost Guard",
+          "monthlyCents": 5999,
+          "annualCents": 64789,
+          "devices": 5
+        },
+        {
+          "planKey": "black",
+          "label": "Black",
+          "monthlyCents": 8999,
+          "annualCents": 97189,
+          "devices": 7
+        },
+        {
+          "planKey": "family_guard",
+          "label": "Family Guard",
+          "monthlyCents": 12999,
+          "annualCents": 140389,
+          "devices": 8
+        }
+      ],
+      "websitePublished": {
+        "source": "repos/PATCHES/apps/web/app/plans/page.tsx",
+        "matchesCanonicalCatalog": true,
+        "additionalEntries": [
+          {
+            "name": "Emergency Wipe add-on",
+            "status": "terms not finalized"
+          },
+          {
+            "name": "Executive",
+            "status": "separately approved commercial agreement"
+          },
+          {
+            "name": "Business / Enterprise",
+            "status": "approved commercial agreements, no public pricing"
+          }
+        ]
+      },
+      "planKeysInTypeSurfaceOnly": [
+        "executive",
+        "business",
+        "enterprise"
+      ],
+      "entitlementContractNote": "convex/entitlementContract.ts lists only the six canonical plans; docs/BILLING_ENTITLEMENTS.md lists nine (including executive/business/enterprise).",
+      "familyPlanProposal": {
+        "proposal": "Family-plan support for up to six devices beginning at Protect and above",
+        "status": "PENDING COMMERCIAL APPROVAL",
+        "presentInSource": false,
+        "evidence": "Repository-wide grep for 'family plan' / 'six devices' / '6 devices' / 'up to six' returns zero matches. The proposal exists only as a directive-level commercial proposal, not as implemented configuration."
+      }
+    },
+    "operonCrm": {
+      "source": "repos/operon-crm/crm-platform/apps/convex/convex/pricingConfig.ts",
+      "approvalStatus": "Published but unverified (no owner approval artefact in repository)",
+      "unit": "USD whole dollars",
+      "planCategories": {
+        "small_business": {
+          "Starter": 29,
+          "Growth": 49,
+          "Pro": 79,
+          "Elite": 99,
+          "White Label": 199
+        },
+        "restaurant_retail": {
+          "Starter": 69,
+          "Growth": 99,
+          "Pro": 150,
+          "White Label": 199
+        },
+        "professional": {
+          "Self-Employed": 49,
+          "Small Business": 69,
+          "Growth": 99,
+          "Business": 149,
+          "White Label": 299
+        },
+        "social_media": {
+          "Starter": 29,
+          "Growth": 49,
+          "Pro": 149,
+          "White Label": 249
+        }
+      },
+      "whiteLabelLimits": {
+        "MAX_LICENSES": 20
+      },
+      "moduleAddOnsMonthlyAnnualUsd": {
+        "COMMERCE": [
+          25,
+          250
+        ],
+        "LEAD_GEN": [
+          15,
+          150
+        ],
+        "REPUTATION": [
+          20,
+          200
+        ],
+        "POS_SYSTEM": [
+          49,
+          490
+        ],
+        "INVENTORY_ADVANCED": [
+          35,
+          350
+        ],
+        "ACCOUNTING_FULL": [
+          45,
+          450
+        ],
+        "SUPPLIER_ORDERING": [
+          25,
+          250
+        ],
+        "MARKETING_AUTOMATION": [
+          39,
+          390
+        ],
+        "SOCIAL_MEDIA_MARKETING": [
+          149,
+          1490
+        ],
+        "SOCIAL_MEDIA_MARKETING_WHITE_LABEL": [
+          249,
+          2490
+        ],
+        "ADVANCED_AUTOMATION": [
+          29,
+          290
+        ],
+        "ADVANCED_INTEGRATIONS": [
+          19,
+          190
+        ],
+        "MULTI_BUSINESS": [
+          25,
+          250
+        ],
+        "HIPAA_MODE": [
+          0,
+          0
+        ]
+      },
+      "multiBusinessRule": {
+        "rule": "50% of the selected CRM plan's monthly price per additional business",
+        "planMonthlyPrices": {
+          "starter": 49,
+          "professional": 69,
+          "growth": 99,
+          "business": 150,
+          "pro": 199,
+          "enterprise": 299
+        },
+        "legacyFlatRate": 25
+      },
+      "betaPricing": {
+        "source": "repos/operon-crm/crm-platform/apps/convex/convex/pilot/foundingBeta.ts",
+        "symbols": [
+          "FOUNDING_BETA_PRICE_CENTS",
+          "FOUNDING_BETA_MAX"
+        ],
+        "category": "beta pricing (separate category)"
+      },
+      "publishedWebsitePrices": {
+        "source": "repos/operon-crm/marketing-site/src/pages/PricingPage.tsx",
+        "plans": {
+          "Starter": 49,
+          "Professional": 149,
+          "Enterprise": 499
+        },
+        "note": "Starter $49 matches professional.self_employed but not small_business.Starter ($29); Professional $149 matches professional.Business ($149) but not any plan literally named Professional; Enterprise $499 has no matching key in PLAN_LIMITS."
+      },
+      "publishedWebsiteSocialPublisherPro": {
+        "source": "repos/operon-crm/marketing-site/src/pages/SocialPublisherPro.tsx",
+        "plans": {
+          "Solo Pro": 99,
+          "Business Pro": 149,
+          "Agency": 249,
+          "Agency Pro": 399,
+          "White Label": "From 599",
+          "Enterprise": "From 999+"
+        },
+        "note": "Solo Pro $99 has no matching social_media plan key (social_media.Starter is $29)."
+      },
+      "publishedWebsiteAnnualBilling": {
+        "source": "repos/operon-crm/marketing-site/src/pages/MarketingHome.tsx",
+        "figures": [
+          276,
+          468,
+          948,
+          1908
+        ],
+        "note": "Marketed as 'save 20%' annual billing; pricingConfig.ts MODULE_ADDONS use ~17% annual discounts and PLAN_LIMITS carries no annual price for plan tiers."
+      }
+    },
+    "taya": {
+      "source": "repos/TAYA/convex/addons.ts",
+      "approvalStatus": "Published but unverified (no owner approval artefact in repository)",
+      "unit": "USD whole dollars/month",
+      "addOns": {
+        "Social Publisher Pro": 49,
+        "AI Blog Writer": 39,
+        "Smart SEO Pro": 29,
+        "Website Health Pro": 19,
+        "Accessibility Pro": 19,
+        "Forms Pro": 24
+      },
+      "seedDataNote": "convex/seed.ts contains demo/site product seed rows with priceLabel '$129/mo' (priceCents 12900) and other products at 109900 / 299900 cents \u2014 seed/demo data, not a published price list.",
+      "commercialStatus": "Neither TAYA nor SERVEXA is a standalone commercial software offering (internal FSTS systems)."
+    },
+    "servexa": {
+      "source": "repos/PortalServexa/src/app/pricing/page.tsx (duplicated at apps/website/src/app/pricing/page.tsx)",
+      "approvalStatus": "Published but unverified (no owner approval artefact in repository)",
+      "unit": "USD whole dollars/month",
+      "plans": {
+        "Starter": 29,
+        "Professional": 79,
+        "Business": 199
+      },
+      "cta": "'Get started' \u2192 /contact (no self-serve checkout)",
+      "commercialStatus": "Neither TAYA nor SERVEXA is a standalone commercial software offering (internal FSTS systems)."
+    },
+    "lawShield": {
+      "source": "repos/lawshield",
+      "approvalStatus": "Custom quote",
+      "finding": "No public price list in source. Law Shield is an independent partner system (owner: Lisa J. Sutton) and is not an FSTS-owned commercial product.",
+      "partnerIntegrationCharges": "No partner-integration charge is defined in either the ARMA or Law Shield source. ARMA's legalProtection add-on (see armaSystem360.addOns.legalProtection) is the closest priced artefact and is an ARMA-side add-on, not a Law Shield charge."
+    },
+    "armaCannabis": {
+      "source": "repos/arma-cannabis-security-logistics",
+      "approvalStatus": "Not published after verified investigation",
+      "finding": "Repository contains only README.md; no source, no pricing configuration. armacannabis.com is a planned January 2027 domain purchase and is not to be purchased."
+    }
+  },
+  "conflicts": [
+    {
+      "id": "PRICE-CONFLICT-014-01",
+      "system": "PATCHES DEFENCE",
+      "severity": "high",
+      "finding": "packages/privacy-core/src/plans.ts declares a second, conflicting plan price table.",
+      "detail": "protect 2999 vs 2499; ghost 4999 vs 3999; ghost_guard 6999 vs 5999; black 9999 vs 8999; all annual figures differ (e.g. essential annual 14900 vs 16189, family_guard annual 129900 vs 140389). Monthly essential (1499) and family_guard (12999) match.",
+      "deadCodeEvidence": "grep for importers of packages/privacy-core/src/plans.ts returns zero. The canonical catalogue is convex/stripe/priceCatalog.ts and the published website matches it.",
+      "recommendedResolution": "Delete or clearly mark the legacy plans.ts table as historical/dead. Deletion is a code change and is NOT performed under this paused-development directive."
+    },
+    {
+      "id": "PRICE-CONFLICT-014-02",
+      "system": "OPERON CRM",
+      "severity": "medium",
+      "finding": "Marketing-site PricingPage publishes Starter $49 / Professional $149 / Enterprise $499 while pricingConfig.ts defines 14 plan keys with different prices and no 'Enterprise' key.",
+      "detail": "small_business.Starter is $29 (not $49); professional.Self-Employed is $49; professional.Business is $149; no plan key is priced at $499.",
+      "recommendedResolution": "Owner must confirm which surface is authoritative before any website or config change."
+    },
+    {
+      "id": "PRICE-CONFLICT-014-03",
+      "system": "OPERON CRM",
+      "severity": "medium",
+      "finding": "Marketing-site SocialPublisherPro page publishes $99 / $149 / $249 / $399 / 'From $599' / 'From $999+' while pricingConfig.ts social_media plans are Starter $29 / Growth $49 / Pro $149 / White Label $249.",
+      "detail": "Only the $149 and $249 figures align (Pro / White Label). Solo Pro $99, Agency $249, Agency Pro $399, From $599 and From $999+ have no matching configuration key.",
+      "recommendedResolution": "Owner confirmation required; no change applied."
+    },
+    {
+      "id": "PRICE-CONFLICT-014-04",
+      "system": "OPERON CRM",
+      "severity": "low",
+      "finding": "MarketingHome advertises 'save 20%' annual billing ($276 / $468 / $948 / $1908 per year) while pricingConfig.ts MODULE_ADDONS use ~17% annual discounts (e.g. 25 -> 250) and plan tiers carry no annual price.",
+      "recommendedResolution": "Owner confirmation required; no change applied."
+    },
+    {
+      "id": "PRICE-CONFLICT-014-05",
+      "system": "ARMA System 360",
+      "severity": "low",
+      "finding": "The public ARMA website publishes only the BETA price set ($15.99 / $29.99 / $79.99) while pricingTiers.ts also defines a production set ($19.00 / $49.00 / $89.00) that is not published.",
+      "classification": "Not a contradiction \u2014 the website explicitly labels every price as 'Beta Pricing Phase'. Recorded so the beta and production sets are never conflated.",
+      "recommendedResolution": "Keep beta and production in separate categories; owner to confirm production publication timing."
+    }
+  ],
+  "ownerApprovalStatus": {
+    "ownerApprovedPricing": "NONE. No owner-approval artefact was found in any repository for any price in this inventory.",
+    "sourceRecoveredPrices": "All prices above are recovered from source code or published websites and are classified 'Published but unverified' unless a conflict is recorded.",
+    "stripeGate": "CLOSED"
+  }
+}
