@@ -141,6 +141,8 @@ FSTS AI Hub, QUALIVANTA, REGIVANTA), 2 services, 2 `serviceIdentities` in `PENDI
 | API Hub integration                        | `node --test tests/integration/*.mjs`      | 35 tests: 33 pass, 0 fail, 2 skipped (live gate)                            |
 | AI Hub                                     | `vitest run`                               | 65 files, 955 pass                                                          |
 | REGIVANTA                                  | `node --test tests/*.test.ts`              | 5209 pass, 0 fail                                                           |
+| API Hub CI                                 | run `52626215163` on `9935f62`             | SUCCESS                                                                     |
+| AI Hub CI                                  | run `52626308199` on `ef21882`             | SUCCESS                                                                     |
 | QUALIVANTA CI                              | run `52623134380` on `55b482e`             | SUCCESS                                                                     |
 | REGIVANTA CI                               | run `52622748853` on `06edf02`             | SUCCESS                                                                     |
 | AI Hub live HTTP                           | `/v1/health`, `/v1/executions/authorize`   | 200 ok; 400 deny `invalid_request`                                          |
