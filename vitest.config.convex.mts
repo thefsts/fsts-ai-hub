@@ -23,8 +23,15 @@ export default defineConfig({
       "@fsts/security": src("./packages/security/src/index.ts"),
       "@fsts/resilience": src("./packages/resilience/src/index.ts"),
       "@fsts/redaction": src("./packages/redaction/src/index.ts"),
-      "@fsts/cost-optimization": src("./services/cost-optimization/src/index.ts"),
+      "@fsts/cost-optimization": src(
+        "./services/cost-optimization/src/index.ts",
+      ),
       "@fsts/model-gateway": src("./services/model-gateway/src/index.ts"),
+      "@fsts/agent-runtime": src("./services/agent-runtime/src/index.ts"),
+      "@fsts/connector-api-hub": src("./connectors/api-hub/src/index.ts"),
+      "@fsts/integration-gateway": src(
+        "./services/integration-gateway/src/index.ts",
+      ),
       "@fsts/connector-compliance-hub": src(
         "./connectors/compliance-hub/src/index.ts",
       ),
