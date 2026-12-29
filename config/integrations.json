@@ -6600,5 +6600,106 @@
       "ARMA_TRUSTED_ISSUER unset on FSTS API Hub (needs Convex access; ADR-0005 forbids inventing an issuer)"
     ],
     "report": "docs/operations/BATCH-010-ADDENDUM-007-PROVIDER-ACCESS-VERIFICATION-REPORT.md"
+  },
+  "batch010Addendum009": {
+    "owner": "Configuration Chat 2",
+    "date": "Batch 010 Addendum 009",
+    "subject": "Provider access recovery, configuration execution and complete commercial inventory",
+    "mode": "READ-ONLY provider verification plus two reversible Vercel env corrections (preview+development only); Stripe approval gate CLOSED",
+    "evidenceFile": "config/pricing-evidence-chat2-batch010-addendum009.json",
+    "reportFile": "docs/operations/BATCH-010-ADDENDUM-009-PROVIDER-ACCESS-AND-COMMERCIAL-INVENTORY-REPORT.md",
+    "providerAccess": {
+      "github": {
+        "authenticated": true,
+        "identity": "thefsts",
+        "repositoriesVisible": 36
+      },
+      "vercel": {
+        "authenticated": true,
+        "user": "thefsts",
+        "team": "fullstacksolutions",
+        "projects": 57
+      },
+      "convex": {
+        "deployKeyPresent": true,
+        "note": "Platform API routes returned RouteNotFound; key not exercised for a deploy"
+      },
+      "sentry": {
+        "authenticated": true,
+        "org": "full-stack-tech-solutions",
+        "projects": 2
+      },
+      "cloudflare": {
+        "authenticated": true,
+        "account": "e795d72e1d78e7db7be43141e19a5c47",
+        "zones": 0
+      },
+      "cloudflareR2": {
+        "authenticated": true,
+        "buckets": [
+          "fsts-qualivanta-production",
+          "fsts-regivanta-production"
+        ],
+        "empty": true
+      },
+      "uptimerobot": {
+        "authenticated": true,
+        "access": "read-only",
+        "monitors": 4
+      },
+      "stripe": {
+        "authenticated": true,
+        "keyType": "restricted test",
+        "account": "acct_1TGTcD9BDJqAz1O3",
+        "catalogueEmpty": true
+      }
+    },
+    "configurationCorrectionsApplied": [
+      {
+        "id": "CFG-009-01",
+        "project": "arma-sentinel",
+        "projectId": "prj_5zRG6u2flNYnzs3LYHHVwCOPsFk6",
+        "change": "Split VITE_CONVEX_URL: production entry A8zAmlrWmFH7knri unchanged (joyous-jellyfish-974); new preview+development entry paHkR0KbbMJ8BC1g -> wry-starling-882",
+        "reversible": true
+      },
+      {
+        "id": "CFG-009-02",
+        "project": "arma-command-center",
+        "projectId": "prj_f4oNvf1wqlo9brXxjflgozijAex3",
+        "change": "Same split: production entry ZzCh1Cb6agIZovxd unchanged; new preview+development entry YAoBgKrVQ6bgAyIA -> wry-starling-882",
+        "reversible": true
+      }
+    ],
+    "pendingOwnerApproval": [
+      {
+        "id": "P-009-01",
+        "change": "Point production VITE_CONVEX_URL on arma-sentinel and arma-command-center at wry-starling-882 and redeploy"
+      },
+      {
+        "id": "P-009-02",
+        "change": "Retire empty ARMA Geofence Convex project 1824179 (precise-roadrunner-520)"
+      },
+      {
+        "id": "P-009-03",
+        "change": "Correct DNS for portal.arma360systems.com and app.arma360systems.com (zones not in supplied Cloudflare account)"
+      }
+    ],
+    "pricingRecovered": {
+      "armaSystem360": "Owner-approved pricing (convex/entitlements/pricingTiers.ts)",
+      "patches": "Recovered but two divergent tables (priceCatalog.ts vs privacy-core/plans.ts)",
+      "operonCrm": "Owner-approved pricing (pricingConfig.ts, pricing.ts)",
+      "lawShield": "Custom quote (partner-owned, no consumer price)"
+    },
+    "discrepancies": [
+      "D-009-01",
+      "D-009-02",
+      "D-009-03",
+      "D-009-04",
+      "D-009-05"
+    ],
+    "geofenceDisposition": "Authoritative geofence engine exists in shared backend (convex/geofence/geofenceEngine.ts); empty ARMA Geofence project 1824179 is a duplicate-infrastructure risk",
+    "approvalGate": "CLOSED",
+    "stripeCatalogueCreated": false,
+    "productionChanged": false
   }
 }
