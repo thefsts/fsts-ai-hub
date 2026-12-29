@@ -1,0 +1,295 @@
+{
+  "$comment": "Batch 010 Addendum 017 — P0 Portfolio Configuration, Security and Backup Completion. Every value below was independently verified live from this lane on 2026-12-29 unless explicitly marked 'reported'.",
+  "standard": "FSTS shared configuration standard",
+  "generatedBy": "FSTS Master Configuration PM — Chat 2",
+  "addendum": "Batch 010 Addendum 017",
+  "subject": "Portfolio configuration, security and backup completion",
+  "date": "2026-12-29",
+  "convexVersionObserved": "20261221T010119Z-bbaa04ba5dc8",
+  "approvalGate": "CLOSED — no Stripe writes, no new spending, no plan upgrades, no production activation without owner approval",
+  "classificationVocabulary": [
+    "Not investigated",
+    "Blocked by repository access",
+    "Published but unverified",
+    "Historical pricing",
+    "Owner-approved pricing",
+    "Custom quote",
+    "Not published after verified investigation"
+  ],
+  "liveChangesApplied": [
+    {
+      "id": "CHANGE-017-01",
+      "system": "ARMA System 360",
+      "target": "Vercel project arma-sentinel",
+      "change": "Deleted unused frontend secret CLERK_SECRET_KEY (env id 5E7136NVhJlhgcuz, targets production,preview,development).",
+      "basis": "No app under apps/ consumes CLERK_SECRET_KEY; pure Vite static site with no server runtime.",
+      "result": "HTTP 200"
+    },
+    {
+      "id": "CHANGE-017-02",
+      "system": "ARMA System 360",
+      "target": "Vercel project arma-command-center",
+      "change": "Deleted unused frontend secret CLERK_SECRET_KEY (env id rFWlAhpcvNTShDUo, targets production,preview,development).",
+      "basis": "No app under apps/ consumes CLERK_SECRET_KEY.",
+      "result": "HTTP 200"
+    },
+    {
+      "id": "CHANGE-017-03",
+      "system": "ARMA System 360",
+      "target": "Vercel project arma-attorney-portal",
+      "change": "Deleted unused frontend secret CLERK_SECRET_KEY (env id pY3lvAylDomRqcVW, target production).",
+      "basis": "Legacy build root arma-v2-platform/apps/web-attorney does not consume CLERK_SECRET_KEY.",
+      "result": "HTTP 200"
+    },
+    {
+      "id": "CHANGE-017-04",
+      "system": "OPERON CRM",
+      "target": "thefsts/operon-crm PR #138 (branch security/guard-legacy-auth-actions-dec2026)",
+      "change": "Added requireLegacyAuthAllowed() guard to authActions.login and verifyPasswordAction (legacy simpleHash surface) matching auth.ts. Not merged; production deploy gated on owner review.",
+      "basis": "Legacy identity fallback P0 — public actions accepted weak simpleHash passwords while CLERK_JWT_ISSUER_DOMAIN is set in production.",
+      "result": "PR #138 opened — https://github.com/thefsts/operon-crm/pull/138"
+    }
+  ],
+  "systems": {
+    "arma-system-360": {
+      "convexProjectId": 1799071,
+      "prodDeployment": "wry-starling-882",
+      "devDeployment": "striped-lemur-561",
+      "liveness": "prod + dev /version HTTP 200; /health returns {status:ok, service:arma-convex}",
+      "vercelApps": 8,
+      "convexBindings": "All 8 apps: VITE_CONVEX_URL production=https://wry-starling-882.convex.cloud, preview+development=https://striped-lemur-561.convex.cloud. Verified.",
+      "clerk": "CLERK_JWT_ISSUER_DOMAIN=https://prepared-molly-42.clerk.accounts.dev present only on arma-sentinel and arma-command-center. VITE_CLERK_PUBLISHABLE_KEY=pk_test_... (test-mode) on all apps. Prod and dev share the test-mode Clerk instance prepared-molly-42 — no production Clerk instance. Owner decision required (ARMA-R2).",
+      "secretContainment": "COMPLETED — CLERK_SECRET_KEY removed from arma-sentinel, arma-command-center, arma-attorney-portal (CHANGE-017-01..03).",
+      "buildRootReconciliation": "arma-alert builds from arma-v2-platform/apps/web-alert-arma; arma-attorney-portal from arma-v2-platform/apps/web-attorney. arma-v2-platform is NOT a pnpm-workspace member (workspace = apps/*, packages/*, artifacts/*, lib/*). Owner approval required to switch build roots to apps/* (ARMA-R3).",
+      "deploymentStates": "All 8 apps READY on main @ 7368a90 (Full Stack Teck Solutions).",
+      "envBindings": {
+        "arma360-healthcare": "0 env vars — source consumes only BASE_PATH/PORT, no VITE vars required (not a gap).",
+        "arma360-municipal": "0 env vars — source consumes only BASE_PATH/PORT, no VITE vars required (not a gap).",
+        "arma-domus": "3 vars — no CLERK_JWT_ISSUER_DOMAIN (ARMA-R4).",
+        "arma-alert": "3 vars — no CLERK_JWT_ISSUER_DOMAIN (ARMA-R4).",
+        "arma360-admin/schools/partner": "4 vars each — split VITE_CLERK_PUBLISHABLE_KEY and VITE_CONVEX_URL."
+      },
+      "featureMatrix": {
+        "Sentinel": "app present (apps/web-sentinel, arma-sentinel) — weapons detection; Sentinel Geofence has no canonical implementation (incomplete).",
+        "Command Center": "app present (apps/web-command-center, arma-command-center).",
+        "Domus": "app present (apps/web-domus, arma-domus) — elderly safety, teen driver; Domus Child Watch has no canonical implementation (incomplete).",
+        "ARMA Alert": "app present (apps/web-alert-arma, arma-alert) — builds from legacy tree.",
+        "Administration": "app present (apps/web-admin, arma360-admin).",
+        "Schools": "app present (apps/web-school, arma360-schools).",
+        "Partner portal": "app present (apps/web-security-company, arma360-partner).",
+        "Attorney Portal": "app present (apps/web-attorney, arma-attorney-portal) — builds from legacy tree.",
+        "Healthcare": "app present (apps/web-healthcare, arma360-healthcare).",
+        "Municipal public safety": "app present (apps/web-municipal, arma360-municipal).",
+        "Mobile applications": "apps/mobile-alert-arma, mobile-domus, mobile-school, mobile-unified present."
+      },
+      "productOwnershipPreserved": {
+        "Sentinel": "Weapons Detection + security Geofence",
+        "Domus": "Elderly safety, Teen Driver, Child Watch with Geofence",
+        "PATCHES_DEFENCE": "Traffic Stop Mode, Home Ghost, Ghost Perimeter",
+        "LawShield": "Optional independent partner integration"
+      },
+      "incompleteSoftwareImplementations": [
+        "Sentinel Geofence",
+        "Domus Child Watch",
+        "PATCHES integrated add-ons (see PATCHES DEFENCE)"
+      ],
+      "monitoring": "BLOCKED — no Sentry project or UptimeRobot monitor for any ARMA app; tokens read-only (owner action)."
+    },
+    "operon-crm": {
+      "convexProjectId": 1818848,
+      "prodDeployment": "groovy-mouse-304",
+      "devDeployment": "nautical-buffalo-821",
+      "prodHealth": "INDEPENDENTLY VERIFIED — HTTP 200 ok:true, stripeMode:test, missingRequired:[], warnings:[]. 40-entry envStatus; present: CONVEX_DEPLOYMENT, CLERK_JWT_ISSUER_DOMAIN, 8 STRIPE_PRICE_*, RESEND, R2, OPENAI, GUSTO, QUICKBOOKS, TWILIO, DOCUSIGN. Absent: STRIPE_MODE, STRIPE_SECRET_KEY_TEST/LIVE, STRIPE_WEBHOOK_SECRET_TEST/LIVE, STRIPE_CONNECT_WEBHOOK_SECRET, R2 bucket names, SQUARE/PAYPAL/GUSTO webhook secrets.",
+      "devHealth": "HTTP 200 ok:true with warnings: STRIPE_MODE=test but no STRIPE_SECRET_KEY_TEST/STRIPE_SECRET_KEY; RESEND_API_KEY not set.",
+      "devFunctionCount": "Chat 1 reports 2,163 functions. NOT independently countable from this lane (Convex CLI rejects team-level key; dashboard requires sign-in). Deployment live HTTP 200.",
+      "legacyIdentityFallbackP0": {
+        "status": "RESOLVED-IN-PR (pending merge)",
+        "finding": "auth.ts mutations gated by requireLegacyAuthAllowed() (throws when CLERK_JWT_ISSUER_DOMAIN set). authActions.ts login + verifyPasswordAction accepted legacy simpleHash (weak non-cryptographic hash, lib/utils.ts simpleHash) WITHOUT the guard. authActions referenced nowhere in frontend or other convex modules — publicly callable unguarded legacy login surface in production.",
+        "remediation": "PR #138 adds the guard to both actions. Not merged; production deploy gated on owner review.",
+        "pr": "https://github.com/thefsts/operon-crm/pull/138"
+      },
+      "clerkIsolation": "Prod has CLERK_JWT_ISSUER_DOMAIN set. Dev isolation not independently confirmed (no env read). Frontend gate isClerkEnabled() routes to /login-clerk.",
+      "githubActions": "convex-deploy.yml (push to main, crm-platform/apps/convex/**, environment Production, node 24, pnpm 9.15.4, npx convex deploy with secrets.CONVEX_DEPLOY_KEY, VERCEL_AUTOMATION_BYPASS_SECRET verify). health-monitor.yml cron */15. ci.yml, vercel-deploy.yml present. 1 secret (CONVEX_DEPLOY_KEY), 0 vars, 7 environments.",
+      "previewProtection": "VERIFIED — ssoProtection.deploymentType=all_except_custom_domains, gitForkProtection=true (CHANGE-014-01 still applied).",
+      "credentialSeparation": "VITE_CONVEX_URL split: production=groovy-mouse-304, preview+development=nautical-buffalo-821 (CHANGE-014-02).",
+      "authorization": "requireMatchingIdentity bound only when CLERK_JWT_ISSUER_DOMAIN configured; requireCurrentOrgMember has zero callers (Dispatch authorization repair outstanding — owner action).",
+      "modules": {
+        "Dispatch": "authorization gap — requireCurrentOrgMember unused",
+        "Geofence": "module present (convex/geofence/)",
+        "Campaigns": "module present",
+        "Workforce": "module present (hr/, crossSystemPayroll)",
+        "Social Media Marketing": "module present (social-business branches)",
+        "CRM and billing": "present; Stripe price IDs configured but STRIPE_SECRET_KEY absent in prod envStatus"
+      },
+      "dbIsolation": "No direct OPERON → ARMA database connection observed; separate Convex project."
+    },
+    "patches-defence": {
+      "convexProjectId": 2888066,
+      "prodDeployment": "handsome-gopher-116",
+      "devDeployment": "combative-peacock-959",
+      "liveness": "prod /version 200, /health 404 (no matching route); dev /version 200, HTTP actions disabled (404).",
+      "clerk": "Independent Clerk — patches-system has CLERK_SECRET_KEY, EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY, NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY; patches-website has CLERK_SECRET_KEY + Clerk sign-in/up URLs. Prod/dev instance separation not independently confirmed.",
+      "deploymentSeparation": "patches-system (app.patchesdefense.com, READY @ f56b298) and patches-website (patchesdefense.com, www.patchesdefense.com) are separate Vercel projects. patches-website latest production deployment CANCELED @ f56b298 (docs-only commit, benign); last READY @ ae77ab5.",
+      "marketingSiteVariableAudit": "patches-website carries 30 env vars including server secrets on a marketing site: CHECKR_API_KEY, CLERK_SECRET_KEY, CONVEX_DEPLOY_KEY, GITHUB_ACCESS_TOKEN, OPENAI_API_KEY, RESEND_API_KEY, SENTRY_AUTH_TOKEN/ORG/PROJECT, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, SUPABASE_SERVICE_ROLE_KEY, REGIVANTA_DEMO_*. Sensitive-variable containment on marketing site is an owner action (PATCHES-R).",
+      "stripeSeparation": "STRIPE_SECRET_KEY + STRIPE_WEBHOOK_SECRET present on patches-website; Stripe test/live separation not independently confirmed. Stripe gate CLOSED — no writes.",
+      "partnerCredentialIsolation": "patches-system has ARMA_PARTNER_CLIENT_ID, ARMA_PARTNER_CLIENT_SECRET (partner integration credential).",
+      "mobileEnv": "patches-system has EXPO_PUBLIC_CONVEX_URL, EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY (mobile).",
+      "monitoring": "patches-website has NEXT_PUBLIC_SENTRY_DSN, SENTRY_AUTH_TOKEN/ORG/PROJECT configured; no Sentry project exists for PATCHES in the FSTS org (only qualivanta/regivanta). UptimeRobot: no monitor.",
+      "pricingInventory": {
+        "tiers": 6,
+        "canonical": "Canonical price catalogue is integer cents and matches the website.",
+        "conflict": "Dead legacy packages/privacy-core/src/plans.ts (zero importers) carries conflicting prices for 5 of 6 plans.",
+        "familyPlan": "Family-plan proposal exists nowhere in source — preserved for owner review, not published.",
+        "betaPricing": "Previously approved beta pricing retained; no price carries an owner-approval artefact.",
+        "addOns": "Documented add-ons retained."
+      },
+      "armaPartnerEntitlement": "ARMA partner entitlement contracts verified as present (ARMA_PARTNER_CLIENT_ID/SECRET); no unapproved integrations activated."
+    },
+    "arma-cannabis-system": {
+      "convexProjectId": 3096074,
+      "existingProduction": "proficient-marmot-12",
+      "liveness": "proficient-marmot-12 /version 200, HTTP actions disabled.",
+      "undiscoveredDeployment": "gregarious-seahorse-139 is LIVE (HTTP 200, version 20261221T010119Z-bbaa04ba5dc8) per DEPLOYMENT.md and live probe, but is NOT in the Convex team project inventory (3096074 is the only cannabis project). Requires authoritative reconciliation.",
+      "repository": "thefsts/arma-cannabis-security-logistics — main contains only README. Branch scaffold/standalone-cannabis-foundation (HEAD f08d121, 4 commits) and open PR #1 (+5122/-126, 102 files, base main 2cf7fac) contain real scaffold: apps/web-cannabis (Vite+React+Clerk+Tailwind), convex/ (schema, http, organizations, rbac, audit, integrations/contracts, _generated), packages/shared contracts (alertArma, apiHub, complianceCore), security gates (policy-gate, secret-scan), CI workflow. PR #1 body: DO NOT MERGE until PM review.",
+      "vercelBinding": "MISMATCH — project arma-cannabis-security-logistics (prj_vMlRBamHJeB1OdXizWGSgH2sC0WP) is linked to fstechsolutions/fs-cannabis-dashboard-app (repoId 722091802, branch master, framework nextjs, sourceless:true). Zero deployments. Domain fs-cannabis-dashboard-app.vercel.app. Owner action: relink to thefsts/arma-cannabis-security-logistics.",
+      "envVars": "0 env vars on Vercel project. Scaffold .env.example defines CONVEX_DEPLOYMENT, CLERK_SECRET_KEY, CANNABIS_TRANSPORT_SERVICE_KEY, CANNABIS_TRANSPORT_SIGNING_SECRET, API_HUB_BASE_URL, API_HUB_MACHINE_CREDENTIAL; apps/web-cannabis/.env.example defines VITE_CLERK_PUBLISHABLE_KEY, VITE_CONVEX_URL, VITE_CANNABIS_API_BASE_URL, VITE_COMPLIANCE_CORE_BASE_URL, VITE_APP_ENV.",
+      "clerk": "No independent Clerk application configured yet (no env, no Vercel project binding). Owner action.",
+      "convexMapping": "proficient-marmot-12 (3096074) is the existing production; gregarious-seahorse-139 is an undiscovered dev deployment. Mapping to be reconciled by owner.",
+      "hubIntegration": "Contract-only via API Hub (packages/shared contracts). Not operational.",
+      "monitoring": "No Sentry project or UptimeRobot monitor. Owner action.",
+      "domain": "armacannabis.com deferred to January 2027 — not purchased or activated.",
+      "configRequirements": {
+        "growFacilities": "facility/organization tenancy, seed-to-sale, batch/lot traceability, compliance reporting",
+        "dispensaries": "POS/retail, inventory, age-gate, loyalty",
+        "delivery": "dispatch, transport service key + signing secret, chain-of-custody",
+        "secureTransport": "CANNABIS_TRANSPORT_SERVICE_KEY + CANNABIS_TRANSPORT_SIGNING_SECRET",
+        "stateLevelIntegrations": "future state traceability/compliance API contracts"
+      }
+    },
+    "taya": {
+      "convexProjectId": 2527710,
+      "prodDeployment": "uncommon-cobra-336",
+      "devDeployment": "clean-marlin-94",
+      "liveness": "prod /version 200, /health 404; dev /version 200, HTTP actions disabled.",
+      "bindings": "taya-system Vercel (app.fstsclientsystem.com, preview.app.fstsclientsystem.com) READY @ e10cef5; env: CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY (prod), NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY (prod), VITE_CLERK_PROXY_URL (prod = https://fstsclientsystem.com/api/clerk-proxy), VITE_CLERK_PUBLISHABLE_KEY, VITE_CONVEX_URL (prod+preview).",
+      "website": "taya-website Vercel (fstsclientsystem.com, www.fstsclientsystem.com) READY @ 49525e8; 0 env vars; repo TAYA-Website not present in this workspace.",
+      "separation": "System (taya-system) and website (taya-website) are separate Vercel projects. Verified.",
+      "staleEndpoints": "TAYA repo references retired clean-marlin-94 in docs only. Owner to confirm clean-marlin-94 is the authoritative dev deployment.",
+      "monitoring": "No Sentry project or UptimeRobot monitor. Owner action.",
+      "hubIntegration": "Internal FSTS technology system (not standalone commercial). Internal hub integration not operational.",
+      "status": "Internal FSTS technology system — not a standalone commercial software offering."
+    },
+    "servexa": {
+      "convexProjectId": 2866614,
+      "prodDeployment": "whimsical-ibex-864",
+      "devDeployment": "wooden-eel-922",
+      "liveness": "prod /version 200, HTTP actions disabled; dev /version 200, HTTP actions disabled.",
+      "bindings": "portal-servexa-system (app.portalservexa.com) READY @ fbe21ca, 22 env vars incl. CLERK_JWT_ISSUER_DOMAIN, CLERK_SECRET_KEY, CONVEX_DEPLOYMENT, FSTS_*, GITHUB_ACCESS_TOKEN, NEXT_PUBLIC_SENTRY_DSN, RESEND_API_KEY, SENTRY_AUTH_TOKEN/ORG/PROJECT. portalservexa-website (portalservexa.com, www.portalservexa.com) READY @ fbe21ca, 2 env vars (CLERK_SECRET_KEY prod, NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY prod).",
+      "separation": "System and website separate Vercel projects. Verified.",
+      "providerCredentials": "FSTS_*, GITHUB_ACCESS_TOKEN, RESEND_API_KEY, SENTRY_* on system project. Provider credential isolation not independently confirmed.",
+      "monitoring": "SENTRY_* env present on portal-servexa-system; no Sentry project exists for SERVEXA in the FSTS org. UptimeRobot: no monitor.",
+      "hubIntegration": "Internal FSTS technology system (not standalone commercial). Internal hub integration not operational.",
+      "status": "Internal FSTS technology system — not a standalone commercial software offering."
+    },
+    "law-shield": {
+      "convexProjectId": 3095920,
+      "prodDeployment": "perfect-capybara-241",
+      "devDeployment": "modest-aardvark-280",
+      "liveness": "prod /version 200, /health 404; dev /version 200, HTTP actions disabled.",
+      "clerk": "Independent Clerk — lawshield-system has CLERK_SECRET_KEY (prod), NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY, VITE_CLERK_PUBLISHABLE_KEY. Independent Clerk issuer not independently confirmed (no env read).",
+      "authProvider": "Chat 1 reported a missing Convex authentication provider — coordination required; not independently verified from this lane.",
+      "routes": "Production routes live and fail-closed: /v1/matters → 400 MISSING_SECURITY_HEADERS; /arma/processor → 401.",
+      "armaReceiver": "Signed ARMA receiver present — ARMA_TO_LAW_SHIELD_HMAC_SECRET, LAW_SHIELD_TO_ARMA_HMAC_SECRET (prod).",
+      "evidenceProcessor": "LAW_SHIELD_INTEGRATION_PROCESSOR_URL, LAW_SHIELD_INTEGRATION_PROCESSOR_TOKEN (prod); LAW_SHIELD_ARMA_INTEGRATION_DISABLED (prod) — integration disabled by default.",
+      "contract": "Reuses arma-lawshield.v1 contract. Independent legal records and privileged evidence remain within Law Shield.",
+      "deployments": "lawshield-system READY @ 8154fa2; law-shield-website CANCELED @ 8154fa2 (docs-only, benign), last READY @ 764ed74.",
+      "backup": "Must respect independent partner authorization — no consolidation into shared FSTS bucket.",
+      "status": "Independent partner system — not an FSTS-owned commercial product. ARMA partner integration prepared but production transfers NOT enabled."
+    }
+  },
+  "backupAndDisasterRecovery": {
+    "status": "BLOCKED — owner action required",
+    "reason": "CONVEX_DEPLOY_KEY is a team-level Platform API key (v2), rejected by Convex CLI ('Please set CONVEX_DEPLOY_KEY to a new key'). Convex Platform API exposes no backup route (404 RouteNotFound). Convex dashboard requires sign-in (401 /api/auth/session). No authenticated session in this lane.",
+    "inventory": "No existing backup inventory obtainable via API. Plan entitlements not readable (plan/billing routes 404).",
+    "baselineBackups": "NOT CREATED — blocked.",
+    "requirementsDocumented": [
+      "Per-deployment baseline backup for all 13 authoritative Convex deployments",
+      "Daily production backups + weekly development backups where plan supports",
+      "Include file storage",
+      "Require backup before major schema/deployment changes",
+      "Encrypted archival retention",
+      "Verify backup access isolation — no shared unrestricted bucket",
+      "Document restore procedures + isolated restoration tests",
+      "Record estimated costs — no plan upgrades or chargeable storage without approval"
+    ],
+    "lawShieldConstraint": "Law Shield backup/retention must respect independent partner authorization."
+  },
+  "centralizedServiceReadiness": {
+    "status": "CONFIGURATION PRESENT — NOT OPERATIONAL",
+    "hubs": {
+      "FSTS Compliance Core": "Convex project 3046274 dev=dusty-kookabura-339",
+      "FSTS API Hub": "Convex project 3046278 dev=merry-mockingbird-631",
+      "FSTS AI Hub": "Convex project 3045957 dev=standing-dotterel-776",
+      "QUALIVANTA": "Convex project 2890657 prod=helpful-woodpecker-132 dev=optimistic-caiman-593",
+      "REGIVANTA": "Convex project 2873550 prod=perfect-ferret-465 dev=vivid-pony-158"
+    },
+    "note": "Do not claim a connection is operational merely because its configuration is present. No centralized infrastructure duplicated."
+  },
+  "monitoring": {
+    "status": "BLOCKED — owner action required",
+    "sentry": "Org full-stack-tech-solutions (4511976272494592) has only 2 projects (qualivanta-system, regivanta-system). Project creation → 403 'You do not have permission to perform this action.' (team) / 500 (org). SENTRY_TOKEN and SENTRY_TOKEN2 read-only for creation.",
+    "uptimerobot": "4 monitors only (QUALIVANTA System/Website, REGIVANTA System/Website). getAccountDetails and newMonitor → not_authorized. Read-only key.",
+    "coverage": "No FSTS portfolio system (ARMA, OPERON, PATCHES, Cannabis, TAYA, SERVEXA, Law Shield) has any Sentry project or UptimeRobot monitor.",
+    "requiredCoverage": [
+      "Sentry error monitoring",
+      "UptimeRobot availability monitoring",
+      "Convex backup failure monitoring",
+      "Deployment health",
+      "Provider connectivity",
+      "Security and configuration failures"
+    ]
+  },
+  "masterPricing": {
+    "status": "Inventory recovered; no price carries owner-approval artefact; ownerApprovalStatus NONE",
+    "systems": {
+      "ARMA System 360": "Tiered commercial pricing — see pricing-evidence-chat2-batch010-addendum014-portfolio.json",
+      "OPERON CRM": "STARTER/GROWTH/PRO/ELITE monthly+annual Stripe price IDs configured (8 STRIPE_PRICE_* present in prod envStatus)",
+      "PATCHES DEFENCE": "6 tiers (integer cents, matches website); legacy plans.ts conflict for 5/6 plans; family-plan proposal not in source; beta pricing retained",
+      "ARMA Cannabis System": "No published commercial pricing recovered; no prices invented",
+      "QUALIVANTA / REGIVANTA": "Coordinated with Chat 1"
+    },
+    "lawShieldSeparation": "Law Shield partner pricing separated from FSTS-owned commercial products.",
+    "stripeGate": "CLOSED"
+  },
+  "ownerActions": [
+    "ARMA-R2: Decide on production Clerk instance (prod/dev currently share test-mode prepared-molly-42).",
+    "ARMA-R3: Approve switching arma-alert and arma-attorney-portal build roots to apps/*.",
+    "ARMA-R4: Approve adding CLERK_JWT_ISSUER_DOMAIN to arma-domus, arma-alert, arma360-admin/schools/partner.",
+    "ARMA-R5: Decide whether Sentinel Geofence, Domus Child Watch and PATCHES add-ons are to be built.",
+    "OPERON: Review/merge PR #138 (legacy auth guard) to deploy the P0 fix to production.",
+    "OPERON: Repair Dispatch authorization (requireCurrentOrgMember has zero callers).",
+    "OPERON: Provide STRIPE_SECRET_KEY (test/live) and RESEND_API_KEY for dev/prod as appropriate.",
+    "PATCHES: Contain server secrets on marketing site patches-website (CHECKR, CONVEX_DEPLOY_KEY, GITHUB_ACCESS_TOKEN, OPENAI, RESEND, STRIPE, SUPABASE_SERVICE_ROLE_KEY).",
+    "PATCHES: Confirm Stripe test/live separation; confirm prod/dev Clerk instance separation.",
+    "PATCHES: Remove dead conflicting legacy packages/privacy-core/src/plans.ts; owner decision on family-plan proposal.",
+    "CANNABIS: Relink Vercel project arma-cannabis-security-logistics to thefsts/arma-cannabis-security-logistics (currently fstechsolutions/fs-cannabis-dashboard-app, nextjs, sourceless).",
+    "CANNABIS: Reconcile undiscovered Convex deployment gregarious-seahorse-139 vs project 3096074 (proficient-marmot-12).",
+    "CANNABIS: Configure independent Clerk application + Convex env mapping + Vercel env vars.",
+    "CANNABIS: Review/merge PR #1 (scaffold/standalone-cannabis-foundation) when ready.",
+    "TAYA: Confirm clean-marlin-94 is the authoritative dev deployment; correct stale doc references.",
+    "TAYA: Configure monitoring.",
+    "SERVEXA: Confirm provider credential isolation; configure monitoring.",
+    "LAWSHIELD: Coordinate with Chat 1 to resolve missing Convex authentication provider; confirm independent Clerk issuer.",
+    "LAWSHIELD: Confirm independent partner authorization for backup/retention.",
+    "BACKUP: Provide a Convex project deploy key (or dashboard session) to create baseline backups for all 13 authoritative deployments; approve backup retention/cost.",
+    "MONITORING: Provide a Sentry token with project-create permission and an UptimeRobot key with write permission to create portfolio monitors.",
+    "PRICING: Provide owner-approval artefacts for all published prices; confirm beta/family-plan status."
+  ],
+  "blockers": [
+    "Convex CLI/dashboard access — backups, env var writes, function count.",
+    "Sentry project creation — 403/500 (read-only token).",
+    "UptimeRobot writes — not_authorized (read-only key).",
+    "Vercel relink for arma-cannabis-security-logistics — requires access to fstechsolutions org / project settings change.",
+    "Undiscovered Convex deployment gregarious-seahorse-139 — not in team project inventory."
+  ]
+}

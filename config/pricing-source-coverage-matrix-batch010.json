@@ -1,0 +1,166 @@
+{
+  "$comment": "FSTS Master Configuration PM — Chat 2. Batch 010 Addendum 003/004 pricing-source coverage matrix. Records every website, repository, branch and pricing file inspected, with result and classification. READ-ONLY.",
+  "standard": "fsts.pricing-coverage-matrix.v1",
+  "generatedBy": "FSTS Master Configuration PM — Chat 2 (SuperNinja)",
+  "generatedAt": "2026-12-29",
+  "classificationVocabulary": [
+    "Not investigated",
+    "Blocked by repository access",
+    "Published but unverified",
+    "Historical pricing",
+    "Owner-approved pricing",
+    "Custom quote",
+    "Not published after verified investigation"
+  ],
+  "websites": [
+    {
+      "source": "https://www.arma360systems.com (ARMA marketing site)",
+      "method": "Browser render + production JS bundle (/assets/index-DJqynN-Q.js, 628 KB) + local HTTP collector",
+      "routesInspected": ["/", "/pricing", "/add-ons", "/domus", "/alert", "/sentinel", "/law-shield", "/ecosystem", "/industries", "/milan", "/partners", "/responsible-use", "/demo", "/contact", "/privacy", "/terms", "/ai-disclosure"],
+      "result": "Recovered 3 beta core plans, 3 priced PATCHES-licensed add-ons, MILAN contact-priced, Sentinel Multi-Site custom quote, and ~34 unpriced add-ons by parent product.",
+      "classification": "Published but unverified",
+      "individualPricingPagesExamined": true,
+      "annualBillingExamined": true,
+      "annualBillingFound": false,
+      "addOnsExamined": true
+    },
+    {
+      "source": "https://www.patchesdefense.com (PATCHES retail site)",
+      "method": "Server-rendered scrape of /plans and supporting pages",
+      "routesInspected": ["/", "/plans", "/security", "/privacy", "/government"],
+      "result": "Recovered 6 retail tiers (monthly + annual), Emergency Wipe add-on, Executive, Business, and Enterprise/OEM/partner custom.",
+      "classification": "Published but unverified",
+      "individualPricingPagesExamined": true,
+      "annualBillingExamined": true,
+      "annualBillingFound": true,
+      "addOnsExamined": true
+    },
+    {
+      "source": "https://www.fstacktsolutions.com (FSTS corporate site)",
+      "method": "Server-rendered scrape",
+      "routesInspected": ["/arma/", "/platforms/patches/"],
+      "result": "Product architecture and boundaries only; no prices published. Confirms ARMA/PATCHES ownership separation and licensed integration.",
+      "classification": "Not published after verified investigation"
+    },
+    {
+      "source": "https://portal.arma360systems.com",
+      "method": "HTTP GET",
+      "result": "404 DEPLOYMENT_NOT_FOUND (Vercel). Broken/obsolete deployment reference — configuration finding for Addendum 005.",
+      "classification": "Blocked by repository access"
+    },
+    {
+      "source": "https://app.arma360systems.com",
+      "method": "HTTP GET",
+      "result": "404 DEPLOYMENT_NOT_FOUND (Vercel).",
+      "classification": "Blocked by repository access"
+    },
+    {
+      "source": "https://app.patchesdefense.com",
+      "method": "HTTP GET",
+      "result": "200 — PATCHES application reachable.",
+      "classification": "Published but unverified"
+    },
+    {
+      "source": "https://web.archive.org (Wayback CDX for arma360systems.com)",
+      "method": "archive.org CDX API",
+      "result": "No archived snapshots for /add-ons or pricing routes.",
+      "classification": "Not investigated"
+    }
+  ],
+  "repositories": [
+    {
+      "repository": "thefsts/fsts-ai-hub",
+      "branch": "infra/batch-010-configuration-and-pricing-recovery",
+      "filesInspected": ["config/pricing-approval-gate.json", "config/pricing-evidence-chat2-batch010.json", "docs/operations/BATCH-010-ADDENDUM-001-REPORT.md", "docs/operations/CONVEX-PROJECT-INVENTORY.md"],
+      "result": "Accessible. Holds Chat 2 evidence and prior-batch findings; no ARMA System 360 price constants.",
+      "classification": "Published but unverified"
+    },
+    {
+      "repository": "thefsts/operon-marketing (public)",
+      "branch": "main",
+      "filesInspected": ["src/lib/pricing.ts", "src/lib/approvedIndustryPricing.ts", "src/lib/businessEditionPricing.ts", "src/lib/addOnPricing.ts"],
+      "result": "Accessible. OPERON pricing recovered in Addendum 001; 10% vs 15% annual conflict unresolved.",
+      "classification": "Published but unverified"
+    },
+    {
+      "repository": "thefsts/arma-system-360-website",
+      "result": "404 — not accessible with this chat's token.",
+      "classification": "Blocked by repository access"
+    },
+    {
+      "repository": "thefsts/arma-system-360",
+      "result": "404 — not accessible.",
+      "classification": "Blocked by repository access"
+    },
+    {
+      "repository": "thefsts/arma-domus",
+      "result": "404 — not accessible.",
+      "classification": "Blocked by repository access"
+    },
+    {
+      "repository": "thefsts/arma-sentinel",
+      "result": "404 — not accessible.",
+      "classification": "Blocked by repository access"
+    },
+    {
+      "repository": "thefsts/patches-website",
+      "result": "404 — not accessible.",
+      "classification": "Blocked by repository access"
+    },
+    {
+      "repository": "thefsts/ARMA-Cannabis-System",
+      "result": "404 — not accessible.",
+      "classification": "Blocked by repository access"
+    }
+  ],
+  "providerDashboards": [
+    {"provider": "Vercel", "result": "Redirects to /login — no credentials in session", "classification": "Blocked by repository access"},
+    {"provider": "Convex", "result": "Redirects to auth.convex.dev — no credentials in session", "classification": "Blocked by repository access"},
+    {"provider": "GitHub web", "result": "Redirects to /login — only GITHUB_TOKEN present, scoped to thefsts/fsts-ai-hub", "classification": "Blocked by repository access"},
+    {"provider": "Sentry", "result": "No credentials in session", "classification": "Blocked by repository access"},
+    {"provider": "Clerk", "result": "No credentials in session", "classification": "Blocked by repository access"},
+    {"provider": "UptimeRobot", "result": "No credentials in session", "classification": "Blocked by repository access"},
+    {"provider": "Cloudflare", "result": "No credentials in session", "classification": "Blocked by repository access"}
+  ],
+  "perApplicationCoverage": {
+    "ARMA System 360": {
+      "individualPricingPagesExamined": true,
+      "annualBillingExamined": true,
+      "annualBillingFound": false,
+      "addOnsExamined": true,
+      "systemRepoExamined": false,
+      "complete": false,
+      "blocker": "ARMA System 360 application repository not accessible; Child Watch and Weapons Detection not located on public sources; ~34 add-ons unpriced."
+    },
+    "PATCHES": {
+      "individualPricingPagesExamined": true,
+      "annualBillingExamined": true,
+      "annualBillingFound": true,
+      "addOnsExamined": true,
+      "systemRepoExamined": false,
+      "complete": false,
+      "blocker": "Retail catalog recovered; PATCHES application repository not accessible for entitlement/add-on definitions beyond the public site."
+    },
+    "ARMA Cannabis System": {
+      "individualPricingPagesExamined": false,
+      "annualBillingExamined": false,
+      "annualBillingFound": false,
+      "addOnsExamined": false,
+      "systemRepoExamined": false,
+      "complete": false,
+      "blocker": "No accessible source. Blocked by repository access."
+    },
+    "OPERON CRM": {
+      "individualPricingPagesExamined": true,
+      "annualBillingExamined": true,
+      "annualBillingFound": true,
+      "addOnsExamined": true,
+      "systemRepoExamined": true,
+      "complete": false,
+      "blocker": "10% vs 15% annual discount conflict unresolved pending owner confirmation (see Addendum 001)."
+    },
+    "TAYA": {"complete": false, "blocker": "Internal FSTS operating purpose; no commercial pricing expected."},
+    "SERVEXA": {"complete": false, "blocker": "Internal FSTS operating purpose; no commercial pricing expected."},
+    "Law Shield": {"complete": false, "blocker": "Partner-owned; only ARMA-billed add-on references found; no standalone price published."}
+  }
+}
