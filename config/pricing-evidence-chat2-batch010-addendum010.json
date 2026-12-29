@@ -65,14 +65,95 @@
         "repositoriesVisible": 36,
         "writeUse": "none - read and clone only",
         "workstreamRepositories": {
-          "thefsts/thefsts-arma-system-360-platform": { "defaultBranch": "main", "pushedAt": "2026-12-28", "permissions": ["admin", "maintain", "push", "triage", "pull"] },
-          "thefsts/PATCHES": { "defaultBranch": "main", "pushedAt": "2026-12-21", "permissions": ["admin", "maintain", "push", "triage", "pull"] },
-          "thefsts/operon-crm": { "defaultBranch": "main", "pushedAt": "2026-12-21", "permissions": ["admin", "maintain", "push", "triage", "pull"] },
-          "thefsts/arma-cannabis-security-logistics": { "defaultBranch": "main", "pushedAt": "2026-09-28", "permissions": ["admin", "maintain", "push", "triage", "pull"], "content": "README only" },
-          "thefsts/lawshield": { "defaultBranch": "main", "pushedAt": "2026-10-19", "permissions": ["admin", "maintain", "push", "triage", "pull"] },
-          "thefsts/TAYA": { "defaultBranch": "main", "pushedAt": "2026-12-28", "permissions": ["admin", "maintain", "push", "triage", "pull"] },
-          "thefsts/PortalServexa": { "defaultBranch": "main", "pushedAt": "2026-09-08", "permissions": ["admin", "maintain", "push", "triage", "pull"] },
-          "thefsts/thefsts-arma-system-360-website": { "defaultBranch": "main", "pushedAt": "2026-12-28", "permissions": ["admin", "maintain", "push", "triage", "pull"] }
+          "thefsts/thefsts-arma-system-360-platform": {
+            "defaultBranch": "main",
+            "pushedAt": "2026-12-28",
+            "permissions": [
+              "admin",
+              "maintain",
+              "push",
+              "triage",
+              "pull"
+            ]
+          },
+          "thefsts/PATCHES": {
+            "defaultBranch": "main",
+            "pushedAt": "2026-12-21",
+            "permissions": [
+              "admin",
+              "maintain",
+              "push",
+              "triage",
+              "pull"
+            ]
+          },
+          "thefsts/operon-crm": {
+            "defaultBranch": "main",
+            "pushedAt": "2026-12-21",
+            "permissions": [
+              "admin",
+              "maintain",
+              "push",
+              "triage",
+              "pull"
+            ]
+          },
+          "thefsts/arma-cannabis-security-logistics": {
+            "defaultBranch": "main",
+            "pushedAt": "2026-09-28",
+            "permissions": [
+              "admin",
+              "maintain",
+              "push",
+              "triage",
+              "pull"
+            ],
+            "content": "README only"
+          },
+          "thefsts/lawshield": {
+            "defaultBranch": "main",
+            "pushedAt": "2026-10-19",
+            "permissions": [
+              "admin",
+              "maintain",
+              "push",
+              "triage",
+              "pull"
+            ]
+          },
+          "thefsts/TAYA": {
+            "defaultBranch": "main",
+            "pushedAt": "2026-12-28",
+            "permissions": [
+              "admin",
+              "maintain",
+              "push",
+              "triage",
+              "pull"
+            ]
+          },
+          "thefsts/PortalServexa": {
+            "defaultBranch": "main",
+            "pushedAt": "2026-09-08",
+            "permissions": [
+              "admin",
+              "maintain",
+              "push",
+              "triage",
+              "pull"
+            ]
+          },
+          "thefsts/thefsts-arma-system-360-website": {
+            "defaultBranch": "main",
+            "pushedAt": "2026-12-28",
+            "permissions": [
+              "admin",
+              "maintain",
+              "push",
+              "triage",
+              "pull"
+            ]
+          }
         },
         "unreachable": {
           "fstechsolutions/fs-cannabis-dashboard-app": "HTTP 404 under both credentials; organisation listing returns an empty array"
@@ -100,10 +181,30 @@
       "organisation": "full-stack-tech-solutions",
       "organisationName": "Full Stack Tech & Solutions",
       "projects": [
-        { "slug": "qualivanta-system", "id": "4512636499001344", "platform": "javascript-nextjs", "dateCreated": "2026-12-20T23:15:18.677821Z" },
-        { "slug": "regivanta-system", "id": "4511976284946432", "platform": "javascript-nextjs", "dateCreated": "2026-08-26T08:54:11.851595Z" }
+        {
+          "slug": "qualivanta-system",
+          "id": "4512636499001344",
+          "platform": "javascript-nextjs",
+          "dateCreated": "2026-12-20T23:15:18.677821Z"
+        },
+        {
+          "slug": "regivanta-system",
+          "id": "4511976284946432",
+          "platform": "javascript-nextjs",
+          "dateCreated": "2026-08-26T08:54:11.851595Z"
+        }
       ],
-      "scopes": ["alerts:read", "event:read", "event:write", "member:read", "org:read", "project:read", "project:releases", "replay:read", "team:read"],
+      "scopes": [
+        "alerts:read",
+        "event:read",
+        "event:write",
+        "member:read",
+        "org:read",
+        "project:read",
+        "project:releases",
+        "replay:read",
+        "team:read"
+      ],
       "projectManagement": "NOT AVAILABLE - no project:write or project:admin scope",
       "planCapacity": "NOT READABLE - organisation plan and quota return null for this token",
       "dsnKeys": {
@@ -116,10 +217,38 @@
       "keyType": "read-only monitor key - NOT a Main API key",
       "evidence": "getMonitors returns stat ok with 4 monitors. getAccountDetails returns stat fail with 'You are not allowed to perform this request'.",
       "monitors": [
-        { "id": 805104796, "friendlyName": "QUALIVANTA System", "url": "https://app.qualivanta.tech", "type": 1, "status": 2, "interval": 300 },
-        { "id": 805104865, "friendlyName": "QUALIVANTA Website", "url": "https://www.qualivanta.tech", "type": 1, "status": 2, "interval": 300 },
-        { "id": 805104633, "friendlyName": "REGIVANTA System", "url": "https://app.regivanta.com", "type": 1, "status": 2, "interval": 300 },
-        { "id": 805104775, "friendlyName": "REGIVANTA Website", "url": "https://www.regivanta.com", "type": 1, "status": 2, "interval": 300 }
+        {
+          "id": 805104796,
+          "friendlyName": "QUALIVANTA System",
+          "url": "https://app.qualivanta.tech",
+          "type": 1,
+          "status": 2,
+          "interval": 300
+        },
+        {
+          "id": 805104865,
+          "friendlyName": "QUALIVANTA Website",
+          "url": "https://www.qualivanta.tech",
+          "type": 1,
+          "status": 2,
+          "interval": 300
+        },
+        {
+          "id": 805104633,
+          "friendlyName": "REGIVANTA System",
+          "url": "https://app.regivanta.com",
+          "type": 1,
+          "status": 2,
+          "interval": 300
+        },
+        {
+          "id": 805104775,
+          "friendlyName": "REGIVANTA Website",
+          "url": "https://www.regivanta.com",
+          "type": 1,
+          "status": 2,
+          "interval": 300
+        }
       ],
       "monitorCreation": "NOT AVAILABLE - requires a Main API key"
     },
@@ -127,8 +256,16 @@
       "verified": false,
       "status": "NO API CREDENTIALS SUPPLIED",
       "knownApplications": {
-        "armaSystem360": { "instance": "prepared-molly-42.clerk.accounts.dev", "publishableKeyPrefix": "pk_test_", "evidence": "CLERK_JWT_ISSUER_DOMAIN and VITE_CLERK_PUBLISHABLE_KEY on arma-sentinel, arma-command-center, arma-alert, arma-domus, arma-attorney-portal, and now arma360-admin, arma360-partner, arma360-schools" },
-        "armaCannabis": { "applicationId": "app_3O8U4ENmrcB9JfEa5tc5du37MmY", "instanceId": "ins_3O8U4I83wWq8xbQbSZDKW5JynA7", "instanceType": "Not investigated - requires Clerk credentials" }
+        "armaSystem360": {
+          "instance": "prepared-molly-42.clerk.accounts.dev",
+          "publishableKeyPrefix": "pk_test_",
+          "evidence": "CLERK_JWT_ISSUER_DOMAIN and VITE_CLERK_PUBLISHABLE_KEY on arma-sentinel, arma-command-center, arma-alert, arma-domus, arma-attorney-portal, and now arma360-admin, arma360-partner, arma360-schools"
+        },
+        "armaCannabis": {
+          "applicationId": "app_3O8U4ENmrcB9JfEa5tc5du37MmY",
+          "instanceId": "ins_3O8U4I83wWq8xbQbSZDKW5JynA7",
+          "instanceType": "Not investigated - requires Clerk credentials"
+        }
       }
     },
     "cloudflare": {
@@ -149,15 +286,90 @@
     "method": "Authoritative nameserver queries (dig NS) plus Vercel domain config API (GET /v6/domains/{domain}/config) and Vercel project domain bindings (GET /v9/projects/{id}/domains).",
     "conclusion": "All portfolio production domains are delegated to ns1.vercel-dns.com / ns2.vercel-dns.com and are managed inside the Vercel account (registrar zeit.world, team_00AzAewtangFumhXtrI6kseh). DNS is NOT on Cloudflare. No Cloudflare token is required.",
     "domains": [
-      { "domain": "arma360systems.com", "nameservers": ["ns1.vercel-dns.com", "ns2.vercel-dns.com"], "configuredBy": "A", "misconfigured": false, "registrar": "zeit.world", "expiresAt": "2027-07-02" },
-      { "domain": "operoncrm.com", "nameservers": ["ns1.vercel-dns.com", "ns2.vercel-dns.com"], "configuredBy": "A", "misconfigured": false },
-      { "domain": "patchesdefense.com", "nameservers": ["ns1.vercel-dns.com", "ns2.vercel-dns.com"], "configuredBy": "A", "misconfigured": false },
-      { "domain": "portalservexa.com", "nameservers": ["ns1.vercel-dns.com", "ns2.vercel-dns.com"], "configuredBy": "A", "misconfigured": false },
-      { "domain": "matayarma.com", "nameservers": ["ns1.vercel-dns.com", "ns2.vercel-dns.com"], "configuredBy": "A", "misconfigured": false, "registrar": "zeit.world", "note": "Registered and DNS-configured but not bound to any project - serves 404" },
-      { "domain": "armalawshield.com", "nameservers": ["ns1.vercel-dns.com", "ns2.vercel-dns.com"], "configuredBy": "A", "misconfigured": false },
-      { "domain": "qualivanta.tech", "nameservers": ["ns1.vercel-dns.com", "ns2.vercel-dns.com"], "configuredBy": "A", "misconfigured": false },
-      { "domain": "regivanta.com", "nameservers": ["ns1.vercel-dns.com", "ns2.vercel-dns.com"], "configuredBy": "A", "misconfigured": false },
-      { "domain": "arma360system.com", "nameservers": [], "configuredBy": null, "misconfigured": true, "registered": false, "note": "Vercel account domain entry only. RDAP returns 404; boughtAt null, expiresAt null, serviceType na, zone false. The domain is not registered and cannot resolve." }
+      {
+        "domain": "arma360systems.com",
+        "nameservers": [
+          "ns1.vercel-dns.com",
+          "ns2.vercel-dns.com"
+        ],
+        "configuredBy": "A",
+        "misconfigured": false,
+        "registrar": "zeit.world",
+        "expiresAt": "2027-07-02"
+      },
+      {
+        "domain": "operoncrm.com",
+        "nameservers": [
+          "ns1.vercel-dns.com",
+          "ns2.vercel-dns.com"
+        ],
+        "configuredBy": "A",
+        "misconfigured": false
+      },
+      {
+        "domain": "patchesdefense.com",
+        "nameservers": [
+          "ns1.vercel-dns.com",
+          "ns2.vercel-dns.com"
+        ],
+        "configuredBy": "A",
+        "misconfigured": false
+      },
+      {
+        "domain": "portalservexa.com",
+        "nameservers": [
+          "ns1.vercel-dns.com",
+          "ns2.vercel-dns.com"
+        ],
+        "configuredBy": "A",
+        "misconfigured": false
+      },
+      {
+        "domain": "matayarma.com",
+        "nameservers": [
+          "ns1.vercel-dns.com",
+          "ns2.vercel-dns.com"
+        ],
+        "configuredBy": "A",
+        "misconfigured": false,
+        "registrar": "zeit.world",
+        "note": "Registered and DNS-configured but not bound to any project - serves 404"
+      },
+      {
+        "domain": "armalawshield.com",
+        "nameservers": [
+          "ns1.vercel-dns.com",
+          "ns2.vercel-dns.com"
+        ],
+        "configuredBy": "A",
+        "misconfigured": false
+      },
+      {
+        "domain": "qualivanta.tech",
+        "nameservers": [
+          "ns1.vercel-dns.com",
+          "ns2.vercel-dns.com"
+        ],
+        "configuredBy": "A",
+        "misconfigured": false
+      },
+      {
+        "domain": "regivanta.com",
+        "nameservers": [
+          "ns1.vercel-dns.com",
+          "ns2.vercel-dns.com"
+        ],
+        "configuredBy": "A",
+        "misconfigured": false
+      },
+      {
+        "domain": "arma360system.com",
+        "nameservers": [],
+        "configuredBy": null,
+        "misconfigured": true,
+        "registered": false,
+        "note": "Vercel account domain entry only. RDAP returns 404; boughtAt null, expiresAt null, serviceType na, zone false. The domain is not registered and cannot resolve."
+      }
     ],
     "vercelDeploymentNotFoundIsNotDnsFailure": "Confirmed. A Vercel 404 on a hostname whose nameservers are Vercel DNS and whose config reports configuredBy A with misconfigured false is a routing/binding problem, not a DNS failure. Each 404 in this addendum was traced to a specific binding defect rather than assumed to be DNS."
   },
@@ -258,11 +470,56 @@
     "rootCause": "VITE_CONVEX_URL entries were created with target [preview, development] pointing at the production deployment URL.",
     "resolution": "Both entries deleted (CFG-010-01, CFG-010-02). A sweep of all 57 Vercel projects found the same defect on three further ARMA projects (arma-alert, arma-domus, arma-attorney-portal) and those were narrowed to production only (CFG-010-03 to CFG-010-05).",
     "afterState": {
-      "arma-sentinel": { "VITE_CONVEX_URL": [{ "target": ["production"], "value": "https://joyous-jellyfish-974.convex.cloud" }] },
-      "arma-command-center": { "VITE_CONVEX_URL": [{ "target": ["production"], "value": "https://joyous-jellyfish-974.convex.cloud" }] },
-      "arma-alert": { "VITE_CONVEX_URL": [{ "target": ["production"], "value": "https://wry-starling-882.convex.cloud" }] },
-      "arma-domus": { "VITE_CONVEX_URL": [{ "target": ["production"], "value": "https://wry-starling-882.convex.cloud" }] },
-      "arma-attorney-portal": { "VITE_CONVEX_URL": [{ "target": ["production"], "value": "https://wry-starling-882.convex.cloud" }] },
+      "arma-sentinel": {
+        "VITE_CONVEX_URL": [
+          {
+            "target": [
+              "production"
+            ],
+            "value": "https://joyous-jellyfish-974.convex.cloud"
+          }
+        ]
+      },
+      "arma-command-center": {
+        "VITE_CONVEX_URL": [
+          {
+            "target": [
+              "production"
+            ],
+            "value": "https://joyous-jellyfish-974.convex.cloud"
+          }
+        ]
+      },
+      "arma-alert": {
+        "VITE_CONVEX_URL": [
+          {
+            "target": [
+              "production"
+            ],
+            "value": "https://wry-starling-882.convex.cloud"
+          }
+        ]
+      },
+      "arma-domus": {
+        "VITE_CONVEX_URL": [
+          {
+            "target": [
+              "production"
+            ],
+            "value": "https://wry-starling-882.convex.cloud"
+          }
+        ]
+      },
+      "arma-attorney-portal": {
+        "VITE_CONVEX_URL": [
+          {
+            "target": [
+              "production"
+            ],
+            "value": "https://wry-starling-882.convex.cloud"
+          }
+        ]
+      },
       "note": "Every ARMA Vercel project now has exactly one VITE_CONVEX_URL entry and its target is [production] only. No ARMA preview or development environment is bound to a Convex deployment."
     },
     "approvedDevelopmentBackend": {
@@ -292,7 +549,11 @@
       "liveEvidence": {
         "sentinelBundle": "https://sentinel.arma360systems.com/assets/index-Ww1UPW-S.js contains 1 occurrence of joyous-jellyfish-974 and 0 occurrences of wry-starling-882",
         "commandBundle": "https://command.arma360systems.com/assets/index-CqMLKdz9.js contains 1 occurrence of joyous-jellyfish-974 and 0 occurrences of wry-starling-882",
-        "endpointChecks": { "wry-starling-882": 200, "joyous-jellyfish-974": 404, "acoustic-snake-288": 404 }
+        "endpointChecks": {
+          "wry-starling-882": 200,
+          "joyous-jellyfish-974": 404,
+          "acoustic-snake-288": 404
+        }
       },
       "authenticatedSmokeTests": [
         "Unauthenticated: GET https://wry-starling-882.convex.cloud/version returns 200 and a version string (observed 20261221T010119Z-bbaa04ba5dc8).",
@@ -309,18 +570,44 @@
   },
   "geofenceReconciliation": {
     "engine": "thefsts-arma-system-360-platform/convex/geofence/geofenceEngine.ts (6,370 bytes)",
-    "exports": ["createZone", "updateZone", "deleteZone", "listZones", "getZone", "evaluatePosition", "processLocationUpdate"],
+    "exports": [
+      "createZone",
+      "updateZone",
+      "deleteZone",
+      "listZones",
+      "getZone",
+      "evaluatePosition",
+      "processLocationUpdate"
+    ],
     "table": "geofence_zones (convex/schema.ts line 3518)",
-    "zoneTypes": ["SITE_BOUNDARY", "RESTRICTED_AREA", "SAFE_ZONE", "PATROL_PERIMETER", "SCHOOL_CAMPUS", "HOME_ZONE", "CUSTOM"],
+    "zoneTypes": [
+      "SITE_BOUNDARY",
+      "RESTRICTED_AREA",
+      "SAFE_ZONE",
+      "PATROL_PERIMETER",
+      "SCHOOL_CAMPUS",
+      "HOME_ZONE",
+      "CUSTOM"
+    ],
     "authorisation": "requireAuth, requireOrgMembership, requireRole([ADMIN, OPERATOR, SECURITY_COMPANY_ADMIN])",
     "consumersVerified": {
-      "commandCenter": ["apps/web-command-center/src/pages/CommandMap.tsx:10", "apps/web-command-center/src/components/SafetyZoneAlertsPanel.tsx:5"],
+      "commandCenter": [
+        "apps/web-command-center/src/pages/CommandMap.tsx:10",
+        "apps/web-command-center/src/components/SafetyZoneAlertsPanel.tsx:5"
+      ],
       "sentinel": "NOT WIRED - no reference to geofenceEngine in convex/sentinel or apps/web-sentinel. The only geofence string in web-sentinel is a display label 'Geofence Breach' in apps/web-sentinel/src/pages/incidents/VehicleIncidentReviewPage.tsx:22.",
       "domus": "NOT WIRED to geofenceEngine - no import. Related but separate code: convex/guardian/guardianMode.ts (GEOFENCE_BREACH literal, line 486), convex/guardian/parentGuard.ts (safeZoneIds, GEOFENCE_EXIT), convex/family/familyNetwork.ts (GEOFENCE_ALERT / GEOFENCE_EXIT / GEOFENCE_ENTRY), convex/family/teenDriverScoring.ts (GEOFENCE_BREACH -35 points).",
       "childWatch": "NOT WIRED to geofenceEngine",
       "teenDriverProtection": "NOT WIRED to geofenceEngine - teenDriverScoring.ts scores a GEOFENCE_BREACH event but does not call the engine",
       "elderGuardian": "NOT WIRED to geofenceEngine",
-      "otherConsumers": ["convex/engines/presenceEngine.ts (verificationMethod GEOFENCE)", "convex/patrol/patrolUnits.ts (geofenceEnter/geofenceExit, geofenceStatus INSIDE/OUTSIDE_PROPERTY)", "convex/patrol/remoteActivation.ts", "convex/engines/rere.ts", "convex/alert/cannabisTransport.ts", "convex/alert/cannabisTransportSchema.ts"]
+      "otherConsumers": [
+        "convex/engines/presenceEngine.ts (verificationMethod GEOFENCE)",
+        "convex/patrol/patrolUnits.ts (geofenceEnter/geofenceExit, geofenceStatus INSIDE/OUTSIDE_PROPERTY)",
+        "convex/patrol/remoteActivation.ts",
+        "convex/engines/rere.ts",
+        "convex/alert/cannabisTransport.ts",
+        "convex/alert/cannabisTransportSchema.ts"
+      ]
     },
     "ownerExpectation": "The owner confirms Geofence should already be coded into Sentinel.",
     "finding": "The engine is implemented and is consumed only by Command Center. It is not imported by Sentinel, Domus, Child Watch, Teen Driver Protection or Elder Guardian. This is a SOFTWARE BLOCKER, not a configuration blocker: the wiring is missing in the repository and cannot be created by configuration. No feature development is authorised in this batch.",
@@ -357,8 +644,21 @@
     }
   },
   "armaCannabis": {
-    "clerkApplication": { "applicationId": "app_3O8U4ENmrcB9JfEa5tc5du37MmY", "instanceId": "ins_3O8U4I83wWq8xbQbSZDKW5JynA7", "instanceType": "Not investigated - no Clerk credentials supplied", "authWiring": "Not investigated - no application code reachable", "tenantIsolation": "Not investigated - no application code reachable" },
-    "convexProject": { "projectId": "3096074", "productionDeployment": "proficient-marmot-12", "versionEndpoint": "HTTP 200, version 20261221T010119Z-bbaa04ba5dc8", "httpActions": "https://proficient-marmot-12.convex.site returns HTTP 404", "functionProbe": "POST /api/query returns a bare 'Server Error' rather than 'Could not find public function', which indicates deployed functions exist but error on unauthenticated or malformed input", "managementAccess": "Not available" },
+    "clerkApplication": {
+      "applicationId": "app_3O8U4ENmrcB9JfEa5tc5du37MmY",
+      "instanceId": "ins_3O8U4I83wWq8xbQbSZDKW5JynA7",
+      "instanceType": "Not investigated - no Clerk credentials supplied",
+      "authWiring": "Not investigated - no application code reachable",
+      "tenantIsolation": "Not investigated - no application code reachable"
+    },
+    "convexProject": {
+      "projectId": "3096074",
+      "productionDeployment": "proficient-marmot-12",
+      "versionEndpoint": "HTTP 200, version 20261221T010119Z-bbaa04ba5dc8",
+      "httpActions": "https://proficient-marmot-12.convex.site returns HTTP 404",
+      "functionProbe": "POST /api/query returns a bare 'Server Error' rather than 'Could not find public function', which indicates deployed functions exist but error on unauthenticated or malformed input",
+      "managementAccess": "Not available"
+    },
     "vercelProject": {
       "id": "prj_vMlRBamHJeB1OdXizWGSgH2sC0WP",
       "name": "arma-cannabis-security-logistics",
@@ -368,8 +668,21 @@
       "sourceless": true,
       "createdAt": "2023-11-23",
       "environmentVariables": 0,
-      "productionDeployment": { "id": "dpl_HFKjBkmNYdzsPpT7hHbRdJZhJdVu", "state": "READY", "createdAt": "2023-11-24", "aliases": ["fs-cannabis-dashboard-app.vercel.app", "fs-cannabis-dashboard-app-fullstacksolutions.vercel.app", "fs-cannabis-dashboard-app-git-master-fullstacksolutions.vercel.app"] },
-      "previewDeployment": { "id": "dpl_6afvB2a8oEzV4hDoGuT2AMLn7Ekh", "branch": "update/components-added", "state": "STAGED" },
+      "productionDeployment": {
+        "id": "dpl_HFKjBkmNYdzsPpT7hHbRdJZhJdVu",
+        "state": "READY",
+        "createdAt": "2023-11-24",
+        "aliases": [
+          "fs-cannabis-dashboard-app.vercel.app",
+          "fs-cannabis-dashboard-app-fullstacksolutions.vercel.app",
+          "fs-cannabis-dashboard-app-git-master-fullstacksolutions.vercel.app"
+        ]
+      },
+      "previewDeployment": {
+        "id": "dpl_6afvB2a8oEzV4hDoGuT2AMLn7Ekh",
+        "branch": "update/components-added",
+        "state": "STAGED"
+      },
       "customDomains": []
     },
     "authoritativeRepository": {
@@ -387,12 +700,33 @@
       "vercelProductionBranch": "master",
       "note": "These five identifiers are now established from live provider APIs. The Clerk credential request is therefore properly scoped, but the remaining checks (instance type, auth wiring, tenant isolation, required environment variable names, Convex compatibility) cannot be completed until repository read access is granted. No duplicate Clerk application, Convex project or Vercel project is to be created."
     },
-    "pricing": { "classification": "Blocked by repository access", "note": "Cannabis pricing was not recovered because the application repository is not reachable. No price is recorded and none is invented." }
+    "pricing": {
+      "classification": "Blocked by repository access",
+      "note": "Cannabis pricing was not recovered because the application repository is not reachable. No price is recorded and none is invented."
+    }
   },
   "systemConfiguration": {
     "armaSystem360": {
-      "github": { "repo": "thefsts/thefsts-arma-system-360-platform", "defaultBranch": "main", "lastPush": "2026-12-28", "ci": "deploy_pipeline.sh present" },
-      "vercelProjects": ["arma-sentinel", "arma-command-center", "arma-alert", "arma-domus", "arma-attorney-portal", "arma360-admin", "arma360-partner", "arma360-schools", "arma360-municipal", "arma360-healthcare", "arma-system-360-platform", "arma-system-360-website"],
+      "github": {
+        "repo": "thefsts/thefsts-arma-system-360-platform",
+        "defaultBranch": "main",
+        "lastPush": "2026-12-28",
+        "ci": "deploy_pipeline.sh present"
+      },
+      "vercelProjects": [
+        "arma-sentinel",
+        "arma-command-center",
+        "arma-alert",
+        "arma-domus",
+        "arma-attorney-portal",
+        "arma360-admin",
+        "arma360-partner",
+        "arma360-schools",
+        "arma360-municipal",
+        "arma360-healthcare",
+        "arma-system-360-platform",
+        "arma-system-360-website"
+      ],
       "convex": "wry-starling-882 (production, shared). No development deployment exists.",
       "clerk": "prepared-molly-42.clerk.accounts.dev (publishable key pk_test_)",
       "domains": {
@@ -415,47 +749,190 @@
       "uptimerobot": "Not monitored - the 4 existing monitors cover QUALIVANTA and REGIVANTA only"
     },
     "operonCrm": {
-      "github": { "repo": "thefsts/operon-crm", "defaultBranch": "main", "lastPush": "2026-12-21" },
-      "vercel": { "project": "operon-crm", "id": "prj_bAOFwWFG4eNNCSBlt3VAvae7AHeS", "domains": ["app.operoncrm.com", "operon-crm.vercel.app"], "framework": "vite", "env": ["CLERK_SECRET_KEY", "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "VITE_CLERK_PUBLISHABLE_KEY", "VITE_CONVEX_URL", "VITE_PUBLIC_APP_NAME"] },
-      "marketing": { "project": "operon-marketing", "domains": ["operoncrm.com", "www.operoncrm.com"] },
+      "github": {
+        "repo": "thefsts/operon-crm",
+        "defaultBranch": "main",
+        "lastPush": "2026-12-21"
+      },
+      "vercel": {
+        "project": "operon-crm",
+        "id": "prj_bAOFwWFG4eNNCSBlt3VAvae7AHeS",
+        "domains": [
+          "app.operoncrm.com",
+          "operon-crm.vercel.app"
+        ],
+        "framework": "vite",
+        "env": [
+          "CLERK_SECRET_KEY",
+          "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+          "VITE_CLERK_PUBLISHABLE_KEY",
+          "VITE_CONVEX_URL",
+          "VITE_PUBLIC_APP_NAME"
+        ]
+      },
+      "marketing": {
+        "project": "operon-marketing",
+        "domains": [
+          "operoncrm.com",
+          "www.operoncrm.com"
+        ]
+      },
       "convex": "groovy-mouse-304 - HTTP 200, live; confirmed present in the production bundle at app.operoncrm.com",
       "note": "VITE_CONVEX_URL targets production, preview and development. The value is an encrypted envelope and cannot be read with decrypt=false, so the preview and development targets could not be confirmed as pointing at a non-production deployment. This is a residual isolation risk to verify with Convex management access.",
       "sentry": "Not configured",
       "uptimerobot": "Not monitored"
     },
     "patches": {
-      "github": { "repo": "thefsts/PATCHES", "defaultBranch": "main", "lastPush": "2026-12-21" },
-      "vercel": { "project": "patches-system", "id": "prj_KYgDSVjVQTnLfAECpS6tdrrfkPgu", "domains": ["app.patchesdefense.com", "patches-o539.vercel.app"], "framework": "nextjs" },
-      "marketing": { "project": "patches-website", "domains": ["patchesdefense.com", "www.patchesdefense.com"] },
+      "github": {
+        "repo": "thefsts/PATCHES",
+        "defaultBranch": "main",
+        "lastPush": "2026-12-21"
+      },
+      "vercel": {
+        "project": "patches-system",
+        "id": "prj_KYgDSVjVQTnLfAECpS6tdrrfkPgu",
+        "domains": [
+          "app.patchesdefense.com",
+          "patches-o539.vercel.app"
+        ],
+        "framework": "nextjs"
+      },
+      "marketing": {
+        "project": "patches-website",
+        "domains": [
+          "patchesdefense.com",
+          "www.patchesdefense.com"
+        ]
+      },
       "convex": "NEXT_PUBLIC_CONVEX_URL on production only; EXPO_PUBLIC_CONVEX_URL on production and preview (value is a sensitive entry and cannot be read)",
-      "env": ["NEXT_PUBLIC_CONVEX_URL", "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "CLERK_SECRET_KEY", "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY", "EXPO_PUBLIC_CONVEX_URL", "ARMA_PARTNER_CLIENT_ID", "ARMA_PARTNER_CLIENT_SECRET", "NEXT_PUBLIC_SITE_URL", "VERCEL_PREVIEW_FEEDBACK_ENABLED"],
+      "env": [
+        "NEXT_PUBLIC_CONVEX_URL",
+        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+        "CLERK_SECRET_KEY",
+        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY",
+        "EXPO_PUBLIC_CONVEX_URL",
+        "ARMA_PARTNER_CLIENT_ID",
+        "ARMA_PARTNER_CLIENT_SECRET",
+        "NEXT_PUBLIC_SITE_URL",
+        "VERCEL_PREVIEW_FEEDBACK_ENABLED"
+      ],
       "sentry": "Not configured",
       "uptimerobot": "Not monitored"
     },
     "taya": {
-      "github": { "repo": "thefsts/TAYA", "defaultBranch": "main", "lastPush": "2026-12-28" },
-      "vercel": { "project": "taya-system", "id": "prj_zQ7iyIhAOw5SyIaQp5xu3Oy101W1", "domains": ["app.fstsclientsystem.com", "preview.app.fstsclientsystem.com"], "env": ["CLERK_PUBLISHABLE_KEY", "CLERK_SECRET_KEY", "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "VITE_CLERK_PROXY_URL", "VITE_CLERK_PUBLISHABLE_KEY", "VITE_CONVEX_URL"] },
+      "github": {
+        "repo": "thefsts/TAYA",
+        "defaultBranch": "main",
+        "lastPush": "2026-12-28"
+      },
+      "vercel": {
+        "project": "taya-system",
+        "id": "prj_zQ7iyIhAOw5SyIaQp5xu3Oy101W1",
+        "domains": [
+          "app.fstsclientsystem.com",
+          "preview.app.fstsclientsystem.com"
+        ],
+        "env": [
+          "CLERK_PUBLISHABLE_KEY",
+          "CLERK_SECRET_KEY",
+          "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+          "VITE_CLERK_PROXY_URL",
+          "VITE_CLERK_PUBLISHABLE_KEY",
+          "VITE_CONVEX_URL"
+        ]
+      },
       "convex": "uncommon-cobra-336 - HTTP 200, live; confirmed present in the production bundle at app.fstsclientsystem.com. The repository pins production to uncommon-cobra-336 in .github/workflows/manual-convex-prod-deploy.yml.",
-      "website": { "project": "taya-website", "domains": ["fstsclientsystem.com", "www.fstsclientsystem.com"], "note": "matayarma.com is registered in the Vercel account and has a wildcard DNS record but is not bound to any project, so it returns 404. Assigning it is an owner decision." },
+      "website": {
+        "project": "taya-website",
+        "domains": [
+          "fstsclientsystem.com",
+          "www.fstsclientsystem.com"
+        ],
+        "note": "matayarma.com is registered in the Vercel account and has a wildcard DNS record but is not bound to any project, so it returns 404. Assigning it is an owner decision."
+      },
       "commercialStatus": "Internal system - not a standalone commercial software product",
       "sentry": "Not configured",
       "uptimerobot": "Not monitored"
     },
     "servexa": {
-      "github": { "repo": "thefsts/PortalServexa", "defaultBranch": "main", "lastPush": "2026-09-08" },
-      "vercel": { "project": "portal-servexa-system", "id": "prj_CDUyecieFiCJThcvhuu51oHRm3dh", "domains": ["app.portalservexa.com", "portal-servexa-system.vercel.app"], "framework": "nextjs", "envCount": 22 },
-      "env": ["NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "NEXT_PUBLIC_CONVEX_URL", "CLERK_SECRET_KEY", "NEXT_PUBLIC_SENTRY_DSN", "SENTRY_AUTH_TOKEN", "SENTRY_ORG", "SENTRY_PROJECT", "RESEND_API_KEY", "FSTS_ALERT_FROM_EMAIL", "FSTS_ALERT_TO_EMAIL", "REGIVANTA_DEMO_FROM_EMAIL", "REGIVANTA_DEMO_TO_EMAIL", "GITHUB_ACCESS_TOKEN", "CLERK_JWT_ISSUER_DOMAIN", "NEXT_PUBLIC_CLERK_SIGN_IN_URL", "NEXT_PUBLIC_CLERK_SIGN_UP_URL", "NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL", "NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL", "CONVEX_DEPLOYMENT", "FSTS_DEFAULT_TENANT_SLUG", "FSTS_PLATFORM_OWNER_EMAIL", "NEXT_PUBLIC_APP_URL"],
+      "github": {
+        "repo": "thefsts/PortalServexa",
+        "defaultBranch": "main",
+        "lastPush": "2026-09-08"
+      },
+      "vercel": {
+        "project": "portal-servexa-system",
+        "id": "prj_CDUyecieFiCJThcvhuu51oHRm3dh",
+        "domains": [
+          "app.portalservexa.com",
+          "portal-servexa-system.vercel.app"
+        ],
+        "framework": "nextjs",
+        "envCount": 22
+      },
+      "env": [
+        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+        "NEXT_PUBLIC_CONVEX_URL",
+        "CLERK_SECRET_KEY",
+        "NEXT_PUBLIC_SENTRY_DSN",
+        "SENTRY_AUTH_TOKEN",
+        "SENTRY_ORG",
+        "SENTRY_PROJECT",
+        "RESEND_API_KEY",
+        "FSTS_ALERT_FROM_EMAIL",
+        "FSTS_ALERT_TO_EMAIL",
+        "REGIVANTA_DEMO_FROM_EMAIL",
+        "REGIVANTA_DEMO_TO_EMAIL",
+        "GITHUB_ACCESS_TOKEN",
+        "CLERK_JWT_ISSUER_DOMAIN",
+        "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
+        "NEXT_PUBLIC_CLERK_SIGN_UP_URL",
+        "NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL",
+        "NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL",
+        "CONVEX_DEPLOYMENT",
+        "FSTS_DEFAULT_TENANT_SLUG",
+        "FSTS_PLATFORM_OWNER_EMAIL",
+        "NEXT_PUBLIC_APP_URL"
+      ],
       "dnsFix": "CFG-010-09 - app.portalservexa.com now resolves and serves 307 to /portal",
       "note": "SENTRY_* variables are present but the Sentry organisation contains only qualivanta-system and regivanta-system projects, so the SERVEXA Sentry project does not exist yet.",
       "commercialStatus": "Internal system - not a standalone commercial software product",
       "uptimerobot": "Not monitored"
     },
     "lawShield": {
-      "github": { "repo": "thefsts/lawshield", "defaultBranch": "main", "lastPush": "2026-10-19" },
-      "vercel": { "project": "lawshield-system", "id": "prj_KxtUIBywtzeSOMtJt10FbLQnhA67", "domains": ["app.armalawshield.com", "lawshield-system.vercel.app"], "env": ["ARMA_TO_LAW_SHIELD_HMAC_SECRET", "CLERK_SECRET_KEY", "LAW_SHIELD_ARMA_INTEGRATION_DISABLED", "LAW_SHIELD_INTEGRATION_PROCESSOR_TOKEN", "LAW_SHIELD_INTEGRATION_PROCESSOR_URL", "LAW_SHIELD_TO_ARMA_HMAC_SECRET", "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "VITE_CLERK_PUBLISHABLE_KEY", "VITE_CONVEX_URL"] },
+      "github": {
+        "repo": "thefsts/lawshield",
+        "defaultBranch": "main",
+        "lastPush": "2026-10-19"
+      },
+      "vercel": {
+        "project": "lawshield-system",
+        "id": "prj_KxtUIBywtzeSOMtJt10FbLQnhA67",
+        "domains": [
+          "app.armalawshield.com",
+          "lawshield-system.vercel.app"
+        ],
+        "env": [
+          "ARMA_TO_LAW_SHIELD_HMAC_SECRET",
+          "CLERK_SECRET_KEY",
+          "LAW_SHIELD_ARMA_INTEGRATION_DISABLED",
+          "LAW_SHIELD_INTEGRATION_PROCESSOR_TOKEN",
+          "LAW_SHIELD_INTEGRATION_PROCESSOR_URL",
+          "LAW_SHIELD_TO_ARMA_HMAC_SECRET",
+          "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+          "VITE_CLERK_PUBLISHABLE_KEY",
+          "VITE_CONVEX_URL"
+        ]
+      },
       "convex": "perfect-capybara-241 - HTTP 200, live; confirmed present in the production bundle at app.armalawshield.com",
       "partnerIntegration": "HMAC-signed ARMA integration variables are present on production only. LAW_SHIELD_ARMA_INTEGRATION_DISABLED is set, so the integration is present but switched off.",
-      "website": { "project": "law-shield-website", "domains": ["armalawshield.com", "www.armalawshield.com"] },
+      "website": {
+        "project": "law-shield-website",
+        "domains": [
+          "armalawshield.com",
+          "www.armalawshield.com"
+        ]
+      },
       "commercialStatus": "Partner-owned - no consumer price published. Classification: Custom quote.",
       "sentry": "Not configured",
       "uptimerobot": "Not monitored"
@@ -463,14 +940,30 @@
   },
   "monitoring": {
     "existingPreserved": {
-      "sentry": ["qualivanta-system", "regivanta-system"],
-      "uptimerobot": ["QUALIVANTA System", "QUALIVANTA Website", "REGIVANTA System", "REGIVANTA Website"],
+      "sentry": [
+        "qualivanta-system",
+        "regivanta-system"
+      ],
+      "uptimerobot": [
+        "QUALIVANTA System",
+        "QUALIVANTA Website",
+        "REGIVANTA System",
+        "REGIVANTA Website"
+      ],
       "note": "No existing monitoring resource was modified, renamed or deleted."
     },
     "configuredThisAddendum": [],
     "blockers": [
-      { "provider": "Sentry", "reason": "The supplied token has read scope plus event:write and project:releases only. It has no project:write or project:admin scope, so no Sentry project can be created. Organisation plan and quota are also not readable with this token, so plan capacity cannot be checked before creating a project.", "ownerAction": "Issue a Sentry token with project:write and org:read, or create the seven missing projects in the Sentry UI." },
-      { "provider": "UptimeRobot", "reason": "The supplied key is a read-only monitor key. getAccountDetails returns 'You are not allowed to perform this request', so no monitor can be created and plan capacity cannot be checked.", "ownerAction": "Issue a Main API key for the UptimeRobot account." }
+      {
+        "provider": "Sentry",
+        "reason": "The supplied token has read scope plus event:write and project:releases only. It has no project:write or project:admin scope, so no Sentry project can be created. Organisation plan and quota are also not readable with this token, so plan capacity cannot be checked before creating a project.",
+        "ownerAction": "Issue a Sentry token with project:write and org:read, or create the seven missing projects in the Sentry UI."
+      },
+      {
+        "provider": "UptimeRobot",
+        "reason": "The supplied key is a read-only monitor key. getAccountDetails returns 'You are not allowed to perform this request', so no monitor can be created and plan capacity cannot be checked.",
+        "ownerAction": "Issue a Main API key for the UptimeRobot account."
+      }
     ],
     "gaps": [
       "No Sentry project exists for ARMA System 360, OPERON CRM, PATCHES, TAYA, SERVEXA, Law Shield or ARMA Cannabis.",
@@ -484,57 +977,201 @@
       "errorReportingInstrumentation": "Sentry projects exist only for QUALIVANTA and REGIVANTA, and both have active client keys (DSN issued)."
     },
     "proposedMonitorTargets": [
-      { "system": "ARMA System 360", "urls": ["https://sentinel.arma360systems.com", "https://command.arma360systems.com", "https://alert.arma360systems.com", "https://domus.arma360systems.com", "https://www.arma360systems.com"] },
-      { "system": "OPERON CRM", "urls": ["https://app.operoncrm.com", "https://www.operoncrm.com"] },
-      { "system": "PATCHES DEFENCE", "urls": ["https://app.patchesdefense.com", "https://www.patchesdefense.com"] },
-      { "system": "ARMA Cannabis System", "urls": ["https://fs-cannabis-dashboard-app.vercel.app"] },
-      { "system": "TAYA", "urls": ["https://app.fstsclientsystem.com"] },
-      { "system": "SERVEXA", "urls": ["https://app.portalservexa.com"] },
-      { "system": "Law Shield", "urls": ["https://app.armalawshield.com"] }
+      {
+        "system": "ARMA System 360",
+        "urls": [
+          "https://sentinel.arma360systems.com",
+          "https://command.arma360systems.com",
+          "https://alert.arma360systems.com",
+          "https://domus.arma360systems.com",
+          "https://www.arma360systems.com"
+        ]
+      },
+      {
+        "system": "OPERON CRM",
+        "urls": [
+          "https://app.operoncrm.com",
+          "https://www.operoncrm.com"
+        ]
+      },
+      {
+        "system": "PATCHES DEFENCE",
+        "urls": [
+          "https://app.patchesdefense.com",
+          "https://www.patchesdefense.com"
+        ]
+      },
+      {
+        "system": "ARMA Cannabis System",
+        "urls": [
+          "https://fs-cannabis-dashboard-app.vercel.app"
+        ]
+      },
+      {
+        "system": "TAYA",
+        "urls": [
+          "https://app.fstsclientsystem.com"
+        ]
+      },
+      {
+        "system": "SERVEXA",
+        "urls": [
+          "https://app.portalservexa.com"
+        ]
+      },
+      {
+        "system": "Law Shield",
+        "urls": [
+          "https://app.armalawshield.com"
+        ]
+      }
     ],
-    "proposedSentryProjects": ["arma-system-360", "operon-crm", "patches", "taya", "servexa", "lawshield", "arma-cannabis"]
+    "proposedSentryProjects": [
+      "arma-system-360",
+      "operon-crm",
+      "patches",
+      "taya",
+      "servexa",
+      "lawshield",
+      "arma-cannabis"
+    ]
   },
   "commercialPricing": {
     "armaSystem360": {
       "classification": "Owner-approved pricing (pricingTiers.ts, Version 1, dated March 24 2026, owner Full Stack Tech & Solutions LLC)",
       "source": "thefsts-arma-system-360-platform/convex/entitlements/pricingTiers.ts (621 lines)",
       "alertArma": {
-        "beta": { "starter": 15.99, "professional": 29.99, "enterprise": 79.99 },
-        "production": { "starter": 19.0, "professional": 49.0, "enterprise": 89.0 }
+        "beta": {
+          "starter": 15.99,
+          "professional": 29.99,
+          "enterprise": 79.99
+        },
+        "production": {
+          "starter": 19.0,
+          "professional": 49.0,
+          "enterprise": 89.0
+        }
       },
       "sentinel": {
         "unit": "per building",
-        "beta": { "singleSite": 125, "multiSite": 250, "enterprise": 500 },
-        "production": { "singleSite": 199, "multiSite": 2150, "multiSiteNote": "10% multi-site discount applied", "enterprise": 399, "enterpriseNote": "10% discount applied", "contract": 799, "contractNote": "contract tier with 15% discount" }
+        "beta": {
+          "singleSite": 125,
+          "multiSite": 250,
+          "enterprise": 500
+        },
+        "production": {
+          "singleSite": 199,
+          "multiSite": 2150,
+          "multiSiteNote": "10% multi-site discount applied",
+          "enterprise": 399,
+          "enterpriseNote": "10% discount applied",
+          "contract": 799,
+          "contractNote": "contract tier with 15% discount"
+        }
       },
       "domus": {
-        "beta": { "starter": 15.99, "professional": 29.99, "enterprise": 79.99 },
-        "production": { "starter": 19.99, "professional": 49.99, "enterprise": 99.99 }
+        "beta": {
+          "starter": 15.99,
+          "professional": 29.99,
+          "enterprise": 79.99
+        },
+        "production": {
+          "starter": 19.99,
+          "professional": 49.99,
+          "enterprise": 99.99
+        }
       },
       "addOns": {
-        "elderGuardian": { "price": 100, "interval": "year", "eligibility": "age 66+ or documented medical need", "requires": ["DOMUS_ANY", "SENTINEL_ANY"] },
-        "parentGuard": { "price": 12.99, "interval": "month", "requires": ["DOMUS_PRO", "DOMUS_FULL_SYSTEM"] },
-        "legalProtection": { "beta": [15, 25], "production": [25, 35] }
+        "elderGuardian": {
+          "price": 100,
+          "interval": "year",
+          "eligibility": "age 66+ or documented medical need",
+          "requires": [
+            "DOMUS_ANY",
+            "SENTINEL_ANY"
+          ]
+        },
+        "parentGuard": {
+          "price": 12.99,
+          "interval": "month",
+          "requires": [
+            "DOMUS_PRO",
+            "DOMUS_FULL_SYSTEM"
+          ]
+        },
+        "legalProtection": {
+          "beta": [
+            15,
+            25
+          ],
+          "production": [
+            25,
+            35
+          ]
+        }
       },
       "attorneyPortal": {
         "trialDays": 14,
         "yearlyDiscount": 0.17,
         "plans": {
-          "civilRights": { "monthly": 149, "yearly": 1490 },
-          "criminalDefense": { "monthly": 129, "yearly": 1290 },
-          "carCrashPI": { "monthly": 119, "yearly": 1190 }
+          "civilRights": {
+            "monthly": 149,
+            "yearly": 1490
+          },
+          "criminalDefense": {
+            "monthly": 129,
+            "yearly": 1290
+          },
+          "carCrashPI": {
+            "monthly": 119,
+            "yearly": 1190
+          }
         }
       },
-      "crmPos": { "beta": 39.99, "production": { "tier1": 69.99, "tier2": 89.99 } },
+      "crmPos": {
+        "beta": 39.99,
+        "production": {
+          "tier1": 69.99,
+          "tier2": 89.99
+        }
+      },
       "futureAddOns": {
         "classification": "Not published after verified investigation",
-        "items": ["ADVANCED_THREAT_DETECTION", "FLEET_MONITORING", "SECURITY_COMPANY_DISPATCH", "SMART_CITY_INTEGRATION", "MUNICIPAL_SAFETY_GRID", "BUSINESS_SECURITY_MODULE"],
+        "items": [
+          "ADVANCED_THREAT_DETECTION",
+          "FLEET_MONITORING",
+          "SECURITY_COMPANY_DISPATCH",
+          "SMART_CITY_INTEGRATION",
+          "MUNICIPAL_SAFETY_GRID",
+          "BUSINESS_SECURITY_MODULE"
+        ],
         "note": "All six are declared with priceTBD. There is no separate municipal or enterprise price list beyond Sentinel Enterprise (799+ contract) and the MUNICIPAL_SAFETY_GRID placeholder."
       },
-      "billingConfig": { "cycles": ["monthly", "yearly"], "yearlyDiscountRange": [0.1, 0.15], "betaCustomerLockPeriodYears": 2, "bundleDiscounts": { "alertArmaAndDomus": 0.05 }, "betaYearlyDiscount": "not available - beta customers do not receive yearly discounts" },
+      "billingConfig": {
+        "cycles": [
+          "monthly",
+          "yearly"
+        ],
+        "yearlyDiscountRange": [
+          0.1,
+          0.15
+        ],
+        "betaCustomerLockPeriodYears": 2,
+        "bundleDiscounts": {
+          "alertArmaAndDomus": 0.05
+        },
+        "betaYearlyDiscount": "not available - beta customers do not receive yearly discounts"
+      },
       "publishedMarketing": {
         "source": "thefsts-arma-system-360-website/src/pages/pricing.tsx and add-ons.tsx",
-        "observed": { "individualFamily": 15.99, "professionalFamilyPlus": 29.99, "enterprise": 79.99, "armaAlertPatches": 29.99, "armaDomusHomeGhost": 39.99, "armaTotalGhost": 59.99 },
+        "observed": {
+          "individualFamily": 15.99,
+          "professionalFamilyPlus": 29.99,
+          "enterprise": 79.99,
+          "armaAlertPatches": 29.99,
+          "armaDomusHomeGhost": 39.99,
+          "armaTotalGhost": 59.99
+        },
         "note": "The marketing page publishes the beta ALERT_ARMA ladder as a single three-tier ladder and labels the page 'Beta Pricing Phase'. The PATCHES add-on prices match armaAddOns in PATCHES packages/privacy-core/src/plans.ts."
       },
       "ownerConfirmedAssignments": {
@@ -551,27 +1188,101 @@
     },
     "patches": {
       "classification": "Owner-approved pricing for the six consumer tiers; device allowance ladder NOT owner-approved",
-      "sources": ["convex/stripe/priceCatalog.ts (canonical, ANNUAL_DISCOUNT_RATE 0.1)", "packages/privacy-core/src/plans.ts (divergent)", "apps/web/app/plans/page.tsx (published marketing)"],
+      "sources": [
+        "convex/stripe/priceCatalog.ts (canonical, ANNUAL_DISCOUNT_RATE 0.1)",
+        "packages/privacy-core/src/plans.ts (divergent)",
+        "apps/web/app/plans/page.tsx (published marketing)"
+      ],
       "canonicalTable": {
-        "essential": { "monthlyCents": 1499, "annualCents": 16189 },
-        "protect": { "monthlyCents": 2499, "annualCents": 26989 },
-        "ghost": { "monthlyCents": 3999, "annualCents": 43189 },
-        "ghost_guard": { "monthlyCents": 5999, "annualCents": 64789 },
-        "black": { "monthlyCents": 8999, "annualCents": 97189 },
-        "family_guard": { "monthlyCents": 12999, "annualCents": 140389 }
+        "essential": {
+          "monthlyCents": 1499,
+          "annualCents": 16189
+        },
+        "protect": {
+          "monthlyCents": 2499,
+          "annualCents": 26989
+        },
+        "ghost": {
+          "monthlyCents": 3999,
+          "annualCents": 43189
+        },
+        "ghost_guard": {
+          "monthlyCents": 5999,
+          "annualCents": 64789
+        },
+        "black": {
+          "monthlyCents": 8999,
+          "annualCents": 97189
+        },
+        "family_guard": {
+          "monthlyCents": 12999,
+          "annualCents": 140389
+        }
       },
       "divergentTable": {
-        "essential": { "monthlyCents": 1499, "annualCents": 14900, "devices": 1 },
-        "protect": { "monthlyCents": 2999, "annualCents": 29900, "devices": 2 },
-        "ghost": { "monthlyCents": 4999, "annualCents": 49900, "devices": 3 },
-        "ghost_guard": { "monthlyCents": 6999, "annualCents": 69900, "devices": 5 },
-        "black": { "monthlyCents": 9999, "annualCents": 99900, "devices": 7 },
-        "family_guard": { "monthlyCents": 12999, "annualCents": 129900, "devices": 8 }
+        "essential": {
+          "monthlyCents": 1499,
+          "annualCents": 14900,
+          "devices": 1
+        },
+        "protect": {
+          "monthlyCents": 2999,
+          "annualCents": 29900,
+          "devices": 2
+        },
+        "ghost": {
+          "monthlyCents": 4999,
+          "annualCents": 49900,
+          "devices": 3
+        },
+        "ghost_guard": {
+          "monthlyCents": 6999,
+          "annualCents": 69900,
+          "devices": 5
+        },
+        "black": {
+          "monthlyCents": 9999,
+          "annualCents": 99900,
+          "devices": 7
+        },
+        "family_guard": {
+          "monthlyCents": 12999,
+          "annualCents": 129900,
+          "devices": 8
+        }
       },
       "discrepancy": "Five of six monthly prices differ (protect 2499 vs 2999, ghost 3999 vs 4999, ghost_guard 5999 vs 6999, black 8999 vs 9999) and every annual figure differs because plans.ts uses 12x monthly with no discount while priceCatalog.ts applies the approved 10% annual-prepay discount. Published marketing at patchesdefense.com/plans matches priceCatalog.ts amounts exactly.",
-      "deviceAllowanceLadder": { "status": "NOT OWNER-APPROVED", "values": { "essential": 1, "protect": 2, "ghost": 3, "ghost_guard": 5, "black": 7, "family_guard": 8 }, "note": "The ladder appears in packages/privacy-core/src/plans.ts and on the published plans page. The owner has not approved it. It must not be used to create entitlements or Stripe metadata." },
-      "proposedFamilyOption": { "status": "RECORDED - final price pending owner approval", "description": "Family option available beginning with Protect, up to six total eligible devices.", "implementationStatus": "NOT IMPLEMENTED - family administration functionality must not be implemented or activated in this configuration batch." },
-      "armaAddOns": { "alert_patches": { "monthlyCents": 2999, "requires": "arma_alert" }, "domus_home_ghost": { "monthlyCents": 3999, "requires": "arma_domus" }, "total_ghost": { "monthlyCents": 5999, "requires": "arma_alert+arma_domus" } },
+      "deviceAllowanceLadder": {
+        "status": "NOT OWNER-APPROVED",
+        "values": {
+          "essential": 1,
+          "protect": 2,
+          "ghost": 3,
+          "ghost_guard": 5,
+          "black": 7,
+          "family_guard": 8
+        },
+        "note": "The ladder appears in packages/privacy-core/src/plans.ts and on the published plans page. The owner has not approved it. It must not be used to create entitlements or Stripe metadata."
+      },
+      "proposedFamilyOption": {
+        "status": "RECORDED - final price pending owner approval",
+        "description": "Family option available beginning with Protect, up to six total eligible devices.",
+        "implementationStatus": "NOT IMPLEMENTED - family administration functionality must not be implemented or activated in this configuration batch."
+      },
+      "armaAddOns": {
+        "alert_patches": {
+          "monthlyCents": 2999,
+          "requires": "arma_alert"
+        },
+        "domus_home_ghost": {
+          "monthlyCents": 3999,
+          "requires": "arma_domus"
+        },
+        "total_ghost": {
+          "monthlyCents": 5999,
+          "requires": "arma_alert+arma_domus"
+        }
+      },
       "enterpriseBusinessOemLicensing": {
         "classification": "Custom quote",
         "evidence": "apps/web/app/plans/page.tsx states: 'Business, enterprise, OEM and partner/API licensing use approved commercial agreements rather than provisional public pricing.' The Executive tier is described as 'available through a separately approved commercial agreement'. docs/BILLING_ENTITLEMENTS.md lists plan keys executive, business and enterprise with no price.",
@@ -580,65 +1291,269 @@
     },
     "operonCrm": {
       "classification": "Published but unverified against owner approval - no owner approval record was found in the repository for these amounts",
-      "sources": ["crm-platform/apps/convex/convex/pricingConfig.ts (954 lines)", "crm-platform/apps/web/src/config/pricing.ts"],
+      "sources": [
+        "crm-platform/apps/convex/convex/pricingConfig.ts (954 lines)",
+        "crm-platform/apps/web/src/config/pricing.ts"
+      ],
       "globalPlans": {
         "note": "monthlyPrice is the monthly rate. annualPrice is the effective monthly rate when billed annually, not the annual invoice total.",
-        "starter": { "monthly": 49, "effectiveMonthlyIfAnnual": 39, "annualInvoiceTotal": 468 },
-        "professional": { "monthly": 69, "effectiveMonthlyIfAnnual": 55, "annualInvoiceTotal": 660 },
-        "growth": { "monthly": 99, "effectiveMonthlyIfAnnual": 79, "annualInvoiceTotal": 948 },
-        "business": { "monthly": 150, "effectiveMonthlyIfAnnual": 120, "annualInvoiceTotal": 1440 },
-        "enterprise": { "monthly": 299, "effectiveMonthlyIfAnnual": 239, "annualInvoiceTotal": 2868 }
+        "starter": {
+          "monthly": 49,
+          "effectiveMonthlyIfAnnual": 39,
+          "annualInvoiceTotal": 468
+        },
+        "professional": {
+          "monthly": 69,
+          "effectiveMonthlyIfAnnual": 55,
+          "annualInvoiceTotal": 660
+        },
+        "growth": {
+          "monthly": 99,
+          "effectiveMonthlyIfAnnual": 79,
+          "annualInvoiceTotal": 948
+        },
+        "business": {
+          "monthly": 150,
+          "effectiveMonthlyIfAnnual": 120,
+          "annualInvoiceTotal": 1440
+        },
+        "enterprise": {
+          "monthly": 299,
+          "effectiveMonthlyIfAnnual": 239,
+          "annualInvoiceTotal": 2868
+        }
       },
-      "verticalPlans": { "note": "The vertical pages reuse the same five price points with industry-specific feature lists.", "industries": ["realEstate", "mortgage", "titleCompanies", "health", "legal", "services"], "prices": { "starter": 49, "professional": 69, "growth": 99, "business": 150, "enterprise": 299 } },
+      "verticalPlans": {
+        "note": "The vertical pages reuse the same five price points with industry-specific feature lists.",
+        "industries": [
+          "realEstate",
+          "mortgage",
+          "titleCompanies",
+          "health",
+          "legal",
+          "services"
+        ],
+        "prices": {
+          "starter": 49,
+          "professional": 69,
+          "growth": 99,
+          "business": 150,
+          "enterprise": 299
+        }
+      },
       "industryEditions": {
-        "smallBusiness": { "starter": 29, "growth": 49, "pro": 79, "elite": 99, "whiteLabel": 199, "whiteLabelLicenses": 20 },
-        "restaurantRetail": { "starter": 69, "growth": 99, "pro": 150, "whiteLabel": 199, "whiteLabelLicenses": 20 },
-        "professional": { "selfEmployed": 49, "smallBusiness": 69, "growth": 99, "business": 149, "whiteLabel": 299, "whiteLabelLicenses": 20 },
-        "socialMedia": { "starter": 29, "growth": 49, "pro": 149, "whiteLabel": 249, "whiteLabelLicenses": 20 }
+        "smallBusiness": {
+          "starter": 29,
+          "growth": 49,
+          "pro": 79,
+          "elite": 99,
+          "whiteLabel": 199,
+          "whiteLabelLicenses": 20
+        },
+        "restaurantRetail": {
+          "starter": 69,
+          "growth": 99,
+          "pro": 150,
+          "whiteLabel": 199,
+          "whiteLabelLicenses": 20
+        },
+        "professional": {
+          "selfEmployed": 49,
+          "smallBusiness": 69,
+          "growth": 99,
+          "business": 149,
+          "whiteLabel": 299,
+          "whiteLabelLicenses": 20
+        },
+        "socialMedia": {
+          "starter": 29,
+          "growth": 49,
+          "pro": 149,
+          "whiteLabel": 249,
+          "whiteLabelLicenses": 20
+        }
       },
-      "reputationPlans": { "basic": { "monthly": 99, "effectiveMonthlyIfAnnual": 79 }, "professional": { "monthly": 150, "effectiveMonthlyIfAnnual": 120 }, "enterprise": { "monthly": 199, "effectiveMonthlyIfAnnual": 159 } },
+      "reputationPlans": {
+        "basic": {
+          "monthly": 99,
+          "effectiveMonthlyIfAnnual": 79
+        },
+        "professional": {
+          "monthly": 150,
+          "effectiveMonthlyIfAnnual": 120
+        },
+        "enterprise": {
+          "monthly": 199,
+          "effectiveMonthlyIfAnnual": 159
+        }
+      },
       "moduleAddOns": {
         "note": "monthlyPrice and annualPrice as declared. annualPrice is the annual invoice total, not an effective monthly rate.",
-        "commerce": { "monthly": 25, "annual": 250, "category": "revenue" },
-        "leadGen": { "monthly": 15, "annual": 150, "category": "revenue" },
-        "reputation": { "monthly": 20, "annual": 200, "category": "revenue" },
-        "posSystem": { "monthly": 49, "annual": 490, "category": "operational" },
-        "inventoryAdvanced": { "monthly": 35, "annual": 350, "category": "operational" },
-        "accountingFull": { "monthly": 45, "annual": 450, "category": "operational" },
-        "supplierOrdering": { "monthly": 25, "annual": 250, "category": "operational" },
-        "marketingAutomation": { "monthly": 39, "annual": 390, "category": "marketing" },
-        "socialMediaMarketing": { "monthly": 149, "annual": 1490, "category": "marketing" },
-        "socialMediaMarketingWhiteLabel": { "monthly": 249, "annual": 2490, "category": "marketing" },
-        "advancedAutomation": { "monthly": 29, "annual": 290, "category": "automation" },
-        "advancedIntegrations": { "monthly": 19, "annual": 190, "category": "automation" },
-        "multiBusiness": { "monthly": 25, "annual": 250, "category": "business", "note": "Legacy flat rate superseded by getAdditionalBusinessMonthlyPrice(): additional standard businesses cost 50% of the selected CRM plan, additional White Label businesses cost 75 USD per month" },
-        "hipaaMode": { "monthly": 0, "annual": 0, "category": "compliance", "note": "Free for healthcare organisations" }
+        "commerce": {
+          "monthly": 25,
+          "annual": 250,
+          "category": "revenue"
+        },
+        "leadGen": {
+          "monthly": 15,
+          "annual": 150,
+          "category": "revenue"
+        },
+        "reputation": {
+          "monthly": 20,
+          "annual": 200,
+          "category": "revenue"
+        },
+        "posSystem": {
+          "monthly": 49,
+          "annual": 490,
+          "category": "operational"
+        },
+        "inventoryAdvanced": {
+          "monthly": 35,
+          "annual": 350,
+          "category": "operational"
+        },
+        "accountingFull": {
+          "monthly": 45,
+          "annual": 450,
+          "category": "operational"
+        },
+        "supplierOrdering": {
+          "monthly": 25,
+          "annual": 250,
+          "category": "operational"
+        },
+        "marketingAutomation": {
+          "monthly": 39,
+          "annual": 390,
+          "category": "marketing"
+        },
+        "socialMediaMarketing": {
+          "monthly": 149,
+          "annual": 1490,
+          "category": "marketing"
+        },
+        "socialMediaMarketingWhiteLabel": {
+          "monthly": 249,
+          "annual": 2490,
+          "category": "marketing"
+        },
+        "advancedAutomation": {
+          "monthly": 29,
+          "annual": 290,
+          "category": "automation"
+        },
+        "advancedIntegrations": {
+          "monthly": 19,
+          "annual": 190,
+          "category": "automation"
+        },
+        "multiBusiness": {
+          "monthly": 25,
+          "annual": 250,
+          "category": "business",
+          "note": "Legacy flat rate superseded by getAdditionalBusinessMonthlyPrice(): additional standard businesses cost 50% of the selected CRM plan, additional White Label businesses cost 75 USD per month"
+        },
+        "hipaaMode": {
+          "monthly": 0,
+          "annual": 0,
+          "category": "compliance",
+          "note": "Free for healthcare organisations"
+        }
       },
-      "geofencingPricing": { "classification": "Not published after verified investigation", "note": "No geofencing add-on price exists in pricingConfig.ts or pricing.ts. The OPERON geofence module is a marketing feature with no published price." },
-      "managedServiceAddOns": { "classification": "Not published after verified investigation", "note": "No managed-service add-on price exists in either pricing file. VERTICAL_ADDONS lists 'Lead Generation / Prospecting' and 'AI Voice Assistant' as 'Contact for pricing'." },
-      "foundingBeta": { "price": 99, "interval": "month", "source": "crm-platform/apps/convex/convex/pilot/foundingBeta.ts line 7 - const FOUNDING_BETA_PRICE_CENTS = 9900", "related": "convex/lib/betaUsage.ts FOUNDING_BETA_DEFAULT_LIMITS and FOUNDING_BETA_AI_BUDGET_CENTS = 2000", "note": "PRESERVED SEPARATELY. The Founding Beta is a flat 99 USD per month programme and must not be merged into the global plan ladder." }
+      "geofencingPricing": {
+        "classification": "Not published after verified investigation",
+        "note": "No geofencing add-on price exists in pricingConfig.ts or pricing.ts. The OPERON geofence module is a marketing feature with no published price."
+      },
+      "managedServiceAddOns": {
+        "classification": "Not published after verified investigation",
+        "note": "No managed-service add-on price exists in either pricing file. VERTICAL_ADDONS lists 'Lead Generation / Prospecting' and 'AI Voice Assistant' as 'Contact for pricing'."
+      },
+      "foundingBeta": {
+        "price": 99,
+        "interval": "month",
+        "source": "crm-platform/apps/convex/convex/pilot/foundingBeta.ts line 7 - const FOUNDING_BETA_PRICE_CENTS = 9900",
+        "related": "convex/lib/betaUsage.ts FOUNDING_BETA_DEFAULT_LIMITS and FOUNDING_BETA_AI_BUDGET_CENTS = 2000",
+        "note": "PRESERVED SEPARATELY. The Founding Beta is a flat 99 USD per month programme and must not be merged into the global plan ladder."
+      }
     },
-    "lawShield": { "classification": "Custom quote", "evidence": "lawshield/src/MarketingSite.tsx publishes no consumer price. The site states: 'Law Shield is an independent legal-technology and attorney-network platform licensed for integration with ARMA System 360.' App URL https://app.armalawshield.com." },
-    "taya": { "classification": "Not applicable - internal system, not a standalone commercial software product (owner directive)" },
-    "servexa": { "classification": "Not applicable - internal system, not a standalone commercial software product (owner directive)" },
-    "armaCannabis": { "classification": "Blocked by repository access", "note": "No pricing evidence recovered. No price invented." }
+    "lawShield": {
+      "classification": "Custom quote",
+      "evidence": "lawshield/src/MarketingSite.tsx publishes no consumer price. The site states: 'Law Shield is an independent legal-technology and attorney-network platform licensed for integration with ARMA System 360.' App URL https://app.armalawshield.com."
+    },
+    "taya": {
+      "classification": "Not applicable - internal system, not a standalone commercial software product (owner directive)"
+    },
+    "servexa": {
+      "classification": "Not applicable - internal system, not a standalone commercial software product (owner directive)"
+    },
+    "armaCannabis": {
+      "classification": "Blocked by repository access",
+      "note": "No pricing evidence recovered. No price invented."
+    }
   },
   "ownerDecisionsRequired": [
-    { "id": "D-010-01", "decision": "Approve the ARMA production correction PROP-010-01: arma-sentinel and arma-command-center VITE_CONVEX_URL from joyous-jellyfish-974 (dead, 404) to wry-starling-882, followed by a production redeploy and the smoke tests listed in armaEnvironmentIsolation.productionCorrectionProposal." },
-    { "id": "D-010-02", "decision": "Approve the isolated ARMA development deployment inside the existing Convex project arma-platform (1799071), and grant Convex management access so it can be created. No duplicate project is proposed." },
-    { "id": "D-010-03", "decision": "Approve a production redeploy of arma360-admin, arma360-partner and arma360-schools so the environment variables added in CFG-010-06 to CFG-010-08 take effect. Redeploying ships the current main branch, which is a production code change." },
-    { "id": "D-010-04", "decision": "Approve the deletion of Convex project 1824179 (arma-geofence) and development deployment precise-roadrunner-520." },
-    { "id": "D-010-05", "decision": "Confirm whether the ARMA geofence engine should be wired into Sentinel, Domus, Child Watch, Teen Driver Protection and Elder Guardian. The owner expects Sentinel to already have it; the repository shows it does not. This is feature development and is out of scope for this batch." },
-    { "id": "D-010-06", "decision": "Grant read access to fstechsolutions/fs-cannabis-dashboard-app (repoId 722091802) or confirm the authoritative ARMA Cannabis repository, and supply Clerk credentials for app_3O8U4ENmrcB9JfEa5tc5du37MmY plus Convex management access for project 3096074." },
-    { "id": "D-010-07", "decision": "Confirm which PATCHES price table is authoritative: priceCatalog.ts (1499/2499/3999/5999/8999/12999 with a 10% annual discount) or packages/privacy-core/src/plans.ts (1499/2999/4999/6999/9999/12999 with no annual discount)." },
-    { "id": "D-010-08", "decision": "Approve or reject the PATCHES device allowance ladder (1/2/3/5/7/8 devices). It is currently NOT owner-approved." },
-    { "id": "D-010-09", "decision": "Set the price for the PATCHES family option (available beginning with Protect, up to six total eligible devices). No family administration functionality will be implemented until approved." },
-    { "id": "D-010-10", "decision": "Confirm which ARMA capabilities are tier-included and which are separately billed add-ons: Weapons Detection, Teen Driver, Child Watch, Elderly Family Protection, Home Ghost, Ghost Perimeter, Traffic Stop Mode. No prices exist for them." },
-    { "id": "D-010-11", "decision": "Confirm the OPERON CRM annual discount basis. pricing.ts expresses annualPrice as an effective monthly rate while pricingConfig.ts expresses annualPrice as an annual invoice total. One convention must be chosen before any Stripe mapping." },
-    { "id": "D-010-12", "decision": "Issue a Sentry token with project:write and org:read, or create the seven missing Sentry projects, and issue an UptimeRobot Main API key so monitors can be created." },
-    { "id": "D-010-13", "decision": "Decide which project should own matayarma.com. The domain is registered and DNS-configured in the Vercel account but bound to nothing and returns 404." },
-    { "id": "D-010-14", "decision": "Approve the removal of the unregistered arma360system.com domain entry from the Vercel account and the stale app.healthcare.arma360system.com binding from arma360-healthcare. Neither can resolve because the domain is not registered." },
-    { "id": "D-010-15", "decision": "Approve Stripe catalogue creation once the pricing matrix is approved. Stripe catalogue writes remain prohibited until then." }
+    {
+      "id": "D-010-01",
+      "decision": "Approve the ARMA production correction PROP-010-01: arma-sentinel and arma-command-center VITE_CONVEX_URL from joyous-jellyfish-974 (dead, 404) to wry-starling-882, followed by a production redeploy and the smoke tests listed in armaEnvironmentIsolation.productionCorrectionProposal."
+    },
+    {
+      "id": "D-010-02",
+      "decision": "Approve the isolated ARMA development deployment inside the existing Convex project arma-platform (1799071), and grant Convex management access so it can be created. No duplicate project is proposed."
+    },
+    {
+      "id": "D-010-03",
+      "decision": "Approve a production redeploy of arma360-admin, arma360-partner and arma360-schools so the environment variables added in CFG-010-06 to CFG-010-08 take effect. Redeploying ships the current main branch, which is a production code change."
+    },
+    {
+      "id": "D-010-04",
+      "decision": "Approve the deletion of Convex project 1824179 (arma-geofence) and development deployment precise-roadrunner-520."
+    },
+    {
+      "id": "D-010-05",
+      "decision": "Confirm whether the ARMA geofence engine should be wired into Sentinel, Domus, Child Watch, Teen Driver Protection and Elder Guardian. The owner expects Sentinel to already have it; the repository shows it does not. This is feature development and is out of scope for this batch."
+    },
+    {
+      "id": "D-010-06",
+      "decision": "Grant read access to fstechsolutions/fs-cannabis-dashboard-app (repoId 722091802) or confirm the authoritative ARMA Cannabis repository, and supply Clerk credentials for app_3O8U4ENmrcB9JfEa5tc5du37MmY plus Convex management access for project 3096074."
+    },
+    {
+      "id": "D-010-07",
+      "decision": "Confirm which PATCHES price table is authoritative: priceCatalog.ts (1499/2499/3999/5999/8999/12999 with a 10% annual discount) or packages/privacy-core/src/plans.ts (1499/2999/4999/6999/9999/12999 with no annual discount)."
+    },
+    {
+      "id": "D-010-08",
+      "decision": "Approve or reject the PATCHES device allowance ladder (1/2/3/5/7/8 devices). It is currently NOT owner-approved."
+    },
+    {
+      "id": "D-010-09",
+      "decision": "Set the price for the PATCHES family option (available beginning with Protect, up to six total eligible devices). No family administration functionality will be implemented until approved."
+    },
+    {
+      "id": "D-010-10",
+      "decision": "Confirm which ARMA capabilities are tier-included and which are separately billed add-ons: Weapons Detection, Teen Driver, Child Watch, Elderly Family Protection, Home Ghost, Ghost Perimeter, Traffic Stop Mode. No prices exist for them."
+    },
+    {
+      "id": "D-010-11",
+      "decision": "Confirm the OPERON CRM annual discount basis. pricing.ts expresses annualPrice as an effective monthly rate while pricingConfig.ts expresses annualPrice as an annual invoice total. One convention must be chosen before any Stripe mapping."
+    },
+    {
+      "id": "D-010-12",
+      "decision": "Issue a Sentry token with project:write and org:read, or create the seven missing Sentry projects, and issue an UptimeRobot Main API key so monitors can be created."
+    },
+    {
+      "id": "D-010-13",
+      "decision": "Decide which project should own matayarma.com. The domain is registered and DNS-configured in the Vercel account but bound to nothing and returns 404."
+    },
+    {
+      "id": "D-010-14",
+      "decision": "Approve the removal of the unregistered arma360system.com domain entry from the Vercel account and the stale app.healthcare.arma360system.com binding from arma360-healthcare. Neither can resolve because the domain is not registered."
+    },
+    {
+      "id": "D-010-15",
+      "decision": "Approve Stripe catalogue creation once the pricing matrix is approved. Stripe catalogue writes remain prohibited until then."
+    }
   ],
   "blockers": {
     "configurationBlockers": [
@@ -659,13 +1574,41 @@
     ]
   },
   "readinessBySystem": [
-    { "system": "ARMA System 360", "configurationState": "Environment isolation corrected on five projects; three projects given missing backend and Clerk bindings; one broken domain rebound; production endpoint correction prepared but not applied", "readiness": "Blocked on D-010-01, D-010-02, D-010-03, D-010-05" },
-    { "system": "OPERON CRM", "configurationState": "Live at app.operoncrm.com against groovy-mouse-304. No correction required. Preview and development Convex target unverified.", "readiness": "Ready for pricing approval subject to D-010-11" },
-    { "system": "PATCHES DEFENCE", "configurationState": "Live at app.patchesdefense.com. No correction applied. Two divergent price tables.", "readiness": "Blocked on D-010-07, D-010-08, D-010-09" },
-    { "system": "ARMA Cannabis System", "configurationState": "Vercel project has zero environment variables and no custom domain. Clerk application and Convex project exist.", "readiness": "Blocked by repository access and Clerk credentials - D-010-06" },
-    { "system": "TAYA", "configurationState": "Live at app.fstsclientsystem.com against uncommon-cobra-336. matayarma.com unbound.", "readiness": "Ready except D-010-13" },
-    { "system": "SERVEXA", "configurationState": "DNS defect fixed (CFG-010-09); app.portalservexa.com now serves 307 to /portal. Sentry project missing.", "readiness": "Ready except monitoring" },
-    { "system": "Law Shield", "configurationState": "Live at app.armalawshield.com against perfect-capybara-241. ARMA integration present but switched off.", "readiness": "Ready - partner-owned" }
+    {
+      "system": "ARMA System 360",
+      "configurationState": "Environment isolation corrected on five projects; three projects given missing backend and Clerk bindings; one broken domain rebound; production endpoint correction prepared but not applied",
+      "readiness": "Blocked on D-010-01, D-010-02, D-010-03, D-010-05"
+    },
+    {
+      "system": "OPERON CRM",
+      "configurationState": "Live at app.operoncrm.com against groovy-mouse-304. No correction required. Preview and development Convex target unverified.",
+      "readiness": "Ready for pricing approval subject to D-010-11"
+    },
+    {
+      "system": "PATCHES DEFENCE",
+      "configurationState": "Live at app.patchesdefense.com. No correction applied. Two divergent price tables.",
+      "readiness": "Blocked on D-010-07, D-010-08, D-010-09"
+    },
+    {
+      "system": "ARMA Cannabis System",
+      "configurationState": "Vercel project has zero environment variables and no custom domain. Clerk application and Convex project exist.",
+      "readiness": "Blocked by repository access and Clerk credentials - D-010-06"
+    },
+    {
+      "system": "TAYA",
+      "configurationState": "Live at app.fstsclientsystem.com against uncommon-cobra-336. matayarma.com unbound.",
+      "readiness": "Ready except D-010-13"
+    },
+    {
+      "system": "SERVEXA",
+      "configurationState": "DNS defect fixed (CFG-010-09); app.portalservexa.com now serves 307 to /portal. Sentry project missing.",
+      "readiness": "Ready except monitoring"
+    },
+    {
+      "system": "Law Shield",
+      "configurationState": "Live at app.armalawshield.com against perfect-capybara-241. ARMA integration present but switched off.",
+      "readiness": "Ready - partner-owned"
+    }
   ],
   "evidenceAndRollback": {
     "evidenceFiles": [
@@ -691,7 +1634,10 @@
   "identifiers": {
     "repository": "thefsts/fsts-ai-hub",
     "branch": "infra/batch-010-addendum-010-portfolio-configuration-execution",
-    "pullRequest": "see report section 12",
-    "commit": "see report section 12"
+    "base": "infra/batch-010-addendum-009-provider-access-and-pricing @ bf72e06",
+    "pullRequest": "#40",
+    "pullRequestUrl": "https://github.com/thefsts/fsts-ai-hub/pull/40",
+    "commit": "4955138",
+    "commitNote": "4955138 is the content commit; the identifier-recording commit follows on the same branch"
   }
 }

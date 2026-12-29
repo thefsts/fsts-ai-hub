@@ -561,8 +561,9 @@ Every applied change was verified by reading the provider state back after the w
 - Repository: `thefsts/fsts-ai-hub`
 - Branch: `infra/batch-010-addendum-010-portfolio-configuration-execution`
 - Base: `infra/batch-010-addendum-009-provider-access-and-pricing` (`bf72e06`)
-- Pull request: opened against `main`; the PR number is recorded in `identifiers.pullRequest` in the evidence JSON and in the commit message of the final commit on this branch.
-- Commit: the commit id is recorded in `identifiers.commit` in the evidence JSON and in the final commit message on this branch.
+- Pull request: **#40** — https://github.com/thefsts/fsts-ai-hub/pull/40
+- Content commit: **`4955138`** — "config(batch-010): addendum 010 - portfolio configuration execution and system isolation"
+- Identifier-recording commit: the commit that adds this section's PR number and commit id to the report and to `identifiers` in the evidence JSON; it follows `4955138` on the same branch.
 
 ---
 
