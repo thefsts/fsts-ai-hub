@@ -39,7 +39,7 @@ team projects, included so the registry is complete. `—` means **not provision
 | #   | Project (slug)                                 | projectId | Dev deployment            | Dev ref                        | Dev last deploy      | Prod deployment             | Prod last deploy     |
 | --- | ---------------------------------------------- | --------- | ------------------------- | ------------------------------ | -------------------- | --------------------------- | -------------------- |
 | 1   | FSTS Compliance Core (`fsts-compliance-core`)  | 3046274   | `dusty-kookabura-339`     | `dev/amorebey`                 | 2026-12-29 19:55 UTC | —                           | —                    |
-| 2   | FSTS API Hub (`FSTS_API_Hub`)                  | 3046278   | `merry-mockingbird-631`   | `dev/amorebey`                 | 2026-09-28 18:58 UTC | —                           | —                    |
+| 2   | FSTS API Hub (`FSTS_API_Hub`)                  | 3046278   | `merry-mockingbird-631`   | `dev/amorebey`                 | 2026-12-29 22:09 UTC | —                           | —                    |
 | 3   | FSTS AI Hub (`fsts-ai-hub`)                    | 3045957   | `standing-dotterel-776`   | `dev/amorebey`                 | 2026-12-29 20:04 UTC | —                           | —                    |
 | 4   | FSTS QUALIVANTA (`qualivanta`)                 | 2890657   | `optimistic-caiman-593`   | `dev/amorebey`                 | 2026-12-29 16:58 UTC | `helpful-woodpecker-132`    | never                |
 | 5   | FSTS REGIVANTA (`fsts-REGIVANTA`)              | 2873550   | `vivid-pony-158`          | `dev/amorebey`                 | 2026-12-29 16:55 UTC | `perfect-ferret-465`        | never                |
@@ -142,6 +142,26 @@ The env-var names actually wired into the most recent READY build of each projec
 | qualivanta-site           | preview    | `dpl_6k2RENJ6URnpw2H8kf4oHzKFr3es` (CANCELED)       | none                                                                                      |
 | regivanta-website         | preview    | `dpl_6DVcVV5Hd3f8BNsRQmdrJaUqzHRv` (CANCELED)       | `NEXT_PUBLIC_CONVEX_URL` + Clerk/alert vars                                               |
 
+### 4.4 Cloudflare R2 credential isolation (Addendum 025, verified 2026-12-29)
+
+Two buckets exist and no others: `fsts-qualivanta-production` and `fsts-regivanta-production`.
+Two product-scoped tokens exist (`fsts-qualivanta-production-rw`, `fsts-regivanta-production-rw`),
+each with policy `effect: allow` on the single resource
+`com.cloudflare.edge.r2.bucket.e795d72e1d78e7db7be43141e19a5c47_default_<own-bucket>` and permission
+group `Workers R2 Storage Bucket Item Write`. No duplicate bucket or token was created.
+
+| Vercel project              | Targets    | `CLOUDFLARE_R2_*` variables                                                                                                               |
+| --------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `qualivanta-system`         | production | `CLOUDFLARE_R2_ENDPOINT`, `CLOUDFLARE_R2_ACCESS_KEY_ID`, `CLOUDFLARE_R2_SECRET_ACCESS_KEY`, `CLOUDFLARE_R2_BUCKET_NAME` (all `sensitive`) |
+| `qualivanta-system-staging` | —          | none — staging has no production storage access                                                                                           |
+| `regivanta-system`          | production | the same four variables (all `sensitive`)                                                                                                 |
+
+No Convex deployment carries any R2/storage variable; R2 is consumed only by the Vercel server
+runtime. The product-scoped secret values are not held in any authorised local store and cannot
+be read back through the Cloudflare API — the owner must re-deliver them once. The shared
+credential `FSTS-Ninja-Cloudflare-Temp` is retained (not revoked) until that validation passes.
+Full detail: `BATCH-009-ADDENDUM-025-FINAL-CLOSEOUT.md` §5.3.
+
 ## 5. Backup register (all 21 backups verified 2026-12-29)
 
 Every backup was downloaded via `GET https://{deployment}.convex.cloud/api/v1/backups/{id}/download`
@@ -196,6 +216,15 @@ They are valid archives, not corrupt ones.
 `gregarious-stoat-477`, `handsome-ox-126`, `laudable-parakeet-367`,
 `lovable-mastiff-231`, `modest-aardvark-280`, `perfect-capybara-241`, `precise-roadrunner-520`,
 `robust-jaguar-701`, `tidy-dachshund-729`, `vivid-toad-57`.
+
+**Addendum 025 re-verification (2026-12-29 23:00 UTC):** the live inventory was re-read and is
+unchanged — 21 backups on 19 deployments, every one `state: complete`, no backup deleted or
+recreated. The renewal batch of 2026-12-29 (18:08 / 19:29 / 19:50 / 20:07 / 22:15 UTC) covers
+every deployment that held a backup, and all of those archives expire 2027-01-05. The single
+archive expiring 2026-12-31 14:52 UTC is the superseded non-storage
+`gg2a6agab0ydrj80008w8745jh8mqfnc` on `helpful-woodpecker-132`, which is allowed to lapse (the
+same deployment holds the storage-included `gg23wdbmwyj9041p4a64pnw44s8n0tyd` expiring
+2027-01-05 18:08 UTC). No deletion was performed and the last valid recovery point is preserved.
 
 ## 6. Renewal
 
