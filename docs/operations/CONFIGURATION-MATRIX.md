@@ -1094,3 +1094,109 @@ tokens, pricing matrix approval, production backend candidate, repository access
 for three 404 repos, and confirmation of any env-var trim. Temporary credential
 revocation register entries TCR-005-01 (Stripe restricted key) and TCR-005-02
 (GitHub user PAT) are recorded.
+
+---
+
+## 19. Batch 009 Addendum 007 — full commercial pricing reconciliation and foundational configuration
+
+Recorded 2026-12-29. Machine-readable block: `config/integrations.json` →
+`batch009Addendum007`. Pricing registry upgraded to
+`fsts.pricing-approval-gate.v2`.
+
+### 19.1 Master pricing registry expanded to the complete portfolio
+
+The 87-row initial inventory has been expanded to **184 rows** covering every
+commercial family: QUALIVANTA, REGIVANTA, the Combined Suite, the shared
+add-ons, ARMA System 360, OPERON CRM (ten CRM families plus Founding Beta,
+add-ons and managed geofence services), PATCHES, ARMA Cannabis System and the
+Law Shield partner integration. Each row carries product, family, plan, price
+class, previously approved price, newest repository price, current Stripe price,
+marketing price, billing interval, source document and commit, decision date,
+approval status, discrepancies, recommended final price and a proposed Stripe
+product/price mapping key.
+
+Approval status is explicit: 40 rows are owner-approved (baseline 2026-12-23),
+one is owner-approved paid beta (OPERON Founding Beta $99), 121 are marketing
+published and unverified, one is a marketing conflict, seven are beta published
+and unverified, and 14 are `NOT PUBLISHED — NO SOURCE`. No price was invented.
+
+### 19.2 Plan-class coverage
+
+Eighteen plan classes are recorded. Found: standard commercial plans, founding
+and beta plans, monthly, annual, enterprise, individual and organizational,
+per-user, usage-based, add-ons, managed services, product bundles,
+custom-contract offerings and approved discounts. Partially found: government
+(QUALIVANTA $2,999+, REGIVANTA and Combined custom, ARMA municipal pilot only).
+**No source exists** for education plans (PRICE-07), setup/onboarding fees,
+per-device pricing or per-location pricing (PRICE-09); those are recorded as
+not published rather than guessed.
+
+### 19.3 Pricing evidence recovered this addendum
+
+OPERON CRM's live bundle (`/assets/index-C-pA7hz6.js`) was re-parsed and
+yielded ten CRM families rather than five: Geofence Business Edition
+(149/249/399/599/799/1499), Small Business (29/49/79/99/199), Professional
+(49/69/99/149/299 plus custom Enterprise), Social Publisher Pro
+(49/99/149/249), Sports & Fitness (29/49/79/99/199), Restaurant / Retail /
+Clubs CRM + POS (69/99/150/199), Real Estate (49/69/99/149/299), Mortgage
+(49/69/99/149/299), E-Commerce (49/79/119/169/299) and Gun / FFL
+(49/79/119/169/299). Cannabis CRM publishes four tiers with `monthlyPrice`
+null. Six add-ons (Social Publisher Pro 49, Reputation Management 49, Email
+Marketing Pro 29, Integrations Plus 39, Lead Generation from 59, Geofence
+Marketing from 1,000) and four managed geofence services (1,000+; 1,500–2,500+;
+3,000+; 500+/mo ongoing) are recorded. Annual billing is 15% off monthly
+(`monthly × 0.85`); two or more qualifying add-ons receive 15% off the add-on
+subtotal and do not stack; the $99 Founding Beta has no annual discount.
+
+ARMA System 360 publishes three beta tiers (Individual/Family 15.99,
+Professional/Family+ 29.99, Enterprise 79.99), three add-on bundles (Alert +
+PATCHES 29.99, Domus + Home Ghost 39.99, Total Ghost Protection 59.99) and a
+custom-quoted enterprise/municipal pilot. PATCHES publishes five tiers
+(14.99/29.99/49.99/69.99/99.99) with 7-day trials. No pricing exists for the
+ARMA Cannabis System or Law Shield.
+
+### 19.4 ARMA System 360 coordination with Chat 2
+
+Chat 2 owns recovery of the complete ARMA ecosystem pricing. Six evidence slots
+are recorded — ARMA Domus, ARMA Sentinel, ARMA Alert, ARMA Command Center,
+Armor Public Safety, and approved bundles and add-ons — with Chat 1's interim
+evidence noted against each. The ecosystem is not reduced to one three-tier
+ladder: individual applications roll up into shared platform subscriptions and
+add-ons attach to a required base product.
+
+### 19.5 Stripe approval gate remains closed
+
+The gate is READ-ONLY. No Stripe product or price was created, modified,
+archived or deleted. The verified key remains a restricted test-mode key on
+`acct_1TGTcD9BDJqAz1O3` with an empty catalog. An empty **test** catalog does
+not prove the **live** catalog is empty: the live catalog is UNKNOWN until the
+owner authorises a live-scope key. A mapping plan is prepared for all 184
+offerings using the convention `<product>_<plan>__<interval>`, each marked
+`PENDING_APPROVAL — NOT CREATED`, with the creation sequence and the forbidden
+operations listed.
+
+### 19.6 Foundational configuration continuation
+
+The Addendum 005 configuration stands and was re-verified: `fsts.service-auth.v1`
+fail-closed, existing governed Convex transport (`apiService.invoke`,
+`service.invokeComplianceService`) with no new HTTP interface required,
+contract version 1.0.0 reconciled on both sides, environment bindings
+reconciled with one confirmed shared-value duplication (the R2 key pair), and
+provider configuration reconciled per product. Phase 1B requirements are the
+concrete `ComplianceCoreTransport` adapter (GAP-005-01), the Compliance Core
+identity bootstrap mutation, the API Hub `principalAuthorizations` insert
+mutation, the owner-approved identity issuer, and the service signing secret
+references. Phase 2 dependencies are pricing approval, live-scope Stripe
+authorisation, a single canonical billing engine, production Convex backend
+candidates, and verified bucket-scoped R2 credentials.
+
+### 19.7 Chat 2 coordination and owner actions
+
+Chat 1 retains the master configuration standard, central hub configuration,
+master endpoint registry, service identity conventions, master Stripe pricing
+matrix and shared provider architecture; Chat 2 supplies system-specific
+evidence. No competing registries are created. Six owner actions are recorded as
+OA-007-01 to OA-007-06: the QUALIVANTA R2 token, the REGIVANTA R2 token, the
+genuine GitHub access restrictions (five repositories return 404), Stripe
+live-account authorisation when required, commercial pricing approval, and
+credential replacement and revocation.
