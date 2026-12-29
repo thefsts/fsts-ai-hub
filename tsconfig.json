@@ -10,6 +10,7 @@
     "types": ["node", "vite/client"],
     "paths": {
       "@fsts/contracts": ["./packages/contracts/src/index.ts"],
+      "@fsts/config": ["./packages/config/src/index.ts"],
       "@fsts/security": ["./packages/security/src/index.ts"],
       "@fsts/resilience": ["./packages/resilience/src/index.ts"],
       "@fsts/redaction": ["./packages/redaction/src/index.ts"],

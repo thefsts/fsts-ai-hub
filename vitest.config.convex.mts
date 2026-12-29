@@ -20,6 +20,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@fsts/contracts": src("./packages/contracts/src/index.ts"),
+      "@fsts/config": src("./packages/config/src/index.ts"),
       "@fsts/security": src("./packages/security/src/index.ts"),
       "@fsts/resilience": src("./packages/resilience/src/index.ts"),
       "@fsts/redaction": src("./packages/redaction/src/index.ts"),

@@ -28,6 +28,7 @@ import type {
   ProviderRegistration,
 } from "@fsts/model-gateway";
 import type { SecretResolver } from "@fsts/model-gateway";
+import { describeRuntimeConfig } from "./runtimeConfig";
 
 export interface ProviderRuntime {
   providers: ProviderRegistration[];
@@ -35,13 +36,27 @@ export interface ProviderRuntime {
   fallbackPolicies: FallbackPolicyRegistration[];
   adapters: ProviderAdapter[];
   secretResolver: SecretResolver;
+  /** Validated allow-list of model providers (from `@fsts/config`). */
+  approvedProviders: string[];
+  /** Paid-execution kill switch (from `@fsts/config`, fail-closed false). */
+  paidModelExecutionEnabled: boolean;
 }
 
 /**
  * The production provider runtime. Empty by design: live providers are OFF
  * for the January 1 internal test candidate.
+ *
+ * The provider allow-list and the paid-execution kill switch are read from the
+ * validated shared configuration (`@fsts/config`) rather than hard-coded, so
+ * the runtime posture is driven by the same fail-closed schema every service
+ * uses. With the default configuration the allow-list is empty and paid
+ * execution is disabled, and no adapter is registered — three independent
+ * reasons the gateway cannot route to a live provider.
  */
-export function productionProviderRuntime(): ProviderRuntime {
+export function productionProviderRuntime(
+  env: Record<string, string | undefined> = process.env,
+): ProviderRuntime {
+  const config = describeRuntimeConfig(env);
   return {
     providers: [],
     models: [],
@@ -50,5 +65,7 @@ export function productionProviderRuntime(): ProviderRuntime {
     secretResolver: {
       resolve: () => undefined,
     },
+    approvedProviders: config.approvedProviders,
+    paidModelExecutionEnabled: config.paidModelExecutionEnabled,
   };
 }

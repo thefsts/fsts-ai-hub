@@ -40,7 +40,10 @@ import {
   createConvexDispatchGate,
   type InternalMutationRunner,
 } from "./lib/dispatchGate";
-import { productionProviderRuntime } from "./lib/providerRuntime";
+import {
+  productionProviderRuntime,
+  type ProviderRuntime,
+} from "./lib/providerRuntime";
 
 /**
  * Safe, non-secret summary of one governed execution. Provider content is
@@ -164,7 +167,44 @@ export const executeProviderAttempt = internalAction({
       }),
     });
 
-    const runtime = productionProviderRuntime();
+    let runtime: ProviderRuntime;
+    try {
+      runtime = productionProviderRuntime();
+    } catch {
+      // Invalid runtime configuration fails closed before any outbound call.
+      return {
+        ok: false,
+        status: "blocked",
+        executed: false,
+        executionId: "unexecuted",
+        reason: "invalid_runtime_config",
+        attempts: 0,
+        fallbackUsed: false,
+        providerCalled: false,
+      };
+    }
+
+    // Fail closed on the validated runtime configuration. Paid model execution
+    // is disabled by default and the provider allow-list is empty by default;
+    // both must be explicitly satisfied before routing is even attempted. This
+    // guard runs before the gateway is constructed so no budget reservation,
+    // dispatch marker, or provider call can occur.
+    if (
+      !runtime.paidModelExecutionEnabled ||
+      runtime.approvedProviders.length === 0
+    ) {
+      return {
+        ok: false,
+        status: "blocked",
+        executed: false,
+        executionId: "unexecuted",
+        reason: "live_providers_disabled",
+        attempts: 0,
+        fallbackUsed: false,
+        providerCalled: false,
+      };
+    }
+
     const gateway = new ModelGateway({
       registry: new ModelRegistry({
         providers: runtime.providers,

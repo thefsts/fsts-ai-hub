@@ -35,6 +35,7 @@ import type * as lib_signing from "../lib/signing.js";
 import type * as lib_validators from "../lib/validators.js";
 import type * as providerExecution from "../providerExecution.js";
 import type * as rateLimits from "../rateLimits.js";
+import type * as runtimeConfig from "../runtimeConfig.js";
 import type * as serviceIdentities from "../serviceIdentities.js";
 
 import type {
@@ -67,10 +68,12 @@ declare const fullApi: ApiFromModules<{
   "lib/providerRuntime": typeof lib_providerRuntime;
   "lib/rateLimit": typeof lib_rateLimit;
   "lib/reasons": typeof lib_reasons;
+  "lib/runtimeConfig": typeof lib_runtimeConfig;
   "lib/signing": typeof lib_signing;
   "lib/validators": typeof lib_validators;
   providerExecution: typeof providerExecution;
   rateLimits: typeof rateLimits;
+  runtimeConfig: typeof runtimeConfig;
   serviceIdentities: typeof serviceIdentities;
 }>;
 
