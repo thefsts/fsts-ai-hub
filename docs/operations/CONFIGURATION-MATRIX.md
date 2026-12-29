@@ -2229,3 +2229,102 @@ Rollback for every applied change is recorded in the report and the registry
 block: the previous `VITE_CONVEX_URL` value, the deleted deploy keys' targets, the
 prior project name and the OPERON key names are all listed so each step can be
 reversed.
+
+## 27. Batch 009 Addendum 015 — infrastructure repair closeout and core hub configuration
+
+Verification and correction only. No provider deployment was created, no Stripe
+write was made, no spending was authorised, no Resend change was made and no
+production activation was performed. The three ARMA infrastructure repairs from
+Addendum 014 are accepted as applied; this addendum does not repeat them.
+
+### 27.1 ARMA infrastructure preservation and historical preview artifacts
+
+All eight ARMA projects (`arma-sentinel`, `arma-command-center`, `arma-domus`,
+`arma-alert`, `arma-attorney-portal`, `arma360-admin`, `arma360-schools`,
+`arma360-partner`) still carry preview and development `VITE_CONVEX_URL` =
+`https://striped-lemur-561.convex.cloud` and production `VITE_CONVEX_URL` =
+`https://wry-starling-882.convex.cloud`. No ARMA change was made this addendum.
+Authenticated functional testing is handed to Chat 2.
+
+The historical preview artifact question was investigated separately from the
+current environment settings, and it corrects Addendum 014. Of 256 preview
+deployments across the eight projects, **158 carried `VITE_CONVEX_URL` in their
+build environment** and **64 carried `CONVEX_DEPLOY_KEY`** in their build
+environment. The oldest preview `dpl_EFm8jHTDpepCJXq6gDsjrZSfWR3p` (2026-08-13,
+branch `audit/arma-live-demo-readiness`) carried both. Addendum 014's statement
+that previews "compiled the value as undefined" is therefore wrong: older preview
+builds did receive these variables. Vercel does not retain the artifacts — file
+trees return 404, build logs are empty, and every preview URL returns 302 to
+Vercel SSO — so byte-level verification is impossible. The question of whether any
+old bundle embedded a production endpoint is unresolved and is recorded as an
+owner action (rotate the `CONVEX_DEPLOY_KEY` that was present in 64 preview build
+environments).
+
+### 27.2 OPERON credential recovery
+
+The historical deployment-failure finding is corrected: production
+`groovy-mouse-304` already carries 2,163 functions including **22 `geofence/*`
+functions** (lastDeployTime 2026-09-29T07:55:50Z). The real gap is development
+`nautical-buffalo-821`, which is roughly seven months stale (1,136 functions, 0
+geofence). Two scoped replacement credentials were already generated; their values
+were not transmitted through chat and no production deployment was triggered. The
+GitHub token for this chat is scoped to `thefsts/fsts-ai-hub` only, so the owner
+must add `CONVEX_DEPLOY_KEY` to `thefsts/operon-crm` (Settings → Environments →
+Production) from the generated file.
+
+### 27.3 Core hub identity correction
+
+The authoritative mappings are **FSTS API Hub: project 3046278 /
+`merry-mockingbird-631`; FSTS AI Hub: project 3045957 / `standing-dotterel-776`;
+FSTS Compliance Core: project 3046274 / `dusty-kookabura-339`.** The three IDs had
+been swapped in section 7 of the Addendum 014 report; both copies were corrected
+with a dated note. Fourteen stale statements in `config/integrations.json`
+claiming "0 functions deployed" or "33 modules never pushed" were replaced with
+verified live counts: API Hub 121 functions / 20 modules / 0 HTTP actions; AI Hub 2
+functions with a live `GET /v1/health` returning 200; Compliance Core 216 functions
+/ 28 modules / 0 HTTP actions and 0 environment variables. No duplicate HTTP
+bootstrap interface or gateway was created.
+
+### 27.4 Hub repair reconciliation
+
+The five proposed hub repairs were reconciled against implemented source. Four
+claims are stale: `services.register` exists (`convex/services.ts:64`), nonce
+replay protection exists (`nonces.ts`), idempotency exists (`idempotency.ts`), and
+`/readyz` exists in `arma-api-hub/apps/api/src/app.ts` alongside `/healthz` and
+`POST /v1/validate`. The rate limiter exists at the Convex layer
+(`costControls.ts:consumeRateLimit`) but is not wired to any HTTP transport. The
+genuine remaining blockers are: no HTTP transport deployed for API Hub or
+Compliance Core; no `/internal/bootstrap` HMAC handshake in source; `tenantId`
+claim enforcement not wired at the gateway boundary; the rate limiter not wired to
+`/v1/validate`; and hub-to-hub base URLs unset because no production hub
+deployment exists. Registered state on `merry-mockingbird-631` remains
+DEVELOPMENT-only with both services kill-switched and both service identities
+`PENDING`.
+
+### 27.5 Foundational configuration
+
+Foundational configuration is **not** complete. Core hub service identity is
+recorded but not operational. QUALIVANTA production Convex
+(`helpful-woodpecker-132`) has 0 functions and REGIVANTA development and
+production Convex (`vivid-pony-158`, `perfect-ferret-465`) have 0 functions, so
+existing environment-variable names do not establish operational connections.
+`app.qualivanta.tech` now returns 302 to Vercel SSO because `qualivanta-system`
+carries `ssoProtection: {"deploymentType": "all"}`; `www.qualivanta.tech`
+(separate `qualivanta-site` project) returns 200 and `app.regivanta.com` returns
+200. Chat 1 did not change protection. The two R2 tokens remain active and each is
+scoped to exactly one bucket, which is correct isolation, but a live cross-bucket
+denial test could not be executed because the Vercel R2 variables are sensitive
+and API-redacted. Sentry and UptimeRobot remain read-only. The master pricing gate
+(`fsts.pricing-approval-gate.v4`, 258 rows, 21 open discrepancies) was re-verified
+against a still-empty Stripe test catalog (0 products, 0 prices); no Stripe write
+was made and the live catalog is unknown.
+
+### 27.6 Database retirement
+
+`arma-geofence` (project 1824179, dev `precise-roadrunner-520`) and
+`arma-core-secure` (project 1824171, dev `robust-jaguar-701`) were re-verified
+empty — 0 functions, 0 environment variables, 0 storage, no tables — and
+dependency-free: grep across all repositories found references only in
+documentation, a scan of all 57 Vercel projects' environment variables returned 0
+hits, and no `convex.json` binds either deployment. Neither was deleted; deletion
+is left to the owner.
