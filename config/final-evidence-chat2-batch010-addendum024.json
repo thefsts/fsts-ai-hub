@@ -1,0 +1,312 @@
+{
+ "addendum": "024",
+ "title": "Batch 010 Addendum 024 \u2014 Remaining Development Configuration Closeout",
+ "date": "2026-12-29",
+ "identity": "thefsts <amorebey@gmail.com>",
+ "scope": "development-only configuration; no production activation, no merge to main, no new spending, no destructive operation, no partner-data access, no Stripe change",
+ "deployments": {
+  "operon": {
+   "deployment": "nautical-buffalo-821",
+   "projectId": 1818848,
+   "env": "dev",
+   "sourceBranch": "security/portal-token-hashing-dec2026",
+   "sourceHead": "6e29b3f",
+   "pr": 140,
+   "mergedToMain": false,
+   "result": "deployed",
+   "lastDeployTime": 1798584171583,
+   "lastDeployTimeUtc": "2026-12-29T22:42:51.583Z",
+   "functionCount": 2164,
+   "moduleCount": 248,
+   "pr140ExportPresent": [
+    "clientPortal.js:reconcileLegacyPortalSessions"
+   ],
+   "previousLastDeployTime": 1798581916000
+  },
+  "taya": {
+   "deployment": "clean-marlin-94",
+   "projectId": 2527710,
+   "env": "dev",
+   "sourceBranch": "main",
+   "sourceHead": "9f86e01",
+   "result": "deployed",
+   "lastDeployTime": 1798584322920,
+   "lastDeployTimeUtc": "2026-12-29T22:45:22.920Z",
+   "functionCount": 664,
+   "previousFunctionCount": 408,
+   "prodParity": 664,
+   "indexesDeleted": 0,
+   "dataPreserved": true,
+   "envVarsPreserved": [
+    "AI_INTEGRATIONS_OPENAI_API_KEY",
+    "AI_INTEGRATIONS_OPENAI_BASE_URL",
+    "CLERK_JWT_ISSUER_DOMAIN",
+    "CONVEX_TEST_MODE"
+   ]
+  },
+  "cannabis": {
+   "deployment": "gregarious-seahorse-139",
+   "projectId": 3096074,
+   "env": "dev",
+   "reference": "dev/standalone",
+   "sourceBranch": "scaffold/standalone-cannabis-foundation",
+   "sourceHead": "f08d121",
+   "pr": 1,
+   "result": "deployed",
+   "lastDeployTime": 1798584355983,
+   "lastDeployTimeUtc": "2026-12-29T22:45:55.983Z",
+   "functionCount": 2,
+   "functions": [
+    "/healthz (HttpAction)",
+    "organizations.js:getOrganization"
+   ],
+   "classification": "skeleton \u2014 NOT the complete system",
+   "mainBranchHasConvexDir": false
+  },
+  "patches": {
+   "deployment": "combative-peacock-959",
+   "projectId": 2888066,
+   "env": "dev",
+   "result": "blocked",
+   "blocker": "CLERK_JWT_ISSUER_DOMAIN not set on dev deployment; convex/auth.config.ts fails closed",
+   "lastDeployTime": null,
+   "envVarsPresent": [
+    "CLERK_SECRET_KEY",
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    "PATCHES_WEB_URL"
+   ]
+  },
+  "servexa": {
+   "deployment": "wooden-eel-922",
+   "projectId": 2866614,
+   "env": "dev",
+   "result": "blocked",
+   "blocker": "CLERK_JWT_ISSUER_DOMAIN not set on dev deployment; convex/auth.config.ts fails closed",
+   "lastDeployTime": null,
+   "envVarsPresent": []
+  }
+ },
+ "armaPr39": {
+  "repo": "thefsts/thefsts-arma-system-360-platform",
+  "branch": "security/p0-01-arma-authz-repair-dec2026",
+  "head": "c1b6e47",
+  "base": "origin/main 7368a90",
+  "diff": {
+   "files": 117,
+   "insertions": 3458,
+   "deletions": 1535
+  },
+  "policyExceptions": 11,
+  "policyExceptionPaths": [
+   "convex/auth/config.ts",
+   "convex/auth/helpers.ts",
+   "convex/auth/roles.ts",
+   "convex/rbac/helpers.ts",
+   "convex/evidence/blackBox.ts",
+   "convex/evidence/evidenceHashing.ts",
+   "convex/evidence/evidenceVault.ts",
+   "convex/evidence/unifiedIncidentEvidence.ts",
+   "convex/lawshield/evidenceReceipt.ts",
+   "convex/engines/fireAlarmEngine.ts",
+   "convex/weaponDetection/weaponDetection.ts"
+  ],
+  "protectedPaths": 18,
+  "allowedPaths": 398,
+  "protectedHashes": 2,
+  "waivers": {
+   "originMain": {
+    "total": 91,
+    "high": 79,
+    "critical": 12
+   },
+   "head": {
+    "total": 106,
+    "high": 54,
+    "critical": 11,
+    "moderate": 38,
+    "low": 3
+   },
+   "highCriticalRemoved": 26,
+   "belowThresholdAdded": 41,
+   "newHighCriticalWaivers": 0,
+   "allHighCriticalHaveReason": true
+  },
+  "dependencyChanges": {
+   "react-router-dom": "^6.26.0 -> ^7.18.8 (8 apps)",
+   "nodemailer": "^6.10.1 -> ^11.4.1",
+   "zod-validation-error": "^3.4.0 -> ^5.0.1",
+   "pnpmOverrides": "2 -> 26 entries",
+   "viteCatalog": "^7.3.2 -> ^7.3.8",
+   "zodRecord": "z.record(z.any()) -> z.record(z.string(), z.any()) x3"
+  },
+  "verification": {
+   "policyGate": "PASS",
+   "policyGateCommand": "node scripts/security/policy-gate.mjs --base origin/main",
+   "lockfileVerify": "PASS",
+   "lockfileVerifyCommand": "node scripts/security/verify-lockfile.mjs",
+   "chat2Tests": {
+    "passed": 128,
+    "failed": 0
+   },
+   "lawshieldTests": {
+    "passed": 235,
+    "failed": 0
+   },
+   "convexTypecheck": {
+    "command": "tsc -p convex/tsconfig.json --noEmit",
+    "typescriptVersion": "5.9.3",
+    "errors": 8,
+    "errorsIntroducedByPr39": 6,
+    "errorsPreExistingOrEnv": 2,
+    "pr39Errors": [
+     "convex/attorney/networkConfig.ts(110,37) TS2345 string not assignable to Id<\"orgs\">",
+     "convex/attorney/networkConfig.ts(142,37) TS2345 string not assignable to Id<\"orgs\">",
+     "convex/attorney/onboarding.ts(13,10) TS2440 import conflicts with local declaration requireOrgMembership",
+     "convex/attorney/onboarding.ts(206,56) TS2554 expected 2 arguments got 3",
+     "convex/civilSafeguard/crossVerticalConfig.ts(67,37) TS2345 string not assignable to Id<\"orgs\">",
+     "convex/civilSafeguard/crossVerticalConfig.ts(79,37) TS2345 string not assignable to Id<\"orgs\">"
+    ],
+    "preExisting": [
+     "convex/alert/cannabisSecretVault.ts(91,12) TS2749 CryptoKey",
+     "convex/billing/stripeWebhook.ts(13,20) TS2307 stripe module missing (not installed)"
+    ]
+   },
+   "fullBuild": "blocked: no node_modules, pnpm not installed, pnpm store empty (8KB), ~135MB free vs 1349 lockfile packages",
+   "authenticatedRuntimeVerification": "blocked: no ARMA dev Clerk session and no deploy key for striped-lemur-561"
+  },
+  "mergeable": false,
+  "mergeBlocker": "6 typecheck errors fail .github/workflows/parallel-production-audit.yml (tsc -p convex/tsconfig.json --noEmit)"
+ },
+ "clerk": {
+  "newApplicationsCreated": 0,
+  "productionCredentialsCopied": 0,
+  "existingApplications": {
+   "ARMA System 360": "prepared-molly-42.clerk.accounts.dev (TEST instance, all targets)",
+   "OPERON CRM": "clerk.operoncrm.com",
+   "TAYA": "musical-shiner-39.clerk.accounts.dev",
+   "PATCHES DEFENCE": "clerk.app.patchesdefense.com (production)",
+   "SERVEXA": "clerk.app.portalservexa.com (production)",
+   "ARMA Cannabis": "app_3O8U4ENmrcB9JfEa5tc5du37MmY / ins_3O8U4I83wWq8xbQbSZDKW5JynA7"
+  },
+  "missingDevConvexEnv": [
+   {
+    "var": "CLERK_JWT_ISSUER_DOMAIN",
+    "consumer": "repos/PATCHES/convex/auth.config.ts",
+    "target": "combative-peacock-959"
+   },
+   {
+    "var": "CLERK_JWT_ISSUER_DOMAIN",
+    "consumer": "repos/PortalServexa/convex/auth.config.ts",
+    "target": "wooden-eel-922"
+   },
+   {
+    "var": "CLERK_JWT_ISSUER_DOMAIN",
+    "consumer": "repos/arma-cannabis-security-logistics/convex auth config + apps/web-cannabis/src/lib/env.ts",
+    "target": "gregarious-seahorse-139"
+   },
+   {
+    "var": "CLERK_JWT_ISSUER_DOMAIN",
+    "consumer": "convex/auth/config.ts (fail-closed)",
+    "target": "striped-lemur-561",
+    "state": "unverified \u2014 no deploy key"
+   }
+  ],
+  "missingDevVercelTargets": {
+   "operon-crm": [
+    "VITE_CLERK_PUBLISHABLE_KEY",
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    "CLERK_SECRET_KEY"
+   ],
+   "taya-system": [
+    "VITE_CLERK_PUBLISHABLE_KEY",
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    "CLERK_PUBLISHABLE_KEY",
+    "CLERK_SECRET_KEY",
+    "VITE_CLERK_PROXY_URL"
+   ],
+   "patches-system": [
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    "CLERK_SECRET_KEY",
+    "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY"
+   ],
+   "patches-website": [
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    "CLERK_SECRET_KEY"
+   ],
+   "portal-servexa-system": [
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    "CLERK_SECRET_KEY",
+    "CLERK_JWT_ISSUER_DOMAIN",
+    "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
+    "NEXT_PUBLIC_CLERK_SIGN_UP_URL",
+    "NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL",
+    "NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL"
+   ],
+   "arma-system-360-website": [
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    "CLERK_SECRET_KEY (development target only)"
+   ],
+   "arma-cannabis-security-logistics": [
+    "VITE_CLERK_PUBLISHABLE_KEY (preview, development, production)"
+   ]
+  },
+  "completeProjects": [
+   "arma-alert",
+   "arma-attorney-portal",
+   "arma-command-center",
+   "arma-domus",
+   "arma-sentinel",
+   "arma360-admin",
+   "arma360-partner",
+   "arma360-schools"
+  ]
+ },
+ "backups": {
+  "cannabisDevBackup": "none \u2014 missing backup (not missing access); coordinate with Chat 1",
+  "lawShieldBackups": "none \u2014 partner authorization boundary",
+  "expirationRecordsCorrected": false,
+  "blocker": "no provider API surface: Platform API has no backup route (404 RouteNotFound for /backups and /list_backups); CLI 1.52.0 has no backup command; team audit log returns 403 AuditLogsDisabled (Professional plan required)",
+  "dashboardsOnly": true,
+  "deploymentsNewerThanRecordedBackup": [
+   "nautical-buffalo-821",
+   "clean-marlin-94",
+   "gregarious-seahorse-139"
+  ]
+ },
+ "registryReconciliation": {
+  "source": "GET https://api.convex.dev/v1/teams/447824/list_deployments",
+  "projects": 22,
+  "deployments": 35,
+  "registerRowsChecked": 21,
+  "idMismatches": 0,
+  "projectIdMismatches": 0,
+  "registryDeploymentsOutsideRegister": 14,
+  "deploymentsWithNullLastDeployTime": 17
+ },
+ "lawShieldBoundary": {
+  "intact": true,
+  "repoHead": "e9efa75",
+  "workingTreeClean": true,
+  "deploysPerformed": 0,
+  "deployKeysCreated": 0,
+  "envChanges": 0,
+  "partnerDataAccessed": false
+ },
+ "temporaryCredentials": {
+  "created": 5,
+  "deleted": 5,
+  "deleteHttpStatus": 200,
+  "remainingPreExistingKeys": {
+   "nautical-buffalo-821": [
+    "operoncrm",
+    "operon-gha-dev-2026-12-29"
+   ],
+   "clean-marlin-94": [
+    "FSTS dashboard setup"
+   ],
+   "combative-peacock-959": [],
+   "wooden-eel-922": [],
+   "gregarious-seahorse-139": []
+  }
+ }
+}
