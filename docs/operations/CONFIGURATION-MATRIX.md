@@ -980,3 +980,117 @@ replacement was performed.
 4. Confirm the 30-variable set on `arma-system-360-website`, `patches-website`
    and `safeplay-platform` may be trimmed. If deferred, cross-service credential
    exposure remains.
+
+---
+
+## 18. Batch 009 Addendum 005 — foundational configuration closeout and second-lane preparation
+
+**Recorded:** 2026-12-29. Machine-readable record:
+`config/integrations.json` → `batch009Addendum005`.
+Pricing approval gate: `config/pricing-approval-gate.json`.
+
+### 18.1 Repository access restoration
+
+The previously authorised temporary fine-grained GitHub user PAT was recovered
+into a root-only file (chmod 600) and verified: `gh api user` → `thefsts`, rate
+limit 5000 (a user PAT, not a GitHub App token). Read+write confirmed on 11
+repositories; five return 404 and were not retried: `arma-system-360-website`,
+`patches-website`, `safeplay-platform`, `Be-Secure-Services-`, `operon-crm`.
+All five tracked repositories were re-fetched with the restored credential
+before any conclusion was drawn — local clones were not assumed to represent
+remote state. Fresh remote HEADs: fsts-ai-hub `ecec63b`, arma-api-hub `7b07b89`,
+FSTS-COMPLIANCE-CORE `4771078`, qualivanta `a19ba3a`, regivanta `4134028`.
+PR #33 is OPEN and MERGEABLE at `5320118`.
+
+### 18.2 Hub service-to-service authentication standard
+
+Standard `fsts.service-auth.v1` applies to API Hub, Compliance Core and AI Hub.
+Human identity is not approved for Phase 0 (ADR-0005) and no issuer is invented.
+Machine identity is one service identity per calling system per environment,
+owned by Compliance Core, with an HMAC-SHA256 secret referenced only by name
+(`FSTS_API_SECRET_<SAFE_ID>`, fallback `FSTS_API_REFERENCE_SECRET` — both unset,
+so fail-closed). Requests carry a governed envelope with signature, nonce,
+clock-skew window, idempotency hash, scope and contract version. Independent
+credentials, databases, scopes and environment boundaries are preserved.
+
+Missing bootstrap functionality (software, not configuration): Compliance Core
+`createPrincipal`, `createServiceIdentity` and `assignRole` each call
+`requirePermission(..., "identity:write")` before the insert, and no
+bootstrap/seed function exists, so a cold database can never create its first
+principal. API Hub `principalAuthorizations` has no insert mutation, so an
+authorised principal can never be recorded. `ARMA_TRUSTED_ISSUER` is unset.
+
+### 18.3 Transport and endpoint reconciliation
+
+The approved authenticated service invocation already exists and no new HTTP
+interface is required. Compliance Core exposes public Convex mutations
+`apiService.invoke` and `service.invokeComplianceService`, both running
+`runGovernedPipeline(envelope, ports)`; health/readiness are public queries.
+Neither API Hub nor Compliance Core has a `convex/http.ts`, so the Convex
+deployment API is already the authenticated transport. API Hub's
+`packages/compliance-core-client` is FINALIZED against Core main `c7ac04b2`
+and provides envelope building, signing, scope mapping, failure taxonomy and
+version negotiation. Gap GAP-005-01: `ComplianceCoreTransport` is an interface
+with no concrete implementation (no fetch, no Convex client), so nothing yet
+forwards a signed envelope to `dusty-kookabura-339`.
+
+### 18.4 Cloudflare R2 isolation
+
+The supplied R2 key pair reads and writes both `fsts-qualivanta-production` and
+`fsts-regivanta-production` (both empty) — a cross-product shared credential.
+The supplied Cloudflare API token cannot mint R2 tokens (`/r2/tokens` → 404,
+code 10015), so two bucket-scoped tokens must be created by the owner at
+`https://dash.cloudflare.com/e795d72e1d78e7db7be43141e19a5c47/r2/api-tokens`.
+Buckets are not recreated. The shared key is retired only after both scoped
+keys pass cross-bucket denial checks.
+
+### 18.5 Environment variable reconciliation
+
+Shared variable names are expected and are not evidence of shared values.
+Confirmed shared-value duplication: the R2 access key pair (QUALIVANTA and
+REGIVANTA). Unresolved, do-not-delete: `FSTS_API_REFERENCE_SECRET`,
+`ARMA_TRUSTED_ISSUER`, `SERVICE_NAME`. No sensitive variable was deleted.
+
+### 18.6 Stripe pricing approval gate
+
+Gate status: **READ-ONLY / AWAITING OWNER + MASTER PM APPROVAL**. No Stripe
+product or price may be created, modified, archived or deleted until the owner
+and the master PM approve the matrix. The restricted test-mode key
+(`acct_1TGTcD9BDJqAz1O3`) authenticates; the catalog is empty (0 products,
+0 prices, 0 coupons, 0 payment links, 0 webhook endpoints); products and prices
+are write-capable; customers, subscriptions, invoices, charges, balance,
+tax_rates and setup_intents are read-denied. The credential covers one account
+with nothing in it, so the six commercial systems cannot be reconciled against
+Stripe — every current-Stripe-price cell is "none".
+
+The master comparison matrix (`config/pricing-approval-gate.json`, 87 rows)
+records product, plan, previously approved price, newest repository price,
+current Stripe price, marketing price, billing interval, source and commit,
+decision date, approval status, discrepancies and recommended final price. The
+owner-approved Dec 23, 2026 baseline (QUALIVANTA, REGIVANTA, Combined Suite and
+10 add-ons, annual = 10 monthly payments) is distinguished from unverified
+marketing proposals. Six discrepancies are recorded (PRICE-01..06); the three
+material ones are REGIVANTA's 9-tier marketing ladder vs the 5-tier baseline,
+PATCHES' 5 marketing tiers vs 2 beta SKUs, and OPERON's full marketing ladders
+vs the single $99 Founding Beta.
+
+### 18.7 Configuration Chat 2 handoff
+
+Prepared with no credential values. Chat 2 must reuse the three core hubs, the
+governed envelope contract, the master registry schema and the identity
+conventions rather than duplicating core infrastructure. Provider access
+requirements and product isolation rules are recorded for ARMA System 360
+(Sentinel and Command Center), OPERON CRM, PATCHES, ARMA Cannabis System, TAYA,
+SERVEXA and the Law Shield partner integration. FSTS Corporate Website and
+Resend remain deferred.
+
+### 18.8 Final configuration report
+
+For each foundational system the report separates configuration completed,
+configuration remaining, missing software functionality, production readiness,
+genuine owner actions and Chat 2 handoff requirements. No foundational system is
+production-ready. Six genuine owner actions remain: identity issuer, R2 scoped
+tokens, pricing matrix approval, production backend candidate, repository access
+for three 404 repos, and confirmation of any env-var trim. Temporary credential
+revocation register entries TCR-005-01 (Stripe restricted key) and TCR-005-02
+(GitHub user PAT) are recorded.
