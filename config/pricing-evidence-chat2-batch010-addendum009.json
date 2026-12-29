@@ -1,0 +1,633 @@
+{
+  "$comment": "Batch 010 Addendum 009 - authoritative commercial pricing recovered from newly accessible repositories, plus provider-access and configuration corrections.",
+  "standard": "fsts.pricing-evidence.chat2.v1",
+  "generatedBy": "Configuration Chat 2",
+  "addendum": "Batch 010 Addendum 008 / 009",
+  "handoffTo": "Configuration Chat 1 (master configuration registry + Stripe pricing approval matrix)",
+  "approvalGate": {
+    "status": "CLOSED",
+    "stripeCatalogState": {
+      "products": 0,
+      "prices": 0,
+      "coupons": 0,
+      "payment_links": 0,
+      "webhook_endpoints": 0
+    },
+    "writeAttempted": false
+  },
+  "classificationVocabulary": [
+    "Not investigated",
+    "Blocked by repository access",
+    "Published but unverified",
+    "Historical pricing",
+    "Owner-approved pricing",
+    "Custom quote",
+    "Not published after verified investigation"
+  ],
+  "evidenceSources": [
+    {
+      "system": "ARMA System 360",
+      "path": "thefsts-arma-system-360-platform/convex/entitlements/pricingTiers.ts",
+      "lines": 621,
+      "note": "Header: 'Official Pricing Tiers & Entitlements', Version 1, dated March 24 2026, owner Full Stack Tech & Solutions LLC. Declares beta and production price sets.",
+      "classification": "Owner-approved pricing (repository-declared authoritative module)"
+    },
+    {
+      "system": "ARMA System 360",
+      "path": "thefsts-arma-system-360-platform/convex/entitlements/billingEngine.ts",
+      "note": "attachAddon mutation consumes ADDON_PRICING; addon types ELDER_GUARDIAN, PARENT_GUARD, LEGAL_SINGLE, LEGAL_TWO_SYSTEM only."
+    },
+    {
+      "system": "PATCHES",
+      "path": "PATCHES/convex/stripe/priceCatalog.ts",
+      "note": "Declares itself 'single source of truth for the interval-aware Price-ID mapping and the canonical Phase-1 price matrix'. ANNUAL_DISCOUNT_RATE = 0.1."
+    },
+    {
+      "system": "PATCHES",
+      "path": "PATCHES/convex/entitlementContract.ts",
+      "note": "PLAN_ENTITLEMENTS incl. devices.N ladder and family.admin."
+    },
+    {
+      "system": "PATCHES",
+      "path": "PATCHES/convex/protectionPolicy.ts",
+      "note": "DEVICE_LIMIT_LADDER + deviceLimitFromEntitlements."
+    },
+    {
+      "system": "PATCHES",
+      "path": "PATCHES/packages/privacy-core/src/plans.ts",
+      "note": "Divergent second price/device table - see discrepancies."
+    },
+    {
+      "system": "OPERON CRM",
+      "path": "operon-crm/crm-platform/apps/convex/convex/pricingConfig.ts",
+      "note": "4 pricing categories, PLAN_LIMITS, MODULE_ADDONS (12 priced modules), Stripe price-id maps."
+    },
+    {
+      "system": "OPERON CRM",
+      "path": "operon-crm/crm-platform/apps/web/src/config/pricing.ts",
+      "note": "GLOBAL_PLANS and reputation tiers."
+    },
+    {
+      "system": "Law Shield",
+      "path": "lawshield/src/MarketingSite.tsx",
+      "note": "No consumer price found. States Law Shield is an independent legal-technology and attorney-network platform licensed for integration with ARMA System 360."
+    }
+  ],
+  "armaSystem360Pricing": {
+    "source": "convex/entitlements/pricingTiers.ts",
+    "alertArma": {
+      "beta": {
+        "basic": 15.99,
+        "pro": 29.99,
+        "premium": 79.99
+      },
+      "production": {
+        "basic": 19.0,
+        "pro": 49.0,
+        "premium": 89.0
+      },
+      "labels": {
+        "betaPro": "Alert ARMA Standard",
+        "productionPro": "Alert ARMA Pro"
+      }
+    },
+    "sentinel": {
+      "perBuilding": true,
+      "beta": {
+        "starter": 125.0,
+        "professional": 250.0,
+        "enterprise": 500.0
+      },
+      "production": {
+        "starter": {
+          "monthly": 199.0,
+          "yearly": 2150.0,
+          "discountPct": 10
+        },
+        "professional": {
+          "monthly": 399.0,
+          "yearly": 4300.0,
+          "discountPct": 10
+        },
+        "enterprise": {
+          "monthly": 799.0,
+          "yearly": null,
+          "discountPct": 15,
+          "note": "contract-based"
+        }
+      }
+    },
+    "domus": {
+      "beta": {
+        "basic": 15.99,
+        "pro": 29.99,
+        "fullSystem": 79.99
+      },
+      "production": {
+        "basic": 19.99,
+        "pro": 49.99,
+        "fullSystem": 99.99
+      }
+    },
+    "addons": {
+      "elderGuardian": {
+        "priceYearly": 100.0,
+        "label": "Elder Guardian Package",
+        "eligibility": "Age 66+ OR documented medical need",
+        "compatibleWith": [
+          "DOMUS_ANY",
+          "SENTINEL_ANY"
+        ],
+        "featureKey": "addon.elder_guardian"
+      },
+      "parentGuard": {
+        "priceMonthly": 12.99,
+        "label": "Parent Guard Add-On",
+        "compatibleWith": [
+          "DOMUS_PRO",
+          "DOMUS_FULL_SYSTEM"
+        ],
+        "featureKey": "addon.parent_guard"
+      },
+      "legalProtection": {
+        "beta": {
+          "singleSystem": 15.0,
+          "twoSystem": 25.0
+        },
+        "production": {
+          "singleSystem": 25.0,
+          "twoSystem": 35.0
+        },
+        "featureKeys": [
+          "addon.legal_single",
+          "addon.legal_two_system"
+        ]
+      }
+    },
+    "attorneyPortal": {
+      "trialDays": 14,
+      "yearlyDiscountPct": 17,
+      "plans": {
+        "civilRights": {
+          "monthly": 149.0,
+          "yearly": 1490.0
+        },
+        "criminalDefense": {
+          "monthly": 129.0,
+          "yearly": 1290.0
+        },
+        "carCrashPI": {
+          "monthly": 119.0,
+          "yearly": 1190.0
+        }
+      }
+    },
+    "crmPosModule": {
+      "beta": 39.99,
+      "production": {
+        "crmOnly": 69.99,
+        "crmWithMarketing": 89.99
+      }
+    },
+    "futureAddons": [
+      "ADVANCED_THREAT_DETECTION",
+      "FLEET_MONITORING",
+      "SECURITY_COMPANY_DISPATCH",
+      "SMART_CITY_INTEGRATION",
+      "MUNICIPAL_SAFETY_GRID",
+      "BUSINESS_SECURITY_MODULE"
+    ],
+    "billingConfig": {
+      "supportedCycles": [
+        "monthly",
+        "yearly"
+      ],
+      "yearlyDiscountRange": [
+        0.1,
+        0.15
+      ],
+      "betaLockYears": 2,
+      "bundleDiscounts": {
+        "alertArmaAndDomus": 0.05
+      }
+    }
+  },
+  "patchesPricing": {
+    "canonicalSource": "convex/stripe/priceCatalog.ts",
+    "annualDiscountRate": 0.1,
+    "canonicalPlanPricesCents": [
+      {
+        "planKey": "essential",
+        "label": "Essential",
+        "monthlyCents": 1499,
+        "annualCents": 16189
+      },
+      {
+        "planKey": "protect",
+        "label": "Protect",
+        "monthlyCents": 2499,
+        "annualCents": 26989
+      },
+      {
+        "planKey": "ghost",
+        "label": "Ghost",
+        "monthlyCents": 3999,
+        "annualCents": 43189
+      },
+      {
+        "planKey": "ghost_guard",
+        "label": "Ghost Guard",
+        "monthlyCents": 5999,
+        "annualCents": 64789
+      },
+      {
+        "planKey": "black",
+        "label": "Black",
+        "monthlyCents": 8999,
+        "annualCents": 97189
+      },
+      {
+        "planKey": "family_guard",
+        "label": "Family Guard",
+        "monthlyCents": 12999,
+        "annualCents": 140389
+      }
+    ],
+    "divergentSource": "packages/privacy-core/src/plans.ts",
+    "divergentPlanTableCents": [
+      {
+        "planKey": "essential",
+        "monthly": 1499,
+        "annual": 14900,
+        "devices": 1
+      },
+      {
+        "planKey": "protect",
+        "monthly": 2999,
+        "annual": 29900,
+        "devices": 2
+      },
+      {
+        "planKey": "ghost",
+        "monthly": 4999,
+        "annual": 49900,
+        "devices": 3
+      },
+      {
+        "planKey": "ghost_guard",
+        "monthly": 6999,
+        "annual": 69900,
+        "devices": 5
+      },
+      {
+        "planKey": "black",
+        "monthly": 9999,
+        "annual": 99900,
+        "devices": 7
+      },
+      {
+        "planKey": "family_guard",
+        "monthly": 12999,
+        "annual": 129900,
+        "devices": 8
+      }
+    ],
+    "armaAddonsCents": {
+      "alert_patches": {
+        "monthly": 2999,
+        "requires": "arma_alert"
+      },
+      "domus_home_ghost": {
+        "monthly": 3999,
+        "requires": "arma_domus"
+      },
+      "total_ghost": {
+        "monthly": 5999,
+        "requires": "arma_alert+arma_domus"
+      }
+    },
+    "deviceEntitlementLadder": {
+      "devices.1": 1,
+      "devices.2": 2,
+      "devices.3": 3,
+      "devices.5": 5,
+      "devices.7": 7,
+      "devices.8": 8
+    },
+    "deviceLimitsStatus": "PRESENT IN CODE but NOT owner-approved. Owner directive: do not activate or hardcode these limits. Recorded as repository evidence only."
+  },
+  "operonPricing": {
+    "basePlans": [
+      {
+        "id": "starter",
+        "monthly": 49,
+        "annualEffectiveMonthly": 39
+      },
+      {
+        "id": "professional",
+        "monthly": 69,
+        "annualEffectiveMonthly": 55
+      },
+      {
+        "id": "growth",
+        "monthly": 99,
+        "annualEffectiveMonthly": 79
+      },
+      {
+        "id": "business",
+        "monthly": 150,
+        "annualEffectiveMonthly": 120
+      },
+      {
+        "id": "enterprise",
+        "monthly": 299,
+        "annualEffectiveMonthly": 239
+      }
+    ],
+    "reputationPlans": [
+      {
+        "id": "reputation-basic",
+        "monthly": 99,
+        "annualEffectiveMonthly": 79
+      },
+      {
+        "id": "reputation-professional",
+        "monthly": 150,
+        "annualEffectiveMonthly": 120
+      },
+      {
+        "id": "reputation-enterprise",
+        "monthly": 199,
+        "annualEffectiveMonthly": 159
+      }
+    ],
+    "moduleAddons": [
+      {
+        "id": "commerce",
+        "name": "Commerce Module",
+        "monthly": 25,
+        "annual": 250
+      },
+      {
+        "id": "lead_gen",
+        "name": "Lead Generation Module",
+        "monthly": 15,
+        "annual": 150
+      },
+      {
+        "id": "reputation",
+        "name": "Reputation Management Module",
+        "monthly": 20,
+        "annual": 200
+      },
+      {
+        "id": "pos_system",
+        "name": "POS System",
+        "monthly": 49,
+        "annual": 490
+      },
+      {
+        "id": "inventory_advanced",
+        "name": "Advanced Inventory",
+        "monthly": 35,
+        "annual": 350
+      },
+      {
+        "id": "accounting_full",
+        "name": "Full Accounting Module",
+        "monthly": 45,
+        "annual": 450
+      },
+      {
+        "id": "supplier_ordering",
+        "name": "Supplier Ordering Portal",
+        "monthly": 25,
+        "annual": 250
+      },
+      {
+        "id": "marketing_automation",
+        "name": "Marketing Automation",
+        "monthly": 39,
+        "annual": 390
+      },
+      {
+        "id": "social_media_marketing",
+        "name": "Social Media Marketing Pro",
+        "monthly": 149,
+        "annual": 1490
+      },
+      {
+        "id": "social_media_marketing_white_label",
+        "name": "Social Media Marketing White Label",
+        "monthly": 249,
+        "annual": 2490
+      },
+      {
+        "id": "advanced_automation",
+        "name": "Advanced Automation",
+        "monthly": 29,
+        "annual": 290
+      },
+      {
+        "id": "advanced_integrations",
+        "name": "Advanced Integrations",
+        "monthly": 19,
+        "annual": 190
+      }
+    ],
+    "whiteLabelMaxLicenses": 20,
+    "pricingCategories": [
+      "small_business",
+      "restaurant_retail",
+      "professional",
+      "social_media"
+    ]
+  },
+  "lawShieldPricing": {
+    "consumerPriceFound": false,
+    "classification": "Custom quote",
+    "note": "Partner-owned system. Repository states it is an independent legal-technology and attorney-network platform licensed for integration with ARMA System 360. No consumer price in the lawshield repository. Do not invent."
+  },
+  "discrepancies": [
+    {
+      "id": "D-009-01",
+      "system": "PATCHES",
+      "finding": "Two price tables disagree. priceCatalog.ts (self-declared single source of truth) gives protect 2499 / ghost 3999 / ghost_guard 5999 / black 8999 with a 10% annual discount. packages/privacy-core/src/plans.ts gives protect 2999 / ghost 4999 / ghost_guard 6999 / black 9999 with annual = 10x monthly (two months free).",
+      "action": "Owner to confirm which table is authoritative before any Stripe mapping."
+    },
+    {
+      "id": "D-009-02",
+      "system": "OPERON CRM",
+      "finding": "pricing.ts annual figures are effective monthly prices (~20% discount) rather than a 17% annual prepay; module add-on annual prices are exactly 10x monthly (~17% discount). Prior gap recorded 10% vs 15%.",
+      "action": "Owner to confirm the canonical annual discount rate."
+    },
+    {
+      "id": "D-009-03",
+      "system": "ARMA System 360",
+      "finding": "Weapons Detection appears only as a tier feature ('weapon detection advisories' on Sentinel Professional and Enterprise), not as a separately priced add-on. No add-on price exists in the authoritative entitlements module.",
+      "action": "Owner to confirm whether Weapons Detection is a Sentinel tier feature or a separately sold add-on."
+    },
+    {
+      "id": "D-009-04",
+      "system": "ARMA System 360",
+      "finding": "Teen Driver is implemented as a scoring engine (convex/family/teenDriverScoring.ts) inside the shared backend, with no standalone price. Child Watch has no implementation under that name in the ARMA platform repository.",
+      "action": "Owner to confirm whether these are separately priced add-ons or Domus tier features."
+    },
+    {
+      "id": "D-009-05",
+      "system": "PATCHES",
+      "finding": "family.admin entitlement is declared in PLAN_ENTITLEMENTS (family_guard only) but has no consumer anywhere in the repository - family administration is declared but not implemented.",
+      "action": "Software dependency, not a configuration gap."
+    }
+  ],
+  "addonOwnershipConfirmed": {
+    "weaponsDetection": "ARMA Sentinel",
+    "teenDriver": "ARMA Domus",
+    "childWatch": "ARMA Domus (with geofence)",
+    "elderlyFamilyProtection": "ARMA Domus (Elder Guardian add-on, $100/year, eligibility age 66+ or documented medical need)",
+    "homeGhost": "ARMA Domus - technology originates from PATCHES (PATCHES armaAddOns.domus_home_ghost 3999c requires arma_domus)",
+    "ghostPerimeter": "ARMA Domus - technology originates from PATCHES",
+    "trafficStopMode": "ARMA Alert - technology originates from PATCHES",
+    "lawShield": "ARMA System 360 optional partner integration add-on; Law Shield retains independent ownership"
+  },
+  "technologyVsBillingOwnership": {
+    "rule": "Technology ownership, billing ownership, service identity and customer entitlement are distinct and must not be collapsed.",
+    "rows": [
+      {
+        "capability": "Home Ghost",
+        "technologyOwner": "PATCHES",
+        "billingOwner": "ARMA Domus",
+        "entitlement": "domus_home_ghost (3999c/mo, requires arma_domus)"
+      },
+      {
+        "capability": "Ghost Perimeter",
+        "technologyOwner": "PATCHES",
+        "billingOwner": "ARMA Domus",
+        "entitlement": "via domus_home_ghost / total_ghost"
+      },
+      {
+        "capability": "Traffic Stop Mode",
+        "technologyOwner": "PATCHES",
+        "billingOwner": "ARMA Alert",
+        "entitlement": "via alert_patches (2999c/mo, requires arma_alert)"
+      },
+      {
+        "capability": "Law Shield",
+        "technologyOwner": "Law Shield (partner)",
+        "billingOwner": "ARMA System 360 (optional add-on)",
+        "entitlement": "partner integration - pricing not published"
+      }
+    ],
+    "duplicateBillingGuard": "Each capability has exactly one billing owner. total_ghost (5999c) requires both arma_alert and arma_domus, so it must not be sold alongside alert_patches and domus_home_ghost without an explicit reconciliation rule."
+  },
+  "geofenceDisposition": {
+    "finding": "The authoritative geofence engine already exists in the shared ARMA System 360 backend at convex/geofence/geofenceEngine.ts, and geofence is referenced by guardianMode, parentGuard, familyNetwork, teenDriverScoring, presenceEngine, rere and schema.",
+    "consequence": "precise-roadrunner-520 (ARMA Geofence Convex project 1824179, 0 functions, no production deployment) is NOT the authoritative geofence service.",
+    "recommendation": "Retire the empty ARMA Geofence project after owner approval. Do not create a duplicate geofence database or engine.",
+    "classification": "Not a configuration gap - a duplicate-infrastructure risk."
+  },
+  "providerAccess": {
+    "verifiedThisSession": {
+      "github": {
+        "authenticated": true,
+        "identity": "thefsts",
+        "repositoriesVisible": 36,
+        "keyRepositories": [
+          "thefsts-arma-system-360-platform",
+          "PATCHES",
+          "operon-crm",
+          "arma-cannabis-security-logistics",
+          "lawshield",
+          "TAYA",
+          "PortalServexa",
+          "thefsts-arma-system-360-website"
+        ]
+      },
+      "vercel": {
+        "authenticated": true,
+        "user": "thefsts",
+        "team": "fullstacksolutions",
+        "projects": 57
+      },
+      "convex": {
+        "deployKeyPresent": true,
+        "note": "Deploy key decodes to a v2 key; the Platform API routes probed returned RouteNotFound. Key not exercised for a deploy (no deploy authorised)."
+      },
+      "sentry": {
+        "authenticated": true,
+        "org": "full-stack-tech-solutions",
+        "projects": 2
+      },
+      "cloudflare": {
+        "authenticated": true,
+        "account": "e795d72e1d78e7db7be43141e19a5c47",
+        "zones": 0,
+        "r2Buckets": [
+          "fsts-qualivanta-production",
+          "fsts-regivanta-production"
+        ]
+      },
+      "uptimerobot": {
+        "authenticated": true,
+        "access": "read-only",
+        "monitors": 4
+      },
+      "stripe": {
+        "authenticated": true,
+        "keyType": "restricted test",
+        "catalogueEmpty": true
+      }
+    },
+    "notSupplied": [
+      "Clerk (secret key / publishable key for the new Cannabis application)"
+    ]
+  },
+  "configurationCorrectionsApplied": [
+    {
+      "id": "CFG-009-01",
+      "system": "ARMA System 360",
+      "project": "arma-sentinel (prj_5zRG6u2flNYnzs3LYHHVwCOPsFk6)",
+      "change": "Split VITE_CONVEX_URL: existing entry restricted to production (unchanged value https://joyous-jellyfish-974.convex.cloud); new entry created for preview+development with https://wry-starling-882.convex.cloud (id paHkR0KbbMJ8BC1g).",
+      "before": "single entry, targets [production,preview,development], value joyous-jellyfish-974",
+      "after": "production entry A8zAmlrWmFH7knri (joyous-jellyfish-974); preview+development entry paHkR0KbbMJ8BC1g (wry-starling-882)",
+      "reversible": true
+    },
+    {
+      "id": "CFG-009-02",
+      "system": "ARMA System 360",
+      "project": "arma-command-center (prj_f4oNvf1wqlo9brXxjflgozijAex3)",
+      "change": "Same split. New preview+development entry YAoBgKrVQ6bgAyIA with https://wry-starling-882.convex.cloud.",
+      "before": "single entry, targets [production,preview,development], value joyous-jellyfish-974",
+      "after": "production entry ZzCh1Cb6agIZovxd (joyous-jellyfish-974); preview+development entry YAoBgKrVQ6bgAyIA (wry-starling-882)",
+      "reversible": true
+    }
+  ],
+  "pendingOwnerApproval": [
+    {
+      "id": "P-009-01",
+      "change": "Point production VITE_CONVEX_URL on arma-sentinel and arma-command-center at https://wry-starling-882.convex.cloud and redeploy.",
+      "why": "Production-affecting; requires explicit approval.",
+      "ready": true
+    },
+    {
+      "id": "P-009-02",
+      "change": "Retire the empty ARMA Geofence Convex project 1824179 (precise-roadrunner-520).",
+      "why": "Geofence engine exists in the shared backend; project is empty and duplicates capability."
+    },
+    {
+      "id": "P-009-03",
+      "change": "Remove or reassign the DNS records for portal.arma360systems.com and app.arma360systems.com.",
+      "why": "Both resolve to Vercel IPs but no Vercel project claims them (404 DEPLOYMENT_NOT_FOUND). DNS zones are not in the supplied Cloudflare account."
+    }
+  ],
+  "ownerOnlyActions": [
+    "Approve the production VITE_CONVEX_URL correction and redeploy.",
+    "Confirm which PATCHES price table is authoritative (priceCatalog.ts vs privacy-core/plans.ts).",
+    "Confirm whether Weapons Detection, Teen Driver and Child Watch are separately priced add-ons or tier features.",
+    "Confirm the OPERON canonical annual discount rate.",
+    "Grant access to fstechsolutions/fs-cannabis-dashboard-app (the repo the Cannabis Vercel project is linked to) or confirm the authoritative Cannabis repository.",
+    "Supply the Clerk secret key and publishable key for the new ARMA Cannabis application (app_3O8U4ENmrcB9JfEa5tc5du37MmY).",
+    "Grant DNS zone access for arma360systems.com and patchesdefense.com.",
+    "Approve Stripe catalogue creation once the pricing matrix is approved."
+  ]
+}

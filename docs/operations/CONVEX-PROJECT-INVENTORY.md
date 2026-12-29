@@ -85,3 +85,20 @@ The manifest key `arma-api-hub` is retained as a stable identifier because the c
 - `ARMA_TRUSTED_ISSUER` is unset on `merry-mockingbird-631` (FSTS API Hub). The authorization layer fails closed, so no caller can authenticate. ADR-0005 forbids inventing an issuer; this is an owner decision.
 - `VITE_CONVEX_URL` on the `arma-sentinel` and `arma-command-center` Vercel projects still points at the dead `joyous-jellyfish-974`. The controlled correction to `wry-starling-882` is prepared and awaits owner approval.
 - The three core hubs have development deployments only; no production deployment exists.
+
+## ARMA Cannabis System — Clerk application (Batch 010 Addendum 009)
+
+The ARMA Cannabis System uses an **independent** Clerk application, separate from ARMA System 360. ARMA System 360 credentials must not be shared with it.
+
+| Field | Value |
+|---|---|
+| Clerk application id | `app_3O8U4ENmrcB9JfEa5tc5du37MmY` |
+| Clerk instance id | `ins_3O8U4I83wWq8xbQbSZDKW5JynA7` |
+| Convex project | `3096074` (`ARMA_Cannabis_System`) |
+| Convex production deployment | `proficient-marmot-12` |
+| Vercel project | `arma-cannabis-security-logistics` (`prj_vMlRBamBJeB1OdXizWGSgH2sC0WP`) |
+| Vercel env vars | **0** — no `VITE_CONVEX_URL`, no Clerk keys bound |
+| Vercel linked repo | `fstechsolutions/fs-cannabis-dashboard-app` (branch `master`) — 404 under the supplied token, outside permitted scope |
+| Accessible repo | `thefsts/arma-cannabis-security-logistics` — README only, no application code |
+
+**Verification status:** the Clerk application exists, but its auth implementation, environment variables, tenant isolation, instance type and JWT issuer cannot be verified until the authoritative application repository and the Clerk secret/publishable keys are available. Classification: **Blocked by repository access**. The Convex production deployment `proficient-marmot-12` responds 200 on `/version`; `.convex.site` returns 404 (no HTTP actions enabled).
