@@ -1,7 +1,9 @@
 # BATCH 010 ADDENDUM 009 — Provider Access Recovery, Configuration Execution and Complete Commercial Inventory
 
 **Workstream:** FSTS Master Configuration PM — Chat 2
-**Date:** 2026-05-29
+**Date:** December 29, 2026
+
+> **Correction notice (applied in Addendum 010, December 29, 2026).** Two defects in the original text of this report were corrected: (1) the report date was wrong and is now stated as December 29, 2026, the date on which this configuration work was actually performed; (2) the GitHub scope statements in section 1.1 and in section 6 item 5 were internally contradictory and have been rewritten to state the verified facts. The corrections are recorded in `config/pricing-evidence-chat2-batch010-addendum010.json` under `addendum009Corrections`.
 **Author:** FSTS Master Configuration PM (Chat 2)
 **Machine-readable evidence:** `config/pricing-evidence-chat2-batch010-addendum009.json`
 **Approval gate:** CLOSED (Stripe catalogue writes not attempted)
@@ -25,7 +27,12 @@ Seven provider accounts were exercised live during this session. Each was authen
 
 ### 1.1 GitHub
 
-The supplied token authenticates as `thefsts` and exposes 36 repositories. The eight repositories required for this workstream are all visible and were cloned at depth 1 for inspection:
+Two GitHub credentials are available in this session and they have different scopes. This distinction was stated inconsistently in the first issue of this report and is corrected here.
+
+- **`GITHUB_TOKEN`** — the chat-scoped credential. It authenticates as `thefsts` and exposes only the 11 repositories visible to that installation, including the repository selected for this chat, `thefsts/fsts-ai-hub`. All commits, branches and pull requests produced by this workstream are pushed to `thefsts/fsts-ai-hub` only, using this token. It cannot create, delete, rename or fork repositories, and it cannot change repository settings.
+- **`GITHUB_TOKEN2`** — a broader read credential supplied for provider verification. It authenticates as `thefsts` and exposes 36 repositories, including all eight workstream repositories, each with `admin`, `maintain`, `push`, `triage` and `pull` permission on the repository metadata. It was used for **read-only inspection and cloning** only. No write of any kind was performed with it, and none is planned: write work stays inside `thefsts/fsts-ai-hub`.
+
+The eight repositories required for this workstream are all visible under `GITHUB_TOKEN2` and were cloned at depth 1 for inspection:
 
 | Repository | Purpose | State |
 |---|---|---|
@@ -38,7 +45,7 @@ The supplied token authenticates as `thefsts` and exposes 36 repositories. The e
 | `PortalServexa` | SERVEXA | cloned |
 | `thefsts-arma-system-360-website` | ARMA System 360 marketing site | cloned |
 
-**Standing constraint restated:** the token is scoped to `thefsts/fsts-ai-hub` only. It cannot create, delete, rename or fork repositories or change repository settings. The Cannabis Vercel project is linked to `fstechsolutions/fs-cannabis-dashboard-app`, which returns 404 under this token. That repository is outside the permitted scope and was not pursued further; it is recorded as an owner action in section 6.
+**Standing constraint restated (corrected):** write work is confined to `thefsts/fsts-ai-hub`, the repository selected for this chat. Neither credential can create, delete, rename or fork repositories or change repository settings. The Cannabis Vercel project is linked to `fstechsolutions/fs-cannabis-dashboard-app`; that repository returns 404 under **both** `GITHUB_TOKEN` and `GITHUB_TOKEN2`, and the organisation listing for the account is empty, so the repository is not reachable with either credential. Per the standing instruction, a 404 is treated as "not permitted" and is not retried or worked around. It is recorded as an owner action in section 6. The authoritative Cannabis repository therefore remains **Blocked by repository access** — the absence of application code in `thefsts/arma-cannabis-security-logistics` (README only) must not be read as evidence that the implementation is missing.
 
 ### 1.2 Vercel
 
@@ -279,9 +286,9 @@ These cannot be completed by the agent and require the owner.
 2. **Confirm which PATCHES price table is authoritative** (`priceCatalog.ts` vs `privacy-core/plans.ts`) — D-009-01.
 3. **Confirm whether Weapons Detection, Teen Driver and Child Watch are separately priced add-ons or tier features** — D-009-03 and D-009-04.
 4. **Confirm the OPERON canonical annual discount rate** — D-009-02.
-5. **Grant access to `fstechsolutions/fs-cannabis-dashboard-app`** (the repo the Cannabis Vercel project is linked to) or confirm the authoritative Cannabis repository. Per the standing constraint: the agent can only work in the repository selected for this chat; to use another repository, create it on GitHub and select it for a new chat.
+5. **Grant read access to `fstechsolutions/fs-cannabis-dashboard-app`** (the repository the Cannabis Vercel project is linked to) or confirm the authoritative Cannabis repository. The standing constraint applies to *write* work: the agent can only commit to the repository selected for this chat. To use another repository for write work, create it on GitHub and select it for a new chat. Read access for inspection is a separate grant and is what is being requested here.
 6. **Supply the Clerk secret key and publishable key** for the new ARMA Cannabis application (`app_3O8U4ENmrcB9JfEa5tc5du37MmY`).
-7. **Grant DNS zone access** for `arma360systems.com` and `patchesdefense.com` (the supplied Cloudflare account has 0 zones), or correct the records for `portal.` and `app.arma360systems.com` directly (P-009-03).
+7. **DNS ownership — corrected in Addendum 010.** The earlier request for a Cloudflare token was based on the Cloudflare account holding 0 zones. Authoritative nameserver checks now show that `arma360systems.com`, `patchesdefense.com`, `operoncrm.com`, `portalservexa.com`, `matayarma.com`, `armalawshield.com`, `qualivanta.tech` and `regivanta.com` are all delegated to `ns1.vercel-dns.com` / `ns2.vercel-dns.com` and are managed inside the Vercel account (registrar `zeit.world`, `team_00AzAewtangFumhXtrI6kseh`). No Cloudflare token is required. The remaining DNS item is the unregistered `arma360system.com` entry described in Addendum 010 section 5.
 8. **Approve Stripe catalogue creation** once the pricing matrix is approved, and confirm retirement of the empty ARMA Geofence project 1824179 (P-009-02).
 
 ---

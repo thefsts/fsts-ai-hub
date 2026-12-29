@@ -102,3 +102,35 @@ The ARMA Cannabis System uses an **independent** Clerk application, separate fro
 | Accessible repo | `thefsts/arma-cannabis-security-logistics` — README only, no application code |
 
 **Verification status:** the Clerk application exists, but its auth implementation, environment variables, tenant isolation, instance type and JWT issuer cannot be verified until the authoritative application repository and the Clerk secret/publishable keys are available. Classification: **Blocked by repository access**. The Convex production deployment `proficient-marmot-12` responds 200 on `/version`; `.convex.site` returns 404 (no HTTP actions enabled).
+
+## Batch 010 Addendum 010 — Convex findings
+
+### ARMA System 360 environment isolation (project 1799071, `arma-platform`)
+
+`wry-starling-882` is the shared production deployment for the ARMA System 360 Vercel projects. Addendum 009 had bound `arma-sentinel` and `arma-command-center` preview and development environments to it. Those bindings were deleted in Addendum 010 (CFG-010-01, CFG-010-02), and the same defect was found and narrowed to production-only on `arma-alert`, `arma-domus` and `arma-attorney-portal` (CFG-010-03 to CFG-010-05). Every ARMA Vercel project now has exactly one `VITE_CONVEX_URL` entry targeting `[production]` only.
+
+**No development deployment exists.** The repository documents only Platform (`wry-starling-882`) and Legal (`abundant-hummingbird-953`, 404). Legacy endpoints `joyous-jellyfish-974` and `acoustic-snake-288` both return 404. An isolated development deployment is proposed **inside the existing project 1799071** — no duplicate Convex project — and awaits owner approval and Convex management access (D-010-02). See `docs/operations/ARMA-ENVIRONMENT-ISOLATION-PROPOSAL.md`.
+
+`arma-sentinel` and `arma-command-center` production `VITE_CONVEX_URL` still points at the dead `joyous-jellyfish-974`. The correction to `wry-starling-882` (PROP-010-01) is prepared with smoke tests and rollback, and awaits owner approval (D-010-01).
+
+### Project 1824179 (`arma-geofence`) — retirement candidate
+
+Development deployment `precise-roadrunner-520`: `/version` 200 (version `20261221T010119Z-bbaa04ba5dc8`), **no public functions** (all probes return "Could not find public function"), `.convex.site` 404, **zero references** in the eight cloned repositories and in the environment variables of all 57 Vercel projects, **no deployment key** in circulation. The live geofence engine is in `thefsts-arma-system-360-platform/convex/geofence/geofenceEngine.ts` on `wry-starling-882`, consumed by Command Center only. Deletion is an owner action (D-010-04). See `docs/operations/ARMA-GEOFENCE-PROJECT-1824179-RETIREMENT-EVIDENCE.md`.
+
+### Project 3096074 (`ARMA_Cannabis_System`)
+
+Production deployment `proficient-marmot-12`: `/version` 200, `.convex.site` 404, function probe on `POST /api/query` returns a bare "Server Error" (functions appear to exist but error on unauthenticated input). Management access is not available, so the function set cannot be enumerated. Convex management access for project 3096074 is requested under D-010-06.
+
+### Convex management access — not available
+
+The supplied deploy key is rejected by the Convex CLI ("Please set CONVEX_DEPLOY_KEY to a new key…") and the Vercel-stored keys are `{"v","c","k"}` envelopes the CLI does not accept. Project-level management — creating a development deployment, listing tables, documents and storage — is therefore not possible. All Convex state in this inventory was established from public `/version` endpoints and repository configuration only.
+
+### Other live deployments confirmed in Addendum 010
+
+| System | Convex deployment | Evidence |
+| --- | --- | --- |
+| OPERON CRM | `groovy-mouse-304` | `/version` 200; confirmed in the production bundle at `app.operoncrm.com` |
+| TAYA | `uncommon-cobra-336` | `/version` 200; confirmed in the production bundle at `app.fstsclientsystem.com`; pinned in `.github/workflows/manual-convex-prod-deploy.yml` |
+| Law Shield | `perfect-capybara-241` | `/version` 200; confirmed in the production bundle at `app.armalawshield.com` |
+
+OPERON CRM has its own independent geofence module (`apps/convex/convex/geofence/`, 7 files, 1,351 lines, tables `geofences`/`geofenceCampaigns`/`geofenceTriggers`/`locationHistory`, org-scoped, zero ARMA references, PR #77 commit `08abe14`). No ARMA geofence code was transferred into OPERON and none is required. The OPERON database and the ARMA database remain separate.

@@ -6701,5 +6701,136 @@
     "approvalGate": "CLOSED",
     "stripeCatalogueCreated": false,
     "productionChanged": false
+  },
+  "batch010Addendum010": {
+    "owner": "Configuration Chat 2",
+    "date": "2026-12-29",
+    "addendum": "010",
+    "subject": "Portfolio configuration execution and system isolation (P0)",
+    "mode": "LIVE corrective configuration on Vercel environment variables and Vercel-managed DNS; Stripe approval gate CLOSED; no production redeploy; no Convex write",
+    "evidenceFile": "config/pricing-evidence-chat2-batch010-addendum010.json",
+    "reportFile": "docs/operations/BATCH-010-ADDENDUM-010-PORTFOLIO-CONFIGURATION-EXECUTION-AND-SYSTEM-ISOLATION-REPORT.md",
+    "supportingDocuments": [
+      "docs/operations/ARMA-ENVIRONMENT-ISOLATION-PROPOSAL.md",
+      "docs/operations/ARMA-GEOFENCE-PROJECT-1824179-RETIREMENT-EVIDENCE.md"
+    ],
+    "addendum009Corrections": [
+      "COR-010-01 report date corrected to December 29, 2026",
+      "COR-010-02 GitHub scope statements rewritten to distinguish GITHUB_TOKEN (chat-scoped, 11 repos, write to fsts-ai-hub only) from GITHUB_TOKEN2 (36 repos, read only)",
+      "COR-010-03 Cloudflare token request withdrawn - DNS is Vercel-managed (ns1/ns2.vercel-dns.com)"
+    ],
+    "providerAccess": {
+      "github": "two credentials: GITHUB_TOKEN chat-scoped (11 repos, write to thefsts/fsts-ai-hub only); GITHUB_TOKEN2 read-only (36 repos, 8 workstream repos). Neither can create/delete/rename/fork or change settings. fstechsolutions/fs-cannabis-dashboard-app 404 under both.",
+      "vercel": "full management - 57 projects, 27 domains; PATCH/POST/DELETE succeeded",
+      "convex": "NO MANAGEMENT ACCESS - CLI rejects supplied deploy key; Vercel-stored keys are envelope format",
+      "sentry": "read + event:write + project:releases only - NO project:write; plan/quota not readable",
+      "uptimerobot": "read-only monitor key - getAccountDetails fails; NOT a Main API key",
+      "clerk": "no API credentials supplied",
+      "cloudflare": "0 zones - not the DNS provider",
+      "stripe": "test account acct_1TGTcD9BDJqAz1O3, 0 catalogue objects, writes prohibited"
+    },
+    "dnsOwnership": "All portfolio domains delegated to ns1/ns2.vercel-dns.com, managed in the Vercel account (registrar zeit.world). arma360system.com is NOT registered (RDAP 404). matayarma.com registered and DNS-configured but bound to no project.",
+    "configurationApplied": [
+      "CFG-010-01",
+      "CFG-010-02",
+      "CFG-010-03",
+      "CFG-010-04",
+      "CFG-010-05",
+      "CFG-010-06",
+      "CFG-010-07",
+      "CFG-010-08",
+      "CFG-010-09",
+      "CFG-010-10"
+    ],
+    "configurationAppliedSummary": {
+      "armaEnvironmentIsolation": "Deleted preview+development VITE_CONVEX_URL on arma-sentinel and arma-command-center; narrowed arma-alert, arma-domus, arma-attorney-portal to production only",
+      "armaMissingEnvVars": "Added VITE_CONVEX_URL and VITE_CLERK_PUBLISHABLE_KEY on production to arma360-admin, arma360-partner, arma360-schools (no redeploy)",
+      "servexaDns": "Added ALIAS record app -> cname.vercel-dns-016.com in the portalservexa.com zone (rec_7e3c0e4d8413450a1f73fc73); app.portalservexa.com now 307 to /portal",
+      "arma360HealthcareDomain": "Rebound from unresolvable app.healthcare.arma360system.com to app.healthcare.arma360systems.com; HTTPS 200"
+    },
+    "armaEnvironmentIsolation": {
+      "status": "CORRECTED - no ARMA preview or development environment is bound to a Convex deployment",
+      "approvedDevelopmentBackend": "none exists",
+      "isolatedDevelopmentDeploymentProposal": "PROPOSED inside existing project 1799071 (arma-platform); no duplicate Convex project; blocked by Convex management access (D-010-02)",
+      "productionCorrection": "PROP-010-01 - joyous-jellyfish-974 -> wry-starling-882 on arma-sentinel (A8zAmlrWmFH7knri) and arma-command-center (ZzCh1Cb6agIZovxd); prepared with authenticated smoke tests and rollback; NOT APPLIED (D-010-01)"
+    },
+    "geofenceReconciliation": {
+      "engine": "thefsts-arma-system-360-platform/convex/geofence/geofenceEngine.ts, table geofence_zones",
+      "consumers": "Command Center only (CommandMap.tsx:10, SafetyZoneAlertsPanel.tsx:5)",
+      "notWired": [
+        "Sentinel",
+        "Domus",
+        "Child Watch",
+        "Teen Driver Protection",
+        "Elder Guardian"
+      ],
+      "finding": "SOFTWARE BLOCKER - contradicts the owner expectation that Geofence is already coded into Sentinel (D-010-05)",
+      "operonReuse": "NO evidence of reuse or code transfer - OPERON has an independent certified geofence marketing module (7 files, 1,351 lines, zero ARMA references, PR #77 commit 08abe14). Databases remain separate.",
+      "retirementCandidate": "Convex project 1824179 / precise-roadrunner-520 - no public functions, no HTTP actions, zero repo or Vercel references; deletion is an owner action (D-010-04)"
+    },
+    "armaCannabis": {
+      "classification": "Blocked by repository access",
+      "clerkApplication": "app_3O8U4ENmrcB9JfEa5tc5du37MmY",
+      "clerkInstance": "ins_3O8U4I83wWq8xbQbSZDKW5JynA7",
+      "convexProject": "3096074 / proficient-marmot-12",
+      "vercelProject": "prj_vMlRBamHJeB1OdXizWGSgH2sC0WP, branch master, 0 env vars, no custom domains",
+      "linkedRepository": "fstechsolutions/fs-cannabis-dashboard-app (404 under both tokens)",
+      "clerkCredentialRequest": "properly scoped - all five bindings established; request deferred pending repository access (D-010-06)"
+    },
+    "monitoring": {
+      "configured": 0,
+      "preserved": [
+        "Sentry qualivanta-system",
+        "Sentry regivanta-system",
+        "UptimeRobot QUALIVANTA System",
+        "UptimeRobot QUALIVANTA Website",
+        "UptimeRobot REGIVANTA System",
+        "UptimeRobot REGIVANTA Website"
+      ],
+      "blockedBy": "Sentry token lacks project:write; UptimeRobot key is read-only (D-010-12)",
+      "gaps": "No Sentry project or UptimeRobot monitor for ARMA, OPERON, PATCHES, TAYA, SERVEXA, Law Shield or ARMA Cannabis. SERVEXA has SENTRY_* vars but no Sentry project exists."
+    },
+    "commercialPricing": {
+      "armaSystem360": "Owner-approved pricing (pricingTiers.ts v1, 2026-03-24)",
+      "patches": "Owner-approved consumer tiers; two divergent tables (priceCatalog.ts canonical); device allowance ladder NOT owner-approved; family option recorded, price pending, not implemented",
+      "operonCrm": "Published but unverified against owner approval; annual convention conflict (effective monthly vs annual invoice total); $99 Founding Beta preserved separately",
+      "lawShield": "Custom quote",
+      "taya": "Not applicable - internal system",
+      "servexa": "Not applicable - internal system",
+      "armaCannabis": "Blocked by repository access"
+    },
+    "ownerDecisionsRequired": [
+      "D-010-01",
+      "D-010-02",
+      "D-010-03",
+      "D-010-04",
+      "D-010-05",
+      "D-010-06",
+      "D-010-07",
+      "D-010-08",
+      "D-010-09",
+      "D-010-10",
+      "D-010-11",
+      "D-010-12",
+      "D-010-13",
+      "D-010-14",
+      "D-010-15"
+    ],
+    "readiness": {
+      "armaSystem360": "Blocked on D-010-01, D-010-02, D-010-03, D-010-05",
+      "operonCrm": "Ready for pricing approval subject to D-010-11",
+      "patches": "Blocked on D-010-07, D-010-08, D-010-09",
+      "armaCannabis": "Blocked by repository access and Clerk credentials - D-010-06",
+      "taya": "Ready except D-010-13",
+      "servexa": "Ready except monitoring",
+      "lawShield": "Ready - partner-owned"
+    },
+    "approvalGate": {
+      "stripeCatalogueWrites": "PROHIBITED",
+      "productionActivation": "NOT AUTHORISED",
+      "newSpending": "NOT AUTHORISED",
+      "resendChanges": "NOT AUTHORISED",
+      "corporateWebsiteWork": "NOT AUTHORISED"
+    }
   }
 }
