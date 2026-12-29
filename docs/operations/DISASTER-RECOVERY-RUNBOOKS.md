@@ -173,3 +173,23 @@ Every recovery must confirm the following per system before declaring success. *
 **Environment-label correction (Addendum 020):** the Addendum 019 register had reversed the dev/prod labels for OPERON CRM, TAYA, SERVEXA and PATCHES DEFENCE, and omitted the ARMA System 360 development deployment. The rows above are the corrected authoritative mapping; only ARMA Cannabis System is production-only. No deployment was renamed, deleted, recreated, migrated or restored to correct the documentation.
 
 **Never during recovery:** restore over a live database; re-enable a consumed bootstrap token; print or commit secret values; activate Stripe; activate production without owner approval.
+
+---
+
+## 8. Post-restore reconciliation check (Addendum 020 P6)
+
+**Why this section exists.** The Addendum 020 P6 restoration rehearsal found that the Compliance Core development backup taken at 2026-12-29T18:08:17Z predated the P1 reconciliation of the synthetic probe tenant. Restoring that archive would have reverted the tenant from `SUSPENDED` back to `ACTIVE` and dropped the `bootstrap.reconcileSyntheticProbe` audit event — i.e. a restore would have silently undone a security fix. A fresh backup (`gg225xf05g8ft5yq0tx2bfneq98n0mj9`, completed 2026-12-29T20:07:43Z) was taken after reconciliation and verified to contain the corrected state.
+
+**Rule.** A backup is only a valid recovery point if it was taken *after* the most recent security or governance correction. After any security fix, authorization change, tenant suspension, or credential rotation, take a fresh baseline backup before relying on the previous one.
+
+**Mandatory post-restore verification (every system, every restore):**
+
+1. Compare the restore timestamp against the last known security/governance correction. If the backup predates it, do not promote the restored data — apply the correction again on the isolated target and re-verify.
+2. For FSTS Compliance Core specifically, confirm on the restored target:
+   - the synthetic probe tenant `probe-synthetic-f782270c` is `status: SUSPENDED`, `classification: SYNTHETIC_PROBE`, and carries `metadata.reconciledBy: bootstrap.reconcileSyntheticProbe`;
+   - both audit events are present (`tenant.create` and `bootstrap.reconcileSyntheticProbe`);
+   - the bootstrap token remains consumed and is **not** re-enabled.
+3. Confirm no other record in the archive is older than the last correction that touched it.
+4. Record the backup id, restore target, verification result and the correction baseline commit in the recovery log.
+
+**Restoration rehearsal evidence (Addendum 020 P6, 2026-12-29).** Two archives were restored into an isolated local SQLite store — never a live deployment: Compliance Core dev (`gg225xf05g8ft5yq0tx2bfneq98n0mj9`, 173 entries, 86 tables, CRC OK, 3 documents, counts matched, application assertions passed) and AI Hub dev (`gg2b8d2kxm1vzfqennqgbpytts8n0tt0`, 19 entries, 9 tables, CRC OK, empty). Full results are in `docs/operations/BATCH-009-ADDENDUM-020-P6-DR-VALIDATION.md`.
