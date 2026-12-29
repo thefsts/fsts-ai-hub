@@ -2542,3 +2542,51 @@ Pre-existing QUALIVANTA prod backup `gg2a6agab0ydrj80008w8745jh8mqfnc` (2026-12-
 - **Archival (proposed):** encrypted (client-side age/GPG) long-term archive, independent storage and credentials per system/environment, dedicated archival buckets (not the QUALIVANTA/REGIVANTA application buckets), integrity checksums, retention/deletion controls, failure notifications. Cloudflare R2 evaluated as a destination; no chargeable resource created pending approval.
 - **Centralized monitoring (prepared, metadata only):** REGIVANTA continuous backup assurance; QUALIVANTA restore verification; Compliance Core retention/audit; API Hub authorized status/metadata exchange; AI Hub governed failure analysis. Raw backups never enter the hubs.
 - **Report:** `docs/operations/BATCH-009-ADDENDUM-018-BACKUP-DISASTER-RECOVERY-REPORT.md`.
+
+## 30. Batch 009 Addendum 020 — P0 Master Convex Inventory Correction (authoritative backup register)
+
+**Date:** 2026-12-29. **Directive:** P0 Master Convex Inventory Correction + Batch 009 Addendum 020 P5.
+**Authoritative source:** Convex Management API `GET https://api.convex.dev/v1/teams/447824/projects` (team `ARMA`, id 447824), which returns **explicit deployment-type metadata** — `prodDeploymentName` / `prodDeploymentReference` (`production`) and `devDeploymentName` / `devDeploymentReference` (`dev/amorebey`). Environment is taken only from these fields, never from API order, deployment name, function count or historical documentation.
+
+### 30.1 Correction summary
+
+The Addendum 019 P5 register reversed the dev/prod labels for OPERON CRM, TAYA, SERVEXA and PATCHES DEFENCE, and omitted the ARMA System 360 development deployment `striped-lemur-561` (which exists). Both are corrected here and in `BATCH-009-ADDENDUM-019-P5-PORTFOLIO-BACKUPS.md`, `CONVEX-PROJECT-INVENTORY.md`, and `DISASTER-RECOVERY-RUNBOOKS.md` §7. The correction is documentation-only: **no deployment was renamed, deleted, recreated, migrated or restored.** A baseline backup was created for the previously omitted ARMA dev deployment.
+
+### 30.2 Authoritative portfolio backup register
+
+| System | Env (deployment type) | Deployment | Project ID | Backup ID | Completed (UTC) | Expires (UTC) | Storage | Integrity | Source repo / schema revision | Authorized recovery destination |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ARMA System 360 | dev | `striped-lemur-561` | 1799071 | `gg2fa4vsmdgf9xey50fz76tj6s8n1mf8` | 2026-12-29T19:50:54Z | 2027-01-05T19:50:51Z | yes | ZIP 461 entries, `_storage/` present, SHA-256 `f0cd7dd5dbded3aaae244109f48b3b0ea89ff545a76c9b637c3a479fb0e9928a` | `thefsts/thefsts-arma-system-360-platform` `convex/schema.ts` @ last known-good commit | isolated clone of `striped-lemur-561` |
+| ARMA System 360 | prod | `wry-starling-882` | 1799071 | `gg2b0zszf3t9eqqbdh8969p48d8n0qze` | 2026-12-29T19:29:16Z | 2027-01-05T19:29:13Z | yes | complete (metadata verified) | `thefsts/thefsts-arma-system-360-platform` `convex/schema.ts` @ last known-good commit | isolated clone of `wry-starling-882` |
+| OPERON CRM | dev | `nautical-buffalo-821` | 1818848 | `gg283bp677j7b9sk8z5yhgp3h98n14sa` | 2026-12-29T19:29:23Z | 2027-01-05T19:29:20Z | yes | complete (metadata verified) | `thefsts/operon-crm` `crm-platform/apps/convex/convex/schema.ts` @ last known-good commit | isolated clone of `nautical-buffalo-821` |
+| OPERON CRM | prod | `groovy-mouse-304` | 1818848 | `gg2aadyzrcywvby0wnr4sbc4fn8n0vt9` | 2026-12-29T19:29:20Z | 2027-01-05T19:29:17Z | yes | complete (metadata verified) | `thefsts/operon-crm` `crm-platform/apps/convex/convex/schema.ts` @ last known-good commit | isolated clone of `groovy-mouse-304` |
+| TAYA | dev | `clean-marlin-94` | 2527710 | `gg28tqpdsrg4yf9cn5gp0p88fd8n1kec` | 2026-12-29T19:29:28Z | 2027-01-05T19:29:27Z | yes | complete (metadata verified) | `thefsts/TAYA` `convex/schema.ts` @ last known-good commit | isolated clone of `clean-marlin-94` |
+| TAYA | prod | `uncommon-cobra-336` | 2527710 | `gg2229cwsd027e73q8e58s7k0s8n0pwt` | 2026-12-29T19:29:25Z | 2027-01-05T19:29:25Z | yes | ZIP 143 entries, `_storage/` present, SHA-256 `6ea8a63ce6a71a639f3a7e9bbb8efddbfd4fe9d7c23c9c31a607a8d504fd1b8f` | `thefsts/TAYA` `convex/schema.ts` @ last known-good commit | isolated clone of `uncommon-cobra-336` |
+| SERVEXA | dev | `wooden-eel-922` | 2866614 | `gg2aqpc4q46008hvq1bresrb4n8n1032` | 2026-12-29T19:29:33Z | 2027-01-05T19:29:33Z | yes | complete (metadata verified) | `thefsts/PortalServexa` `convex/schema.ts` @ last known-good commit | isolated clone of `wooden-eel-922` |
+| SERVEXA | prod | `whimsical-ibex-864` | 2866614 | `gg283m1t7ezscwmdtkdq0ag00x8n14yw` | 2026-12-29T19:29:30Z | 2027-01-05T19:29:30Z | yes | complete (metadata verified) | `thefsts/PortalServexa` `convex/schema.ts` @ last known-good commit | isolated clone of `whimsical-ibex-864` |
+| PATCHES DEFENCE | dev | `combative-peacock-959` | 2888066 | `gg2873q24jb391pye77ht3z3zh8n1e98` | 2026-12-29T19:29:38Z | 2027-01-05T19:29:38Z | yes | complete (metadata verified) | `thefsts/PATCHES` `convex/schema.ts` @ last known-good commit | isolated clone of `combative-peacock-959` |
+| PATCHES DEFENCE | prod | `handsome-gopher-116` | 2888066 | `gg2020zx5vbz57mjmqt4442n5s8n1fsx` | 2026-12-29T19:29:36Z | 2027-01-05T19:29:35Z | yes | complete (metadata verified) | `thefsts/PATCHES` `convex/schema.ts` @ last known-good commit | isolated clone of `handsome-gopher-116` |
+| ARMA Cannabis System | prod | `proficient-marmot-12` | 3096074 | `gg2et70tk2edhp8nwx2nwmxj758n03j6` | 2026-12-29T19:29:41Z | 2027-01-05T19:29:41Z | yes | complete (metadata verified) | `thefsts/arma-cannabis-security-logistics` (repo empty — source not yet committed; blocked) | isolated clone of `proficient-marmot-12` |
+
+**Deployments with no development environment:** ARMA Cannabis System (project 3096074, `devDeploymentName: null`). **Excluded partner system:** Law Shield (project 3095920) — requires partner authorization.
+
+### 30.3 Portfolio recovery matrix and renewal
+
+- **Recovery matrix rows** for all six portfolio systems added to `DISASTER-RECOVERY-RUNBOOKS.md` §7 (source repo, dev/prod deployment, schema revision source, credential reference, recovery destination).
+- **Renewal:** all eleven manual backups expire 2027-01-05; renew by **2027-01-04**. Maintain the most recent verified backup throughout renewal — create the replacement, verify it, and only then delete the superseded backup (Free/Starter cap is two per deployment). No paid upgrade, archival bucket or Law Shield backup created.
+- **DR validation:** backup creation and archive integrity are verified; **successful restoration and application-level recovery are NOT yet validated** (no authorized isolated restore target). Do not claim DR is fully operational until restoration testing passes.
+
+### 30.4 Vercel application binding verification
+
+Vercel projects were queried (`GET https://api.vercel.com/v9/projects/{id}/env?decrypt=true`) for the portfolio systems and checked for Convex URL bindings against the authoritative inventory:
+
+| Vercel project | Convex env var(s) present | Target environments | Plaintext binding confirmable via API |
+|---|---|---|---|
+| `arma-system-360-platform` | none returned | — | no Convex URL env var found on this project (ARMA front-ends bind via sibling projects) |
+| `operon-crm` | `VITE_CONVEX_URL` (prod) + `VITE_CONVEX_URL` (preview/development) | production; preview+development | **no** — value returned as an encrypted envelope; token lacks decrypt scope |
+| `taya-system` | `VITE_CONVEX_URL` | production+preview | **no** — encrypted envelope |
+| `portal-servexa-system` | `NEXT_PUBLIC_CONVEX_URL`, `CONVEX_DEPLOYMENT` | production+preview | **no** — sensitive, not returned |
+| `patches-system` | `NEXT_PUBLIC_CONVEX_URL` (prod), `EXPO_PUBLIC_CONVEX_URL` (prod+preview) | production; production+preview | **no** — encrypted envelope / sensitive |
+| `arma-cannabis-security-logistics` | none returned | — | no Convex URL env var found |
+
+**Result:** the presence and target-scope of each Convex binding is confirmed, but the plaintext deployment URL in every binding is stored as an encrypted/sensitive value that the available Vercel token cannot decrypt. Exact deployment-name binding therefore **cannot be independently confirmed through the API** and is recorded as an owner-verifiable item (view the variable value in the Vercel dashboard). No binding was changed. The authoritative Convex environment mapping in §30.2 is unaffected by this limitation.
