@@ -271,3 +271,12 @@ Validation: `node scripts/validate-config.mjs` → 0 errors, 0 warnings. `node s
 | Database retirement evidence | Recorded; deletion left to owner |
 | Stripe | Closed — no writes |
 | New spending / feature development / Resend changes / production activation | None |
+
+---
+
+## 11. Delivery record
+
+- Branch: `infra/batch-009-addendum-015-core-hub-closeout`
+- Commit: `2b69fed`
+- Pull request: #43 (https://github.com/thefsts/fsts-ai-hub/pull/43), stacked on PR #41 (`infra/batch-009-addendum-014-arma-repair`)
+- Validation at commit: `validate-config.mjs` 0 errors / 0 warnings; `scan-secrets.mjs` 185 files, 0 findings
