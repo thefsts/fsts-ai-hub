@@ -3568,7 +3568,7 @@
   },
   "batch009Authentication": {
     "batch": "009",
-    "addendum": "009-authentication",
+    "addendum": "009-authentication-002",
     "title": "Owner-assisted authentication and temporary authorization record",
     "scope": "GitHub access recovery for the five foundational systems, existing Vercel/Convex session reuse, and owner-assisted authentication preparation for Cloudflare, Clerk, Sentry and UptimeRobot.",
     "secretHandling": {
@@ -3753,6 +3753,36 @@
         "system": "REGIVANTA",
         "finding": "REGIVANTA_DEMO_FROM_EMAIL and REGIVANTA_DEMO_TO_EMAIL are not set; the demo route resolves through the FSTS_ALERT_* fallback.",
         "correction": "No defect in production; preview deployments have no sender."
+      },
+      {
+        "id": "FIND-009-A05",
+        "system": "Cloudflare",
+        "finding": "The Cloudflare account holds two R2 buckets, fsts-qualivanta-production and fsts-regivanta-production, both created 2026-12-21 and both empty. No Workers, KV, Pages or zones exist.",
+        "correction": "Cloudflare configuration is complete for R2 and the per-product bucket split satisfies the isolation requirement. No configuration change is needed."
+      },
+      {
+        "id": "FIND-009-A06",
+        "system": "Cloudflare",
+        "finding": "The account-scoped API token returns error code 1000 from /user/tokens/verify while succeeding on every account-scoped endpoint.",
+        "correction": "This is expected for an account-scoped token with no user-level permission, not a dead credential. The earlier dead wrangler credential is superseded."
+      },
+      {
+        "id": "FIND-009-A07",
+        "system": "Sentry",
+        "finding": "The supplied Sentry OAuth client secret returns 401 on the API when used as a bearer token.",
+        "correction": "Sentry remains unverified. A client secret cannot authenticate standalone; either an organisation auth token or the paired client ID plus a redirect URI is required."
+      },
+      {
+        "id": "FIND-009-A08",
+        "system": "REGIVANTA",
+        "finding": "The regivanta-system Vercel project carries an extra verified domain, thefsts-fsts-company-command-center.vercel.app, alongside app.regivanta.com.",
+        "correction": "Flagged for owner decision. A company command-centre hostname pointing at the REGIVANTA system project crosses the product boundary and should be removed or reassigned unless it is intentional."
+      },
+      {
+        "id": "FIND-009-A09",
+        "system": "QUALIVANTA / REGIVANTA",
+        "finding": "QUALIVANTA_UPTIMEROBOT_MONITOR_IDS is stored as an encrypted Vercel variable and cannot be read back even with decrypt=true; the API returns an opaque blob. UPTIMEROBOT_API_KEY is sensitive and returns an empty value.",
+        "correction": "The monitor IDs recorded here are the authoritative list from the UptimeRobot API. Whether the encrypted variable matches them cannot be verified from outside; the owner can confirm in the Vercel dashboard."
       }
     ],
     "preparedBranches": [
@@ -3782,13 +3812,141 @@
       }
     ],
     "stillBlocked": [
-      "Cloudflare, Clerk, Sentry and UptimeRobot owner sessions",
+      "Sentry organisation, project and DSN verification (needs an auth token or the OAuth client ID)",
       "QUALIVANTA provider variables (owner decision and values)",
       "ARMA_TRUSTED_ISSUER awaits the owner identity-provider decision (ADR-0005)",
       "VITE_CONVEX_URL correction awaits owner approval",
       "30-variable duplicate environment set awaits owner approval",
       "Three previously exposed credentials in thefsts/Be-Secure-Services-/.replit remain unrevoked - separate urgent owner-only revocation task",
       "Resend deferred"
-    ]
+    ],
+    "authorizations": [
+      {
+        "reference": "TA-009-GITHUB-01",
+        "provider": "GitHub",
+        "type": "fine-grained personal access token",
+        "scope": "thefsts/FSTS-COMPLIANCE-CORE, fsts-ai-hub, arma-api-hub, qualivanta, regivanta",
+        "expiresAt": "2027-01-04T23:57:20Z",
+        "verified": true,
+        "verifiedBy": "gh api user plus per-repository permission probe",
+        "valueRecorded": false
+      },
+      {
+        "reference": "TA-009-CLOUDFLARE-01",
+        "provider": "Cloudflare",
+        "type": "account-scoped API token",
+        "scope": "account e795d72e1d78e7db7be43141e19a5c47",
+        "expiresAt": "no expiry set by owner",
+        "verified": true,
+        "verifiedBy": "account, R2, Workers, KV, Pages, zones and members endpoints all return success:true",
+        "caveat": "/user/tokens/verify returns error code 1000 for this token because the token is account-scoped and carries no user-level permission. The token itself is valid; every account-scoped endpoint succeeds.",
+        "valueRecorded": false
+      },
+      {
+        "reference": "TA-009-CLOUDFLARE-R2-01",
+        "provider": "Cloudflare R2",
+        "type": "S3-compatible access key pair",
+        "scope": "account e795d72e1d78e7db7be43141e19a5c47, endpoint https://e795d72e1d78e7db7be43141e19a5c47.r2.cloudflarestorage.com",
+        "expiresAt": "no expiry set by owner",
+        "verified": true,
+        "verifiedBy": "SigV4 ListBuckets returned 200 with both buckets; per-bucket ListObjectsV2 returned 200",
+        "valueRecorded": false
+      },
+      {
+        "reference": "TA-009-UPTIMEROBOT-01",
+        "provider": "UptimeRobot",
+        "type": "read-only API key",
+        "scope": "monitor read access only",
+        "expiresAt": "no expiry set by owner",
+        "verified": true,
+        "verifiedBy": "POST /v2/getMonitors returned stat=ok with 4 monitors",
+        "valueRecorded": false
+      },
+      {
+        "reference": "TA-009-SENTRY-01",
+        "provider": "Sentry",
+        "type": "OAuth client secret",
+        "scope": "not usable standalone",
+        "expiresAt": "not applicable",
+        "verified": false,
+        "verifiedBy": "GET /api/0/ and /api/0/organizations/ both return 401 when the client secret is presented as a bearer token",
+        "reason": "A Sentry OAuth client secret only authenticates as part of the authorization-code flow and requires the paired client ID plus a registered redirect URI. It cannot read the API on its own.",
+        "valueRecorded": false
+      }
+    ],
+    "cloudflareInventory": {
+      "accountId": "e795d72e1d78e7db7be43141e19a5c47",
+      "accountName": "Amorebey@gmail.com's Account",
+      "members": 1,
+      "zones": 0,
+      "workersScripts": 0,
+      "kvNamespaces": 0,
+      "pagesProjects": 0,
+      "r2Buckets": [
+        {
+          "name": "fsts-qualivanta-production",
+          "created": "2026-12-21T00:58:28Z",
+          "objectsSampled": 0,
+          "owner": "QUALIVANTA"
+        },
+        {
+          "name": "fsts-regivanta-production",
+          "created": "2026-12-21T00:57:56Z",
+          "objectsSampled": 0,
+          "owner": "REGIVANTA"
+        }
+      ],
+      "interpretation": "Cloudflare is used for R2 object storage only. There are no Workers, no KV namespaces, no Pages projects and no zones, so Cloudflare holds no DNS and no compute for this portfolio. The two buckets are one-per-product, which satisfies the independent data boundary requirement: no bucket is shared between QUALIVANTA and REGIVANTA.",
+      "dnsNote": "Both qualivanta.tech and regivanta.com resolve to ns1.vercel-dns.com and ns2.vercel-dns.com, so DNS is managed by Vercel, not Cloudflare. This is consistent with the zero-zone inventory.",
+      "bucketNamingNote": "The bucket names carry a -production suffix while the Vercel projects carry production and preview targets. If preview deployments write to the same bucket, preview data would land in the production bucket. This is a boundary question for the owner, not a defect that configuration can fix without a value."
+    },
+    "uptimeRobotMonitors": {
+      "total": 4,
+      "allUp": true,
+      "monitors": [
+        {
+          "id": 805104796,
+          "name": "QUALIVANTA System",
+          "url": "https://app.qualivanta.tech",
+          "type": "HTTP(s)",
+          "interval": 300,
+          "status": "up",
+          "httpProbe": 302,
+          "vercelProject": "qualivanta-system"
+        },
+        {
+          "id": 805104865,
+          "name": "QUALIVANTA Website",
+          "url": "https://www.qualivanta.tech",
+          "type": "HTTP(s)",
+          "interval": 300,
+          "status": "up",
+          "httpProbe": 200,
+          "vercelProject": "qualivanta-site"
+        },
+        {
+          "id": 805104633,
+          "name": "REGIVANTA System",
+          "url": "https://app.regivanta.com",
+          "type": "HTTP(s)",
+          "interval": 300,
+          "status": "up",
+          "httpProbe": 200,
+          "vercelProject": "regivanta-system"
+        },
+        {
+          "id": 805104775,
+          "name": "REGIVANTA Website",
+          "url": "https://www.regivanta.com",
+          "type": "HTTP(s)",
+          "interval": 300,
+          "status": "up",
+          "httpProbe": 200,
+          "vercelProject": "regivanta-website"
+        }
+      ],
+      "coverage": "All four monitors map one-to-one onto the four product Vercel projects and all four targets respond. The three FSTS hubs are not monitored.",
+      "gap": "FSTS Compliance Core, FSTS API Hub and FSTS AI Hub have no UptimeRobot monitor. Monitoring for the three hubs is a genuine owner action because it needs the production hostnames, which are not yet approved for activation."
+    }
   }
 }

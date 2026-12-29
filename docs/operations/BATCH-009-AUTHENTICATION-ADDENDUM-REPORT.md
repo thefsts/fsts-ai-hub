@@ -195,3 +195,95 @@ Cloudflare, Clerk, Sentry and UptimeRobot owner sessions; the QUALIVANTA provide
 set awaiting owner approval; the three previously exposed credentials in
 `thefsts/Be-Secure-Services-/.replit` remaining unrevoked as a separate urgent owner-only
 revocation task; and Resend, which remains deferred.
+
+---
+
+## 8. Addendum 002 — provider credentials supplied and verified
+
+The owner supplied Cloudflare, Sentry and UptimeRobot credentials out of band. All were
+stored outside every repository in mode-600 files, verified against the provider APIs, and
+recorded here by reference only. No value appears in this document, in the manifest, in a
+repository, in a log or in an application file.
+
+### Temporary authorization register
+
+| Reference                 | Provider      | Type                               | Verified | Expiration              |
+| ------------------------- | ------------- | ---------------------------------- | -------- | ----------------------- |
+| `TA-009-GITHUB-01`        | GitHub        | fine-grained personal access token | yes      | 2027-01-04 23:57:20 UTC |
+| `TA-009-CLOUDFLARE-01`    | Cloudflare    | account-scoped API token           | yes      | no expiry set by owner  |
+| `TA-009-CLOUDFLARE-R2-01` | Cloudflare R2 | S3-compatible access key pair      | yes      | no expiry set by owner  |
+| `TA-009-UPTIMEROBOT-01`   | UptimeRobot   | read-only API key                  | yes      | no expiry set by owner  |
+| `TA-009-SENTRY-01`        | Sentry        | OAuth client secret                | **no**   | not applicable          |
+
+### Cloudflare — verified, configuration complete
+
+The account-scoped API token succeeds on the account, R2, Workers, KV, Pages, zones and
+members endpoints. `/user/tokens/verify` returns error code 1000, which is expected for an
+account-scoped token with no user-level permission — the token is valid, and the earlier
+dead wrangler credential is superseded.
+
+Account inventory: one member, **zero zones, zero Workers scripts, zero KV namespaces, zero
+Pages projects, two R2 buckets**.
+
+| Bucket                       | Created              | Objects sampled | Owner      |
+| ---------------------------- | -------------------- | --------------- | ---------- |
+| `fsts-qualivanta-production` | 2026-12-21 00:58 UTC | 0               | QUALIVANTA |
+| `fsts-regivanta-production`  | 2026-12-21 00:57 UTC | 0               | REGIVANTA  |
+
+The R2 access key pair was verified with a SigV4 `ListBuckets` (200, both buckets) and a
+per-bucket `ListObjectsV2` (200, no objects).
+
+Cloudflare is therefore R2-only in this portfolio: no DNS and no compute. That is consistent
+with the zero-zone result, and both `qualivanta.tech` and `regivanta.com` resolve to
+`ns1.vercel-dns.com` / `ns2.vercel-dns.com`, so DNS is managed by Vercel. The two buckets are
+one per product, so no bucket is shared and the independent data boundary holds.
+
+One boundary question for the owner: the buckets carry a `-production` suffix while the
+Vercel projects carry both production and preview targets. If a preview deployment writes to
+the same bucket, preview data lands in the production bucket. That cannot be resolved by
+configuration alone because the bucket name is a value.
+
+### UptimeRobot — verified, four monitors, all up
+
+| ID        | Name               | URL                         | Interval | Status | HTTP probe | Vercel project    |
+| --------- | ------------------ | --------------------------- | -------- | ------ | ---------- | ----------------- |
+| 805104796 | QUALIVANTA System  | https://app.qualivanta.tech | 300s     | up     | 302        | qualivanta-system |
+| 805104865 | QUALIVANTA Website | https://www.qualivanta.tech | 300s     | up     | 200        | qualivanta-site   |
+| 805104633 | REGIVANTA System   | https://app.regivanta.com   | 300s     | up     | 200        | regivanta-system  |
+| 805104775 | REGIVANTA Website  | https://www.regivanta.com   | 300s     | up     | 200        | regivanta-website |
+
+All four monitors map one-to-one onto the four product Vercel projects and all four targets
+respond. The three FSTS hubs are **not** monitored — that is a genuine owner action, because
+monitoring them needs production hostnames that are not yet approved for activation.
+
+`QUALIVANTA_UPTIMEROBOT_MONITOR_IDS` is stored as an encrypted Vercel variable and returns an
+opaque blob even with `decrypt=true`, and `UPTIMEROBOT_API_KEY` is `sensitive` and returns an
+empty value. The monitor list above is therefore the authoritative record; whether the
+encrypted variable matches it can only be confirmed in the Vercel dashboard.
+
+### Sentry — still unverified
+
+The supplied OAuth client secret returns 401 on `/api/0/` and `/api/0/organizations/` when
+presented as a bearer token. A Sentry OAuth client secret only authenticates as part of the
+authorization-code flow and needs the paired client ID plus a registered redirect URI. Sentry
+therefore remains blocked: an organisation auth token, or the client ID for the OAuth flow,
+is required. `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` and `NEXT_PUBLIC_SENTRY_DSN`
+are already set on both product Vercel projects.
+
+### New findings
+
+**FIND-009-A05 — Cloudflare inventory.** Two R2 buckets, both empty, no other Cloudflare
+resources. Configuration is complete; no change needed.
+
+**FIND-009-A06 — Cloudflare verify code 1000.** Expected for an account-scoped token, not a
+dead credential.
+
+**FIND-009-A07 — Sentry client secret unusable standalone.** Recorded above.
+
+**FIND-009-A08 — stray domain on regivanta-system.** The `regivanta-system` Vercel project
+carries a second verified domain, `thefsts-fsts-company-command-center.vercel.app`, alongside
+`app.regivanta.com`. A company command-centre hostname pointing at the REGIVANTA system
+project crosses the product boundary and should be removed or reassigned unless it is
+intentional. Flagged for owner decision.
+
+**FIND-009-A09 — encrypted variables unreadable.** Recorded above.
