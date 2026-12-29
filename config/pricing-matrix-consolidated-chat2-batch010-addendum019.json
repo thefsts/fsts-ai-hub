@@ -1,0 +1,214 @@
+{
+  "$comment": "Consolidated FSTS pricing matrix recovered for Batch 010 Addendum 019. READ-ONLY RECONCILIATION. Stripe is NOT modified, no price is activated or invented. Every row carries an explicit classification: APPROVED | REPOSITORY | PUBLISHED_MARKETING | PROPOSED | HISTORICAL | NOT_PUBLISHED.",
+  "schema": "fsts.pricing-matrix.consolidated.v1",
+  "generatedBy": "FSTS Master Configuration PM — Chat 2",
+  "addendum": "Batch 010 Addendum 019 — Portfolio Configuration Execution and Integration Readiness",
+  "date": "2026-12-29",
+  "approvalGate": {
+    "status": "CLOSED",
+    "rule": "Stripe remains unchanged until owner AND Master PM approve this consolidated matrix.",
+    "stripeTokenType": "rk_test (read-only test key) — no write performed"
+  },
+  "classificationVocabulary": [
+    "APPROVED",
+    "REPOSITORY",
+    "PUBLISHED_MARKETING",
+    "PROPOSED",
+    "HISTORICAL",
+    "NOT_PUBLISHED"
+  ],
+  "monetaryUnitConvention": {
+    "patchesDefence": "INTEGER CENTS in repository code; USD decimals in marketing copy",
+    "armaSystem360": "USD decimals (priceMonthly)",
+    "operonCrm": "USD whole dollars",
+    "taya": "USD whole dollars/month",
+    "servexa": "USD whole dollars/month",
+    "lawShield": "custom quote — no public price list",
+    "armaCannabis": "not published"
+  },
+  "sources": [
+    "repos/PATCHES/convex/stripe/priceCatalog.ts",
+    "repos/PATCHES/apps/web/app/plans/page.tsx",
+    "repos/PATCHES/packages/privacy-core/src/plans.ts",
+    "repos/PATCHES/docs/BILLING_ENTITLEMENTS.md",
+    "repos/PATCHES/docs/ENTITLEMENT_CONTRACT.md",
+    "https://www.patchesdefense.com/plans (live production alias, deployment dpl_5qHF6XBrVs9wibHwzCuddPPmMu6i, commit ae77ab5, 2026-08-28)",
+    "repos/thefsts-arma-system-360-platform/convex/entitlements/pricingTiers.ts",
+    "repos/operon-crm/crm-platform/apps/convex/convex/pricingConfig.ts",
+    "repos/TAYA/convex/addons.ts",
+    "repos/PortalServexa/src/app/pricing/page.tsx",
+    "repos/lawshield",
+    "repos/arma-cannabis-security-logistics",
+    "config/pricing-evidence-chat2-batch010-addendum014-portfolio.json",
+    "config/pricing-approval-gate.json"
+  ],
+  "systems": {
+    "patchesDefence": {
+      "commercialProduct": true,
+      "sourcesCompared": 4,
+      "conflict": "YES — three distinct retail ladders exist (see retailLadderConflict).",
+      "retailLadderConflict": {
+        "summary": "Repository canonical catalogue and repository plans page agree with each other. The live marketing website and the (zero-importer) privacy-core plans.ts agree with each other. The two pairs disagree on five of six tiers.",
+        "A_repositoryCanonical": {
+          "classification": "REPOSITORY",
+          "source": "repos/PATCHES/convex/stripe/priceCatalog.ts (CANONICAL_PLAN_PRICES) + repos/PATCHES/apps/web/app/plans/page.tsx",
+          "annualRule": "annual = floor(monthly x 12 x 0.90) — 10% annual prepay discount",
+          "tiers": [
+            { "planKey": "essential", "label": "Essential", "monthlyCents": 1499, "monthlyUsd": 14.99, "annualCents": 16189, "annualUsd": 161.89, "devices": 1 },
+            { "planKey": "protect", "label": "Protect", "monthlyCents": 2499, "monthlyUsd": 24.99, "annualCents": 26989, "annualUsd": 269.89, "devices": 2 },
+            { "planKey": "ghost", "label": "Ghost", "monthlyCents": 3999, "monthlyUsd": 39.99, "annualCents": 43189, "annualUsd": 431.89, "devices": 3 },
+            { "planKey": "ghost_guard", "label": "Ghost Guard", "monthlyCents": 5999, "monthlyUsd": 59.99, "annualCents": 64789, "annualUsd": 647.89, "devices": 5 },
+            { "planKey": "black", "label": "Black", "monthlyCents": 8999, "monthlyUsd": 89.99, "annualCents": 97189, "annualUsd": 971.89, "devices": 7 },
+            { "planKey": "family_guard", "label": "Family Guard", "monthlyCents": 12999, "monthlyUsd": 129.99, "annualCents": 140389, "annualUsd": 1403.89, "devices": 8 }
+          ]
+        },
+        "B_publishedMarketing": {
+          "classification": "PUBLISHED_MARKETING",
+          "source": "https://www.patchesdefense.com/plans (live) — matches repos/PATCHES/packages/privacy-core/src/plans.ts exactly",
+          "annualRule": "annual = 10 x monthly (no 10% discount applied)",
+          "tiers": [
+            { "planKey": "essential", "label": "Essential", "monthlyUsd": 14.99, "annualUsd": 149, "devices": 1 },
+            { "planKey": "protect", "label": "Protect", "monthlyUsd": 29.99, "annualUsd": 299, "devices": 2 },
+            { "planKey": "ghost", "label": "Ghost", "monthlyUsd": 49.99, "annualUsd": 499, "devices": 3 },
+            { "planKey": "ghost_guard", "label": "Ghost Guard", "monthlyUsd": 69.99, "annualUsd": 699, "devices": 5 },
+            { "planKey": "black", "label": "Black", "monthlyUsd": 99.99, "annualUsd": 999, "devices": 7 },
+            { "planKey": "family_guard", "label": "Family Guard", "monthlyUsd": 129.99, "annualUsd": 1299, "devices": 8 }
+          ],
+          "deploymentNote": "The live production alias www.patchesdefense.com points at deployment dpl_5qHF6XBrVs9wibHwzCuddPPmMu6i (commit ae77ab5, 2026-08-28). All newer patches-website builds are CANCELED, so the repository plans page (ladder A) is NOT what the public sees."
+        },
+        "C_privacyCorePlans": {
+          "classification": "REPOSITORY (zero importers)",
+          "source": "repos/PATCHES/packages/privacy-core/src/plans.ts",
+          "importers": 0,
+          "note": "Identical amounts to the live marketing site (ladder B). Not dead by value — dead by wiring: nothing imports it, so it cannot be the source of truth for billing.",
+          "tiersCents": { "essential": 1499, "protect": 2999, "ghost": 4999, "ghost_guard": 6999, "black": 9999, "family_guard": 12999 },
+          "annualCents": { "essential": 14900, "protect": 29900, "ghost": 49900, "ghost_guard": 69900, "black": 99900, "family_guard": 129900 }
+        },
+        "resolutionRequired": "Owner must designate ONE authoritative retail ladder. Until then the billing catalogue (ladder A) must not be activated and the marketing site must not be treated as approved pricing."
+      },
+      "addOns": [
+        {
+          "name": "Emergency Wipe add-on",
+          "classification": "PUBLISHED_MARKETING",
+          "price": "+$14.99 per eligible enrolled device",
+          "source": "https://www.patchesdefense.com/plans",
+          "repositoryStatus": "apps/web/app/plans/page.tsx lists it with NO price ('terms not finalized')",
+          "constraints": "Eligible enrolled devices only; requires device management, explicit consent, OS capability and law."
+        },
+        {
+          "name": "ARMA-integrated PATCHES add-ons",
+          "classification": "REPOSITORY (zero importers)",
+          "source": "repos/PATCHES/packages/privacy-core/src/plans.ts (armaAddOns)",
+          "items": [
+            { "key": "alert_patches", "monthlyCents": 2999, "monthlyUsd": 29.99, "requires": "arma_alert" },
+            { "key": "domus_home_ghost", "monthlyCents": 3999, "monthlyUsd": 39.99, "requires": "arma_domus" },
+            { "key": "total_ghost", "monthlyCents": 5999, "monthlyUsd": 59.99, "requires": "arma_alert+arma_domus" }
+          ],
+          "note": "These are the only priced ARMA-integrated PATCHES add-ons found anywhere in source. They are not wired to any importer, not in the Stripe catalogue, and not published."
+        }
+      ],
+      "paidBeta": {
+        "classification": "APPROVED (owner-approved paid beta, NOT ACTIVATED)",
+        "construct": "Ghost $49.99/mo paid beta granting Black-tier access",
+        "retailReference": "Black $99.99/mo",
+        "evidence": "regivanta lib/system/paid-beta-pricing-v1.ts @ 536abaf; recorded in config/pricing-approval-gate.json and BATCH-010-ADDENDUM-001/004 reports",
+        "activationStatus": "NOT ACTIVATED — no Stripe price created, not shown on /plans"
+      },
+      "familyPlanProposal": {
+        "classification": "PROPOSED (owner proposal only)",
+        "proposal": "Family-plan options beginning at Protect, up to six devices",
+        "implemented": false,
+        "evidence": "Repository-wide grep for 'family plan', 'six devices', '6 devices', 'up to six' returns zero matches in repos/PATCHES. The existing family_guard plan is a different artefact (8 devices).",
+        "note": "Must not be published or priced until the owner approves it commercially."
+      },
+      "nonPricedTiers": [
+        { "name": "Executive", "classification": "PUBLISHED_MARKETING (planning position)", "publishedPosition": "$149/user/month", "repositoryStatus": "plans page: separately approved commercial agreement, no price" },
+        { "name": "Business", "classification": "PUBLISHED_MARKETING (planning position)", "publishedPosition": "from $199/month plus protected users/devices", "repositoryStatus": "plans page: approved commercial agreements, no public pricing" },
+        { "name": "Enterprise / OEM / partner API", "classification": "PUBLISHED_MARKETING", "publishedPosition": "custom contracts", "repositoryStatus": "no public pricing" }
+      ],
+      "billingIntervals": ["monthly", "annual"],
+      "stripePriceEnvVars": [
+        "STRIPE_PRICE_ESSENTIAL", "STRIPE_PRICE_ESSENTIAL_ANNUAL",
+        "STRIPE_PRICE_PROTECT", "STRIPE_PRICE_PROTECT_ANNUAL",
+        "STRIPE_PRICE_GHOST", "STRIPE_PRICE_GHOST_ANNUAL",
+        "STRIPE_PRICE_GHOST_GUARD", "STRIPE_PRICE_GHOST_GUARD_ANNUAL",
+        "STRIPE_PRICE_BLACK", "STRIPE_PRICE_BLACK_ANNUAL",
+        "STRIPE_PRICE_FAMILY_GUARD", "STRIPE_PRICE_FAMILY_GUARD_ANNUAL"
+      ],
+      "stripeActionTaken": "NONE — gate CLOSED"
+    },
+    "armaSystem360": {
+      "commercialProduct": true,
+      "source": "repos/thefsts-arma-system-360-platform/convex/entitlements/pricingTiers.ts",
+      "classification": "REPOSITORY (published but unverified — no owner approval artefact in repository)",
+      "verifiedUnchangedThisAddendum": true,
+      "detailRef": "config/pricing-evidence-chat2-batch010-addendum014-portfolio.json#systems.armaSystem360",
+      "subsystems": {
+        "armaAlert": { "beta": { "basic": 15.99, "standard": 29.99, "premium": 79.99 }, "production": { "basic": 19, "standard": 49, "premium": 89 }, "unit": "USD/month" },
+        "sentinel": { "beta": { "tier1": 125, "tier2": 250, "tier3": 500 }, "production": { "tier1": 199, "tier2": 399, "tier3": 799 }, "annualContractDiscount": "10-15% (contract-based)" },
+        "domus": { "beta": { "basic": 15.99, "standard": 29.99, "premium": 79.99 }, "production": { "basic": 19.99, "standard": 49.99, "premium": 99.99 } },
+        "attorneyPortal": { "civilRights": 149, "criminalDefense": 129, "carCrashPI": 119, "trialDays": 14, "yearlyDiscountPct": 17, "annual": { "civilRights": 1490, "criminalDefense": 1290, "carCrashPI": 1190 } },
+        "crmPos": { "beta": 39.99, "production": { "crmOnly": 69.99, "crmWithMarketing": 89.99 } },
+        "addOns": { "elderGuardian": { "priceYearly": 100 } }
+      },
+      "stripeActionTaken": "NONE"
+    },
+    "operonCrm": {
+      "commercialProduct": true,
+      "source": "repos/operon-crm/crm-platform/apps/convex/convex/pricingConfig.ts",
+      "classification": "REPOSITORY (published but unverified)",
+      "verifiedUnchangedThisAddendum": true,
+      "detailRef": "config/pricing-evidence-chat2-batch010-addendum014-portfolio.json#systems.operonCrm",
+      "planCategories": {
+        "small_business": { "Starter": 29, "Growth": 49, "Pro": 79, "Elite": 99, "White Label": 199 },
+        "restaurant_retail": { "Starter": 69, "Growth": 99, "Pro": 150, "White Label": 199 },
+        "professional": { "Self-Employed": 49, "Small Business": 69, "Growth": 99, "Business": 149, "White Label": 299 },
+        "social_media": { "Starter": 29, "Growth": 49, "Pro": 149, "White Label": 249 }
+      },
+      "unit": "USD whole dollars/month",
+      "moduleAddOns": "see detailRef (full add-on ladder: Storage, Contacts, Email, AI Boost/Plus/Pro/Power, additional users, locations, lead generation, reputation, Operon Geofence 99/199/399/749, social publisher, POS, e-commerce, gym, gun range, custom domain, branding, white-label, JONNIE AI, promotion network, developer/API packs, AI gateway, intelligence, reporting, automations, email marketing, document/proposal, e-signature, client portal, integrations, forms, setup fees, training, priority support, dedicated success)",
+      "stripeActionTaken": "NONE"
+    },
+    "taya": {
+      "commercialProduct": false,
+      "commercialStatus": "Internal FSTS technology system — not a separately marketed commercial product.",
+      "source": "repos/TAYA/convex/addons.ts",
+      "classification": "REPOSITORY (published but unverified)",
+      "addOns": { "Social Publisher Pro": 49, "AI Blog Writer": 39, "Smart SEO Pro": 29, "Website Health Pro": 19, "Accessibility Pro": 19, "Forms Pro": 24 },
+      "unit": "USD whole dollars/month",
+      "stripeActionTaken": "NONE"
+    },
+    "servexa": {
+      "commercialProduct": false,
+      "commercialStatus": "Internal FSTS technology system — not a separately marketed commercial product.",
+      "source": "repos/PortalServexa/src/app/pricing/page.tsx",
+      "classification": "REPOSITORY (published but unverified)",
+      "plans": { "Starter": 29, "Professional": 79, "Business": 199 },
+      "unit": "USD whole dollars/month",
+      "checkout": "no self-serve checkout — CTA routes to /contact",
+      "stripeActionTaken": "NONE"
+    },
+    "lawShield": {
+      "commercialProduct": false,
+      "commercialStatus": "Independent partner system (partner-owned). Not an FSTS commercial product.",
+      "classification": "NOT_PUBLISHED",
+      "finding": "No public price list in source. No partner-integration charge is defined in ARMA or Law Shield source.",
+      "stripeActionTaken": "NONE"
+    },
+    "armaCannabis": {
+      "commercialProduct": false,
+      "commercialStatus": "Standalone system, not yet launched; armacannabis.com is a reserved future domain (not purchased).",
+      "classification": "NOT_PUBLISHED",
+      "finding": "No pricing configuration in repos/arma-cannabis-security-logistics. INTEGRATION_CONTRACTS.md explicitly states pricing is internal-only and never sent to the standalone frontend.",
+      "stripeActionTaken": "NONE"
+    }
+  },
+  "outstandingOwnerDecisions": [
+    "Designate the authoritative PATCHES retail ladder (A: repository canonical 14.99/24.99/39.99/59.99/89.99/129.99 with 10% annual discount, or B: published marketing 14.99/29.99/49.99/69.99/99.99/129.99 with 10x annual).",
+    "Confirm whether the $49.99 Ghost paid beta (granting Black) is still the approved beta construct.",
+    "Approve or reject the family-plan proposal (up to six devices from Protect).",
+    "Decide whether Executive / Business / Enterprise get prices or remain agreement-only.",
+    "Approve the ARMA-integrated PATCHES add-on prices (alert_patches 29.99, domus_home_ghost 39.99, total_ghost 59.99) and whether they enter the Stripe catalogue.",
+    "Approve the Emergency Wipe add-on price (+$14.99/device) for the repository plans page."
+  ]
+}
