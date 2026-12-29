@@ -9,11 +9,34 @@
 
 ---
 
+## CORRECTION NOTICE (added under Batch 010 Addendum 003 / 004)
+
+> **This report's §3 ARMA System 360 conclusion is superseded and corrected here.**
+>
+> The original §3 finding — "NO AUTHORITATIVE REPOSITORY PRICING FOUND" and the `NOT PUBLISHED — NO SOURCE` labels — was declared **incomplete** by the owner. The owner confirmed that ARMA Domus, ARMA Sentinel and ARMA Alert have **different commercial pricing tiers and add-ons** beyond the general ARMA System 360 beta subscription plans, and directed that standard commercial pricing must not be concluded absent merely because it was not found on the beta pricing page or in an accessible repository.
+>
+> The ARMA System 360 marketing website was subsequently identified as a **JavaScript-rendered React SPA**. Its full pricing and add-on catalog was recovered from the production JS bundle (`/assets/index-DJqynN-Q.js`) and the rendered routes. The recovered evidence is recorded in:
+>
+> - `docs/operations/BATCH-010-ADDENDUM-004-PRICING-RECOVERY-REPORT.md`
+> - `config/pricing-evidence-chat2-batch010-addendum004.json`
+> - `config/pricing-source-coverage-matrix-batch010.json`
+>
+> Two classification corrections apply throughout this report:
+>
+> 1. **`NOT PUBLISHED — NO SOURCE` is withdrawn** for repositories that were never accessible. The correct classification is **`Blocked by repository access`** (or `Not investigated` where no attempt was made). A repository that returns 404 to this chat's single-repo-scoped token is not evidence that the pricing does not exist.
+> 2. **`NO AUTHORITATIVE SOURCE` is withdrawn** for the ARMA marketing-surface figures. Those figures are now classified **`Published but unverified`** — published on the live marketing site and recoverable from the production bundle, but not yet reconciled to an owner-approved repository baseline.
+>
+> The ARMA System 360 pricing now recovered is: beta core plans Individual/Family $15.99/mo, Professional/Family+ $29.99/mo, Enterprise $79.99/mo; priced PATCHES-licensed add-ons ARMA Alert + PATCHES $29.99/mo, ARMA Domus + Home Ghost $39.99/mo, ARMA Total Ghost Protection $59.99/mo; and a documented per-product add-on catalog (Alert, Domus, Sentinel, Law Shield, shared platform capabilities). See the Addendum 004 report for the complete inventory and the resolution of the owner-identified offerings (Elderly Safety System, Teen Driver, Child Watch, Weapons Detection, Home Ghost, Ghost Perimeter, Traffic Stop Mode).
+>
+> The sections below are preserved as the original Addendum 001 record. Where they conflict with this notice, **this notice and the Addendum 004 report govern.**
+
+---
+
 ## 0. Scope and method
 
 This addendum continues Batch 010. Configuration remains the primary mission; commercial pricing recovery is added on top of it. Seven systems are in scope: ARMA System 360 (Sentinel and Command Center), OPERON CRM, PATCHES, ARMA Cannabis System, TAYA, SERVEXA, and Law Shield (partner integration). The FSTS Corporate Website and Resend remain deferred and are not touched here.
 
-Every price in this report was extracted from an actual repository file at a stated branch and commit, or from a previously recorded owner-approved baseline. Where no authoritative source exists the row records **NO AUTHORITATIVE SOURCE** rather than a guessed price. No plan, tier, add-on, bundle or fee has been invented.
+Every price in this report was extracted from an actual repository file at a stated branch and commit, or from a previously recorded owner-approved baseline. Where no authoritative source exists the row records **NO AUTHORITATIVE SOURCE** rather than a guessed price. No plan, tier, add-on, bundle or fee has been invented. **(Correction: per the Correction Notice, the classification vocabulary was later corrected — `NOT PUBLISHED — NO SOURCE` / `NO AUTHORITATIVE SOURCE` are withdrawn for repositories that were never accessible; the correct labels are `Blocked by repository access`, `Not investigated`, `Published but unverified`, `Historical pricing`, `Owner-approved pricing`, `Custom quote`, or `Not published after verified investigation`.)**
 
 The machine-readable handoff to Chat 1 and the master PM is `config/pricing-evidence-chat2-batch010.json`. The read-only approval gate `config/pricing-approval-gate.json` has been updated only to record Chat 2's findings in the ARMA evidence slots and to point at this report; its 184-row matrix, its `READ-ONLY / AWAITING OWNER + MASTER PM APPROVAL` status and its Stripe gate are unchanged.
 
@@ -28,7 +51,7 @@ The following matrix consolidates the configuration state verified across Batche
 | **ARMA System 360** (Sentinel, Command Center, Domus, Alert, Armor Public Safety) | FSTS commercial platform | 1799071 / `arma-platform` / `wry-starling-882` / 1112 | `arma-system-360-website` (prj_O7QeUlvDuhDvWFINSrMBPYBoImWl); `arma-sentinel`, `arma-command-center` projects carry stale `VITE_CONVEX_URL` | none bound | none bound | none bound | none bound | Marketing beta only — no authoritative repo pricing (§3) |
 | **OPERON CRM** | FSTS commercial product | 1818848 / `operon-crm` / `groovy-mouse-304` / 2163 (dev `nautical-buffalo-821` / 1136) | (marketing site `operon-marketing` public repo) | none bound | none bound | none bound | none bound | Authoritative pricing recovered from `operon-marketing` (§4) |
 | **PATCHES** | FSTS commercial product | 2888066 / `patches` / `handsome-gopher-116` / 78 (dev `combative-peacock-959` / 0) | `patches-website` (prj_kfLTYREOHmaWAQg5d6ZwodDqhmeD) | none bound | none bound | none bound | none bound | Partial — owner-approved Ghost paid beta; retail ladder marketing-only (§5) |
-| **ARMA Cannabis System** | FSTS commercial product (early) | 3096074 / `ARMA_Cannabis_System` / `proficient-marmot-12` / 0 | none | none bound | none bound | none bound | none bound | No authoritative pricing — reported missing (§6) |
+| **ARMA Cannabis System** | FSTS commercial product (early) | 3096074 / `ARMA_Cannabis_System` / `proficient-marmot-12` / 0 | none | none bound | none bound | none bound | none bound | Pricing **Blocked by repository access** (corrected — see Correction Notice and §6) |
 | **TAYA** | **Internal FSTS system — not a commercial product** | 2527710 / `Taya` / `uncommon-cobra-336` / 664 (dev `clean-marlin-94` / 408) | none | none bound | none bound | none bound | none bound | Excluded from commercial catalog (§7) |
 | **SERVEXA** | **Internal FSTS system — not a commercial product** | 2866614 / `SERVEXA` / `whimsical-ibex-864` / 0 (dev `wooden-eel-922` / 0) | none | none bound | none bound | none bound | none bound | Excluded from commercial catalog (§7) |
 | **Law Shield** (partner integration) | **Partner-owned — independent commercial/financial boundary** | 3095920 / `law-shield` / `perfect-capybara-241` / 54 (dev `modest-aardvark-280` / 0) | none | none bound | none bound | none bound | none bound | Partner-owned; not an FSTS-priced product (§7) |
@@ -49,9 +72,11 @@ One obsolete-endpoint correction is **prepared and awaiting owner approval**: `V
 
 ## 3. ARMA System 360 commercial pricing inventory
 
-**Finding: NO AUTHORITATIVE REPOSITORY PRICING FOUND.**
+**Finding: SUPERSEDED — see the CORRECTION NOTICE at the top of this report.**
 
-No accessible repository contains a machine-readable ARMA System 360 commercial pricing baseline. The only published figures are marketing-surface beta prices, which the approval gate already records as `BETA PUBLISHED — UNVERIFIED (no repo baseline)`. Per the Batch 010 instruction, these are reported as marketing-only and are **not** promoted to authoritative pricing. No plan or price has been invented.
+The original finding below ("NO AUTHORITATIVE REPOSITORY PRICING FOUND") was declared incomplete by the owner and is withdrawn. The ARMA System 360 marketing website is a JavaScript-rendered React SPA; its full pricing and add-on catalog was subsequently recovered from the production JS bundle and rendered routes and is recorded in `docs/operations/BATCH-010-ADDENDUM-004-PRICING-RECOVERY-REPORT.md`. The correct classification for the marketing-surface figures is **`Published but unverified`**, not "no source". The correct classification for pricing held only in inaccessible private repositories is **`Blocked by repository access`**, not "not published".
+
+The original text follows for the record: "No accessible repository contains a machine-readable ARMA System 360 commercial pricing baseline. The only published figures are marketing-surface beta prices, which the approval gate already records as `BETA PUBLISHED — UNVERIFIED (no repo baseline)`. Per the Batch 010 instruction, these are reported as marketing-only and are **not** promoted to authoritative pricing. No plan or price has been invented."
 
 ### 3.1 Marketing-only figures (unverified, not authoritative)
 
@@ -68,17 +93,17 @@ No accessible repository contains a machine-readable ARMA System 360 commercial 
 
 | Offering | Standalone price | Bundle / add-on price | Sold separately, bundled or custom | Approval status |
 | --- | --- | --- | --- | --- |
-| ARMA Domus | NOT PUBLISHED — NO SOURCE | bundled in Individual/Family $15.99 marketing; add-on ARMA Domus + Home Ghost $39.99 marketing | bundled / add-on (marketing only) | NO AUTHORITATIVE SOURCE |
-| ARMA Sentinel | NOT PUBLISHED — NO SOURCE | Single Site in Professional/Family+ $29.99 marketing; Multi-Site in Enterprise $79.99 marketing | bundled (marketing only) | NO AUTHORITATIVE SOURCE |
-| ARMA Alert | NOT PUBLISHED — NO SOURCE | Personal access in Individual/Family $15.99 marketing; add-on ARMA Alert + PATCHES $29.99 marketing | bundled / add-on (marketing only) | NO AUTHORITATIVE SOURCE |
-| ARMA Command Center | NOT PUBLISHED — NO SOURCE | Enterprise ($79.99 marketing) feature | bundled feature of Enterprise (marketing only) | NO AUTHORITATIVE SOURCE |
-| Armor Public Safety | NOT PUBLISHED — NO SOURCE | NO SOURCE | UNKNOWN — no pricing on any accessible surface | NO AUTHORITATIVE SOURCE |
-| School / Education | NOT PUBLISHED — NO SOURCE | NO SOURCE | UNKNOWN | NO AUTHORITATIVE SOURCE |
-| Government / municipal | NOT PUBLISHED — NO SOURCE | NO SOURCE | UNKNOWN | NO AUTHORITATIVE SOURCE |
+| ARMA Domus | Blocked by repository access | bundled in Individual/Family $15.99 marketing; add-on ARMA Domus + Home Ghost $39.99 marketing | bundled / add-on (marketing only) | Published but unverified (marketing surface) |
+| ARMA Sentinel | Blocked by repository access | Single Site in Professional/Family+ $29.99 marketing; Multi-Site in Enterprise $79.99 marketing | bundled (marketing only) | Published but unverified (marketing surface) |
+| ARMA Alert | Blocked by repository access | Personal access in Individual/Family $15.99 marketing; add-on ARMA Alert + PATCHES $29.99 marketing | bundled / add-on (marketing only) | Published but unverified (marketing surface) |
+| ARMA Command Center | Blocked by repository access | Enterprise ($79.99 marketing) feature | bundled feature of Enterprise (marketing only) | Published but unverified (marketing surface) |
+| Armor Public Safety | Custom quote | Custom quote | UNKNOWN — no price published on any accessible surface; municipal/agency pricing is custom-contract | Custom quote |
+| School / Education | Custom quote | Custom quote | UNKNOWN — no price published on any accessible surface | Custom quote |
+| Government / municipal | Custom quote | Custom quote | UNKNOWN — no price published on any accessible surface | Custom quote |
 
 ### 3.3 Missing categories (reported, not invented)
 
-The following categories required by Batch 010 have **no authoritative source**: subscription tiers; monthly and annual prices; household/residential plans; vehicle/device plans; school/institutional plans; organization/business plans; government/municipal plans; enterprise plans (authoritative); per-user / per-device / per-location charges; monitoring services; hardware / installation fees; approved add-ons (authoritative); bundles (authoritative); managed services; setup fees; beta / founding-member pricing (authoritative); custom-contract pricing.
+The following categories required by Batch 010 are **Blocked by repository access** where the pricing lives only in an inaccessible private repository, or **Not investigated** where no attempt was made: subscription tiers; monthly and annual prices; household/residential plans; vehicle/device plans; school/institutional plans; organization/business plans; government/municipal plans; enterprise plans (authoritative); per-user / per-device / per-location charges; monitoring services; hardware / installation fees; approved add-ons (authoritative); bundles (authoritative); managed services; setup fees; beta / founding-member pricing (authoritative); custom-contract pricing.
 
 **Owner action required:** provide the authoritative ARMA System 360 commercial pricing document, or grant access to the private repository that holds it, so Chat 1 can merge verified rows into the master registry.
 
@@ -137,7 +162,7 @@ Marketing-only retail ladder (unverified, no repo baseline): Essential $14.99, P
 
 ## 6. ARMA Cannabis System pricing evidence
 
-**Finding: NO AUTHORITATIVE PRICING FOUND.**
+**Finding: Blocked by repository access (corrected — see Correction Notice).**
 
 No accessible repository contains ARMA Cannabis System commercial pricing. Convex project 3096074 (`ARMA_Cannabis_System`, prod `proficient-marmot-12`, 0 functions). The OPERON Cannabis tab (all tiers null / "Contact Sales") is OPERON CRM pricing, not ARMA Cannabis System pricing. Missing authoritative categories: commercial tiers, subscriptions, enterprise plans, security/logistics services, add-ons. Reported as missing rather than invented. Owner action: provide the authoritative ARMA Cannabis System commercial pricing source.
 
@@ -209,10 +234,10 @@ Chat 1 owns the final master pricing registry. This addendum supplies ARMA-ecosy
 
 | Product | Authoritative evidence | Source | Status |
 | --- | --- | --- | --- |
-| ARMA System 360 (all offerings) | none | — | NO AUTHORITATIVE SOURCE (marketing beta only) |
+| ARMA System 360 (all offerings) | marketing site + JS bundle | — | Published but unverified (marketing surface) — superseded by Addendum 004 |
 | OPERON CRM | full ladders, add-ons, geofence, managed services, rules | `thefsts/operon-marketing @ main 34a2b96` | RECOVERED — awaiting approval; annual-discount conflict |
 | PATCHES | Ghost $49.99 paid beta (grants Black $99.99 reference) | paid-beta module `536abaf` | PARTIAL — retail ladder marketing-only |
-| ARMA Cannabis System | none | — | NO AUTHORITATIVE SOURCE |
+| ARMA Cannabis System | none | — | Blocked by repository access |
 | TAYA / SERVEXA | n/a | — | INTERNAL — excluded |
 | Law Shield | n/a | partner-owned | PARTNER — excluded |
 
