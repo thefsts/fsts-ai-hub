@@ -1,0 +1,119 @@
+{
+  "addendum": "021",
+  "lane": "FSTS Master Configuration PM — Chat 2",
+  "baseline": "Addendum 020",
+  "date": "2026-12-29",
+  "gitIdentity": "thefsts <amorebey@gmail.com>",
+  "approvalGate": "CLOSED",
+  "generalDevelopmentRestartReady": false,
+  "generalDevelopmentRestartBlockers": [
+    "OPERON client portal stores raw session tokens in tokenHash (repair plan prepared, not executed)",
+    "ARMA System 360 PR #39 (record-level authz repair) open and unmerged",
+    "ARMA Cannabis Convex project 3096074 has no development deployment",
+    "Convex backup/DR blocked (team-level CONVEX_DEPLOY_KEY rejected by CLI; no Platform API backup route)",
+    "Monitoring gap: no Sentry/UptimeRobot coverage for ARMA/Cannabis/OPERON/PATCHES/TAYA/SERVEXA/Law Shield",
+    "Independent development Clerk credentials for OPERON not provisioned"
+  ],
+  "p0_01_armaAuthzRepair": {
+    "status": "COMPLETE_PR_OPEN_UNMERGED",
+    "repo": "thefsts-arma-system-360-platform",
+    "branch": "security/p0-01-arma-authz-repair-dec2026",
+    "commit": "63a2e28",
+    "pr": 39,
+    "merged": false,
+    "allowlistBefore": 41,
+    "allowlistAfter": 7,
+    "allowlistAfterClassification": { "intentionally-public": 7 },
+    "newRecordAuthzTests": 37,
+    "testResult": { "total": 126, "pass": 126, "fail": 0, "skipped": 0 },
+    "ci": {
+      "securityGates": { "run": 52611089767, "result": "failure", "cause": "pre-existing SCA dependency baseline (Gate 3), unrelated to authz repair" },
+      "e2e": { "run": 52611089875, "result": "success" }
+    },
+    "localTypecheckConvexValidation": "blocked locally (no node_modules, disk 93% / 623MB free); covered by candidate CI"
+  },
+  "p0_02_operonSecurityFollowUp": {
+    "status": "PLAN_PREPARED_OWNER_APPROVAL_REQUIRED",
+    "prs": [
+      { "number": 138, "branch": "security/guard-legacy-auth-actions-dec2026", "head": "e7115ce", "merged": false, "ci": "all success except pre-existing dependency audit (critical, prod)" },
+      { "number": 139, "branch": "security/complete-legacy-auth-guards-dec2026", "head": "06ee785", "merged": false, "ciRun": 52611720077, "ci": "all success except pre-existing dependency audit (critical, prod)" }
+    ],
+    "runtimeVerification": "BLOCKED — no independent dev Clerk credentials in provider env; preview/dev lack Clerk; dev Convex nautical-buffalo-821 stale",
+    "tokenHashDefect": {
+      "confirmed": true,
+      "detail": "clientPortal stores raw session tokens in tokenHash field",
+      "locations": [
+        "convex/clientPortal.ts:125 (insert tokenHash: token)",
+        "convex/clientPortal.ts:219 (insert raw sessionToken)",
+        "convex/clientPortal.ts:38 (query raw)",
+        "convex/clientPortal.ts:191 (query raw)",
+        "convex/clientPortal.ts:576 (reuse raw)",
+        "convex/clientPortal.ts:583 (reuse raw)",
+        "convex/clients.ts:80 (raw)",
+        "convex/clients.ts:82 (raw)"
+      ],
+      "referencePattern": "convex/apiTokens.ts already hashes correctly",
+      "unusedTable": "documentAccessTokens"
+    },
+    "repairPlanDoc": "docs/operations/OPERON-CRM-PORTAL-TOKEN-HASHING-REPAIR-PLAN.md",
+    "productionCodeChanged": false,
+    "geofenceIndependencePreserved": true
+  },
+  "p0_03_cannabisLawShieldContract": {
+    "status": "COMPLETE_PREPARED_NO_IMPLEMENTATION",
+    "doc": "docs/integrations/CANNABIS-TO-LAW-SHIELD-CONTRACT-PREPARED.md",
+    "contractIdentity": { "new": "arma-cannabis-lawshield.v1", "preservedUnchanged": "arma-lawshield.v1" },
+    "reconciledTopology": "ARMA Cannabis -> FSTS API Hub governed egress -> Law Shield /v1/* receiver; Compliance Hub supplies policy/control/evidence refs; no shared DB",
+    "directConnectionException": { "id": "EXC-CANNABIS-LAWSHIELD-DIRECT-001", "status": "NOT GRANTED — withdrawn as default" },
+    "requiredElementsAdded": 12,
+    "syntheticFixturesOnly": true,
+    "productionReady": false
+  },
+  "p0_04_portfolioConfiguration": {
+    "status": "EVIDENCE_COMPLETE_OWNER_ACTIONS_PENDING",
+    "evidenceDoc": "config/portfolio-configuration-evidence-chat2-batch010-addendum021-p0-04.json",
+    "envVarsDeleted": false,
+    "dynamicConsumersVerified": [
+      "convex/stripe/priceCatalog.ts:91 env[envVar] (12 STRIPE_PRICE_* vars)",
+      "convex/billing.ts:304 resolvePriceId(process.env, ...)",
+      "@clerk/nextjs clerkMiddleware reads CLERK_SECRET_KEY",
+      "scripts/vercel-ignore-dispatch.cjs reads VERCEL_PROJECT_ID / VERCEL_GIT_COMMIT_REF"
+    ],
+    "armaCannabisDevConvex": { "projectId": 3096074, "devDeploymentName": null, "gregariousSeahorse139Attached": false, "reuseClerkApp": "app_3O8U4ENmrcB9JfEa5tc5du37MmY" },
+    "monitoringGap": "no Sentry/UptimeRobot coverage for ARMA/Cannabis/OPERON/PATCHES/TAYA/SERVEXA/Law Shield; 6 monitor definitions prepared; free tier"
+  },
+  "p0_05_pricingMatrix": {
+    "status": "COMPLETE",
+    "doc": "config/pricing-matrix-addendum021-full-readable.json",
+    "armaSubsystemRowsRecovered": 30,
+    "weaponsDetection": "AI Detection tiers STARTER 49 / STANDARD 99 / ENTERPRISE 199 per month",
+    "teenDriver": "NOT_PUBLISHED (feature exists, no price)",
+    "childWatch": "NOT_PUBLISHED (not found in source)",
+    "patchesIntegrations": "29.99 / 39.99 / 59.99 per month",
+    "ownerApprovedBaselinesPreserved": ["QUALIVANTA", "REGIVANTA", "Combined Suite"],
+    "lawShieldPricingSeparate": true,
+    "stripeActionTaken": "NONE"
+  },
+  "p0_06_finalVerification": {
+    "status": "COMPLETE",
+    "reportDoc": "docs/operations/BATCH-010-ADDENDUM-021-P0-SECURITY-REPAIR-VERIFICATION-AND-PARTNER-CONTRACT-RECONCILIATION-REPORT.md",
+    "chat1Coordination": {
+      "hubStandards": "API-HUB.md + COMPLIANCE-HUB.md",
+      "convexInventory": "docs/operations/CONVEX-PROJECT-INVENTORY.md (22 projects, 33 deployments)",
+      "backupEvidence": "BLOCKED — see BATCH-010-ADDENDUM-017 backup report"
+    },
+    "ownerActions": [
+      "Provision independent development Clerk credentials for OPERON and refresh dev Convex",
+      "Create ARMA Cannabis dev Convex deployment (project 3096074); reuse existing Clerk app; do not attach gregarious-seahorse-139",
+      "Approve and execute OPERON portal token-hashing repair",
+      "Decide PR #39 merge after SCA baseline addressed; likewise PRs #138/#139",
+      "Provide write-capable Sentry/UptimeRobot tokens",
+      "Provide Convex CLI/dashboard access for backup/DR",
+      "Approve or reject EXC-CANNABIS-LAWSHIELD-DIRECT-001 if a direct connection is ever desired"
+    ],
+    "prsMerged": [],
+    "stripeWrites": "NONE",
+    "productionActivation": "NONE",
+    "newSpending": "NONE"
+  }
+}

@@ -1,0 +1,541 @@
+{
+ "$comment": "Batch 010 Addendum 021 \u2014 P0-04 Portfolio configuration completion. Read-only verification. No credential values printed, no secrets rotated, no destructive env changes, no production activation. Dynamic consumers, deployment scripts and runtime dependencies verified before classifying any variable as unnecessary.",
+ "standard": "FSTS Master Configuration Standard v1",
+ "generatedBy": "Chat 2 \u2014 FSTS Master Configuration PM",
+ "addendum": "021",
+ "subject": "P0-04 Portfolio configuration completion",
+ "date": "2026-12-29",
+ "baseline": "Addendum 020",
+ "secretsPrinted": false,
+ "secretsRotated": false,
+ "destructiveChangesMade": false,
+ "p0_04_1_patchesCredentialIsolationAndRotationPrep": {
+  "status": "VERIFIED \u2014 isolation plan + rotation prep complete; no secret deleted or rotated",
+  "dynamicConsumerVerification": {
+   "method": "Static grep for literal names + grep for dynamic env access (process.env[...], env[...], getEnv/readEnv) + deployment-script and CI workflow inspection + Vercel env API read.",
+   "dynamicConsumersFound": [
+    {
+     "file": "convex/stripe/priceCatalog.ts:91",
+     "pattern": "const value = env[envVar] where envVar = PLAN_PRICE_ENV[plan][interval]",
+     "varsConsumedDynamically": [
+      "STRIPE_PRICE_ESSENTIAL",
+      "STRIPE_PRICE_PROTECT",
+      "STRIPE_PRICE_GHOST",
+      "STRIPE_PRICE_GHOST_GUARD",
+      "STRIPE_PRICE_BLACK",
+      "STRIPE_PRICE_FAMILY_GUARD",
+      "STRIPE_PRICE_ESSENTIAL_ANNUAL",
+      "STRIPE_PRICE_PROTECT_ANNUAL",
+      "STRIPE_PRICE_GHOST_ANNUAL",
+      "STRIPE_PRICE_GHOST_GUARD_ANNUAL",
+      "STRIPE_PRICE_BLACK_ANNUAL",
+      "STRIPE_PRICE_FAMILY_GUARD_ANNUAL"
+     ],
+     "caller": "convex/billing.ts:304 resolvePriceId(process.env, planKey, interval)"
+    }
+   ],
+   "frameworkRuntimeConsumers": [
+    {
+     "note": "@clerk/nextjs clerkMiddleware reads CLERK_SECRET_KEY internally at runtime; static source search for process.env.CLERK_SECRET_KEY does not show it. CLERK_SECRET_KEY is a runtime dependency and MUST NOT be deleted based on static search."
+    }
+   ],
+   "deploymentScripts": {
+    "vercel_ignore_dispatch": "scripts/vercel-ignore-dispatch.cjs reads VERCEL_PROJECT_ID and VERCEL_GIT_COMMIT_REF (Vercel-injected, not user-set).",
+    "vercel_json": "root vercel.json buildCommand = npm run build --workspace=@patches/web; installCommand = npm install --workspaces --include-workspace-root. No secret env referenced.",
+    "ciWorkflows": [
+     ".github/workflows/chat3-validation.yml"
+    ]
+   },
+   "conclusion": "STRIPE_PRICE_* vars are dynamically consumed (env[envVar]) in Convex \u2014 must be preserved. CLERK_SECRET_KEY is a framework runtime dependency \u2014 must be preserved. No variable was deleted."
+  },
+  "vercelEnvInventory": {
+   "patches-system": {
+    "projectId": "prj_KYgDSVjVQTnLfAECpS6tdrrfkPgu",
+    "framework": "nextjs",
+    "root": null,
+    "vars": [
+     "NEXT_PUBLIC_CONVEX_URL (production)",
+     "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY (production)",
+     "VERCEL_PREVIEW_FEEDBACK_ENABLED (production)",
+     "NEXT_PUBLIC_SITE_URL (production,preview)",
+     "CLERK_SECRET_KEY (production,preview)",
+     "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY (production,preview)",
+     "EXPO_PUBLIC_CONVEX_URL (production,preview)",
+     "ARMA_PARTNER_CLIENT_ID (production,preview)",
+     "ARMA_PARTNER_CLIENT_SECRET (production,preview)"
+    ]
+   },
+   "patches-website": {
+    "projectId": "prj_kfLTYREOHmaWAQg5d6ZwodDqhmeD",
+    "framework": "nextjs",
+    "root": "apps/web",
+    "vars": 30,
+    "zeroConsumerTemplateLeftovers": [
+     "CHECKR_API_KEY",
+     "CONVEX_DEPLOY_KEY",
+     "FSTS_ALERT_FROM_EMAIL",
+     "FSTS_ALERT_TO_EMAIL",
+     "GITHUB_ACCESS_TOKEN",
+     "NEXT_PUBLIC_APP_NAME",
+     "NEXT_PUBLIC_APP_URL",
+     "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
+     "NEXT_PUBLIC_CLERK_SIGN_UP_URL",
+     "NEXT_PUBLIC_ENABLE_CANVA_INTEGRATION",
+     "NEXT_PUBLIC_ENABLE_NIL_MARKETPLACE",
+     "NEXT_PUBLIC_SENTRY_DSN",
+     "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+     "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+     "NEXT_PUBLIC_SUPABASE_URL",
+     "OPENAI_API_KEY",
+     "PRIVATE_BUCKET",
+     "PUBLIC_BUCKET",
+     "REGIVANTA_DEMO_FROM_EMAIL",
+     "REGIVANTA_DEMO_TO_EMAIL",
+     "RESEND_API_KEY",
+     "SENTRY_AUTH_TOKEN",
+     "SENTRY_ORG",
+     "SENTRY_PROJECT",
+     "SUPABASE_SERVICE_ROLE_KEY"
+    ],
+    "note": "Zero-consumer classification is from static search only; because these are template leftovers (RESEND/OPENAI/SUPABASE/SENTRY/CHECKR/GITHUB) with no framework runtime dependency, they are candidates for owner removal, NOT deleted by this lane."
+   }
+  },
+  "credentialIsolationPlan": {
+   "rule": "Each Vercel project binds only the env its build root consumes. Server-only secrets never scoped to client-exposed names.",
+   "patches_system_keep": [
+    "CLERK_SECRET_KEY",
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    "NEXT_PUBLIC_CONVEX_URL",
+    "NEXT_PUBLIC_SITE_URL",
+    "ARMA_PARTNER_CLIENT_ID",
+    "ARMA_PARTNER_CLIENT_SECRET"
+   ],
+   "patches_system_remove_candidates": [
+    "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY (zero consumers)",
+    "EXPO_PUBLIC_CONVEX_URL (zero consumers)",
+    "VERCEL_PREVIEW_FEEDBACK_ENABLED (zero consumers)"
+   ],
+   "patches_website_keep": [
+    "CLERK_SECRET_KEY",
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    "NEXT_PUBLIC_CONVEX_URL",
+    "STRIPE_SECRET_KEY",
+    "STRIPE_WEBHOOK_SECRET",
+    "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY"
+   ],
+   "patches_website_remove_candidates": "the 25 zero-consumer template leftovers listed above (owner approval required)",
+   "serverOnlySecrets": [
+    "CLERK_SECRET_KEY",
+    "ARMA_PARTNER_CLIENT_SECRET",
+    "STRIPE_SECRET_KEY",
+    "STRIPE_WEBHOOK_SECRET",
+    "PATCHES_PARTNER_RECEIPT_SECRET",
+    "CONVEX_DEPLOY_KEY"
+   ],
+   "note": "ARMA_PARTNER_CLIENT_SECRET is currently scoped to production+preview on patches-system; it is a server-only secret consumed by convex/http.ts and convex/partner/router.ts."
+  },
+  "rotationPrep": {
+   "status": "PREPARED \u2014 rotation deferred to owner after this runtime-consumer verification",
+   "rotationOrder": [
+    "1. Confirm no in-flight partner integrations depend on the current ARMA_PARTNER_CLIENT_SECRET (partner boundary is server-to-server; rotate client id + secret together).",
+    "2. Rotate ARMA_PARTNER_CLIENT_SECRET in Convex deployment env (not Vercel) \u2014 PATCHES partner boundary reads it server-side.",
+    "3. Rotate PATCHES_PARTNER_RECEIPT_SECRET (distinct from request-signing secret) in Convex deployment env.",
+    "4. Rotate CLERK_SECRET_KEY only after a new Clerk key is provisioned in the same Clerk application; update Vercel production+preview.",
+    "5. Rotate STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET only when the owner opens the Stripe gate (currently CLOSED).",
+    "6. Verify each rotation with a synthetic request; never log the secret value."
+   ],
+   "constraints": [
+    "No secret value recovered, printed, or written to any report/repo file.",
+    "Stripe gate CLOSED \u2014 no Stripe key rotated.",
+    "No env var deleted in this lane."
+   ]
+  }
+ },
+ "p0_04_2_armaCannabisDevConvexAndClerkBinding": {
+  "status": "BLOCKED ON OWNER \u2014 verified state, no write possible from this lane",
+  "convexProject": {
+   "projectId": 3096074,
+   "name": "ARMA Cannabis System",
+   "slug": "ARMA_Cannabis_System",
+   "prodDeploymentName": "proficient-marmot-12",
+   "devDeploymentName": null,
+   "verifiedVia": "GET https://api.convex.dev/v1/teams/447824/projects",
+   "finding": "No independent development Convex deployment exists (devDeploymentName = null).",
+   "requirement": "Owner must create an independent dev deployment inside existing project 3096074. Do NOT attach gregarious-seahorse-139.",
+   "blocker": "Convex Platform API in this lane is read-only for deployment creation; no CONVEX_DEPLOY_KEY write path for project 3096074."
+  },
+  "clerkBinding": {
+   "reuse": true,
+   "applicationId": "app_3O8U4ENmrcB9JfEa5tc5du37MmY",
+   "instanceId": "ins_3O8U4I83wWq8xbQbSZDKW5JynA7",
+   "finding": "Existing Clerk application identified for reuse; keys not supplied (owner action). Do NOT create a new Clerk application.",
+   "consumersVerified": [
+    "apps/web-cannabis/src/lib/env.ts (VITE_CLERK_PUBLISHABLE_KEY)",
+    "apps/web-cannabis/src/App.tsx (ClerkProvider)",
+    "convex/rbac/helpers.ts (Clerk identity)"
+   ],
+   "envContract": "Server-side .env.example lists CLERK_SECRET_KEY, CONVEX_DEPLOYMENT, CANNABIS_TRANSPORT_SERVICE_KEY, CANNABIS_TRANSPORT_SIGNING_SECRET, API_HUB_BASE_URL, API_HUB_MACHINE_CREDENTIAL. Frontend .env.example lists only VITE_CLERK_PUBLISHABLE_KEY, VITE_CONVEX_URL, VITE_CANNABIS_API_BASE_URL, VITE_COMPLIANCE_CORE_BASE_URL, VITE_APP_ENV."
+  },
+  "vercelBinding": {
+   "project": "arma-cannabis-security-logistics",
+   "projectId": "prj_vMlRBamHJeB1OdXizWGSgH2sC0WP",
+   "framework": "vite",
+   "rootDirectory": "apps/web-cannabis",
+   "envVars": 0,
+   "ssoProtection": "prod_deployment_urls_and_all_previews",
+   "note": "Zero env vars \u2014 no unintended auto production activation. Preview protected by Vercel SSO."
+  }
+ },
+ "p0_04_3_tayaServexaEnvReconciliation": {
+  "status": "MATRIX COMPLETE \u2014 safe reconciliation plan; no env deleted",
+  "taya": {
+   "vercelProject": "taya-system (prj_zQ7iyIhAOw5SyIaQp5xu3Oy101W1)",
+   "currentVars": [
+    {
+     "key": "VITE_CONVEX_URL",
+     "target": [
+      "production",
+      "preview"
+     ],
+     "type": "encrypted"
+    },
+    {
+     "key": "VITE_CLERK_PUBLISHABLE_KEY",
+     "target": [
+      "production",
+      "preview"
+     ],
+     "type": "encrypted"
+    },
+    {
+     "key": "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+     "target": [
+      "production"
+     ],
+     "type": "encrypted"
+    },
+    {
+     "key": "VITE_CLERK_PROXY_URL",
+     "target": [
+      "production"
+     ],
+     "type": "plain"
+    },
+    {
+     "key": "CLERK_PUBLISHABLE_KEY",
+     "target": [
+      "preview",
+      "production"
+     ],
+     "type": "sensitive"
+    },
+    {
+     "key": "CLERK_SECRET_KEY",
+     "target": [
+      "production"
+     ],
+     "type": "sensitive"
+    }
+   ],
+   "consumersVerified": [
+    "VITE_CLERK_PUBLISHABLE_KEY",
+    "VITE_CONVEX_URL",
+    "VITE_CLERK_PROXY_URL",
+    "CLERK_SECRET_KEY (convex/users.ts, convex/clerkInvitations.ts)",
+    "CLERK_JWT_ISSUER_DOMAIN (convex)"
+   ],
+   "findings": [
+    "CLERK_PUBLISHABLE_KEY and NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY duplicate VITE_CLERK_PUBLISHABLE_KEY \u2014 consolidate to VITE_CLERK_PUBLISHABLE_KEY (the only one consumed by the Vite build).",
+    "CLERK_SECRET_KEY is scoped production-only; preview/development auth cannot work without a dev-scoped Clerk key. Server-side secret belongs in Convex env, not Vercel.",
+    "CLERK_JWT_ISSUER_DOMAIN consumed by Convex; must be set in Convex deployment env."
+   ],
+   "safeReconciliation": [
+    "Remove duplicate CLERK_PUBLISHABLE_KEY / NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY after confirming no runtime consumer (Vite build consumes VITE_CLERK_PUBLISHABLE_KEY).",
+    "Add independent preview/development Clerk keys (owner must provision a dev Clerk application/instance).",
+    "Move CLERK_SECRET_KEY + CLERK_JWT_ISSUER_DOMAIN to Convex env."
+   ]
+  },
+  "servexa": {
+   "vercelProject": "portal-servexa-system (prj_CDUyecieFiCJThcvhuu51oHRm3dh)",
+   "currentVars": [
+    {
+     "key": "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+     "target": [
+      "preview",
+      "production"
+     ]
+    },
+    {
+     "key": "NEXT_PUBLIC_CONVEX_URL",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "CLERK_SECRET_KEY",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "NEXT_PUBLIC_SENTRY_DSN",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "SENTRY_AUTH_TOKEN",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "SENTRY_ORG",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "SENTRY_PROJECT",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "RESEND_API_KEY",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "FSTS_ALERT_FROM_EMAIL",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "FSTS_ALERT_TO_EMAIL",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "REGIVANTA_DEMO_FROM_EMAIL",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "REGIVANTA_DEMO_TO_EMAIL",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "GITHUB_ACCESS_TOKEN",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "CLERK_JWT_ISSUER_DOMAIN",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "NEXT_PUBLIC_CLERK_SIGN_UP_URL",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "CONVEX_DEPLOYMENT",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "FSTS_DEFAULT_TENANT_SLUG",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "FSTS_PLATFORM_OWNER_EMAIL",
+     "target": [
+      "production",
+      "preview"
+     ]
+    },
+    {
+     "key": "NEXT_PUBLIC_APP_URL",
+     "target": [
+      "production",
+      "preview"
+     ]
+    }
+   ],
+   "consumersVerified": [
+    "NEXT_PUBLIC_CONVEX_URL",
+    "CLERK_JWT_ISSUER_DOMAIN",
+    "FSTS_PLATFORM_OWNER_EMAIL",
+    "NEXT_PUBLIC_APP_URL",
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    "CLERK_SECRET_KEY (via @clerk/nextjs clerkMiddleware in src/proxy.ts \u2014 framework runtime consumer, NOT visible to static process.env search)"
+   ],
+   "findings": [
+    "CLERK_SECRET_KEY IS a runtime dependency via @clerk/nextjs clerkMiddleware (src/proxy.ts). Static search for process.env.CLERK_SECRET_KEY does not find it \u2014 MUST NOT be deleted based on static search.",
+    "Zero-consumer template leftovers (RESEND_API_KEY, FSTS_ALERT_*, REGIVANTA_DEMO_*, GITHUB_ACCESS_TOKEN, SENTRY_*, CONVEX_DEPLOYMENT, FSTS_DEFAULT_TENANT_SLUG, NEXT_PUBLIC_CLERK_SIGN_IN/UP/AFTER_*) are candidates for owner removal \u2014 not deleted here.",
+    "SERVEXA is an internal FSTS technology system (not a separately marketed commercial product)."
+   ],
+   "safeReconciliation": [
+    "Keep CLERK_SECRET_KEY, NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY, CLERK_JWT_ISSUER_DOMAIN, NEXT_PUBLIC_CONVEX_URL, NEXT_PUBLIC_APP_URL, FSTS_PLATFORM_OWNER_EMAIL, NEXT_PUBLIC_CLERK_*_URL.",
+    "Remove zero-consumer template leftovers after owner approval.",
+    "Preview/development already have Clerk + Convex scoped \u2014 independent preview auth is possible once a dev Clerk instance is bound."
+   ]
+  }
+ },
+ "p0_04_4_independentPreviewAndDevAuth": {
+  "status": "PARTIAL \u2014 OPERON preview/development lack Clerk; TAYA/SERVEXA need dev Clerk instance",
+  "operonCrm": {
+   "project": "operon-crm (prj_bAOFwWFG4eNNCSBlt3VAvae7AHeS)",
+   "currentScoping": {
+    "CLERK_SECRET_KEY": [
+     "production"
+    ],
+    "VITE_CLERK_PUBLISHABLE_KEY": [
+     "production"
+    ],
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY": [
+     "production"
+    ],
+    "VITE_CONVEX_URL": [
+     "preview",
+     "development"
+    ],
+    "VITE_PUBLIC_APP_NAME": [
+     "production",
+     "preview",
+     "development"
+    ]
+   },
+   "finding": "Preview/development have no Clerk keys \u2014 preview deployments cannot authenticate independently. Owner must provision independent development Clerk credentials (NOT production creds copied into preview) and scope to preview+development.",
+   "constraint": "Do NOT copy production Clerk credentials into preview."
+  },
+  "taya": {
+   "finding": "CLERK_SECRET_KEY production-only; preview has VITE_CLERK_PUBLISHABLE_KEY + VITE_CONVEX_URL but no server secret. Needs dev Clerk instance."
+  },
+  "servexa": {
+   "finding": "Preview already scoped with Clerk publishable + secret + JWT issuer domain; independent preview auth possible once a dev Clerk instance is bound."
+  },
+  "armaCannabis": {
+   "finding": "Clerk application identified for reuse (app_3O8U4ENmrcB9JfEa5tc5du37MmY); keys not supplied."
+  },
+  "ownerAction": "Provision independent development Clerk credentials scoped to preview/development for OPERON, TAYA, SERVEXA, ARMA Cannabis (reuse existing applications; do not create new ones for ARMA Cannabis)."
+ },
+ "p0_04_5_costFreeMonitoringCoverage": {
+  "status": "GAP IDENTIFIED \u2014 plan prepared; no monitor created (API key is monitor-scoped, cannot read account details)",
+  "uptimeRobot": {
+   "existingMonitors": [
+    {
+     "name": "QUALIVANTA System",
+     "url": "https://app.qualivanta.tech",
+     "status": 2
+    },
+    {
+     "name": "QUALIVANTA Website",
+     "url": "https://www.qualivanta.tech",
+     "status": 2
+    },
+    {
+     "name": "REGIVANTA System",
+     "url": "https://app.regivanta.com",
+     "status": 2
+    },
+    {
+     "name": "REGIVANTA Website",
+     "url": "https://www.regivanta.com",
+     "status": 2
+    }
+   ],
+   "accountDetailsAccess": "FAIL \u2014 not_authorized (monitor-scoped API key cannot read account details; free-tier limit unverifiable from this lane)",
+   "gap": "ARMA System 360, ARMA Cannabis, OPERON CRM, PATCHES, TAYA, SERVEXA, Law Shield have NO uptime monitors.",
+   "plan": "Create free UptimeRobot monitors for each production URL once the owner supplies a main-account API key or creates them in the dashboard. Free tier supports 50 monitors; 4 currently used. No paid plan required.",
+   "monitorDefinitionsPrepared": [
+    {
+     "name": "ARMA System 360 Platform",
+     "url": "https://arma-system-360-platform.vercel.app"
+    },
+    {
+     "name": "ARMA System 360 Website",
+     "url": "https://arma-system-360-website.vercel.app"
+    },
+    {
+     "name": "ARMA Cannabis",
+     "url": "https://fs-cannabis-dashboard-app.vercel.app"
+    },
+    {
+     "name": "OPERON CRM",
+     "url": "https://operon-crm.vercel.app"
+    },
+    {
+     "name": "PATCHES System",
+     "url": "https://patches-system.vercel.app"
+    },
+    {
+     "name": "Law Shield",
+     "url": "https://lawshield-system.vercel.app"
+    }
+   ],
+   "note": "URLs are the Vercel production aliases; owner must confirm canonical domains before creating monitors."
+  },
+  "sentry": {
+   "org": "full-stack-tech-solutions",
+   "existingProjects": [
+    "qualivanta-system",
+    "regivanta-system"
+   ],
+   "gap": "ARMA, OPERON, PATCHES, TAYA, SERVEXA, Law Shield have no Sentry project (cost-free developer tier available).",
+   "plan": "Create free Sentry projects and add NEXT_PUBLIC_SENTRY_DSN per project (owner action; Sentry org token present but project creation is a write)."
+  },
+  "cost": "FREE \u2014 UptimeRobot free tier (50 monitors) + Sentry free developer tier. No new spending."
+ }
+}
