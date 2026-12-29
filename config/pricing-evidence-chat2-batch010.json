@@ -1,0 +1,208 @@
+{
+  "$comment": "Batch 010 Addendum 001 - Chat 2 (ARMA ecosystem) commercial pricing evidence handoff to Chat 1 / master PM. READ-ONLY. No Stripe catalog change is authorised. Every price below was extracted from an actual repository file at the stated branch and commit. Where no authoritative source exists the row records NO AUTHORITATIVE SOURCE rather than a guessed price.",
+  "standard": "fsts.pricing-evidence.chat2.v1",
+  "generatedBy": "Configuration Chat 2 (FSTS Master Configuration PM)",
+  "generatedAt": "2026-12-29",
+  "handoffTo": "Chat 1 (owner of the master pricing registry) and the master PM",
+  "approvalGate": {
+    "status": "READ-ONLY / AWAITING OWNER + MASTER PM APPROVAL",
+    "rule": "No Stripe catalog create/modify/archive/delete until owner + master PM approve the complete catalog.",
+    "stripeAccount": "acct_1TGTcD9BDJqAz1O3 (test mode)",
+    "stripeCatalog": { "products": 0, "prices": 0, "coupons": 0, "payment_links": 0, "webhook_endpoints": 0 }
+  },
+  "commercialBoundaries": [
+    {
+      "system": "TAYA",
+      "classification": "INTERNAL FSTS SYSTEM - NOT A STANDALONE COMMERCIAL PRODUCT",
+      "detail": "FSTS TAYA (Convex project 2527710, dev clean-marlin-94 / prod uncommon-cobra-336) is an internal FSTS system. It is not sold as an independently priced FSTS software product and must not be added to the commercial catalog."
+    },
+    {
+      "system": "SERVEXA",
+      "classification": "INTERNAL FSTS SYSTEM - NOT A STANDALONE COMMERCIAL PRODUCT",
+      "detail": "FSTS SERVEXA (Convex project 2866614, dev wooden-eel-922 / prod whimsical-ibex-864, 0 functions) is an internal FSTS system. It is not sold as an independently priced FSTS software product."
+    },
+    {
+      "system": "Law Shield",
+      "classification": "PARTNER-OWNED SYSTEM - INDEPENDENT COMMERCIAL/FINANCIAL BOUNDARY PRESERVED",
+      "detail": "Law Shield (Convex project 3095920, dev modest-aardvark-280 / prod perfect-capybara-241, 54 prod functions; partner integration code in public repo thefsts/arma-partner-api-sandbox @ 75d9813) is partner-owned. FSTS does not set, publish or bill Law Shield pricing. Its commercial and financial boundaries are preserved and it is excluded from the FSTS commercial catalog."
+    }
+  ],
+  "armaSystem360": {
+    "finding": "NO AUTHORITATIVE REPOSITORY PRICING FOUND",
+    "detail": "No accessible repository contains a machine-readable ARMA System 360 commercial pricing baseline. The only published prices are marketing-surface beta figures recorded in config/pricing-approval-gate.json as 'BETA PUBLISHED - UNVERIFIED (no repo baseline)'. Per Batch 010 instruction, these are reported as marketing-only and are NOT promoted to authoritative pricing. No plan or price has been invented.",
+    "sharedBackend": {
+      "convexProjectId": 1799071,
+      "slug": "arma-platform",
+      "prodDeployment": "wry-starling-882",
+      "prodFunctions": 1112,
+      "disposition": "PRESERVED - Sentinel and Command Center remain on this approved shared ARMA System 360 backend. No new database created."
+    },
+    "marketingOnlyPrices": [
+      { "plan": "Individual / Family", "marketingPrice": "$15.99/mo", "approvalStatus": "MARKETING ONLY - UNVERIFIED - NO REPO BASELINE", "soldAs": "platform subscription (bundles ARMA Domus + ARMA Alert)" },
+      { "plan": "Professional / Family+", "marketingPrice": "$29.99/mo", "approvalStatus": "MARKETING ONLY - UNVERIFIED - NO REPO BASELINE", "soldAs": "platform subscription (adds ARMA Sentinel Single Site)" },
+      { "plan": "Enterprise", "marketingPrice": "$79.99/mo", "approvalStatus": "MARKETING ONLY - UNVERIFIED - NO REPO BASELINE", "soldAs": "platform subscription (adds Command Center + Sentinel Multi-Site)" },
+      { "plan": "ARMA Alert + PATCHES (add-on)", "marketingPrice": "$29.99/mo", "approvalStatus": "MARKETING ONLY - UNVERIFIED - NO REPO BASELINE", "soldAs": "add-on attached to a base subscription" },
+      { "plan": "ARMA Domus + Home Ghost (add-on)", "marketingPrice": "$39.99/mo", "approvalStatus": "MARKETING ONLY - UNVERIFIED - NO REPO BASELINE", "soldAs": "add-on attached to a base subscription" },
+      { "plan": "ARMA Total Ghost Protection (bundle)", "marketingPrice": "$59.99/mo", "approvalStatus": "MARKETING ONLY - UNVERIFIED - NO REPO BASELINE", "soldAs": "bundle" }
+    ],
+    "inventoryByOffering": [
+      { "offering": "ARMA Domus", "standalonePrice": "NOT PUBLISHED - NO SOURCE", "bundlePrice": "bundled in Individual/Family $15.99 marketing; add-on ARMA Domus + Home Ghost $39.99 marketing", "soldSeparatelyOrBundled": "bundled/add-on (marketing only)", "approvalStatus": "NO AUTHORITATIVE SOURCE" },
+      { "offering": "ARMA Sentinel", "standalonePrice": "NOT PUBLISHED - NO SOURCE", "bundlePrice": "Single Site in Professional/Family+ $29.99 marketing; Multi-Site in Enterprise $79.99 marketing", "soldSeparatelyOrBundled": "bundled (marketing only)", "approvalStatus": "NO AUTHORITATIVE SOURCE" },
+      { "offering": "ARMA Alert", "standalonePrice": "NOT PUBLISHED - NO SOURCE", "bundlePrice": "Personal access in Individual/Family $15.99 marketing; add-on ARMA Alert + PATCHES $29.99 marketing", "soldSeparatelyOrBundled": "bundled/add-on (marketing only)", "approvalStatus": "NO AUTHORITATIVE SOURCE" },
+      { "offering": "ARMA Command Center", "standalonePrice": "NOT PUBLISHED - NO SOURCE", "bundlePrice": "Enterprise ($79.99 marketing) feature", "soldSeparatelyOrBundled": "bundled feature of Enterprise (marketing only)", "approvalStatus": "NO AUTHORITATIVE SOURCE" },
+      { "offering": "Armor Public Safety", "standalonePrice": "NOT PUBLISHED - NO SOURCE", "bundlePrice": "NO SOURCE", "soldSeparatelyOrBundled": "UNKNOWN - no pricing on any accessible surface", "approvalStatus": "NO AUTHORITATIVE SOURCE" },
+      { "offering": "School / Education", "standalonePrice": "NOT PUBLISHED - NO SOURCE", "bundlePrice": "NO SOURCE", "soldSeparatelyOrBundled": "UNKNOWN", "approvalStatus": "NO AUTHORITATIVE SOURCE" },
+      { "offering": "Government / municipal", "standalonePrice": "NOT PUBLISHED - NO SOURCE", "bundlePrice": "NO SOURCE", "soldSeparatelyOrBundled": "UNKNOWN", "approvalStatus": "NO AUTHORITATIVE SOURCE" }
+    ],
+    "missingCategories": [
+      "subscription tiers (authoritative)",
+      "monthly/annual prices (authoritative)",
+      "household/residential plans",
+      "vehicle/device plans",
+      "school/institutional plans",
+      "organization/business plans",
+      "government/municipal plans",
+      "enterprise plans (authoritative)",
+      "per-user / per-device / per-location charges",
+      "monitoring services",
+      "hardware / installation fees",
+      "approved add-ons (authoritative)",
+      "bundles (authoritative)",
+      "managed services",
+      "setup fees",
+      "beta / founding-member pricing (authoritative)",
+      "custom-contract pricing"
+    ],
+    "requiredOwnerAction": "Provide the authoritative ARMA System 360 commercial pricing document (or grant access to the private repository holding it) so Chat 1 can merge verified rows into the master registry."
+  },
+  "operonCrm": {
+    "finding": "RECOVERED FROM AUTHORITATIVE PUBLIC REPOSITORY",
+    "source": {
+      "repository": "thefsts/operon-marketing",
+      "branch": "main",
+      "headCommit": "34a2b96",
+      "pricingFileCommits": {
+        "src/lib/pricing.ts": "6a12e3f",
+        "src/lib/approvedIndustryPricing.ts": "5d4cdbd",
+        "src/lib/businessEditionPricing.ts": "cdf50a5",
+        "src/lib/addOnPricing.ts": "8f49220"
+      }
+    },
+    "rules": {
+      "annualDiscountPercent": 10,
+      "annualFormulaInPricingTs": "annualPrice = Math.round(monthlyPrice * 12 * 0.9)",
+      "comboDiscountPercent": 15,
+      "stacking": "non-stacking - best-discount lockout",
+      "freeTrialDays": 15,
+      "foundingBeta": "$99/mo - no annual discount",
+      "foundingBetaScope": "core CRM subscription only; add-ons at normal pricing"
+    },
+    "conflict": {
+      "id": "PRICE-OPERON-ANNUAL",
+      "detail": "src/lib/pricing.ts sets ANNUAL_DISCOUNT_PERCENT = 10 (monthly x 12 x 0.9), but src/components/PricingFamilySection.tsx computes annualTotal = Math.round(monthlyPrice * 12 * 0.85) and src/pages/PricingPage.tsx displays 'Save 15% Annually'. Two different annual discounts (10% vs 15%) exist in the same codebase.",
+      "resolution": "OWNER + MASTER PM DECISION REQUIRED - do not activate either until resolved."
+    },
+    "families": {
+      "small-business": { "Starter": 29, "Growth": 49, "Pro": 79, "Elite": 99, "White-Label": 199 },
+      "professional": { "Self-Employed": 49, "Small Business": 69, "Growth": 99, "Business": 149, "White-Label": 299, "Enterprise": "custom" },
+      "social-publisher": { "Starter": 49, "Growth": 99, "Pro": 149, "White-Label": 249 },
+      "sports": { "Starter": 29, "Growth": 49, "Pro": 79, "Elite": 99, "White-Label": 199 },
+      "restaurant-retail": "null (see approvedIndustryPricing)",
+      "real-estate": "null (see approvedIndustryPricing)",
+      "mortgage": "null (see approvedIndustryPricing)",
+      "gun-ffl": "null (see approvedIndustryPricing)"
+    },
+    "approvedIndustryFamilies": {
+      "restaurantRetailClubs": { "Starter": 69, "Growth": 99, "Pro": 150, "White Label": 199 },
+      "realEstate": { "Starter": 49, "Growth": 69, "Pro": 99, "Business": 149, "White-Label": 299 },
+      "mortgage": { "Starter": 49, "Growth": 69, "Pro": 99, "Business": 149, "White-Label": 299 },
+      "healthcareAndLegal": "= professional pricing",
+      "ecommerce": { "Starter": 49, "Growth": 79, "Pro": 119, "Business": 169, "White-Label": 299 },
+      "gunFfl": { "Starter": 49, "Growth": 79, "Pro": 119, "Business": 169, "White-Label": 299 },
+      "cannabis": { "Starter": "null - Contact Sales", "Growth": "null - Contact Sales", "Pro": "null - Contact Sales", "Enterprise": "null - Contact Sales" }
+    },
+    "geofenceBusinessEdition": { "Solo Marketer": 149, "Business Pro": 249, "Agency": 399, "Agency Pro": 599, "White Label": 799, "Enterprise": 1499 },
+    "geofenceManagedServices": {
+      "Local": "$1,000+",
+      "Advanced/Multi-Location": "$1,500-$2,500+",
+      "Enterprise/Event": "$3,000+ custom",
+      "Ongoing": "$500+/mo"
+    },
+    "addOns": {
+      "storage": [19, 29, 59, 99, 179],
+      "contacts": [19, 49, 129],
+      "email": [19, 49, 89, 169],
+      "aiBoost": { "AI Boost": 25, "AI Plus": 59, "AI Pro": 129, "AI Power": 249 },
+      "additionalUsers": { "Standard User": "$10/user/mo", "Manager/Admin": "$15/user/mo" },
+      "additionalBusiness": { "standardPlans": "50% of tier/mo", "whiteLabel": "$75/business/mo" },
+      "operationalLocation": "$49-$99/location/mo",
+      "leadGeneration": "from $59/mo",
+      "reputationManagement": [49, 99, 179, 299],
+      "operonGeofence": [99, 199, 399, 749],
+      "socialPublisherPro": [49, 99, 149, 249],
+      "pos": { "from": "$99/location/mo", "setupFrom": "$299" },
+      "eCommerce": "from $49/mo",
+      "gymManagement": "from $99/mo",
+      "gunRangeManagement": "from $149/mo",
+      "customDomain": { "monthly": 29, "setup": 149 },
+      "brandingPlus": { "monthly": 99, "setup": 499 },
+      "whiteLabelPlatform": { "fromMonthly": 199, "fromSetup": 999 },
+      "phoneSystem": "TBD / Coming Soon",
+      "jonnieAi": { "AI Plus": 19, "Pro": 39, "Power Pack": "from $79", "extraUsage": "usage-based" },
+      "promotionNetwork": { "Starter": 99, "Growth": 249, "Pro": "from $499" },
+      "developer": { "Developer Pro": 29, "apiPack50k": 10, "apiPack250k": 35, "apiPack1m": 99, "aiGateway": 79, "aiGatewayBusiness": "from $149" },
+      "intelligence": { "Intelligence Pro": 49, "CustomExecutiveDashboard": 49, "AdvancedReportingPack": 29, "CrossBusinessReporting": 29 },
+      "automations": { "AdvancedAutomationsPro": 39, "automationRunPacks": [15, 49], "emailMarketingPro": 29, "marketingEmailPacks": [15, 49], "extraStorage": { "25GB": 10, "100GB": 29 } },
+      "documentsAndPortal": { "DocumentAndProposalPro": 29, "AdvancedESignature": "from $29", "AdvancedClientPortal": 29, "BrandedClientPortal": 49, "PremiumIntegrationsPack": 39, "AdvancedFormsAndLeadCapture": 19 },
+      "services": { "crmSetupFrom": 499, "dataMigration": "$299-$1,500+", "customWorkflowBuild": "from $199/workflow", "customIntegration": "from $500/project", "training": "$149/hr", "prioritySupport": 49, "dedicatedSuccess": "from $199/mo" }
+    },
+    "approvalStatus": "RECOVERED EVIDENCE - AWAITING OWNER + MASTER PM APPROVAL"
+  },
+  "patches": {
+    "finding": "PARTIAL - ONE AUTHORITATIVE PAID-BETA PRICE, RETAIL LADDER MARKETING-ONLY",
+    "source": "config/pricing-approval-gate.json (Batch 009 Addendum 007 matrix) and the owner-approved paid-beta pricing module referenced as regivanta lib/system/paid-beta-pricing-v1.ts @ 536abaf",
+    "authoritativePaidBeta": {
+      "Ghost": { "price": "$49.99/mo", "type": "paid beta", "grants": "Black tier", "approvalStatus": "OWNER-APPROVED PAID BETA (module reference) - NOT ACTIVATED" },
+      "BlackRetailReference": { "price": "$99.99/mo", "type": "standard retail reference", "approvalStatus": "RETAIL REFERENCE - NOT ACTIVATED" }
+    },
+    "marketingOnlyRetailLadder": [
+      { "plan": "Essential", "marketingPrice": "$14.99/mo", "approvalStatus": "MARKETING ONLY - UNVERIFIED - NO REPO BASELINE" },
+      { "plan": "Protect", "marketingPrice": "$29.99/mo", "approvalStatus": "MARKETING ONLY - UNVERIFIED - NO REPO BASELINE" },
+      { "plan": "Ghost", "marketingPrice": "$49.99/mo", "approvalStatus": "MARKETING ONLY - UNVERIFIED - NO REPO BASELINE (matches owner-approved paid beta)" },
+      { "plan": "Ghost Guard", "marketingPrice": "$69.99/mo", "approvalStatus": "MARKETING ONLY - UNVERIFIED - NO REPO BASELINE" },
+      { "plan": "Black", "marketingPrice": "$99.99/mo", "approvalStatus": "MARKETING ONLY - UNVERIFIED - NO REPO BASELINE (matches retail reference)" }
+    ],
+    "missingCategories": [
+      "standard retail ladder (authoritative, non-marketing)",
+      "beta discount schedule (authoritative)",
+      "security add-ons",
+      "managed services",
+      "annual pricing",
+      "setup fees"
+    ],
+    "distinction": "The $49.99 Ghost paid beta (granting Black) is an owner-approved paid-beta construct. The Essential/Protect/Ghost/Ghost Guard/Black retail ladder is marketing-only and unverified. The two must not be conflated.",
+    "requiredOwnerAction": "Provide the authoritative PATCHES retail pricing source so the marketing ladder can be verified."
+  },
+  "armaCannabisSystem": {
+    "finding": "NO AUTHORITATIVE PRICING FOUND",
+    "detail": "No accessible repository contains ARMA Cannabis System commercial pricing. The OPERON Cannabis industry tab exists in operon-marketing but every tier is null ('Contact Sales'), which is OPERON CRM pricing, not ARMA Cannabis System pricing. Per Batch 010 instruction, missing authoritative pricing is reported rather than invented.",
+    "convexProjectId": 3096074,
+    "prodDeployment": "proficient-marmot-12",
+    "prodFunctions": 0,
+    "missingCategories": [
+      "commercial tiers",
+      "subscriptions",
+      "enterprise plans",
+      "security/logistics services",
+      "add-ons"
+    ],
+    "requiredOwnerAction": "Provide the authoritative ARMA Cannabis System commercial pricing source (or grant access to the private repository holding it)."
+  },
+  "handoffNotes": [
+    "Chat 1 owns the final master pricing registry; this file supplies ARMA-ecosystem evidence only and does not overwrite Chat 1 rows.",
+    "No Stripe product, price, coupon, payment link or webhook endpoint has been created or modified.",
+    "ARMA System 360 marketing beta figures are recorded as unverified and must not be activated without an authoritative baseline.",
+    "TAYA and SERVEXA are internal FSTS systems and are excluded from the commercial catalog.",
+    "Law Shield is partner-owned; its independent commercial and financial boundaries are preserved."
+  ]
+}
