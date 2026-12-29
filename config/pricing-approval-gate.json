@@ -211,48 +211,75 @@
         "product": "ARMA Domus",
         "status": "AWAITING CHAT 2 EVIDENCE",
         "chat1InterimEvidence": "Bundled into Individual/Family $15.99 and Professional/Family+ $29.99; add-on ARMA Domus + Home Ghost $39.99/mo; ARMA Total Ghost Protection $59.99/mo",
-        "chat2Status": "NO AUTHORITATIVE REPOSITORY SOURCE FOUND",
-        "chat2Note": "Reported as missing authoritative pricing per Batch 010; marketing-only figures not promoted. Owner to supply authoritative source."
+        "chat2Status": "Blocked by repository access",
+        "chat2Note": "Batch 010 Addendum 001 finding superseded. ARMA System 360 application repository (the authoritative source) was not accessible from this chat. Marketing surface (arma360systems.com/domus) reviewed but figures are unverified. Owner-confirmed (Addendum 006): commercial owner of Teen Driver and Child Watch add-ons, including family-safety geofence configuration. Reuses ARMA Geofence project 1824179."
       },
       {
         "product": "ARMA Sentinel",
         "status": "AWAITING CHAT 2 EVIDENCE",
         "chat1InterimEvidence": "Single Site in Professional/Family+ $29.99; Multi-Site in Enterprise $79.99",
-        "chat2Status": "NO AUTHORITATIVE REPOSITORY SOURCE FOUND",
-        "chat2Note": "Reported as missing authoritative pricing per Batch 010; marketing-only figures not promoted. Owner to supply authoritative source."
+        "chat2Status": "Blocked by repository access",
+        "chat2Note": "Batch 010 Addendum 001 finding superseded. ARMA System 360 application repository was not accessible from this chat. Owner-confirmed (Addendum 006): commercial owner of the Weapons Detection add-on."
       },
       {
         "product": "ARMA Alert",
         "status": "AWAITING CHAT 2 EVIDENCE",
         "chat1InterimEvidence": "Personal access in Individual/Family $15.99; add-on ARMA Alert + PATCHES $29.99/mo",
-        "chat2Status": "NO AUTHORITATIVE REPOSITORY SOURCE FOUND",
-        "chat2Note": "Reported as missing authoritative pricing per Batch 010; marketing-only figures not promoted. Owner to supply authoritative source."
+        "chat2Status": "Blocked by repository access",
+        "chat2Note": "Batch 010 Addendum 001 finding superseded. ARMA System 360 application repository was not accessible from this chat. Owner correction (Addendum 006): Teen Driver commercial ownership belongs to ARMA Domus, not ARMA Alert; ARMA Alert integrations may be used where supported."
       },
       {
         "product": "ARMA Command Center",
         "status": "AWAITING CHAT 2 EVIDENCE",
         "chat1InterimEvidence": "Command Center dashboard is an Enterprise ($79.99) feature",
-        "chat2Status": "NO AUTHORITATIVE REPOSITORY SOURCE FOUND",
-        "chat2Note": "Reported as missing authoritative pricing per Batch 010; marketing-only figures not promoted. Owner to supply authoritative source."
+        "chat2Status": "Blocked by repository access",
+        "chat2Note": "Batch 010 Addendum 001 finding superseded. ARMA System 360 application repository was not accessible from this chat. Marketing surface reviewed but unverified."
       },
       {
         "product": "Armor Public Safety",
         "status": "AWAITING CHAT 2 EVIDENCE",
         "chat1InterimEvidence": "No pricing on any accessible surface",
-        "chat2Status": "NO AUTHORITATIVE REPOSITORY SOURCE FOUND",
-        "chat2Note": "Reported as missing authoritative pricing per Batch 010; marketing-only figures not promoted. Owner to supply authoritative source."
+        "chat2Status": "Custom quote",
+        "chat2Note": "No published price on any accessible surface. Owner to supply authoritative source."
       },
       {
         "product": "Approved bundles and add-ons",
         "status": "AWAITING CHAT 2 EVIDENCE",
         "chat1InterimEvidence": "ARMA Alert + PATCHES $29.99/mo; ARMA Domus + Home Ghost $39.99/mo; ARMA Total Ghost Protection $59.99/mo",
-        "chat2Status": "NO AUTHORITATIVE REPOSITORY SOURCE FOUND",
-        "chat2Note": "Reported as missing authoritative pricing per Batch 010; marketing-only figures not promoted. Owner to supply authoritative source."
+        "chat2Status": "Published but unverified",
+        "chat2Note": "Bundle/add-on figures on the ARMA marketing site are marketing-surface only and unverified. Owner-confirmed add-on ownership (Addendum 006): Weapons Detection -> ARMA Sentinel; Teen Driver -> ARMA Domus; Child Watch -> ARMA Domus (with geofence)."
+      },
+      {
+        "product": "ARMA Sentinel - Weapons Detection add-on",
+        "commercialOwner": "ARMA Sentinel",
+        "status": "AWAITING CHAT 2 EVIDENCE",
+        "chat2Status": "Blocked by repository access",
+        "chat2Note": "Owner-confirmed commercial ownership = ARMA Sentinel (Addendum 006). Exact commercial name, price and eligibility to be recovered from the ARMA System 360 application repository (not accessible from this chat). Not found on the ARMA marketing site or production JS bundle."
+      },
+      {
+        "product": "ARMA Domus - Teen Driver add-on",
+        "commercialOwner": "ARMA Domus",
+        "status": "AWAITING CHAT 2 EVIDENCE",
+        "chat2Status": "Published but unverified",
+        "chat2Note": "Owner-confirmed commercial ownership = ARMA Domus (Addendum 006), correcting the marketing site grouping under \"Options for ARMA Alert\". Marketing-surface figures unverified. May use authorized ARMA Alert integrations; commercial ownership stays with ARMA Domus."
+      },
+      {
+        "product": "ARMA Domus - Child Watch add-on",
+        "commercialOwner": "ARMA Domus",
+        "status": "AWAITING CHAT 2 EVIDENCE",
+        "chat2Status": "Blocked by repository access",
+        "chat2Note": "Owner-confirmed commercial ownership = ARMA Domus with geofence functionality (Addendum 006). Price to be recovered from the ARMA System 360 application repository (not accessible from this chat). Reuses ARMA Geofence project 1824179; no separate geofence database or duplicate billing."
       }
     ],
     "relationship": "Individual applications roll up into shared platform subscriptions (Individual/Family, Professional/Family+, Enterprise); add-ons attach to a required base product. Chat 2 must preserve this relationship.",
-    "chat2Finding": "Batch 010 Addendum 001: no accessible repository contains an authoritative ARMA System 360 commercial pricing baseline. Marketing beta figures (15.99/29.99/79.99 and add-ons 29.99/39.99/59.99) remain UNVERIFIED marketing-only. No plan or price invented.",
-    "chat2EvidenceFile": "config/pricing-evidence-chat2-batch010.json"
+    "chat2Finding": "Batch 010 Addendum 006: ARMA System 360 application repository was not accessible from this chat, so the authoritative commercial pricing baseline is classified 'Blocked by repository access' (not 'NOT PUBLISHED'). Marketing beta figures (15.99/29.99/79.99 and add-ons 29.99/39.99/59.99) remain UNVERIFIED marketing-surface values. Owner-confirmed add-on ownership: Weapons Detection -> ARMA Sentinel; Teen Driver -> ARMA Domus; Child Watch -> ARMA Domus (geofence). No plan or price invented; Stripe approval gate remains CLOSED.",
+    "chat2EvidenceFile": "config/pricing-evidence-chat2-batch010-addendum006.json",
+    "classificationVocabularyNote": "Classification vocabulary per owner direction (Batch 010 Addendum 003): Not investigated / Blocked by repository access / Published but unverified / Historical pricing / Owner-approved pricing / Custom quote / Not published after verified investigation. Do not use 'NOT PUBLISHED' or 'NO SOURCE' for repositories that were never accessible.",
+    "chat2EvidenceFiles": [
+      "config/pricing-evidence-chat2-batch010.json",
+      "config/pricing-evidence-chat2-batch010-addendum004.json",
+      "config/pricing-evidence-chat2-batch010-addendum006.json"
+    ]
   },
   "counts": {
     "rows": 184
@@ -4128,5 +4155,19 @@
     "evidenceFile": "config/pricing-evidence-chat2-batch010.json",
     "operonSource": "thefsts/operon-marketing @ main 34a2b96",
     "stripeChanges": "NONE - approval gate unchanged"
+  },
+  "batch010Addendum006": {
+    "owner": "Configuration Chat 2",
+    "date": "Batch 010 Addendum 006",
+    "subject": "ARMA product and add-on ownership correction",
+    "ownershipAssignments": {
+      "Weapons Detection": "ARMA Sentinel",
+      "Teen Driver": "ARMA Domus",
+      "Child Watch": "ARMA Domus (with family-safety geofence)"
+    },
+    "geofenceReuse": "Existing ARMA Geofence Convex project 1824179 (dev precise-roadrunner-520); no separate geofence database; no duplicate geofence service or billing.",
+    "sharedBackend": "Preserve shared ARMA System 360 backend wry-starling-882 (project 1799071).",
+    "stripeGate": "CLOSED - proposed product/price keys prepared, amounts null, PENDING_APPROVAL, NOT CREATED.",
+    "evidenceFile": "config/pricing-evidence-chat2-batch010-addendum006.json"
   }
 }
