@@ -152,6 +152,12 @@ provisioned** — a deliberate pre-Phase-1B state, not a defect.
 
 ### 4.2 Findings from the authenticated session
 
+> **Superseded in part by §17 (Batch 009 Addendum 004).** Two statements below
+> are no longer true. Compliance Core has now been deployed to
+> `dusty-kookabura-339` (216 functions, 28 modules, 84 tables). QUALIVANTA's
+> Convex source does exist, at `apps/platform/convex/` on 30+ branches; it is
+> absent only from `main`. Read §17 for the current state.
+
 **Compliance Core has never been pushed.** The `fsts-compliance-core` dev
 deployment `dusty-kookabura-339` reports **zero functions and zero tables** —
 `convex data` returns "There are no tables in the dusty-kookabura-339
@@ -519,13 +525,13 @@ The repository binding defect is different from what was assumed. The Vercel pro
 
 ### 14.3 Centralized hubs
 
-| Hub                  | Convex project | Deployment                                         | Functions         | Environment                                              | Finding                                                                                                                                                                                                                        |
-| -------------------- | -------------- | -------------------------------------------------- | ----------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| FSTS Compliance Core | `3046274`      | `dusty-kookabura-339`                              | 0                 | 0 vars                                                   | 33 Convex modules exist in the repository with `convex.json` but were never pushed. Contract constants: `API_CONTRACT_VERSION = "1.0.0"`, `DELIVERY_API_HUB_CONTRACT_VERSION = "1.0.0"`, `SERVICE_CONTRACT_VERSION = "1.0.0"`. |
-| FSTS API Hub         | `3046278`      | `merry-mockingbird-631`                            | 121, all internal | 3 vars                                                   | `ARMA_TRUSTED_ISSUER` is unset. Authorization fails closed.                                                                                                                                                                    |
-| FSTS AI Hub          | `3045957`      | `standing-dotterel-776`                            | 2                 | 0 vars                                                   | `health.js:status` internal query plus `GET /v1/health` HttpAction.                                                                                                                                                            |
-| FSTS QUALIVANTA      | `2890657`      | `optimistic-caiman-593` / `helpful-woodpecker-132` | 0 / 0             | 27 vars on `qualivanta-system`, 7 on staging             | Repository references `QUALIVANTA_GITHUB_ISSUE_WRITES`, `QUALIVANTA_GITHUB_TOKEN`, `QUALIVANTA_VERCEL_TEAM_ID`, `QUALIVANTA_VERCEL_TOKEN`.                                                                                     |
-| FSTS REGIVANTA       | `2873550`      | `vivid-pony-158` / `perfect-ferret-465`            | 0 / 0             | 38 vars on `regivanta-system`, 13 on `regivanta-website` | Repository references `FSTS_ALERT_FROM_EMAIL`, `FSTS_ALERT_TO_EMAIL`, `REGIVANTA_DEMO_FROM_EMAIL`, `REGIVANTA_DEMO_TO_EMAIL`, `RESEND_API_KEY`.                                                                                |
+| Hub                  | Convex project | Deployment                                         | Functions         | Environment                                              | Finding                                                                                                                                                                                                                                      |
+| -------------------- | -------------- | -------------------------------------------------- | ----------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FSTS Compliance Core | `3046274`      | `dusty-kookabura-339`                              | 216               | 0 vars                                                   | Deployed in Batch 009 Addendum 004 from `main` @ `4771078`: 216 functions, 28 modules, 84 tables. Contract constants: `API_CONTRACT_VERSION = "1.0.0"`, `DELIVERY_API_HUB_CONTRACT_VERSION = "1.0.0"`, `SERVICE_CONTRACT_VERSION = "1.0.0"`. |
+| FSTS API Hub         | `3046278`      | `merry-mockingbird-631`                            | 121, all internal | 3 vars                                                   | `ARMA_TRUSTED_ISSUER` is unset. Authorization fails closed.                                                                                                                                                                                  |
+| FSTS AI Hub          | `3045957`      | `standing-dotterel-776`                            | 2                 | 0 vars                                                   | `health.js:status` internal query plus `GET /v1/health` HttpAction.                                                                                                                                                                          |
+| FSTS QUALIVANTA      | `2890657`      | `optimistic-caiman-593` / `helpful-woodpecker-132` | 0 / 0             | 27 vars on `qualivanta-system`, 7 on staging             | Repository references `QUALIVANTA_GITHUB_ISSUE_WRITES`, `QUALIVANTA_GITHUB_TOKEN`, `QUALIVANTA_VERCEL_TEAM_ID`, `QUALIVANTA_VERCEL_TOKEN`.                                                                                                   |
+| FSTS REGIVANTA       | `2873550`      | `vivid-pony-158` / `perfect-ferret-465`            | 0 / 0             | 38 vars on `regivanta-system`, 13 on `regivanta-website` | Repository references `FSTS_ALERT_FROM_EMAIL`, `FSTS_ALERT_TO_EMAIL`, `REGIVANTA_DEMO_FROM_EMAIL`, `REGIVANTA_DEMO_TO_EMAIL`, `RESEND_API_KEY`.                                                                                              |
 
 `ARMA_TRUSTED_ISSUER` was deliberately not set. `convex/lib/authz.ts` documents that an unset issuer fails closed and ADR-0005 states that no human identity provider is approved for Phase 0 and that a placeholder issuer would be a fake authentication provider. Setting it requires an owner decision on the identity provider and the exact issuer string. Because all 121 API Hub functions are internal, no client-callable surface is exposed while the decision is pending.
 
@@ -768,3 +774,209 @@ incident; no file in that client repository was modified or deleted.
 10. Correct the `regivanta-system` Sentry project display name.
 11. Approve the separate preview-storage proposal if preview storage is needed.
 12. Approve the `VITE_CONVEX_URL` correction on `arma-sentinel` and `arma-command-center`.
+
+---
+
+## 17. Batch 009 Addendum 004 — Complete unblocked foundational configuration
+
+Verified 2026-12-29. Configuration and infrastructure reconciliation only: no new
+spending, no production activation, no project deletion, no duplicate
+infrastructure, no Resend changes. Every statement in this section is backed by
+a live provider read or a repository inspection performed in this batch. The
+machine-readable record is `batch009Addendum004` and `masterRegistry` in
+`config/integrations.json`.
+
+### 17.1 Discrepancy reconciliation
+
+| #   | Question                                                         | Verdict                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Existing or empty production deployments?                        | Both. QUALIVANTA `helpful-woodpecker-132` and REGIVANTA `perfect-ferret-465` exist and are **empty** (0 functions, 0 tables). Compliance Core, API Hub and AI Hub have **no** production deployment (`prodDeploymentName` null).                                                                                                                                                                          |
+| 2   | Does QUALIVANTA have a Convex backend?                           | Yes, at `apps/platform/convex/` on 30+ branches (newest `origin/chat5/batch12-staging-candidate` @ `e92f6e4`). Absent from `main`. The Addendum 003 statement that no `convex/` exists on any branch was wrong.                                                                                                                                                                                           |
+| 3   | Identical env-var names or identical values?                     | **Names** are identical across `arma-system-360-website`, `patches-website` and `safeplay-platform` (30 variables each). **Values are not confirmed and cannot be confirmed**: all 30 are `sensitive` and the API returns `value: null` even with `decrypt=true`.                                                                                                                                         |
+| 4   | Current GitHub permissions vs historical restrictions?           | The credential is a GitHub **App installation token** (`gh api -i user` → 403 `Resource not accessible by integration`, `X-Accepted-Github-Permissions: metadata=read`). Readable: `fsts-ai-hub`, `arma-api-hub`, `arma-partner-api-sandbox`, `TAYA`. Not readable: `FSTS-COMPLIANCE-CORE`, `qualivanta`, `regivanta` and four others. Write only to `fsts-ai-hub`. Local clones remain readable on disk. |
+| 5   | Configuration completed vs software completed?                   | Reported separately throughout §17.5. `SERVICE_NAME` is set but no deployed code reads it; QUALIVANTA's GitHub App variables exist but under names the software does not read; Compliance Core is deployed but its first principal cannot be created.                                                                                                                                                     |
+| 6   | Contract-version divergence between API Hub and Compliance Core? | **No divergence.** API Hub `SUPPORTED_CONTRACT_VERSIONS = ['1.0.0']`; Compliance Core declares `1.0.0` in three places. The `v1`/`1.0` constraint is only the fsts-ai-hub manifest validator reading `packages/contracts/src/*.ts`.                                                                                                                                                                       |
+
+### 17.2 FSTS Compliance Core — deployed to its development deployment
+
+The only defensible baseline was the merged `main` @ `4771078` (every other
+branch carries a DO NOT MERGE note and none is marked as an approved candidate).
+
+| Step                                                                      | Result                                                                                                                                                           |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm ci --no-audit --no-fund`                                             | exit 0                                                                                                                                                           |
+| `node scripts/validate.mjs`                                               | ALL CHECKS PASSED — 94 frameworks, 2353 requirements, 180 controls, 655 mappings, 23 evidence examples, 37 jurisdictions, 48 privacy regimes, 10 products        |
+| `node scripts/typecheck.mjs`                                              | all Phase 7/8/9 typecheck and esbuild bundle checks passed                                                                                                       |
+| `npx convex@1.52.0 dev --once --env-file /tmp/cc.env --typecheck disable` | Convex functions ready (3.65s)                                                                                                                                   |
+| `convex function-spec`                                                    | **216 functions across 28 modules**                                                                                                                              |
+| `convex data`                                                             | **84 tables**                                                                                                                                                    |
+| `health:health`                                                           | `schemaVersion 1.0.0`, `service fsts-compliance-core`, `status OK`                                                                                               |
+| `health:version`                                                          | `phase 5`, `schemaVersion 1.0.0`                                                                                                                                 |
+| `apiHealth:serviceReadiness`                                              | `certificationClaim NONE`; `required:tenants`, `required:serviceIdentities`, `required:apiServiceContracts`, `required:auditEvents`, `api_version: v1` all ready |
+| `convex env list`                                                         | **no environment variables set**                                                                                                                                 |
+| HTTP surface                                                              | none — the repository has no `convex/http.ts`                                                                                                                    |
+
+Service credential references are `FSTS_API_SECRET_<SAFE_ID>` (the service
+identity id with non-alphanumerics replaced by `_`, uppercased) with
+`FSTS_API_REFERENCE_SECRET` as a fallback, resolved in `convex/apiService.ts`.
+Neither is set, so every governed call fails closed with `CREDENTIAL_INVALID` or
+`CREDENTIAL_UNKNOWN`.
+
+**Bootstrap deadlock (software gap).** `identities:createPrincipal`,
+`createServiceIdentity` and `assignRole` all call `requirePermission(...,
+"identity:write")` **before** any insert, and `requirePermission` needs an
+existing ACTIVE principal plus an ACTIVE role assignment. The first principal
+therefore cannot be created through the API. `tenants:createTenant` is the only
+unguarded surface (duplicate checks only). No `bootstrap` or `seed` function
+exists anywhere in `convex/`.
+
+### 17.3 FSTS API Hub — control plane preserved, fail-closed
+
+All development control-plane records survived intact: 5 `systems`
+(`fsts-compliance-core`, `fsts-api-hub`, `fsts-ai-hub`, `qualivanta`,
+`regivanta`), 2 `services` (`svc-qualivanta-release-assurance`,
+`svc-regivanta-production-assurance`), 2 `serviceIdentities`
+(`local-dev-key-qualivanta-0001`, `local-dev-key-regivanta-0001`, HMAC-SHA256,
+`PENDING`), 2 `credentialVersions` (version 1, `PENDING`), 2 `killSwitches`
+(scope SERVICE, engaged, engaged by `fsts-config-reconciliation`).
+`principalAuthorizations` is still empty.
+
+Per ADR-0005 no human identity provider is approved for Phase 0 and every
+control-plane function is internal, so `ARMA_TRUSTED_ISSUER` stays unset and
+authorization fails closed. **An issuer decision alone does not resolve the
+bootstrap deadlock**: `principalAuthorizations` has no insert mutation, so even
+with an approved issuer there is no code path that writes the first principal
+authorization. The exact missing functionality is an owner-gated bootstrap
+mutation that creates the first principal, its tenant-scoped role assignment and
+the matching `principalAuthorizations` row.
+
+Signing compatibility with Compliance Core: API Hub signs HMAC-SHA256 with
+`API_HUB_SIGNING_KEY_ID` (default `local-dev-key-0001`); Compliance Core
+resolves a per-service symmetric secret from `FSTS_API_SECRET_<SAFE_ID>`. The
+shapes are compatible, but no secret has been provisioned on either side, so the
+connection is fail-closed at both ends.
+
+### 17.4 FSTS AI Hub — `SERVICE_NAME` applied and health verified
+
+`SERVICE_NAME=fsts-ai-hub` was set on `standing-dotterel-776` and the deployment
+environment now reports exactly that one variable. The configuration consumer is
+`packages/config/src/index.ts` (`ServiceConfigSchema` requires `SERVICE_NAME`
+with no default). **No deployed code reads it**: nothing under `services/`
+imports `@fsts/config`, only `packages/config/src/config.test.ts` calls
+`loadConfig`, and `convex/health.ts` hardcodes `service: "fsts-ai-hub"`.
+
+`GET https://standing-dotterel-776.convex.site/v1/health` → 200
+`{"architecture":"headless-convex","service":"fsts-ai-hub","status":"ok","version":"0.1.0"}`.
+`/v1/version` → 404 (no such route). `.convex.cloud/version` → 200.
+
+Prepared but not applied: `API_HUB_BASE_URL` / `API_HUB_CREDENTIAL_REF` and
+`COMPLIANCE_HUB_BASE_URL` / `COMPLIANCE_HUB_CREDENTIAL_REF`. Neither hub exposes
+an HTTP surface, so no endpoint can be recorded and no connection can be made.
+
+### 17.5 QUALIVANTA and REGIVANTA
+
+| Area                  | QUALIVANTA                                                                                                   | REGIVANTA                                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Convex dev            | `optimistic-caiman-593` — 107 functions, 17 modules, 30 tables                                               | `vivid-pony-158` — 0 functions, 0 tables                                                                                |
+| Convex prod           | `helpful-woodpecker-132` — 0 functions, 0 tables                                                             | `perfect-ferret-465` — 0 functions, 0 tables                                                                            |
+| Convex binding        | `CONVEX_URL` + `NEXT_PUBLIC_CONVEX_URL`, production only; preview has none                                   | `NEXT_PUBLIC_CONVEX_URL` twice (production and preview, separate encrypted values); `CONVEX_DEPLOY_KEY` production only |
+| Clerk                 | two key pairs — one preview, one production                                                                  | one key pair, production + preview; `CLERK_WEBHOOK_SECRET` same targets                                                 |
+| Vercel separation     | `qualivanta-system` (`app.qualivanta.tech`) vs `qualivanta-site` (`qualivanta.tech`)                         | `regivanta-system` (`app.regivanta.com`) vs `regivanta-website` (`regivanta.com`)                                       |
+| Environment isolation | R2, Sentry, Resend, UptimeRobot, NVD, Convex, GitHub App all production-only                                 | 23 of 38 variables carry preview; R2, Sentry, Resend, UptimeRobot, `CONVEX_DEPLOY_KEY` production-only                  |
+| Sentry                | project `qualivanta-system` (4512636499001344)                                                               | project `regivanta-system` (4511976284946432, display name `javascript-nextjs`)                                         |
+| UptimeRobot           | monitors 805104796 (`app.qualivanta.tech`) and 805104865 (`www.qualivanta.tech`)                             | monitors 805104633 (`app.regivanta.com`) and 805104775 (`www.regivanta.com`)                                            |
+| R2                    | `fsts-qualivanta-production`, 0 objects                                                                      | `fsts-regivanta-production`, 0 objects                                                                                  |
+| GitHub App            | Vercel holds `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY`, `WEBHOOK_CLAIM_SECRET` | none on `regivanta-system`; `GITHUB_ACCESS_TOKEN` only on `regivanta-website`                                           |
+
+Both Sentry projects belong to the FSTS organisation
+`full-stack-tech-solutions` (4511976272494592). All four UptimeRobot monitors
+report **up**. Clerk cross-product separation cannot be proven from the API:
+publishable-key values are encrypted and opaque, and `app.qualivanta.tech`
+`_next/static/*` returns 302 Vercel Authentication, so the bundle cannot be
+scanned. Recorded as unverified, not as shared.
+
+**GitHub App name mismatch (configuration vs software).** The provider registry
+(`apps/platform/lib/providers/registry.ts` on the development branches) reads
+`QUALIVANTA_GITHUB_APP_ID`, `QUALIVANTA_GITHUB_APP_PRIVATE_KEY`,
+`QUALIVANTA_GITHUB_TOKEN`, `QUALIVANTA_GITHUB_WEBHOOK_SECRET` and
+`QUALIVANTA_GITHUB_ISSUE_WRITES`. `credential-aliases.ts` only aliases
+`NVD_API_KEY` and `QUALIVANTA_RESEND_API_KEY`. The unprefixed `GITHUB_APP_*`
+variables on Vercel are therefore not consumed, and the consumer exists only on
+branches, not on `main`.
+
+**Governed connections prepared, not applied.** Both product provider manifests
+declare `ARMA_API_HUB_INGEST_SECRET` and `FSTS_AI_HUB_INGEST_SECRET` as
+`DEFERRED` HMAC webhook secrets. No hub exposes an HTTP surface, so no product
+can be migrated to centralised provider access yet. No new personal access
+tokens were created.
+
+### 17.6 Duplicate configuration
+
+Standardised names are not duplicates. The one **confirmed** cross-product
+credential reuse is the Cloudflare R2 access key pair: a live S3 API probe
+showed the supplied key pair can list and write **both** `fsts-qualivanta-production`
+and `fsts-regivanta-production`. The probe objects were deleted; both buckets
+are back to 0 objects. Replacement requires one product-scoped key pair per
+bucket.
+
+No correction was applied. Every candidate is either production-affecting or
+needs a replacement credential that does not yet exist. Rollback plan for any
+variable removal: record name, type and target before the change; re-add with
+the same type and target from the Vercel dashboard if the deployment regresses.
+No value is stored in this repository. `thefsts/Be-Secure-Services-` was not
+touched.
+
+### 17.7 Credential security
+
+Priority order: (1) replace the shared R2 key pair with two product-scoped
+tokens and update `CLOUDFLARE_R2_ACCESS_KEY_ID` / `CLOUDFLARE_R2_SECRET_ACCESS_KEY`
+on `qualivanta-system` and `regivanta-system` (production only), then delete the
+shared token; (2) issue a minimum-permission, short-lived credential for the AI
+Hub connection and confirm its renewal path before first use; (3) provision
+`FSTS_API_SECRET_<SAFE_ID>` on Compliance Core only after the bootstrap mutation
+exists, so the secret is never live without a caller.
+
+Session persistence and renewal: Convex uses the local CLI credential at
+`/root/.convex/config.json` (device-flow re-authentication on expiry); the Vercel
+CLI token refreshes itself on any CLI invocation and expires roughly hourly; the
+GitHub credential is a GitHub App installation token scoped to `fsts-ai-hub`.
+No credential value appears in this matrix, in the manifest or in any report.
+
+### 17.8 Readiness — three separate verdicts
+
+**Configuration readiness — substantially complete.** All five Convex projects
+are correctly named and bound to their own deployments. The three hubs have live
+development deployments; Compliance Core is fully deployed; AI Hub
+`SERVICE_NAME` is set and health passes. Both products have separated system and
+marketing Vercel projects, separated preview and production Clerk keys, bound
+Sentry projects, live UptimeRobot monitors and independent R2 buckets. No
+duplicate infrastructure was created. Open: the shared R2 credential, the
+QUALIVANTA GitHub App name mismatch, no credential reference on Compliance Core,
+no secret for the API Hub service identities.
+
+**Software readiness — partially complete.** Compliance Core is genuinely
+functional (216 functions, 84 tables, health and readiness pass). API Hub is
+functional as a control plane but has no path to create the first principal
+authorization and no issuer. AI Hub has only a health route and no consumer of
+its configuration package. QUALIVANTA's backend exists on branches only and its
+production deployment is empty. REGIVANTA has no backend at all. No product has
+a governed hub client, Sentry instrumentation or an R2 consumer.
+
+**Production readiness — not ready, by design.** No production deployment exists
+for any of the three hubs. QUALIVANTA and REGIVANTA production Convex
+deployments exist but are empty. Every API Hub kill switch remains engaged,
+authorization fails closed, and no production activation, spending or credential
+replacement was performed.
+
+### 17.9 Owner decisions still required
+
+1. Approve an identity issuer for Phase 0, or confirm ADR-0005 stands. If
+   deferred, API Hub authorization stays fail-closed and no caller can
+   authenticate.
+2. Approve the R2 credential replacement plan. If deferred, one key pair keeps
+   read/write access to both product buckets.
+3. Approve a production backend candidate for the three hubs. If deferred, the
+   hubs stay development-only.
+4. Confirm the 30-variable set on `arma-system-360-website`, `patches-website`
+   and `safeplay-platform` may be trimmed. If deferred, cross-service credential
+   exposure remains.
