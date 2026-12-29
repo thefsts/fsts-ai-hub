@@ -587,3 +587,184 @@ The three core hubs' production deployment configuration is prepared but not act
 5. Approve retirement of the six legacy Vercel projects.
 6. Revoke the three credentials reported in `thefsts/Be-Secure-Services-/.replit`.
 7. Re-authenticate Cloudflare, Clerk, Sentry, UptimeRobot and Resend when provider sessions are needed.
+
+## 16. Batch 009 Addendum 003 — configuration reconciliation and core integration
+
+**Baseline:** Batch 009 Authentication Addendum 002, PR #33, commit `1c45e98`.
+**Machine-readable source:** `config/integrations.json` → `batch009Addendum003`.
+**Full report:** `docs/operations/BATCH-009-ADDENDUM-003-REPORT.md`.
+
+Configuration and infrastructure reconciliation only. No feature development, no
+production activation, no new spending, no destructive changes, no duplicate
+infrastructure, no Resend changes. No credential value is recorded anywhere.
+
+### 16.1 Sentry — verified, both projects reused
+
+The owner-supplied internal integration token authenticates the Sentry API
+directly. No OAuth integration is required. Organization
+`full-stack-tech-solutions` (id `4511976272494592`) is active and `org:read` and
+`project:read` are confirmed. Two projects exist and were reused, no project was
+created: `qualivanta-system` (id `4512636499001344`, created 2026-12-20) and
+`regivanta-system` (id `4511976284946432`, created 2026-08-26). Both have an
+active "Default" key.
+
+**FIND-009-A10** — both projects report `firstEvent: null`. Neither repository
+declares a `@sentry/*` dependency or imports a Sentry SDK. Sentry is configured
+at the provider and environment level but not instrumented in software; this is
+missing software functionality, not a configuration gap. **FIND-009-A11** — the
+`regivanta-system` project display name is `javascript-nextjs` (cosmetic).
+
+### 16.2 Storage and environment isolation
+
+Both approved buckets are retained unchanged and were re-verified through the R2
+S3 API (SigV4, region `auto`): `fsts-qualivanta-production` and
+`fsts-regivanta-production`, both with zero objects. No bucket was created,
+renamed or deleted.
+
+All four `CLOUDFLARE_R2_*` variables on both Vercel projects are type `sensitive`
+and target `production` **only**. `qualivanta-system` has 2 preview-scoped
+variables of 27; `regivanta-system` has 23 of 38; neither has an R2 variable in
+preview. **FIND-009-A12** — preview cannot write to a production bucket,
+structurally, because it has neither the credential nor the bucket name.
+**FIND-009-A13** — no source file in either repository reads any
+`CLOUDFLARE_R2_*` variable and neither imports `@aws-sdk/*`, so no code path can
+write to R2 in any environment today. A separate preview-storage proposal
+(`fsts-qualivanta-preview`, `fsts-regivanta-preview`, distinct keys,
+`preview`-target only) is prepared but not applied.
+
+### 16.3 REGIVANTA legacy domain
+
+`thefsts-fsts-company-command-center.vercel.app` was created at
+`2026-08-26T10:27:29Z` — the same instant as the `regivanta-system` project
+(`1787740049275`). It is the project's original auto-generated production alias
+from the period when the product was named "FSTS Company Command Center".
+`app.regivanta.com` was added later (2026-08-30) and both serve byte-identical
+content (same stylesheet hash `d5d476dcccc46255`, same title). The project is
+bound to the `regivanta` repository (`main`, Next.js, `sourceless: true`). The
+readiness endpoint returns 404 on the legacy host because it is not in the host
+allowlist. The only code reference is the stale title of
+`docs/ENVIRONMENT-SETUP.md`. No UptimeRobot monitor targets the old host.
+
+**Prepared removal plan (not executed, owner approval required):** confirm no
+external dependency, remove the domain from the project, optionally correct the
+documentation title. `app.regivanta.com` and the separate marketing project
+`regivanta-website` (`www.regivanta.com`) are preserved. No domain was removed or
+reassigned.
+
+### 16.4 API Hub control plane — development configuration applied
+
+All nine API Hub tables were empty. The queries are guarded by
+`requireAuthorizationContext` and fail closed with `UNAUTHENTICATED` while
+`ARMA_TRUSTED_ISSUER` is unset; the internal mutations are **not** guarded and
+are reachable only through the Convex admin API and CLI. That made it possible
+to seed the development control plane without inventing an issuer.
+
+Applied to `merry-mockingbird-631`, all `DEVELOPMENT` / `DEVELOPMENT`, all
+`FSTS_OWNED`, `CONFIDENTIAL`, `owner: fsts-platform`:
+
+| Table                     | Records | Detail                                                                                                                                                                                                                                                                                        |
+| ------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `systems`                 | 5       | `fsts-compliance-core` (`sys_efcf436df6ea4450e7a19349f0ddfa00`), `fsts-api-hub` (`sys_c120d888e92e79184c1112971ca0ac06`), `fsts-ai-hub` (`sys_4107541222a4fa4e9749d6f3522219f8`), `qualivanta` (`sys_189d40762022deade506f161c811aa94`), `regivanta` (`sys_58064551148e8d0a11ed1f4a93c7bd8f`) |
+| `services`                | 2       | `svc-qualivanta-release-assurance` (4 capabilities), `svc-regivanta-production-assurance` (3 capabilities), `authorizedTenantIds: []`, `killSwitchEngaged: true`                                                                                                                              |
+| `serviceIdentities`       | 2       | `local-dev-key-qualivanta-0001`, `local-dev-key-regivanta-0001`, `HMAC-SHA256`, state `PENDING`, key reference only, no key material                                                                                                                                                          |
+| `credentialVersions`      | 2       | version 1 per key, state `PENDING`, metadata only, no secret                                                                                                                                                                                                                                  |
+| `killSwitches`            | 2       | scope `SERVICE`, engaged `true`, `engagedBy: fsts-config-reconciliation`                                                                                                                                                                                                                      |
+| `principalAuthorizations` | 0       | **not seedable** — no internal mutation writes to this table                                                                                                                                                                                                                                  |
+
+Capability sets are taken verbatim from the committed product descriptors; the
+descriptor `PRODUCTION` environment value was deliberately not used. The `keyId`
+values are references following the repository default
+`API_HUB_SIGNING_KEY_ID=local-dev-key-0001`; no signing credential was created.
+No `PRODUCTION` record was created and no production service was activated.
+
+**Bootstrap deadlock.** A repository-wide search of `ctx.db.insert` targets lists
+37 tables; `principalAuthorizations` is not among them. The table is read by
+`convex/lib/authz.ts` and typed in `convex/lib/returns.ts` only. Because
+`requireAuthorizationContext` needs a verified subject from `ARMA_TRUSTED_ISSUER`
+before it will resolve an authorisation, the first authorisation cannot be
+created through the application's own functions. Resolution requires either the
+owner's issuer decision (ADR-0005) or a development task that adds an internal
+mutation. No issuer, endpoint or signing credential was invented.
+
+### 16.5 Hub environment reconciliation
+
+| Deployment                              | Variables           | Consequence                                                                                                               |
+| --------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `merry-mockingbird-631` (API Hub)       | 3 API provider keys | `ARMA_TRUSTED_ISSUER` unset; `API_HUB_*` fall back to defaults; delivery disabled; fail-closed                            |
+| `dusty-kookabura-339` (Compliance Core) | none                | `FSTS_API_SECRET_<ID>` and `FSTS_API_REFERENCE_SECRET` unset → `resolveServiceSecret` returns null → `CREDENTIAL_UNKNOWN` |
+| `standing-dotterel-776` (AI Hub)        | none                | `SERVICE_NAME` is required with no default → `loadConfig()` throws `ConfigError`                                          |
+
+**FIND-009-A14** — the AI Hub dev deployment cannot satisfy its own config
+schema; `SERVICE_NAME=fsts-ai-hub` is a safe prepared correction, not applied.
+**FIND-009-A15** — the AI Hub `AUTH_ISSUER_URL`, `AUTH_AUDIENCE` and
+`AUTH_JWKS_URI` must remain unset; setting them would invent an identity
+provider. Contract-version divergence recorded: Compliance Core declares
+`1.0.0` while the API Hub validator accepts only `v1` and `1.0`. Signing is
+consistent (HMAC-SHA256, `local-dev-key-0001`, full admission failure-code set).
+No tenant was authorised in development. Only QUALIVANTA and REGIVANTA were
+registered; Law Shield and PATCHES are outside the five-system scope.
+
+### 16.6 QUALIVANTA and REGIVANTA provider reconciliation
+
+QUALIVANTA (`qualivanta-system`, 27 variables): four referenced variables are
+not set — `QUALIVANTA_GITHUB_TOKEN`, `QUALIVANTA_GITHUB_ISSUE_WRITES`,
+`QUALIVANTA_VERCEL_TOKEN`, `QUALIVANTA_VERCEL_TEAM_ID`. **FIND-009-A16** — the
+GitHub App credentials (`GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`,
+`GITHUB_APP_PRIVATE_KEY`) are present but the provider code reads
+`QUALIVANTA_GITHUB_TOKEN` and has no installation-token minting path; the fix is
+software, not a personal token. **FIND-009-A17** — there is no Vercel App, so a
+dedicated Vercel token is required. QUALIVANTA has no `convex/` directory on
+`main` or on any of 83 remote branches; the backend exists only on
+`origin/chat5/batch12-staging-candidate` commit `e92f6e4`. That is the exact
+development handoff.
+
+REGIVANTA (`regivanta-system`, 38 variables): the live readiness endpoint
+returns **503** with `productionReady: false`, `convexUrl: false`,
+`githubProvider: false`, `vercelProvider: false`, and Clerk, Sentry and Resend
+true. **FIND-009-A18** — `NEXT_PUBLIC_CONVEX_URL` was added 2026-12-24 but the
+production build is from 2026-12-21; Next.js inlines `NEXT_PUBLIC_*` at build
+time, so the fix is a rebuild/redeploy (production-affecting, owner approval).
+The same applies to QUALIVANTA. **FIND-009-A19** — REGIVANTA checks
+`GITHUB_ACCESS_TOKEN` / `VERCEL_ACCESS_TOKEN` while QUALIVANTA reads
+`QUALIVANTA_GITHUB_TOKEN` / `QUALIVANTA_VERCEL_TOKEN`; neither pair is set.
+**FIND-009-A20** — the demo-email fallback is production-only.
+
+### 16.7 Duplicate environment variable classification
+
+The 30-variable intersection across `arma-system-360-website`,
+`patches-website` and `safeplay-platform` was recomputed and is exactly 30 keys,
+all `sensitive`, all `production,preview`. All 30 are classified in
+`batch009Addendum003.duplicateEnvironmentClassification.classification` into the
+six categories with per-variable evidence and disposition. Because every
+variable is `sensitive`, removal is irreversible from Vercel's side and rollback
+requires vendor re-issue. **No variable was removed.** Highest-priority
+corrections: `NEXT_PUBLIC_CONVEX_URL` (three projects pointing at one database),
+`SENTRY_PROJECT`, `CONVEX_DEPLOY_KEY` preview scoping, `SUPABASE_SERVICE_ROLE_KEY`
+and `NEXT_PUBLIC_SUPABASE_*`.
+
+### 16.8 Security and credential closeout
+
+Six credentials pasted into ordinary chat are inventoried in
+`batch009Addendum003.credentialCloseout.inventory` with reference, type,
+classification and action — no values. **FIND-009-A21** — the R2 access key pair
+is the only pasted credential with an application-runtime shape; it is unused by
+any source today, so it can be rotated first without an outage. The other five
+are temporary management credentials. The owner revocation checklist is recorded
+in the manifest and in the report §8.2. The three credentials in
+`thefsts/Be-Secure-Services-/.replit` are reported separately as an urgent
+incident; no file in that client repository was modified or deleted.
+
+### 16.9 Owner actions after Addendum 003
+
+1. Approve the identity provider and issuer string for `ARMA_TRUSTED_ISSUER`.
+2. Approve a production backend candidate deployment for the three hubs.
+3. Approve the production redeploy of `qualivanta-system` and `regivanta-system`.
+4. Approve removal of `thefsts-fsts-company-command-center.vercel.app`.
+5. Rotate the R2 access key pair, then revoke the remaining pasted credentials.
+6. Revoke the three credentials in `thefsts/Be-Secure-Services-/.replit`.
+7. Approve the duplicate-environment corrections (see §16.7).
+8. Issue a dedicated Vercel token for QUALIVANTA, or route it through the API Hub.
+9. Decide the GitHub provider variable name and confirm GitHub App usage.
+10. Correct the `regivanta-system` Sentry project display name.
+11. Approve the separate preview-storage proposal if preview storage is needed.
+12. Approve the `VITE_CONVEX_URL` correction on `arma-sentinel` and `arma-command-center`.
