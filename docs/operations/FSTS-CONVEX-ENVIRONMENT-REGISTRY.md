@@ -142,7 +142,7 @@ The env-var names actually wired into the most recent READY build of each projec
 | qualivanta-site           | preview    | `dpl_6k2RENJ6URnpw2H8kf4oHzKFr3es` (CANCELED)       | none                                                                                      |
 | regivanta-website         | preview    | `dpl_6DVcVV5Hd3f8BNsRQmdrJaUqzHRv` (CANCELED)       | `NEXT_PUBLIC_CONVEX_URL` + Clerk/alert vars                                               |
 
-## 5. Backup register (all 20 backups verified 2026-12-29)
+## 5. Backup register (all 21 backups verified 2026-12-29)
 
 Every backup was downloaded via `GET https://{deployment}.convex.cloud/api/v1/backups/{id}/download`
 with the team token, then checked with SHA-256 and `zipfile.testzip()`.
@@ -153,6 +153,7 @@ with the team token, then checked with SHA-256 and `zipfile.testzip()`.
 | `combative-peacock-959`  | dev  | `gg2873q24jb391pye77ht3z3zh8n1e98` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 19:29 UTC     |
 | `dusty-kookabura-339`    | dev  | `gg225xf05g8ft5yq0tx2bfneq98n0mj9` | complete | yes     | 40,719    | 173     | 87     | OK  | `ff87b8e54ef867fc…` | 2027-01-05 20:07 UTC     |
 | `dusty-kookabura-339`    | dev  | `gg2agvrbsjw4wc82ebbpjnbjjd8n0q3w` | complete | yes     | 39,912    | 171     | 86     | OK  | `4bd63570b6bc6494…` | 2027-01-05 18:08 UTC     |
+| `gregarious-seahorse-139` | dev | `gg23pgwyt5dbka7f0hw4t5pwfd8n1xg3` | complete | yes     | 3,079     | 13      | 7      | OK  | `408f728f388500e7…` | 2027-01-05 22:15 UTC     |
 | `groovy-mouse-304`       | prod | `gg2aadyzrcywvby0wnr4sbc4fn8n0vt9` | complete | yes     | 156,393   | 462     | 230    | OK  | `956819e23360cebf…` | 2027-01-05 19:29 UTC     |
 | `handsome-gopher-116`    | prod | `gg2020zx5vbz57mjmqt4442n5s8n1fsx` | complete | yes     | 11,492    | 45      | 23     | OK  | `2af17292dd90b2c0…` | 2027-01-05 19:29 UTC     |
 | `helpful-woodpecker-132` | prod | `gg23wdbmwyj9041p4a64pnw44s8n0tyd` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 18:08 UTC     |
@@ -170,20 +171,29 @@ with the team token, then checked with SHA-256 and `zipfile.testzip()`.
 | `wooden-eel-922`         | dev  | `gg2aqpc4q46008hvq1bresrb4n8n1032` | complete | yes     | 906       | 3       | 2      | OK  | `2cae9b867f91b221…` | 2027-01-05 19:29 UTC     |
 | `wry-starling-882`       | prod | `gg2b0zszf3t9eqqbdh8969p48d8n0qze` | complete | yes     | 120,651   | 469     | 235    | OK  | `81074be50389154b…` | 2027-01-05 19:29 UTC     |
 
-**Backup identity reconciliation:** 18 deployments carry 20 backups (Compliance Core dev and
-QUALIVANTA prod carry two each — the manual cap is 2 per deployment, 7-day retention). Every
-backup sits on a deployment whose verified `deploymentType` matches the register: 8 dev backups
-on dev deployments, 12 prod backups on prod deployments. No backup is mislabeled and **no backup
-was deleted or recreated**.
+**Backup identity reconciliation (Addendum 023, 2026-12-29 22:15 UTC):** 19 deployments carry
+21 backups (Compliance Core dev and QUALIVANTA prod carry two each — the manual cap is 2 per
+deployment, 7-day retention). Every backup sits on a deployment whose verified `deploymentType`
+matches the register: 9 dev backups on dev deployments, 12 prod backups on prod deployments.
+No backup is mislabeled and **no backup was deleted or recreated**.
+
+**Addendum 023 addition:** the ARMA Cannabis development deployment `gregarious-seahorse-139`
+(`dev/standalone`, previously the only core development deployment with no backup at all) now
+carries a complete, storage-included backup `gg23pgwyt5dbka7f0hw4t5pwfd8n1xg3` requested
+2026-12-29 22:15 UTC, completed the same minute, 3,079 bytes, 13 entries / 7 tables
+(`users`, `auditLogs`, `memberships`, `organizations`, `integrationEvents`, `_storage`, `_tables`),
+CRC OK, SHA-256 `408f728f388500e7023c8185033a3a0f0627ae4cc38a349e25a901fbb77ed6fb`, expiring
+2027-01-05 22:15 UTC. Requested via `POST /api/v1/backups/request` on the deployment host with
+the team token (no cost, no deletion, no restore).
 
 **Empty-backup note:** the 906-byte backups (identical SHA-256 `2cae9b86…`) are empty-schema
 archives — they correspond to deployments that have never been deployed to or hold no data
 (QUALIVANTA prod, REGIVANTA prod, ARMA Cannabis prod, SERVEXA dev+prod, PATCHES dev, TAYA dev).
 They are valid archives, not corrupt ones.
 
-**17 deployments have no backup at all:** `cautious-peacock-467`, `ceaseless-hummingbird-357`,
+**16 deployments have no backup at all (after Addendum 023):** `cautious-peacock-467`, `ceaseless-hummingbird-357`,
 `chatty-octopus-520`, `cheery-jaguar-311`, `doting-puffin-606`, `elated-chameleon-623`,
-`gregarious-seahorse-139`, `gregarious-stoat-477`, `handsome-ox-126`, `laudable-parakeet-367`,
+`gregarious-stoat-477`, `handsome-ox-126`, `laudable-parakeet-367`,
 `lovable-mastiff-231`, `modest-aardvark-280`, `perfect-capybara-241`, `precise-roadrunner-520`,
 `robust-jaguar-701`, `tidy-dachshund-729`, `vivid-toad-57`.
 
@@ -192,6 +202,18 @@ They are valid archives, not corrupt ones.
 Manual backup renewal is due **before 2027-01-04** (all backups except one expire 2027-01-05).
 The exception is `gg2a6agab0ydrj80008w8745jh8mqfnc` on QUALIVANTA prod `helpful-woodpecker-132`,
 which expires **2026-12-31 14:52 UTC** and is a non-storage (716-byte) archive.
+
+**Addendum 023 renewal assessment (no action taken, no deletion):** the expiring QUALIVANTA prod
+backup is **not** the last valid recovery point — the same deployment already holds a newer
+complete storage-included backup `gg23wdbmwyj9041p4a64pnw44s8n0tyd` (requested 2026-12-29 18:08 UTC,
+expiring 2027-01-05 18:08 UTC). Letting the older archive lapse therefore creates no recovery gap,
+the manual cap of 2 backups per deployment is already reached, and deleting the older archive is
+unnecessary and was not performed. Every deployment now holds at least one complete backup that
+remains valid through 2027-01-05 18:08 UTC; the next renewal window opens 2027-01-04.
+
+**Operational DR status is unchanged:** archive integrity (SHA-256 + CRC) is proven for the
+Cannabis dev archive; a logical restore drill has not been run against a scratch deployment, so
+operational disaster recovery is **not** claimed from archive integrity alone.
 
 ## 7. Change control
 
