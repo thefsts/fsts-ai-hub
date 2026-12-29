@@ -1463,19 +1463,20 @@
       "auth": "hmac-sha256-signed-request",
       "tenantIsolation": "tenantId + matterId + correlationId + idempotencyKey on every handoff",
       "healthCheck": null,
-      "status": "configured-pending-endpoint",
-      "notes": "Declared configuration only. lawshield-system has ARMA_TO_LAW_SHIELD_HMAC_SECRET and LAW_SHIELD_TO_ARMA_HMAC_SECRET set, plus the LAW_SHIELD_ARMA_INTEGRATION_DISABLED kill switch. LAW_SHIELD_INTEGRATION_PROCESSOR_URL and LAW_SHIELD_INTEGRATION_PROCESSOR_TOKEN are empty, so no outbound delivery is possible. The receiver (convex/arma_receiver/http.ts, receiverMutations.ts, engine.ts) is implemented and covered by tests/arma-api-hub-e2e.test.mjs. A declared endpoint is not proof of an operational connection.",
+      "status": "verified-at-deployment",
+      "notes": "Declared configuration with a live, armed production receiver. lawshield-system has ARMA_TO_LAW_SHIELD_HMAC_SECRET, LAW_SHIELD_TO_ARMA_HMAC_SECRET, LAW_SHIELD_INTEGRATION_PROCESSOR_URL and LAW_SHIELD_INTEGRATION_PROCESSOR_TOKEN present as Vercel 'sensitive' values targeting production (values are write-only and read back empty, so emptiness is unverifiable \u2014 a prior note claiming they were 'present but empty' is corrected). Live probe 2026-12-29: /v1/matters, /v1/evidence and /v1/evidence/status on perfect-capybara-241 return 400 MISSING_SECURITY_HEADERS without headers and 401 INVALID_SIGNATURE with a zeroed signature, which proves LAW_SHIELD_ARMA_INTEGRATION_DISABLED is NOT 'true' and ARMA_TO_LAW_SHIELD_HMAC_SECRET IS present. The production receiver is ARMED. The durable processor /arma/processor is live and returns 401 INVALID_PROCESSOR_TOKEN without auth. Production integration activation remains CLOSED by policy pending verification and PM approval.",
       "verification": {
         "declared": true,
         "applied": false,
         "sourceVerified": true,
-        "deploymentVerified": false,
+        "deploymentVerified": true,
         "operational": false
       },
       "evidence": [
-        "lawshield convex/arma_receiver/http.ts, contract.ts, auditChain.ts \u2014 receiver routes, schema version and tamper-evident audit chain.",
+        "lawshield convex/arma_receiver/http.ts, contract.ts, auditChain.ts \u2014 receiver routes, schema version and tamper-evident audit chain (fail-closed order verified at lines 120-200).",
         "lawshield tests/arma-api-hub-e2e.test.mjs \u2014 proves ARMA -> API Hub -> Law Shield receiver chain in one process.",
-        "Not applied: LAW_SHIELD_INTEGRATION_PROCESSOR_URL and LAW_SHIELD_INTEGRATION_PROCESSOR_TOKEN are present but empty in the lawshield-system Vercel project."
+        "Live probe 2026-12-29 on perfect-capybara-241: 400 MISSING_SECURITY_HEADERS (no headers), 401 INVALID_SIGNATURE (zeroed signature), 404 on GET (POST-only).",
+        "Correction: LAW_SHIELD_INTEGRATION_PROCESSOR_URL/_TOKEN are Vercel sensitive values (write-only); emptiness is unverifiable, only key existence + target=production is provable."
       ]
     },
     {
@@ -6923,5 +6924,93 @@
       "destructiveActions": "NOT AUTHORISED",
       "generalDevelopmentRestart": "NOT AUTHORISED"
     }
+  },
+  "batch010Addendum014": {
+    "owner": "Configuration Chat 2",
+    "date": "2026-12-29",
+    "addendum": "014",
+    "subject": "P0 - Law Shield partner integration configuration",
+    "mode": "READ-ONLY verification; zero provider writes (Vercel 0, Convex 0, Stripe 0, Clerk 0, DNS 0)",
+    "evidenceFile": "config/pricing-evidence-chat2-batch010-addendum014.json",
+    "reportFile": "docs/operations/BATCH-010-ADDENDUM-014-LAW-SHIELD-PARTNER-INTEGRATION-REPORT.md",
+    "supportingDocuments": [
+      "docs/operations/BATCH-010-ADDENDUM-014-STALE-REFERENCE-CORRECTION-PATCHES.md",
+      "docs/operations/CONVEX-PROJECT-INVENTORY.md"
+    ],
+    "ownershipClassification": "partner-system",
+    "fstsOwnedCommercialProduct": false,
+    "ownershipNote": "Law Shield is an independent partner system belonging to Lisa, not an FSTS-owned commercial product.",
+    "configurationChangesMade": {
+      "count": 0,
+      "vercelWrites": 0,
+      "convexWrites": 0,
+      "stripeWrites": 0,
+      "clerkWrites": 0,
+      "dnsWrites": 0,
+      "note": "No provider configuration written. Stale-reference corrections prepared as patch proposals because the GitHub token has write access only to thefsts/fsts-ai-hub."
+    },
+    "authoritativeInfrastructure": {
+      "repository": "thefsts/lawshield (private, main @ 8154fa2)",
+      "convexProjectId": 3095920,
+      "convexProjectSlug": "law-shield",
+      "convexProduction": "perfect-capybara-241",
+      "convexDevelopment": "modest-aardvark-280",
+      "vercelProject": "lawshield-system (prj_KxtUIBywtzeSOMtJt10FbLQnhA67)",
+      "application": "app.armalawshield.com",
+      "clerk": "independent live instance clerk.app.armalawshield.com (ins_3IgDQQAggIvxHnSS4c2508O2Bav)",
+      "allIdentifiersVerified": true
+    },
+    "receiverStatus": {
+      "productionReceiver": "ARMED (401 INVALID_SIGNATURE with zeroed signature; 400 MISSING_SECURITY_HEADERS without headers)",
+      "killSwitch": "LAW_SHIELD_ARMA_INTEGRATION_DISABLED is NOT true",
+      "durableProcessor": "live; 401 INVALID_PROCESSOR_TOKEN without auth",
+      "productionActivation": "CLOSED"
+    },
+    "contract": {
+      "version": "arma-lawshield.v1",
+      "reused": true,
+      "duplicateIntegrationApiCreated": false
+    },
+    "pullRequestReconciliation": {
+      "3": "closed unmerged \u2014 superseded",
+      "8": "merged \u2014 the integrated receiver (merge a8439b4b11f8)",
+      "9": "closed unmerged \u2014 duplicate of #8",
+      "24": "merged \u2014 renamed arma-receiver to arma_receiver (merge 5c6928092a31)",
+      "27": "open \u2014 additive packages/compliance-onboarding/, isolated"
+    },
+    "corrections": [
+      "Corrected prior note that LAW_SHIELD_INTEGRATION_PROCESSOR_URL/_TOKEN were present-but-empty: Vercel sensitive values are write-only, emptiness unverifiable.",
+      "Corrected prior status that the production receiver was inert: it is armed.",
+      "Corrected Addendum 013 conclusion that ARMA production wry-starling-882 was not functionally ready: bare Server Error is Convex production error redaction; pingDatabase and getSystemHealth succeed."
+    ],
+    "staleReferences": {
+      "abundant-hummingbird-953": {
+        "lawshieldRepo": 6,
+        "armaRepo": 6
+      },
+      "greedy-heron-832": 0,
+      "correctionStatus": "prepared as patch proposals, NOT applied (token scope)",
+      "deletedProjectsRecreated": false
+    },
+    "deterministicTests": "451/451 pass, 0 fail; type-check, type-check:convex, type-check:receiver exit 0",
+    "blockers": [
+      "BLK-014-01 Convex env unreadable",
+      "BLK-014-02 convex/auth.config.ts missing",
+      "BLK-014-03 Law Shield dev deployment stale",
+      "BLK-014-04 production receiver armed (policy gate closed)",
+      "BLK-014-05 stale-reference patches not applied",
+      "BLK-014-06 no Law Shield monitoring",
+      "BLK-014-07 no preview/dev env",
+      "BLK-014-08 hub endpoints not configured"
+    ],
+    "pricingRecovery": {
+      "armaLawShieldAddon": "Published but unverified \u2014 beta $15/$25, production $25/$35, keys addon.legal_single/addon.legal_two_system; Premium $79.99/mo bundles Law Shield",
+      "standaloneLawShield": "Published but unverified \u2014 Civil Rights $149/$1490, Criminal Defense $129/$1290, Car Crash/PI $119/$1190, 14-day trial",
+      "partnerLegalServiceCharges": "Not published after verified investigation",
+      "proposedRevenueSharing": "Not published after verified investigation (template placeholders only)",
+      "pricesInventedApprovedOrActivated": false,
+      "stripeGate": "CLOSED"
+    },
+    "readinessVerdict": "CONFIGURATION VERIFIED WITH OPEN BLOCKERS \u2014 PRODUCTION ACTIVATION GATE CLOSED"
   }
 }
