@@ -6832,5 +6832,96 @@
       "resendChanges": "NOT AUTHORISED",
       "corporateWebsiteWork": "NOT AUTHORISED"
     }
+  },
+  "batch010Addendum013": {
+    "owner": "Configuration Chat 2",
+    "date": "2026-12-29",
+    "addendum": "013",
+    "subject": "P0 - Independent ARMA verification and OPERON CRM recovery",
+    "mode": "READ-ONLY independent verification; zero configuration writes (Vercel 0, Convex 0, Stripe 0, Clerk 0, DNS 0)",
+    "evidenceFile": "config/pricing-evidence-chat2-batch010-addendum013.json",
+    "reportFile": "docs/operations/BATCH-010-ADDENDUM-013-ARMA-VERIFICATION-AND-OPERON-RECOVERY-REPORT.md",
+    "supportingDocuments": [
+      "docs/operations/CONVEX-PROJECT-INVENTORY.md"
+    ],
+    "configurationChangesMade": {
+      "count": 0,
+      "vercelWrites": 0,
+      "convexWrites": 0,
+      "stripeWrites": 0,
+      "clerkWrites": 0,
+      "dnsWrites": 0,
+      "note": "The directive forbids repeating completed infrastructure changes and forbids unnecessary production changes. All findings are verification results recorded for Chat 1."
+    },
+    "armaVerification": {
+      "production": "wry-starling-882",
+      "development": "striped-lemur-561",
+      "productionHealthRoute": "200 {status: ok, service: arma-convex}",
+      "productionFunctions": "NOT FUNCTIONALLY READY - every probed path (including nonexistent:foo) returns a bare deployment-level Server Error; reproduced 3x over 35s; not rate limiting, not CORS, not routing",
+      "developmentFunctions": "FUNCTIONALLY HEALTHY - correct per-function structured responses (Unauthenticated at requireAuth, ArgumentValidationError with real validators, Could not find public function)",
+      "sentinelAuthenticated": "Not verified end to end - production function layer failing; Clerk CAPTCHA blocks synthetic test identity creation (BLK-013-02)",
+      "commandCenterAuthenticated": "Not verified end to end - same blockers",
+      "geofenceCommandMapQueries": "Source verified: geofenceEngine.ts exports createZone/updateZone/deleteZone/listZones/getZone/evaluatePosition/processLocationUpdate with requireMember/requireManager and cross-tenant guards on siteId/deviceId/userId and zone.orgId. Development validator responses confirm the functions are deployed. Production query not executable (BLK-013-01).",
+      "environmentIsolation": "VERIFIED - Vercel env read-back shows all five ARMA projects: VITE_CONVEX_URL preview+development = striped-lemur-561, production = wry-starling-882 (Chat 1 repair confirmed)",
+      "domusAlertRegression": "arma-alert and arma-domus have VITE_CONVEX_URL + VITE_CLERK_PUBLISHABLE_KEY but NO CLERK_JWT_ISSUER_DOMAIN and NO CLERK_SECRET_KEY (BLK-013-10)",
+      "tenantAuthorization": "Source verified: requireOrgMembership + requireRole in geofenceEngine; cross-tenant guards present. Live authenticated exercise blocked (BLK-013-02)",
+      "previewDeploymentProtections": "VERIFIED - all five ARMA projects ssoProtection all_except_custom_domains, gitForkProtection true; live 302 Protected by Vercel Authentication",
+      "productionClerk": "OUTSTANDING SEPARATE ACTION - prepared-molly-42.clerk.accounts.dev is test_mode: true, instance_environment_type: development (BLK-013-03)"
+    },
+    "operonRecovery": {
+      "production": "groovy-mouse-304",
+      "development": "nautical-buffalo-821",
+      "productionFunctions": "22 geofence functions present (Chat 1 verified 2,163 functions total) - previous finding that production Geofence had never been deployed is CORRECTED",
+      "productionHealthRoute": "200 but ok:false, missingRequired [CONVEX_DEPLOYMENT], CLERK_JWT_ISSUER_DOMAIN present, all STRIPE_* absent",
+      "productionFunctionsExecutable": "NOT FUNCTIONALLY READY - every probed path returns bare Server Error (BLK-013-04)",
+      "developmentFunctions": "1,136 functions, ZERO geofence functions - all 7 geofence paths return Could not find public function; campaigns/workforce/socialMedia list functions absent",
+      "dispatchAuthorizationDefects": "CONFIRMED LIVE in deployed development backend - dispatch:listJobs/getTodaysJobs/getDispatchSummary/getJob validators lack actingUserId; repair exists in source (PR #99, 11 exports take actingUserId + requireOrgMember) but is NOT deployed (BLK-013-06)",
+      "credentialCoordination": "CONVEX_DEPLOY_KEY rejected by Convex CLI; no management key; development backend cannot be updated from verified source (BLK-013-05)",
+      "previewIsolation": "GAP - OPERON VITE_CONVEX_URL targets production+preview+development; ssoProtection null; gitForkProtection false (BLK-013-07)",
+      "productionDeploy": "NOT PERFORMED - directive forbids unnecessary production changes"
+    },
+    "monitoringAndPricing": {
+      "sentry": "read-only - scopes None; no project:write; sees only full-stack-tech-solutions (qualivanta-system, regivanta-system)",
+      "uptimerobot": "read-only - getMonitors ok (4 monitors preserved); getAccountDetails and newMonitor return not_authorized",
+      "configured": 0,
+      "pricingEvidenceDeliveredToChat1": true,
+      "stripeWrites": "PROHIBITED - 0 catalogue objects created, no unapproved prices activated"
+    },
+    "remainingSystemConfigurations": {
+      "patchesDefence": "No change - prior configuration retained",
+      "armaCannabis": "Blocked by repository access - thefsts/arma-cannabis-security-logistics not readable (BLK-013-09); armacannabis.com preserved as planned January 2027 domain",
+      "taya": "No change - prior configuration retained",
+      "servexa": "No change - prior configuration retained",
+      "lawShield": "No change - partner integration retained"
+    },
+    "remainingBlockers": [
+      "BLK-013-01",
+      "BLK-013-02",
+      "BLK-013-03",
+      "BLK-013-04",
+      "BLK-013-05",
+      "BLK-013-06",
+      "BLK-013-07",
+      "BLK-013-08",
+      "BLK-013-09",
+      "BLK-013-10"
+    ],
+    "ownerOnlyActions": [
+      "Provide a production Clerk application for ARMA and migrate off test-mode instance prepared-molly-42",
+      "Provide a valid Convex deploy key or management key for OPERON development deploy and production function-spec read",
+      "Set CONVEX_DEPLOYMENT=groovy-mouse-304 on OPERON production Convex deployment",
+      "Grant Sentry project:write scope for ARMA and OPERON monitoring",
+      "Grant UptimeRobot write permission or Main API key for ARMA and OPERON monitors",
+      "Provision an authorized ARMA test identity or Clerk secret key to pass the Clerk CAPTCHA",
+      "Decide on CLERK_JWT_ISSUER_DOMAIN for arma-alert/arma-domus/arma-attorney-portal and OPERON preview isolation + SSO protection",
+      "Restore authoritative read access to thefsts/arma-cannabis-security-logistics"
+    ],
+    "approvalGate": {
+      "stripeCatalogueWrites": "PROHIBITED",
+      "productionActivation": "NOT AUTHORISED",
+      "newSpending": "NOT AUTHORISED",
+      "destructiveActions": "NOT AUTHORISED",
+      "generalDevelopmentRestart": "NOT AUTHORISED"
+    }
   }
 }
