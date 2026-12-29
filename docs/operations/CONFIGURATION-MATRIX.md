@@ -2328,3 +2328,170 @@ dependency-free: grep across all repositories found references only in
 documentation, a scan of all 57 Vercel projects' environment variables returned 0
 hits, and no `convex.json` binds either deployment. Neither was deleted; deletion
 is left to the owner.
+
+## 28. Batch 009 Addendum 016 — P0 configuration execution and production backend recovery
+
+**Directive:** FSTS Master Configuration PM — Chat 1 — Batch 009 Addendum 016.
+**Date:** 2026-12-29.
+**Machine-readable block:** `config/integrations.json` → `batch009Addendum016`.
+**Execution report:** `docs/operations/BATCH-009-ADDENDUM-016-REPORT.md`.
+
+This section records the configuration actually applied, the configuration
+independently verified, the security issues contained, the functional tests that
+passed or failed, the remaining software blockers, the genuine owner-only actions,
+and the production and development readiness resulting from Addendum 016.
+
+### 28.1 Configuration actually applied
+
+The OPERON production Convex deployment `groovy-mouse-304` (project 1818848) was
+missing the `CONVEX_DEPLOYMENT` environment variable; it was set to
+`production:groovy-mouse-304` and the production `/http/health` endpoint then
+returned `{"ok":true,"missingRequired":[],"warnings":[]}`. The OPERON development
+deployment `nautical-buffalo-821` received the verified candidate
+`harden/go-live-certification` (`aad926b`), registering 2,163 functions; the
+Geofence, Campaigns, Workforce, Social Media Marketing and Dispatch modules all
+reject unauthenticated calls with `Not authenticated` and cross-tenant denial was
+confirmed. The OPERON GitHub Actions secret `CONVEX_DEPLOY_KEY` was installed on
+`thefsts/operon-crm` through the sealed-box API (HTTP 204, updated
+2026-12-29T16:48:05Z).
+
+For ARMA (project 1799071, production `wry-starling-882`), the two historical
+deploy keys were revoked and replaced by a new production-only key
+`arma-vercel-prod-2026-12-29` (id 8902344) installed on the `arma-sentinel` and
+`arma-command-center` Vercel projects; `https://sentinel.arma360systems.com`
+returned 200 after rotation and the eight completed environment-binding
+corrections were preserved.
+
+The REGIVANTA development backend `vivid-pony-158` was repaired from candidate
+`integration/batch-2` (`aee8007`) on branch
+`fix/batch009-addendum016-convex-module-names` (commit `36d2485`): six hyphenated
+Convex module filenames were renamed and 57 references updated, yielding 423
+functions, 77 modules and 8 HTTP actions with deny-by-default confirmed (PR #63).
+The QUALIVANTA staging backend `optimistic-caiman-593` was repaired from candidate
+`chat5/batch12-staging-candidate` (`e92f6e4` / code `95da799`) on branch
+`fix/batch009-addendum016-qualivanta-convex-deploy` (commit `ebb97d8`): the
+`convex/tests/support` fixtures were moved out of the Convex bundle (8 test
+imports updated) and `lib/run-worker-auth.ts` was renamed to
+`run_worker_auth.ts` (12 code and 4 documentation references), yielding 217
+functions and 31 modules, up from 107 and 17, with deny-by-default confirmed
+(PR #101).
+
+The mandatory GitHub commit identity correction was applied across all nine FSTS
+repositories in the workspace: `git config --local user.name "thefsts"` and
+`user.email "amorebey@gmail.com"` were set and both `git var GIT_AUTHOR_IDENT`
+and `git var GIT_COMMITTER_IDENT` confirmed the authorized identity. REGIVANTA was
+fast-forwarded to the Master PM corrective commit `feffd7d` without reverting or
+force-pushing, and QUALIVANTA received a corrective no-content commit `f42e285`.
+GitHub attribution for both branch heads reports `ghAuthor=thefsts`, and Vercel
+accepted the resulting deployments: regivanta `dpl_5kY37JWg` READY (previously
+BLOCKED) and qualivanta `dpl_6nU8wNR2` READY (previously BLOCKED).
+
+### 28.2 Configuration independently verified
+
+No production backend defect was found. ARMA production `wry-starling-882` holds
+500 records with 29 errors that are all synthetic `HttpApi` probes, and 466 Cron
+records with zero errors; OPERON production `groovy-mouse-304` holds 507 records
+with 12 errors that are all synthetic probes. The OPERON production health finding
+was therefore a missing configuration variable, now corrected, not an application
+code, deployment execution or provider infrastructure failure.
+
+Provider independence between QUALIVANTA and REGIVANTA was verified end to end:
+distinct Clerk issuers (`premium-alien-8453.clerk.accounts.dev` versus
+`vast-bluejay-5262.clerk.accounts.dev`), distinct Sentry projects
+(`qualivanta-system` 4512636499001344 versus `regivanta-system` 4511976284946432),
+distinct R2 buckets (`fsts-qualivanta-production` versus
+`fsts-regivanta-production`), distinct UptimeRobot monitors (805104796 and
+805104865 versus 805104633 and 805104775), and distinct Vercel projects. QUALIVANTA
+deployment protection (`ssoProtection: all`) was preserved and not changed.
+
+Law Shield was verified as an independent partner system: project 3095920 "Law
+Shield (Partner System)", production `perfect-capybara-241` with 54 functions
+across 10 modules and 5 environment variables, development `modest-aardvark-280`
+with 0 functions and 0 environment variables, and Vercel projects
+`lawshield-system` and `law-shield-website`. Anonymous access is denied
+fail-closed. A finding was recorded that the production deployment has no auth
+provider configured (`NoAuthProvider`), which is an owner action. The Master PM
+corrective branch `infra/correct-stale-convex-deployment-references` (`bbdd0ba`)
+is READY.
+
+The provided R2 credential was found to be account-wide: `ListObjectsV2` was
+allowed on both `fsts-qualivanta-production` and `fsts-regivanta-production`. The
+scoped tokens `fsts-qualivanta-production-rw` and `fsts-regivanta-production-rw`
+exist with single-bucket resource policies but have `last_used_on: never`, so the
+live cross-bucket denial test could not be executed without the owner providing
+the scoped credential secrets.
+
+The master pricing gate `fsts.pricing-approval-gate.v4` remains CLOSED and
+READ-ONLY; the Stripe test catalog holds 0 products, 0 prices, 0 coupons, 0
+payment links and 0 webhook endpoints, and no Stripe write was made. Retirement
+evidence for ARMA Geofence (1824179 / `precise-roadrunner-520`) and ARMA Core
+Secure (1824171 / `robust-jaguar-701`) was re-verified: both exist, return 200 on
+`/version`, have `lastDeployTime: null` and 0 functions, and neither was deleted.
+
+### 28.3 Pull request reconciliation
+
+PR #41 (`main` ← `infra/batch-009-addendum-014-arma-repair`, 30 commits, 21 files)
+introduces `config/integrations.json`. PR #43
+(`infra/batch-009-addendum-014-arma-repair` ←
+`infra/batch-009-addendum-015-core-hub-closeout`, 2 commits, 4 files) is stacked on
+#41 and non-conflicting. PR #42
+(`infra/batch-010-addendum-010-portfolio-configuration-execution` ←
+`infra/batch-010-addendum-013-arma-verification-operon-recovery`, 2 commits,
+4 files) is a divergent lineage with merge base `bfa0482` (10 ahead / 7 behind) and
+should be rebased after #41 and #43 merge. The recommended merge order is
+#41, then #43, then #42.
+
+### 28.4 Security issues contained
+
+The ARMA production and preview `CONVEX_DEPLOY_KEY` values were revoked and
+replaced with a new production-only key while the eight environment-binding
+corrections were preserved. The OPERON production `CONVEX_DEPLOYMENT`
+configuration defect was corrected and production health confirmed. Temporary
+least-privilege staging deploy keys created for verification were deleted after
+use. QUALIVANTA deployment protection was preserved. The account-wide R2
+credential scope finding was recorded and no cross-bucket write was performed.
+
+### 28.5 Functional tests
+
+Passed: OPERON production `/http/health` (`ok: true`); OPERON development five
+modules rejecting unauthenticated calls; ARMA `sentinel.arma360systems.com`
+returning 200 after key rotation; REGIVANTA `vivid-pony-158` deny-by-default;
+QUALIVANTA `optimistic-caiman-593` deny-by-default; Law Shield
+`perfect-capybara-241` anonymous denial fail-closed; Vercel acceptance of
+regivanta `dpl_5kY37JWg` READY and qualivanta `dpl_6nU8wNR2` READY.
+
+Blocked: the R2 cross-bucket denial test (scoped credential secrets not provided)
+and the Law Shield authenticated access test (no auth provider configured).
+
+### 28.6 Remaining software blockers and owner actions
+
+Software blockers: the R2 cross-bucket denial test awaits the scoped token
+secrets; Law Shield production has no auth provider; the QUALIVANTA production
+(`helpful-woodpecker-132`) and REGIVANTA production (`perfect-ferret-465`)
+deployment plans are prepared but not activated; the three hub production
+deployment plans (Compliance Core `dusty-kookabura-339`, API Hub
+`merry-mockingbird-631`, AI Hub `standing-dotterel-776`) are prepared but not
+activated; the hub bootstrap authentication gap remains with no identity issuer
+invented and no unauthorized bootstrap interface created; and PR #42 requires a
+rebase after #41 and #43 merge.
+
+Genuine owner-only actions: provide the scoped R2 credential secrets; configure a
+Law Shield auth provider; authorize the QUALIVANTA and REGIVANTA production
+backend activations; authorize removal of QUALIVANTA deployment protection when
+ready; authorize the three hub production deployments; delete the two retired ARMA
+Convex projects when ready; approve the master pricing matrix before any Stripe
+catalog change; and resolve the hub bootstrap identity/authentication design
+decision while keeping ADR-0005 intact.
+
+### 28.7 Production and development readiness
+
+Production: ARMA ready (backend healthy, key rotated, 8 bindings preserved);
+OPERON ready (`CONVEX_DEPLOYMENT` corrected, `/http/health` ok); QUALIVANTA not
+activated (staging repaired, production plan prepared, protection preserved);
+REGIVANTA not activated (development repaired, production plan prepared); Law
+Shield blocked (no auth provider configured); hubs not activated (production plans
+prepared).
+
+Development: ARMA ready; OPERON ready (2,163 functions, five modules verified);
+QUALIVANTA ready (217 functions / 31 modules); REGIVANTA ready (423 functions /
+77 modules); Law Shield empty (0 functions).

@@ -11791,5 +11791,186 @@
     ],
     "report": "outputs/BATCH-009-ADDENDUM-015-REPORT.md",
     "matrixSection": "27"
+  },
+  "batch009Addendum016": {
+    "standard": "fsts.batch-009-addendum-016.v1",
+    "lastVerified": "2026-12-29",
+    "directive": "FSTS MASTER CONFIGURATION PM - CHAT 1 - Batch 009 Addendum 016 - P0 Configuration Execution and Production Backend Recovery",
+    "configurationApplied": {
+      "operonProduction": {
+        "deployment": "groovy-mouse-304",
+        "change": "Set missing CONVEX_DEPLOYMENT environment variable to production:groovy-mouse-304",
+        "verifiedBy": "GET /http/health returned {ok:true, missingRequired:[], warnings:[]}"
+      },
+      "operonDevelopment": {
+        "deployment": "nautical-buffalo-821",
+        "change": "Deployed harden/go-live-certification (aad926b) - 2163 functions",
+        "modulesVerified": ["Geofence", "Campaigns", "Workforce", "Social Media Marketing", "Dispatch"],
+        "authResult": "all five modules reject unauthenticated calls with Not authenticated; cross-tenant denial confirmed"
+      },
+      "operonGithubActionsSecret": {
+        "repo": "thefsts/operon-crm",
+        "secret": "CONVEX_DEPLOY_KEY",
+        "installedVia": "GitHub sealed-box API (204, updated_at 2026-12-29T16:48:05Z)"
+      },
+      "armaKeyRotation": {
+        "project": 1799071,
+        "newProductionKey": "arma-vercel-prod-2026-12-29 (id 8902344)",
+        "revoked": ["previous production key 2046797", "preview key 1171612"],
+        "consumers": ["arma-sentinel (production)", "arma-command-center (production)"],
+        "postRotationCheck": "https://sentinel.arma360systems.com returned 200",
+        "environmentBindingsPreserved": 8
+      },
+      "regivantaDevelopmentRepair": {
+        "deployment": "vivid-pony-158",
+        "candidate": "integration/batch-2 @ aee8007",
+        "branch": "fix/batch009-addendum016-convex-module-names",
+        "commit": "36d2485",
+        "changes": "6 hyphenated Convex module renames + 57 reference updates",
+        "result": "423 functions / 77 modules / 8 HTTP actions; deny-by-default verified",
+        "pullRequest": 63
+      },
+      "qualivantaStagingRepair": {
+        "deployment": "optimistic-caiman-593",
+        "candidate": "chat5/batch12-staging-candidate @ e92f6e4 / code 95da799",
+        "branch": "fix/batch009-addendum016-qualivanta-convex-deploy",
+        "commit": "ebb97d8",
+        "changes": "moved convex/tests/support out of convex bundle (8 test imports updated); renamed lib/run-worker-auth.ts to run_worker_auth.ts (12 code + 4 doc refs)",
+        "result": "217 functions / 31 modules (was 107/17); deny-by-default verified",
+        "pullRequest": 101
+      },
+      "commitIdentityCorrection": {
+        "identity": "thefsts <amorebey@gmail.com>",
+        "reposConfigured": 9,
+        "verification": "git var GIT_AUTHOR_IDENT and GIT_COMMITTER_IDENT confirmed in all repos; GitHub attribution ghAuthor=thefsts on both branch heads",
+        "vercelAcceptance": {
+          "regivanta": "dpl_5kY37JWg READY (was BLOCKED)",
+          "qualivanta": "dpl_6nU8wNR2 READY (was BLOCKED)"
+        }
+      }
+    },
+    "independentlyVerified": {
+      "productionBackendsNoDefect": {
+        "armaProduction": "wry-starling-882: 500 records, 29 errors all synthetic HttpApi probes, 466 Cron records 0 errors",
+        "operonProduction": "groovy-mouse-304: 507 records, 12 errors all synthetic probes",
+        "conclusion": "No application-code, deployment-execution or provider-infrastructure defect found; the OPERON production finding was a missing CONVEX_DEPLOYMENT configuration variable, now corrected."
+      },
+      "providerIndependence": {
+        "qualivanta": {
+          "clerkIssuer": "premium-alien-8453.clerk.accounts.dev",
+          "sentryProject": "qualivanta-system (4512636499001344)",
+          "r2Bucket": "fsts-qualivanta-production",
+          "uptimeRobotMonitors": [805104796, 805104865],
+          "vercelProject": "qualivanta-system"
+        },
+        "regivanta": {
+          "clerkIssuer": "vast-bluejay-5262.clerk.accounts.dev",
+          "sentryProject": "regivanta-system (4511976284946432)",
+          "r2Bucket": "fsts-regivanta-production",
+          "uptimeRobotMonitors": [805104633, 805104775],
+          "vercelProject": "regivanta-system"
+        },
+        "independent": true
+      },
+      "qualivantaDeploymentProtection": {
+        "project": "qualivanta-system",
+        "ssoProtection": "all",
+        "status": "preserved - not changed"
+      },
+      "lawShield": {
+        "projectId": 3095920,
+        "projectName": "Law Shield (Partner System)",
+        "production": "perfect-capybara-241 (54 functions / 10 modules, 5 env vars)",
+        "development": "modest-aardvark-280 (0 functions / 0 env vars)",
+        "vercelProjects": ["lawshield-system", "law-shield-website"],
+        "anonymousAccess": "denied fail-closed",
+        "finding": "No auth provider configured on production deployment (NoAuthProvider); owner action required",
+        "correctiveBranch": "infra/correct-stale-convex-deployment-references (bbdd0ba) READY"
+      },
+      "r2CredentialScope": {
+        "providedCredential": "account-wide (ListObjectsV2 allowed on both fsts-qualivanta-production and fsts-regivanta-production)",
+        "scopedTokensExist": ["fsts-qualivanta-production-rw", "fsts-regivanta-production-rw"],
+        "scopedTokenLastUsed": "never",
+        "crossBucketDenialTest": "NOT EXECUTABLE - scoped credential secrets not provided; owner action required"
+      },
+      "pricingGate": {
+        "standard": "fsts.pricing-approval-gate.v4",
+        "status": "READ-ONLY / AWAITING OWNER + MASTER PM APPROVAL",
+        "stripeTestCatalog": "0 products / 0 prices / 0 coupons / 0 payment links / 0 webhook endpoints",
+        "stripeWrite": "none"
+      },
+      "retirementEvidence": {
+        "armaGeofence": {"projectId": 1824179, "development": "precise-roadrunner-520", "functions": 0, "deleted": false},
+        "armaCoreSecure": {"projectId": 1824171, "development": "robust-jaguar-701", "functions": 0, "deleted": false},
+        "disposition": "keep - retirement evidence recorded, projects not deleted"
+      },
+      "pullRequestReconciliation": {
+        "pr41": "main <- infra/batch-009-addendum-014-arma-repair (30 commits, 21 files, adds config/integrations.json)",
+        "pr43": "infra/batch-009-addendum-014-arma-repair <- infra/batch-009-addendum-015-core-hub-closeout (2 commits, 4 files)",
+        "pr42": "infra/batch-010-addendum-010-portfolio-configuration-execution <- infra/batch-010-addendum-013-arma-verification-operon-recovery (2 commits, 4 files)",
+        "finding": "PR #41 and #43 are stacked and non-conflicting; PR #42 is a divergent lineage (merge base bfa0482, 10 ahead / 7 behind) and should be rebased after #41 and #43 merge",
+        "recommendedMergeOrder": [41, 43, 42]
+      }
+    },
+    "securityContained": [
+      "ARMA production and preview CONVEX_DEPLOY_KEY revoked and replaced with a new production-only key; 8 environment-binding corrections preserved.",
+      "OPERON production CONVEX_DEPLOYMENT configuration defect corrected; production backend health confirmed.",
+      "Temporary least-privilege staging deploy keys created for verification were deleted after use.",
+      "QUALIVANTA deployment protection (ssoProtection: all) preserved; no change made.",
+      "R2 credential scope finding recorded: provided credential is account-wide; scoped tokens exist but are unused; no cross-bucket write was performed."
+    ],
+    "functionalTests": {
+      "passed": [
+        "OPERON production /http/health {ok:true}",
+        "OPERON development five modules reject unauthenticated calls",
+        "ARMA sentinel.arma360systems.com 200 after key rotation",
+        "REGIVANTA vivid-pony-158 deny-by-default",
+        "QUALIVANTA optimistic-caiman-593 deny-by-default",
+        "Law Shield perfect-capybara-241 anonymous denial fail-closed",
+        "Vercel acceptance: regivanta dpl_5kY37JWg READY; qualivanta dpl_6nU8wNR2 READY"
+      ],
+      "failedOrBlocked": [
+        "R2 cross-bucket denial test - blocked: scoped credential secrets not provided",
+        "Law Shield authenticated access test - blocked: no auth provider configured (NoAuthProvider)"
+      ]
+    },
+    "softwareBlockers": [
+      "R2 cross-bucket denial test requires owner to provide the scoped token secrets (fsts-qualivanta-production-rw, fsts-regivanta-production-rw).",
+      "Law Shield production deployment has no auth provider configured (NoAuthProvider).",
+      "QUALIVANTA production Convex (helpful-woodpecker-132) and REGIVANTA production Convex (perfect-ferret-465) production deployment plans prepared but not activated.",
+      "REGIVANTA production Convex (perfect-ferret-465) remains empty pending production deployment approval.",
+      "Hub production deployment plans prepared for Compliance Core (dusty-kookabura-339), API Hub (merry-mockingbird-631) and AI Hub (standing-dotterel-776) but not activated.",
+      "Hub bootstrap authentication gap remains (no /internal/bootstrap HMAC handshake in source); no identity issuer invented and no unauthorized bootstrap interface created.",
+      "PR #42 divergent lineage requires rebase after PR #41 and #43 merge."
+    ],
+    "ownerActions": [
+      "Provide scoped R2 credential secrets to execute the live cross-bucket denial test.",
+      "Configure an auth provider for Law Shield production (perfect-capybara-241).",
+      "Authorize activation of QUALIVANTA production (helpful-woodpecker-132) and REGIVANTA production (perfect-ferret-465) backend deployments.",
+      "Authorize removal of QUALIVANTA deployment protection when ready (currently preserved).",
+      "Authorize hub production deployments for the three hubs.",
+      "Delete the two retired ARMA Convex projects (arma-geofence 1824179, arma-core-secure 1824171) when ready.",
+      "Approve the master pricing matrix and resolve open discrepancies before any Stripe catalog change.",
+      "Resolve the hub bootstrap identity/authentication design decision (ADR-0005 remains intact)."
+    ],
+    "readiness": {
+      "production": {
+        "arma": "ready - backend healthy, key rotated, 8 bindings preserved",
+        "operon": "ready - CONVEX_DEPLOYMENT corrected, /http/health ok",
+        "qualivanta": "not activated - staging repaired, production plan prepared, protection preserved",
+        "regivanta": "not activated - development repaired, production plan prepared",
+        "lawshield": "blocked - no auth provider configured",
+        "hubs": "not activated - production plans prepared"
+      },
+      "development": {
+        "arma": "ready",
+        "operon": "ready - 2163 functions, five modules verified",
+        "qualivanta": "ready - 217 functions / 31 modules",
+        "regivanta": "ready - 423 functions / 77 modules",
+        "lawshield": "empty (0 functions)"
+      }
+    },
+    "report": "docs/operations/BATCH-009-ADDENDUM-016-REPORT.md",
+    "matrixSection": "28"
   }
 }
