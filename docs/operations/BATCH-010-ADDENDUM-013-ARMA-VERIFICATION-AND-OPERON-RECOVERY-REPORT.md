@@ -257,8 +257,8 @@ TAYA, SERVEXA and the Law Shield partner integration: no configuration change in
 - Repository: `thefsts/fsts-ai-hub`
 - Branch: `infra/batch-010-addendum-013-arma-verification-operon-recovery`
 - Base: `infra/batch-010-addendum-010-portfolio-configuration-execution @ 56c1b0d`
-- Pull request: recorded in `config/pricing-evidence-chat2-batch010-addendum013.json` after the pull request is opened
-- Commit: recorded in the same file after the content commit
+- Pull request: #42 — https://github.com/thefsts/fsts-ai-hub/pull/42 (base `infra/batch-010-addendum-010-portfolio-configuration-execution`)
+- Commit: `7730136` — content commit; the identifiers follow-up commit is the head of the branch
 
 ---
 

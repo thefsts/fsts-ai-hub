@@ -547,7 +547,8 @@
     "repository": "thefsts/fsts-ai-hub",
     "branch": "infra/batch-010-addendum-013-arma-verification-operon-recovery",
     "base": "infra/batch-010-addendum-010-portfolio-configuration-execution @ 56c1b0d",
-    "pullRequest": "PENDING",
-    "commit": "PENDING"
+    "pullRequest": "#42",
+    "pullRequestUrl": "https://github.com/thefsts/fsts-ai-hub/pull/42",
+    "commit": "7730136"
   }
 }
