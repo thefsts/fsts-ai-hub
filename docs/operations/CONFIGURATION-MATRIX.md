@@ -1425,7 +1425,7 @@ no tenant to scope them to. `registrySync:getActiveRegistryVersion` for the
 `apiService:apiVersions` returns exactly one version, `v1`, status `CURRENT`, with
 no sunset date.
 
-What *is* live is the governed delivery vocabulary:
+What _is_ live is the governed delivery vocabulary:
 `policyDelivery:describeDeliveryVocabulary` returns engine
 `fsts-compliance-delivery-governed-api` with twelve operations and an explicit
 honesty block — `apiHubIsTransportOnly: true`, `approvedIsNotReleased: true`,
@@ -1630,3 +1630,138 @@ PATCHES technology; ARMA Law Shield as optional partner add-on; PATCHES as
 independent privacy technology owner; OPERON CRM; ARMA Cannabis System (blocked by
 access); and TAYA and SERVEXA, registered under Addendum 008 with zero hub client
 code and zero functions respectively.
+
+## 24. Cloudflare R2 credential reconciliation (Batch 009 Addendum 012)
+
+### 24.1 What the account actually contains
+
+The Cloudflare account `e795d72e1d78e7db7be43141e19a5c47` contains exactly two R2
+buckets. `fsts-qualivanta-production` was created at 2026-12-21T00:58:28.853Z and
+`fsts-regivanta-production` at 2026-12-21T00:57:56.324Z; the account bucket list
+reports `total_count: 2`. There is no duplicate of either bucket, and no bucket
+exists for FSTS AI Hub, PATCHES or ARMA System 360. Both buckets are empty — a
+SigV4 `ListObjectsV2` probe returns zero objects in each. No bucket was created by
+this lane.
+
+This corrects the record. Section 22.5 recorded a five-bucket plan using the names
+`fsts-ai-hub-artifacts`, `qualivanta-evidence`, `regivanta-evidence`,
+`patches-evidence` and `arma360-evidence`. Those were planning names written before
+the account was queried, not verified infrastructure. The Addendum 010 block is
+retained in `config/integrations.json` as a historical record of the plan, and
+`batch009Addendum012.supersedes` points at it so no reader mistakes the placeholder
+names for fact.
+
+Neither bucket has a public read path. The `r2.dev` managed domain is disabled on
+both, and the custom-domain list is empty on both. The only way to reach either
+bucket is the credentialed S3 API, which means access control rests entirely on
+token scoping.
+
+### 24.2 The two product-scoped tokens
+
+The owner confirmed from the Cloudflare dashboard that `fsts-qualivanta-production-rw`
+(bucket `fsts-qualivanta-production`, Object Read & Write) and
+`fsts-regivanta-production-rw` (bucket `fsts-regivanta-production`, Object Read &
+Write) both already exist. No token was created by this lane.
+
+Those two tokens cannot be inspected. `GET /client/v4/accounts/<account>/tokens`
+returns 403 with code 9109, `GET /client/v4/user/tokens` returns 403,
+`POST /client/v4/accounts/<account>/tokens/verify` returns 401, and both audit-log
+endpoints return 403 with code 10000. The authenticated wrangler OAuth session
+carries account read, workers write, d1 write, pages write, zone read and billing
+write — but not account API token management. The denial is a scope limitation
+rather than a transient failure, so it is recorded and not retried. The values of
+the two product tokens were also never supplied to this lane; only the temporary
+admin pair was.
+
+### 24.3 The Vercel environment inventory
+
+Three projects in team `team_00AzAewtangFumhXtrI6kseh` (fullstacksolutions) are
+relevant. `qualivanta-system` (`prj_ThQzdH5yZyPVI4xcWPIZAa3TmLUP`, 27 variables)
+and `regivanta-system` (`prj_IwRO2mNfehpcFxqzGYTvdqbS0an8`, 38 variables) each
+carry four R2 variables: `CLOUDFLARE_R2_ENDPOINT`, `CLOUDFLARE_R2_ACCESS_KEY_ID`,
+`CLOUDFLARE_R2_SECRET_ACCESS_KEY` and `CLOUDFLARE_R2_BUCKET_NAME`. All four are
+typed `sensitive` and all four target `production` only.
+
+The values cannot be read. `GET /v9/projects/<id>/env?teamId=...&decrypt=true`
+still returns an empty string for every one of them. An empty string here means
+API-redacted, not empty — Vercel does not release sensitive values to the API even
+when decryption is requested. Under the standing rule an existing sensitive value
+must never be overwritten merely because a provider API will not return it.
+
+`qualivanta-system-staging` (`prj_mCKDY9UuskaHa91dClaKhRoOgwXY`, 7 variables) has
+no R2 variable of any kind. That is a genuine absence rather than a redaction, and
+it is recorded as a gap rather than a defect: staging is not authorised to hold
+production object-storage credentials and no staging bucket exists.
+
+### 24.4 What is verified and what is not
+
+Three things are verified. Production/preview isolation for R2 is already correct:
+every R2 variable on both products targets `production` only, none targets preview,
+and the staging project holds none. There is no public exposure: `r2.dev` is
+disabled and no custom domain is attached on either bucket. And there are no
+duplicates: the account reports two buckets, and this lane created neither a bucket
+nor a token.
+
+Two things are not verified, and cannot be from this side. Whether each product's
+Vercel configuration holds its own independent credential is unverifiable, because
+the four values are api-redacted and the two tokens cannot be enumerated. What is
+verified is the structural half of that check: the variable names exist on the
+correct projects, are scoped to production only, and are typed sensitive. Which
+credential each variable actually contains is not known. Cross-bucket denial is
+likewise unverifiable, because denial is a property of the credential's scope; the
+only honest test is a scoped probe run with the product credential itself. The
+structural evidence in favour of isolation is that neither bucket has an anonymous
+path that could bypass token scoping.
+
+### 24.5 The minimal credential replacement requested
+
+Because the existing sensitive values cannot be verified, and because the directive
+permits a request for only the specific replacement required, exactly four values
+across two projects are requested and nothing broader. On `qualivanta-system`
+(production), `CLOUDFLARE_R2_ACCESS_KEY_ID` and `CLOUDFLARE_R2_SECRET_ACCESS_KEY`
+must hold the `fsts-qualivanta-production-rw` pair, with
+`CLOUDFLARE_R2_BUCKET_NAME` confirmed as `fsts-qualivanta-production`. On
+`regivanta-system` (production), the same two variables must hold the
+`fsts-regivanta-production-rw` pair, with the bucket name confirmed as
+`fsts-regivanta-production`.
+
+Not requested: no new token, since both already exist; no new bucket, since both
+exist and are empty; no change to `CLOUDFLARE_R2_ENDPOINT`, which is account-level
+and identical for both products; no change to preview or staging; and no change to
+any other provider credential. The preferred delivery is for the owner to set the
+four values in the Vercel dashboard so they never leave the provider. The
+alternative is for the owner to supply the two access key pairs so this lane can
+PATCH the four variables through the Vercel API, writing them to a root-only file
+and never to a repository or a report.
+
+After the change the verification is behavioural: with the product credential,
+`ListObjectsV2` on the product's own bucket must succeed, and `ListObjectsV2` and
+`GetObject` on the sibling bucket must return 403 AccessDenied.
+
+### 24.6 Retirement of the temporary admin token
+
+`FSTS-Ninja-Cloudflare-Temp` holds Admin Read & Write across every bucket and must
+not survive configuration. It is not retired yet, because the directive sequences
+retirement after configuration is finished and all legitimate dependencies are
+verified, and configuration is not finished: the four values in section 24.5 are
+outstanding and the scoped probe has not run.
+
+The retirement procedure is: confirm the scoped probe passes for both products;
+confirm no other system reads R2 through the temporary credential; delete the token
+named `FSTS-Ninja-Cloudflare-Temp` in the Cloudflare dashboard, since the wrangler
+OAuth session cannot do it; delete the root-only staging file that holds the
+temporary key pair; and record the retirement in this registry and re-run the probe
+to confirm the products still work on their own credentials.
+
+A separate wrangler OAuth session for the same account is also present in the
+sandbox with workers, d1 and pages write scope. It is not the temporary token and
+was not used for R2 object access, but it should be revoked from the dashboard once
+configuration work ends.
+
+### 24.7 Gate state
+
+R2 credential reconciliation is blocked pending the two credential replacements.
+Cross-bucket denial is blocked pending the scoped probe. Production/preview
+isolation, no-duplicates and no-public-exposure are complete. Temporary token
+retirement is pending and sequenced after verification. The Stripe approval gate
+remains closed and regular development remains paused.
