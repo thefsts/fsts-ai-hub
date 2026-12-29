@@ -2495,3 +2495,50 @@ prepared).
 Development: ARMA ready; OPERON ready (2,163 functions, five modules verified);
 QUALIVANTA ready (217 functions / 31 modules); REGIVANTA ready (423 functions /
 77 modules); Law Shield empty (0 functions).
+
+---
+
+## 29. Batch 009 Addendum 018 — Convex backup and disaster recovery
+
+**Date:** 2026-12-29. **Directive:** P0 ADDITIONAL DIRECTIVE — Convex Backup and Disaster Recovery.
+**Interface:** Convex Deployment API (`https://<deployment>.convex.cloud/api/v1/backups`, `Authorization: Convex <token>`). The Management API exposes no backup endpoints.
+**Plan finding:** the Convex team is on a Free/Starter plan — `PUT /api/v1/backups/schedule` returns `400 ScheduledBackupsDisabled` (scheduled backups require Convex Professional). Plan/billing is not readable via API (`403 ServiceAccountCannotManageTeam`); confirming the plan and spend is an owner action. Manual backups: max 2 per deployment, 7-day retention. Scheduled backups: daily 7-day, weekly 14-day retention.
+
+### 29.1 Backup inventory and baseline backups (actual protection)
+
+| System | Env | Deployment | Backups before | Schedule | Baseline backup id | Last successful (UTC) | Size | Storage | Expires (UTC) |
+|---|---|---|---|---|---|---|---|---|---|
+| FSTS Compliance Core | dev | dusty-kookabura-339 | 0 | none | gg2agvrbsjw4wc82ebbpjnbjjd8n0q3w | 2026-12-29T18:08:18Z | 39,912 B | yes | 2027-01-05T18:08:17Z |
+| FSTS API Hub | dev | merry-mockingbird-631 | 0 | none | gg20xyy2p9050pkp0s9drrwrb98n13y6 | 2026-12-29T18:08:22Z | 19,441 B | yes | 2027-01-05T18:08:21Z |
+| FSTS AI Hub | dev | standing-dotterel-776 | 0 | none | gg2b8d2kxm1vzfqennqgbpytts8n0tt0 | 2026-12-29T18:08:22Z | 4,474 B | yes | 2027-01-05T18:08:22Z |
+| QUALIVANTA | dev | optimistic-caiman-593 | 0 | none | gg2b0qzfm2yg06tnygdd83ebkn8n0jxt | 2026-12-29T18:08:23Z | 27,940 B | yes | 2027-01-05T18:08:22Z |
+| QUALIVANTA | prod | helpful-woodpecker-132 | 1 (stale) | none | gg23wdbmwyj9041p4a64pnw44s8n0tyd | 2026-12-29T18:08:27Z | 906 B | yes | 2027-01-05T18:08:27Z |
+| REGIVANTA | dev | vivid-pony-158 | 0 | none | gg28mcfsmf79pyarbzs3v8qy958n0c86 | 2026-12-29T18:08:24Z | 53,225 B | yes | 2027-01-05T18:08:22Z |
+| REGIVANTA | prod | perfect-ferret-465 | 0 | none | gg222rn34wn1hq6gg9ysgak4918n1may | 2026-12-29T18:08:23Z | 906 B | yes | 2027-01-05T18:08:23Z |
+
+Pre-existing QUALIVANTA prod backup `gg2a6agab0ydrj80008w8745jh8mqfnc` (2026-12-24T14:52:46Z, 716 B, no storage, expires 2026-12-31T14:52:45Z) retained alongside the fresh baseline. All baseline backups verified `state: complete`; the Compliance Core dev ZIP was downloaded and inspected (171 entries, 86 documents, `_storage/` present; SHA-256 `4bd63570b6bc649419669b9c8ccfbeb7b243649283a4fddce07f2c11b119e9d0`).
+
+### 29.2 Required backup fields (actual vs proposed protection)
+
+| System / Env | Backup enabled | Schedule | Last successful | Next scheduled | Retention | Encryption | Location | Restore test | RTO | RPO | Est. monthly cost | Remaining owner action |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Compliance Core dev | Yes (manual) | none (plan-blocked) | 2026-12-29 | none | 7 days | provider at rest / TLS in transit | aws-us-east-1 | not yet | ≤1 h (proposed) | manual only (proposed ≤7 d) | ~$0 | Pro upgrade for weekly schedule |
+| API Hub dev | Yes (manual) | none (plan-blocked) | 2026-12-29 | none | 7 days | provider at rest / TLS in transit | aws-us-east-1 | not yet | ≤1 h (proposed) | manual only (proposed ≤7 d) | ~$0 | Pro upgrade for weekly schedule |
+| AI Hub dev | Yes (manual) | none (plan-blocked) | 2026-12-29 | none | 7 days | provider at rest / TLS in transit | aws-us-east-1 | not yet | ≤1 h (proposed) | manual only (proposed ≤7 d) | ~$0 | Pro upgrade for weekly schedule |
+| QUALIVANTA dev | Yes (manual) | none (plan-blocked) | 2026-12-29 | none | 7 days | provider at rest / TLS in transit | aws-us-east-1 | not yet | ≤1 h (proposed) | manual only (proposed ≤7 d) | ~$0 | Pro upgrade for weekly schedule |
+| QUALIVANTA prod | Yes (manual) | none (plan-blocked) | 2026-12-29 | none | 7 days | provider at rest / TLS in transit | aws-us-east-1 | not yet | ≤1 h (proposed) | manual only (proposed ≤24 h) | ~$0 | Pro upgrade for daily schedule; authorize isolated restore test |
+| REGIVANTA dev | Yes (manual) | none (plan-blocked) | 2026-12-29 | none | 7 days | provider at rest / TLS in transit | aws-us-east-1 | not yet | ≤1 h (proposed) | manual only (proposed ≤7 d) | ~$0 | Pro upgrade for weekly schedule |
+| REGIVANTA prod | Yes (manual) | none (plan-blocked) | 2026-12-29 | none | 7 days | provider at rest / TLS in transit | aws-us-east-1 | not yet | ≤1 h (proposed) | manual only (proposed ≤24 h) | ~$0 | Pro upgrade for daily schedule; authorize isolated restore test |
+| Compliance Core prod | not created | — | — | — | — | — | — | — | — | — | — | create deployment, baseline backup |
+| API Hub prod | not created | — | — | — | — | — | — | — | — | — | — | create deployment, baseline backup |
+| AI Hub prod | not created | — | — | — | — | — | — | — | — | — | — | create deployment, baseline backup |
+
+**Actual protection:** one verified manual baseline backup per existing deployment (7 total), file storage included, 7-day retention, provider-managed encryption at rest, same-region storage, downloadable. **Proposed, not yet in place:** scheduled backups (prod daily / dev weekly), encrypted long-term archival storage with per-system credentials, restore testing in an isolated environment, centralized backup-assurance monitoring.
+
+### 29.3 Disaster recovery, archival, monitoring
+
+- **Runbooks:** `docs/operations/DISASTER-RECOVERY-RUNBOOKS.md` — per-system restore procedures covering database, file storage, schema, source, env vars, credentials, service identities, scheduled functions; isolated restore test procedure that never overwrites a live database.
+- **Restore test status:** not yet executed (requires an authorized isolated recovery deployment — a chargeable resource).
+- **Archival (proposed):** encrypted (client-side age/GPG) long-term archive, independent storage and credentials per system/environment, dedicated archival buckets (not the QUALIVANTA/REGIVANTA application buckets), integrity checksums, retention/deletion controls, failure notifications. Cloudflare R2 evaluated as a destination; no chargeable resource created pending approval.
+- **Centralized monitoring (prepared, metadata only):** REGIVANTA continuous backup assurance; QUALIVANTA restore verification; Compliance Core retention/audit; API Hub authorized status/metadata exchange; AI Hub governed failure analysis. Raw backups never enter the hubs.
+- **Report:** `docs/operations/BATCH-009-ADDENDUM-018-BACKUP-DISASTER-RECOVERY-REPORT.md`.
