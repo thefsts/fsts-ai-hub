@@ -47,7 +47,7 @@ No authoritative project was touched and no data was lost. The corporate website
 
 | Project id | Previous display name    | Current display name             | Slug (unchanged)       | Dev deployment           | Prod deployment             | Functions (dev / prod) | Disposition |
 | ---------- | ------------------------ | -------------------------------- | ---------------------- | ------------------------ | --------------------------- | ---------------------- | ----------- |
-| 1799071    | `arma-platform`          | **ARMA System 360**              | `arma-platform`        | `—`                      | `wry-starling-882`          | — / 1112               | keep        |
+| 1799071    | `arma-platform`          | **ARMA System 360**              | `arma-platform`        | `striped-lemur-561`      | `wry-starling-882`          | — / 1112               | keep        |
 | 1809949    | `—`                      | **APEX TRIBUTUM AI**             | `apex-tributum-ai`     | `cheery-jaguar-311`      | `ceaseless-hummingbird-357` | 0 / 0                  | keep        |
 | 1818837    | `FSTS-WITH-CRM`          | **FSTS Corporate Website Leads** | `fsts-with-crm`        | `tidy-dachshund-729`     | `vivid-toad-57`             | 0 / 4                  | keep        |
 | 1818848    | `operon crm `            | **FSTS OPERON CRM**              | `operon-crm`           | `nautical-buffalo-821`   | `groovy-mouse-304`          | 1136 / 2163            | keep        |
