@@ -3,7 +3,8 @@
 **Owner identity:** `thefsts <amorebey@gmail.com>`
 **Team:** Convex team `447824` (`ARMA`)
 **Verified:** 2026-12-29 against the live Convex Management API; **re-verified 2026-12-30**
-(Addendum 028) for deployment state, Clerk bindings and backups
+(Addendum 028) for deployment state, Clerk bindings and backups; **re-verified 2026-12-30 19:28 UTC**
+(Addendum 031) for core deployment revisions, kill-switch state and AI Hub connector configuration
 **Supersedes:** every earlier inventory in Addendum 020/021 operational documents, and the
 "previous environment assignment" column of the Addendum 022A correction report.
 
@@ -39,9 +40,9 @@ team projects, included so the registry is complete. `—` means **not provision
 
 | #   | Project (slug)                                 | projectId | Dev deployment            | Dev ref                        | Dev last deploy      | Prod deployment             | Prod last deploy     |
 | --- | ---------------------------------------------- | --------- | ------------------------- | ------------------------------ | -------------------- | --------------------------- | -------------------- |
-| 1   | FSTS Compliance Core (`fsts-compliance-core`)  | 3046274   | `dusty-kookabura-339`     | `dev/amorebey`                 | 2026-12-30 15:00 UTC | —                           | —                    |
+| 1   | FSTS Compliance Core (`fsts-compliance-core`)  | 3046274   | `dusty-kookabura-339`     | `dev/amorebey`                 | 2026-12-30 18:23 UTC | —                           | —                    |
 | 2   | FSTS API Hub (`FSTS_API_Hub`)                  | 3046278   | `merry-mockingbird-631`   | `dev/amorebey`                 | 2026-12-29 22:09 UTC | —                           | —                    |
-| 3   | FSTS AI Hub (`fsts-ai-hub`)                    | 3045957   | `standing-dotterel-776`   | `dev/amorebey`                 | 2026-12-29 20:04 UTC | —                           | —                    |
+| 3   | FSTS AI Hub (`fsts-ai-hub`)                    | 3045957   | `standing-dotterel-776`   | `dev/amorebey`                 | 2026-12-30 18:12 UTC | —                           | —                    |
 | 4   | FSTS QUALIVANTA (`qualivanta`)                 | 2890657   | `optimistic-caiman-593`   | `dev/amorebey`                 | 2026-12-29 16:58 UTC | `helpful-woodpecker-132`    | never                |
 | 5   | FSTS REGIVANTA (`fsts-REGIVANTA`)              | 2873550   | `vivid-pony-158`          | `dev/amorebey`                 | 2026-12-29 16:55 UTC | `perfect-ferret-465`        | never                |
 | 6   | ARMA System 360 (`arma-platform`)              | 1799071   | `striped-lemur-561`       | `dev/amorebey`                 | 2026-12-29 23:29 UTC | `wry-starling-882`          | 2026-09-29 13:55 UTC |
@@ -138,9 +139,9 @@ Candidate repository revisions (all five core PRs OPEN, MERGEABLE, CI green):
 
 | System          | Repository                     | PR   | Head commit | Branch                                                        |
 | --------------- | ------------------------------ | ---- | ----------- | ------------------------------------------------------------- |
-| Compliance Core | `thefsts/FSTS-COMPLIANCE-CORE` | #53  | `eaed8bb`   | `fix/batch009-addendum026-core-identity-activation-candidate` |
-| API Hub         | `thefsts/arma-api-hub`         | #24  | `9935f62`   | `feat/batch009-addendum019-compliance-core-transport`         |
-| AI Hub          | `thefsts/fsts-ai-hub`          | #50  | `fcac75c`   | `integration/batch009-addendum019-ai-hub-reconciliation`      |
+| Compliance Core | `thefsts/FSTS-COMPLIANCE-CORE` | #53  | `a637a63`   | `fix/batch009-addendum026-core-identity-activation-candidate` |
+| API Hub         | `thefsts/arma-api-hub`         | #24  | `5eb2364`   | `feat/batch009-addendum019-compliance-core-transport`         |
+| AI Hub          | `thefsts/fsts-ai-hub`          | #50  | `da07466`   | `integration/batch009-addendum019-ai-hub-reconciliation`      |
 | QUALIVANTA      | `thefsts/qualivanta`           | #101 | `55b482e`   | `fix/batch009-addendum016-qualivanta-convex-deploy`           |
 | REGIVANTA       | `thefsts/regivanta`            | #63  | `06edf02`   | `fix/batch009-addendum016-convex-module-names`                |
 
@@ -172,6 +173,47 @@ Vercel projects + `wry-starling-882` bind test against Clerk `prepared-molly-42`
 candidate integration (`operon-crm` branch `integrate/cannabis-phase2-final` @ `9700b86`),
 Cannabis dashboard-only backup refresh, and `taya-website` (`prj_rGehufk9VI5Jwu4vIlyoCLYldtAh`)
 environment confirmation.
+
+### 2.4 Addendum 031 — governed foundational integration (verified 2026-12-30 19:28 UTC)
+
+Read live from the Convex Management API and the deployments' own functions. Development only; no
+production activation; no kill switch released; no paid AI execution.
+
+**Deployment revisions (match the reviewed candidates):**
+
+| Deployment                        | Project | Type / ref           | Last deploy (UTC)   | Candidate                                                                   |
+| --------------------------------- | ------- | -------------------- | ------------------- | --------------------------------------------------------------------------- |
+| `dusty-kookabura-339` (Core)      | 3046274 | dev / `dev/amorebey` | 2026-12-30 18:23:02 | Core repair `a637a63` (clean revert of temp instrumentation, then redeploy) |
+| `merry-mockingbird-631` (API Hub) | 3046278 | dev / `dev/amorebey` | 2026-12-29 22:09:00 | no runtime change in Addendum 031; test-only commit `5eb2364`               |
+| `standing-dotterel-776` (AI Hub)  | 3045957 | dev / `dev/amorebey` | 2026-12-30 18:12:00 | AI Hub connector commit `da07466`                                           |
+
+**Configuration state (live):**
+
+- API Hub `killSwitches`: 2 records, both `engaged: true` (`svc-regivanta-production-assurance`,
+  `svc-qualivanta-release-assurance`), reason "Batch 009 Addendum 003 - fail-closed development
+  default; no production activation". Not released.
+- API Hub service `svc-fsts-ai-hub` ACTIVE, `killSwitchEngaged: false`; credential version v1 ACTIVE
+  (key `local-dev-key-fsts-ai-hub-0001`); ACTIVE principal authorization
+  `pn748hkkcy2bmj9vfe7kymz0w98n2aen` (tenant `fsts-internal`). QUALIVANTA/REGIVANTA credential
+  versions v1 ACTIVE; their principal authorizations ACTIVE with empty tenant scope (owner-gated).
+- AI Hub `apiHub:describeRuntime`: `apiHubConfigured: true`, `apiHubOutboundDeliveryEnabled: false`,
+  `paidModelExecutionEnabled: false`, `destination: fsts-api-hub`,
+  `keyId: local-dev-key-fsts-ai-hub-0001`, `serviceId: svc-fsts-ai-hub`,
+  `apiHubRef: credref:fsts-ai-hub`.
+- AI Hub `complianceCore:health`: `status: AVAILABLE`, `killSwitchEngaged: false`,
+  `contractVersion: 1.0.0`.
+- AI Hub `apiHub:deliverServiceRequest` (probe `corr-addendum031-final-probe`): fail-closed
+  `OUTBOUND_DISABLED`, no network request.
+- Compliance Core: `FSTS_AI_HUB` service identity provisioned through governed owner-JWT mutations
+  (principal `s97a4k16tfknmw5gk6zahgw9cs8n3cr5`, service identity
+  `vn7dazmce8jr76fq8ex3nvw78d8n2hqf`, membership `r57cvczbc0c4kd5xhn773mz6z58n2k3w` created via
+  `provisionServiceMembership`, onboarding `onb:si:FSTS_AI_HUB` ACTIVE, credential ref
+  `credref:fsts-ai-hub`); `ARMA_API_HUB` membership reconciled non-destructively
+  (`created: false, reconciled: true`).
+
+**Live integration matrix: 34/34** (API Hub → Core 8/8, AI Hub → Core 8/8, AI Hub → API Hub 6/6,
+revocation + audit persistence 12/12), all synthetic development data. Full detail:
+`docs/operations/BATCH-009-ADDENDUM-031-GOVERNED-FOUNDATIONAL-INTEGRATION-CLOSEOUT.md`.
 
 ## 3. Deployment inventory summary
 
