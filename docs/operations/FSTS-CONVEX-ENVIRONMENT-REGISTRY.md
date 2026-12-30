@@ -38,7 +38,7 @@ team projects, included so the registry is complete. `—` means **not provision
 
 | #   | Project (slug)                                 | projectId | Dev deployment            | Dev ref                        | Dev last deploy      | Prod deployment             | Prod last deploy     |
 | --- | ---------------------------------------------- | --------- | ------------------------- | ------------------------------ | -------------------- | --------------------------- | -------------------- |
-| 1   | FSTS Compliance Core (`fsts-compliance-core`)  | 3046274   | `dusty-kookabura-339`     | `dev/amorebey`                 | 2026-12-29 19:55 UTC | —                           | —                    |
+| 1   | FSTS Compliance Core (`fsts-compliance-core`)  | 3046274   | `dusty-kookabura-339`     | `dev/amorebey`                 | 2026-12-30 15:00 UTC | —                           | —                    |
 | 2   | FSTS API Hub (`FSTS_API_Hub`)                  | 3046278   | `merry-mockingbird-631`   | `dev/amorebey`                 | 2026-12-29 22:09 UTC | —                           | —                    |
 | 3   | FSTS AI Hub (`fsts-ai-hub`)                    | 3045957   | `standing-dotterel-776`   | `dev/amorebey`                 | 2026-12-29 20:04 UTC | —                           | —                    |
 | 4   | FSTS QUALIVANTA (`qualivanta`)                 | 2890657   | `optimistic-caiman-593`   | `dev/amorebey`                 | 2026-12-29 16:58 UTC | `helpful-woodpecker-132`    | never                |
@@ -81,19 +81,29 @@ function surface and deployment history.
 
 Clerk identity binding per core deployment (read live from Convex env):
 
-| System          | Dev deployment          | Dev Clerk issuer / state                                                                                                                                                    | Prod deployment          | Prod Clerk issuer                                   |
-| --------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------- |
-| Compliance Core | `dusty-kookabura-339`   | **activation candidate only** \u2014 `auth.config.ts` prepared for `https://content-eel-9091.clerk.accounts.dev` (audience `convex`); live deployment still `providers: []` | \u2014                   | \u2014                                              |
-| API Hub         | `merry-mockingbird-631` | `ARMA_TRUSTED_ISSUER` unset \u2192 fail closed; no `auth.config.ts` (all functions internal)                                                                                | \u2014                   | \u2014                                              |
-| AI Hub          | `standing-dotterel-776` | no Clerk binding \u2014 service-to-service ECDSA P-256 signed requests                                                                                                      | \u2014                   | \u2014                                              |
-| QUALIVANTA      | `optimistic-caiman-593` | `https://premium-alien-8453.clerk.accounts.dev` (dev instance)                                                                                                              | `helpful-woodpecker-132` | `https://clerk.app.qualivanta.tech` (live instance) |
-| REGIVANTA       | `vivid-pony-158`        | `https://vast-bluejay-5262.clerk.accounts.dev` (dev instance)                                                                                                               | `perfect-ferret-465`     | `https://clerk.app.regivanta.com` (live instance)   |
+| System          | Dev deployment          | Dev Clerk issuer / state                                                                                                                                                                                                  | Prod deployment          | Prod Clerk issuer                                   |
+| --------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------- |
+| Compliance Core | `dusty-kookabura-339`   | **ACTIVATED 2026-12-30** \u2014 `auth.config.ts` live with `https://content-eel-9091.clerk.accounts.dev` (audience `convex`); `FSTS_AUTH_ISSUER_DOMAIN` + `FSTS_BOOTSTRAP_OWNER_IDENTITY` set; bootstrap **not executed** | \u2014                   | \u2014                                              |
+| API Hub         | `merry-mockingbird-631` | `ARMA_TRUSTED_ISSUER` unset \u2192 fail closed; no `auth.config.ts` (all functions internal)                                                                                                                              | \u2014                   | \u2014                                              |
+| AI Hub          | `standing-dotterel-776` | no Clerk binding \u2014 service-to-service ECDSA P-256 signed requests                                                                                                                                                    | \u2014                   | \u2014                                              |
+| QUALIVANTA      | `optimistic-caiman-593` | `https://premium-alien-8453.clerk.accounts.dev` (dev instance)                                                                                                                                                            | `helpful-woodpecker-132` | `https://clerk.app.qualivanta.tech` (live instance) |
+| REGIVANTA       | `vivid-pony-158`        | `https://vast-bluejay-5262.clerk.accounts.dev` (dev instance)                                                                                                                                                             | `perfect-ferret-465`     | `https://clerk.app.regivanta.com` (live instance)   |
+
+**Compliance Core Core Identity activation (2026-12-30, owner-authorized).** On
+`dusty-kookabura-339` the approved provider is live: `bootstrap:status` reports
+`authIssuerConfigured: true`, `ownerIdentityConfigured: true`, `initialized: false`,
+`consumedAt: null`, `blockingTenantCount: 0`, `syntheticProbeTenantCount: 1`, `tenantCount: 1`.
+Seven live unauthorized-caller cases (no JWT; forged RS256 correct issuer/audience; wrong issuer;
+wrong audience; HS256 alg-confusion; expired; malformed) were all rejected before any write, and
+`principals` / `roleAssignments` remain empty. Bootstrap is **not** executed; no production
+activation; no other Clerk application touched. See ADR-0005 §3.7 in
+`thefsts/FSTS-COMPLIANCE-CORE`.
 
 Candidate repository revisions (all five core PRs OPEN, MERGEABLE, CI green):
 
 | System          | Repository                     | PR   | Head commit | Branch                                                        |
 | --------------- | ------------------------------ | ---- | ----------- | ------------------------------------------------------------- |
-| Compliance Core | `thefsts/FSTS-COMPLIANCE-CORE` | #53  | `e19f28b`   | `fix/batch009-addendum026-core-identity-activation-candidate` |
+| Compliance Core | `thefsts/FSTS-COMPLIANCE-CORE` | #53  | `eaed8bb`   | `fix/batch009-addendum026-core-identity-activation-candidate` |
 | API Hub         | `thefsts/arma-api-hub`         | #24  | `9935f62`   | `feat/batch009-addendum019-compliance-core-transport`         |
 | AI Hub          | `thefsts/fsts-ai-hub`          | #50  | `53cc771`   | `integration/batch009-addendum019-ai-hub-reconciliation`      |
 | QUALIVANTA      | `thefsts/qualivanta`           | #101 | `55b482e`   | `fix/batch009-addendum016-qualivanta-convex-deploy`           |

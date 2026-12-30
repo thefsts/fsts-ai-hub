@@ -54,35 +54,60 @@ Note: a `workflow_dispatch` run (`52636214344`) failed only in the **full-histor
 `todo.md`), not in the quality job and not introduced by this work. The `pull_request` event scans
 only the PR diff (as PR #52 did, which passed).
 
+### Core Identity activation (2026-12-30, owner-authorized)
+
+Owner authorization _"FSTS OWNER AUTHORIZATION — CORE IDENTITY"_ (2026-12-30) authorized
+activating Core Identity authentication on the Compliance Core **development** deployment
+`dusty-kookabura-339` only, with the verified issuer
+`https://content-eel-9091.clerk.accounts.dev`, JWT audience `convex`, and the confirmed owner
+identity `user_3OAR4bVznxZjAYs3v2JFQUFjZ9N`, and expressly did **not** authorize bootstrap
+execution, production activation, new spending, unauthorized merges, or changes to other Clerk
+applications.
+
+| Step                                                                                                                                                          | Result                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FSTS_AUTH_ISSUER_DOMAIN` set on `dusty-kookabura-339`                                                                                                        | set                                                                                                                                                                                 |
+| `FSTS_BOOTSTRAP_OWNER_IDENTITY` set on `dusty-kookabura-339`                                                                                                  | set                                                                                                                                                                                 |
+| Security tests before deploy (4 phase10 suites)                                                                                                               | 63 pass / 0 fail                                                                                                                                                                    |
+| Activation commit deployed (carries `providers` change)                                                                                                       | deployed                                                                                                                                                                            |
+| Live `bootstrap:status`                                                                                                                                       | `authIssuerConfigured: true`, `ownerIdentityConfigured: true`, `initialized: false`, `consumedAt: null`, `blockingTenantCount: 0`, `syntheticProbeTenantCount: 1`, `tenantCount: 1` |
+| Live unauthorized-caller tests (7 cases: no JWT, forged RS256 correct issuer/audience, wrong issuer, wrong audience, HS256 alg-confusion, expired, malformed) | **all 7 rejected** before any write                                                                                                                                                 |
+| Data check                                                                                                                                                    | `principals` 0, `roleAssignments` 0, `tenants` only the suspended `SYNTHETIC_PROBE`                                                                                                 |
+| Full test suite                                                                                                                                               | 1375 pass / 0 fail; typecheck exit 0                                                                                                                                                |
+| Bootstrap executed                                                                                                                                            | **NO** — token unconsumed, no principal exists                                                                                                                                      |
+
+ADR-0005 amendment updated to **Accepted — activated on dev** with the full activation record
+(§3.7). No production deployment, no other Clerk application, and no API Hub env var was changed.
+
 ## 4. Remaining genuine blockers
 
 | Id  | Blocker                                                                                                                                                                                                                                                                                                            | Owner action                |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
 | B1  | **RESOLVED 2026-12-30** — owner delivered both product-scoped credential sets; all four §5.3 validation steps PASS for both products (registry §4.4).                                                                                                                                                              | Closed (was D1)             |
-| B2  | Core Identity activation on `dusty-kookabura-339` (deploy `auth.config.ts` + set 2 env vars) awaits owner authorisation.                                                                                                                                                                                           | Authorise (D2)              |
+| B2  | **RESOLVED 2026-12-30** — owner authorized Core Identity activation; `auth.config.ts` deployed to `dusty-kookabura-339` with `FSTS_AUTH_ISSUER_DOMAIN` + `FSTS_BOOTSTRAP_OWNER_IDENTITY` set; 7 live unauthorized-caller cases rejected; 0 principals. Bootstrap NOT executed.                                     | Closed (was D2)             |
 | B3  | Bootstrap execution with a real owner Clerk JWT (and synthetic-probe reconciliation) awaits owner authorisation.                                                                                                                                                                                                   | Authorise (D3)              |
 | B4  | Partner/client deployments (16 with no backup, plus renewal) need separate written authorisation per system.                                                                                                                                                                                                       | Authorise per system (D5)   |
 | B5  | **ELIGIBLE** — §5.3 validation now PASSES (2026-12-30); shared credential `FSTS-Ninja-Cloudflare-Temp` retained (not revoked) pending owner authorisation of the cutover.                                                                                                                                          | Authorise cutover (D4)      |
 | B6  | **REGIVANTA preview** shares the live Clerk publishable key (`pk_live_…clerk.app.regivanta.com`) and `CLERK_SECRET_KEY` with production, while dev backend `vivid-pony-158` validates against dev Clerk `vast-bluejay-5262`. Preview sign-in fails closed. Needs REGIVANTA **dev** Clerk publishable key + secret. | Deliver dev Clerk keys (D7) |
-| B7  | API Hub `ARMA_TRUSTED_ISSUER` (one env var on `merry-mockingbird-631`) is gated by the same Core Identity activation hold.                                                                                                                                                                                         | Bundled with D2             |
+| B7  | API Hub `ARMA_TRUSTED_ISSUER` (one env var on `merry-mockingbird-631`) — the 2026-12-30 authorization covered Compliance Core only, so this remains unset (fail closed).                                                                                                                                           | Authorise separately        |
 
 ## 5. Exact owner decisions still required
 
-| Id  | Decision                                                                                                                                                                                                                              |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | ~~Re-deliver the two R2 product-scoped secret access keys once (B1).~~ **DONE 2026-12-30** — delivered and validated (steps 1–4 PASS).                                                                                                |
-| D2  | Authorise Core Identity activation — deploy `convex/auth.config.ts` + set `FSTS_AUTH_ISSUER_DOMAIN` and `FSTS_BOOTSTRAP_OWNER_IDENTITY` on `dusty-kookabura-339` (B2), and set `ARMA_TRUSTED_ISSUER` on `merry-mockingbird-631` (B7). |
-| D3  | Authorise bootstrap execution with a real owner Clerk JWT, and the synthetic-probe reconciliation (B3).                                                                                                                               |
-| D4  | Authorise the R2 shared-credential cutover and later revocation — validation now PASSES (2026-12-30), so this is actionable (B5).                                                                                                     |
-| D5  | Authorise any action on partner/client deployments (B4).                                                                                                                                                                              |
-| D6  | Merge the five candidate PRs (§6). PR #53 supersedes PR #52 (contains all 7 commits of #52 + the Core Identity candidate).                                                                                                            |
-| D7  | Deliver the REGIVANTA development Clerk publishable key and secret to fix preview (B6).                                                                                                                                               |
+| Id  | Decision                                                                                                                                                                  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | ~~Re-deliver the two R2 product-scoped secret access keys once (B1).~~ **DONE 2026-12-30** — delivered and validated (steps 1–4 PASS).                                    |
+| D2  | ~~Authorise Core Identity activation on `dusty-kookabura-339`~~ **DONE 2026-12-30** (B2 resolved). Still open: set `ARMA_TRUSTED_ISSUER` on `merry-mockingbird-631` (B7). |
+| D3  | Authorise bootstrap execution with a real owner Clerk JWT, and the synthetic-probe reconciliation (B3).                                                                   |
+| D4  | Authorise the R2 shared-credential cutover and later revocation — validation now PASSES (2026-12-30), so this is actionable (B5).                                         |
+| D5  | Authorise any action on partner/client deployments (B4).                                                                                                                  |
+| D6  | Merge the five candidate PRs (§6). PR #53 supersedes PR #52 (contains all 7 commits of #52 + the Core Identity candidate).                                                |
+| D7  | Deliver the REGIVANTA development Clerk publishable key and secret to fix preview (B6).                                                                                   |
 
 ## 6. Final candidate commits
 
 | System          | Repository                     | PR   | Head commit | CI                                                                                   |
 | --------------- | ------------------------------ | ---- | ----------- | ------------------------------------------------------------------------------------ |
-| Compliance Core | `thefsts/FSTS-COMPLIANCE-CORE` | #53  | `b02ba1a`   | pull_request run `52636598965` (base `main`)                                         |
+| Compliance Core | `thefsts/FSTS-COMPLIANCE-CORE` | #53  | `eaed8bb`   | pull_request run `52775777400` (base `main`)                                         |
 | API Hub         | `thefsts/arma-api-hub`         | #24  | `9935f62`   | SUCCESS `52626215163`                                                                |
 | AI Hub          | `thefsts/fsts-ai-hub`          | #50  | `781cb41`   | SUCCESS `52769911795` (docs; prior `5fb40a3` `52636884934`, `4a7eaa5` `52633284604`) |
 | QUALIVANTA      | `thefsts/qualivanta`           | #101 | `55b482e`   | SUCCESS `52623134380`                                                                |
