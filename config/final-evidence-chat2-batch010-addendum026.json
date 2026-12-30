@@ -394,21 +394,25 @@
     "projectId": 3096074,
     "lastDeployTime": 1798584355983,
     "lastDeployTimeUtc": "2026-12-29T22:45:55.983Z",
-    "envVarCount": 0,
+    "envVarCount": 1,
     "cannabisClerkApp": {
       "appId": "app_3O8U4ENmrcB9JfEa5tc5du37MmY",
       "instanceId": "ins_3O8U4I83wWq8xbQbSZDKW5JynA7",
-      "devCredentialsRecoverable": false
+      "devCredentialsRecoverable": true,
+      "devInstance": "firm-muskox-5407.clerk.accounts.dev",
+      "devCredentialsSource": "owner-supplied 2026-12-30"
     },
     "vercelProject": {
       "name": "arma-cannabis-security-logistics",
       "projectId": "prj_vMlRBamHJeB1OdXizWGSgH2sC0WP",
       "envVarNames": [
-        "VITE_CONVEX_URL (preview, development)"
+        "VITE_CONVEX_URL (preview, development)",
+        "VITE_CLERK_PUBLISHABLE_KEY (preview, development, encrypted)",
+        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY (preview, development, encrypted)",
+        "CLERK_SECRET_KEY (preview, development, encrypted)",
+        "CLERK_JWT_ISSUER_DOMAIN (preview, development, plain)"
       ],
-      "missingOwnerGated": [
-        "VITE_CLERK_PUBLISHABLE_KEY"
-      ]
+      "missingOwnerGated": []
     },
     "backupRefresh": {
       "status": "owner action \u2014 dashboard only",
@@ -420,10 +424,53 @@
       "Law Shield integration"
     ],
     "ownerActions": [
-      "supply independent Cannabis Clerk dev issuer and keys",
-      "authorise integration of certified operon-crm candidate into standalone system",
+      "authorise integration of certified operon-crm candidate 9700b86 into standalone system",
       "perform dashboard backup refresh"
-    ]
+    ],
+    "backendEnv": {
+      "keys": [
+        "CLERK_JWT_ISSUER_DOMAIN"
+      ],
+      "value": "https://firm-muskox-5407.clerk.accounts.dev",
+      "note": "scaffold convex code does not consume the issuer; set as preparation for the authorised candidate. Secret key not stored on the Convex backend."
+    },
+    "liveVerification": {
+      "organizations:getOrganization": "UNAUTHENTICATED at requireAuth (auth enforced)"
+    },
+    "redeployed": false,
+    "redeployNote": "Scaffold left as-is per directive (do NOT replace previous development with the two-function scaffold); lastDeployTime unchanged at 1798584355983.",
+    "vercelChanges": [
+      {
+        "project": "arma-cannabis-security-logistics",
+        "projectId": "prj_vMlRBamHJeB1OdXizWGSgH2sC0WP",
+        "keys": [
+          "VITE_CLERK_PUBLISHABLE_KEY",
+          "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+          "CLERK_SECRET_KEY"
+        ],
+        "targets": [
+          "preview",
+          "development"
+        ],
+        "type": "encrypted",
+        "result": "HTTP 201"
+      },
+      {
+        "project": "arma-cannabis-security-logistics",
+        "projectId": "prj_vMlRBamHJeB1OdXizWGSgH2sC0WP",
+        "keys": [
+          "CLERK_JWT_ISSUER_DOMAIN"
+        ],
+        "value": "https://firm-muskox-5407.clerk.accounts.dev",
+        "targets": [
+          "preview",
+          "development"
+        ],
+        "type": "plain",
+        "result": "HTTP 201"
+      }
+    ],
+    "temporaryDeployKeysRemaining": 0
   },
   "lawShield": {
     "partnerRepo": {
@@ -543,7 +590,7 @@
   },
   "ownerActions": [
     "ARMA production Clerk instance: provide production instance domain and keys; correction prepared but not activated for 8 Vercel projects and wry-starling-882",
-    "ARMA Cannabis: provide independent Cannabis Clerk dev issuer and keys; authorise integration of certified operon-crm candidate 9700b86; dashboard backup refresh",
+    "ARMA Cannabis: authorise integration of certified operon-crm candidate 9700b86; dashboard backup refresh",
     "TAYA website: TAYA-Website repository not accessible; confirm whether taya-website needs environment configuration",
     "Chat 1: update master configuration registry; coordinate Cannabis backup refresh"
   ]
