@@ -2028,6 +2028,35 @@
         "Ownership unresolved between thefsts/arma-cannabis-security-logistics and fstechsolutions/fs-cannabis-dashboard-app.",
         "Blocked: provider access required."
       ]
+    },
+    {
+      "id": "cannabis-to-lawshield",
+      "from": "arma-cannabis-system",
+      "to": "arma-law-shield",
+      "direction": "outbound",
+      "transport": "https",
+      "endpointPath": null,
+      "baseUrlEnvVar": null,
+      "credentialRefEnvVar": null,
+      "contractVersion": null,
+      "contractSource": "operon-crm@integrate/cannabis-phase2-final:crm-platform/apps/convex/convex/cannabis/complianceContract.ts#CANNABIS_COMPLIANCE_DECISION_CONTRACT_VERSION (operon.cannabis-compliance-decision.v1); receiver contract lawshield/convex/arma_receiver/contract.ts#RECEIVER_SCHEMA_VERSION (arma-lawshield.v1)",
+      "auth": "hmac-sha256-signed-request (reuse governed arma-lawshield.v1 receiver contract)",
+      "tenantIsolation": "tenantId + orgId + correlationId + idempotencyKey on every handoff",
+      "healthCheck": null,
+      "status": "owner-approval-required",
+      "notes": "FSTS-side connection PREPARED ONLY in Addendum 028. The recovered Cannabis candidate (operon-crm branch integrate/cannabis-phase2-final @ 9700b86) declares law-shield as a consumer of the operon.cannabis-compliance-decision.v1 contract. The handoff reuses the existing governed arma-lawshield.v1 receiver contract (lawshield-to-arma-system-360). No partner (Law Shield) infrastructure was changed, no Cannabis code was merged into the standalone repo, and no production activation occurred. Activation requires separate owner approval of the Cannabis architecture direction and the candidate integration.",
+      "verification": {
+        "declared": true,
+        "applied": false,
+        "sourceVerified": true,
+        "deploymentVerified": false,
+        "operational": false
+      },
+      "evidence": [
+        "operon-crm@integrate/cannabis-phase2-final:crm-platform/apps/convex/convex/cannabis/complianceContract.ts \u2014 contract descriptor lists law-shield among consumers; fail-closed decision mapping APPROVE->allow, HOLD->review, DENY->deny.",
+        "lawshield/convex/arma_receiver/contract.ts \u2014 governed receiver contract arma-lawshield.v1 with 8 frozen capability scopes; reused unchanged.",
+        "Prepared only: no partner infrastructure change, no merge, no activation."
+      ]
     }
   ],
   "convexProjects": {
@@ -7181,5 +7210,255 @@
     },
     "productionActivated": false,
     "verifiedVia": "Vercel API GET /v9/projects/prj_vMlRBamHJeB1OdXizWGSgH2sC0WP (+ /env, /domains)"
+  },
+  "batch010Addendum028": {
+    "title": "Final Portfolio Configuration Completion (Batch 010 Addendum 028)",
+    "authoritative": true,
+    "date": "2026-12-30",
+    "identity": "thefsts <amorebey@gmail.com>",
+    "scope": "development-only configuration, security repairs, verification and preparation. No production activation, no unauthorised merge, no new spending, no destructive operation, no Stripe change, no partner-infrastructure modification, no general feature development.",
+    "vercelSecurityRepair": {
+      "evidenceFile": "config/vercel-security-fix-addendum028.json",
+      "issue": "readable-secret (Vercel 'Needs Attention') on CLERK_SECRET_KEY and CLERK_JWT_ISSUER_DOMAIN",
+      "fix": "PATCH type=sensitive + visibility=secret -> securityIssues []",
+      "projectsFixed": 6,
+      "envVarsFixed": 9,
+      "remainingIssues": 0,
+      "projects": [
+        "arma-cannabis-system",
+        "operon-crm",
+        "patches-website",
+        "patches-system",
+        "portal-servexa-system",
+        "portalservexa-website"
+      ]
+    },
+    "armaCannabis": {
+      "recognized": {
+        "vercelProject": "arma-cannabis-system",
+        "projectId": "prj_vMlRBamHJeB1OdXizWGSgH2sC0WP",
+        "domains": [
+          "armacannabis.com",
+          "www.armacannabis.com",
+          "fs-cannabis-dashboard-app.vercel.app"
+        ],
+        "repository": "thefsts/arma-cannabis-security-logistics",
+        "clerkDevInstance": "firm-muskox-5407",
+        "convexDevDeployment": "gregarious-seahorse-139",
+        "convexProdDeployment": "proficient-marmot-12"
+      },
+      "vercelNeedsAttentionResolved": true,
+      "authContractVerified": {
+        "required": [
+          "VITE_CLERK_PUBLISHABLE_KEY",
+          "VITE_CONVEX_URL",
+          "VITE_CANNABIS_API_BASE_URL"
+        ],
+        "optional": [
+          "VITE_COMPLIANCE_CORE_BASE_URL",
+          "VITE_APP_ENV"
+        ],
+        "convexAuthConfigPresent": false,
+        "note": "Standalone scaffold has no convex/auth.config.ts; the recovered candidate adds one that fails closed if CLERK_JWT_ISSUER_DOMAIN is unset."
+      },
+      "configurationGap": {
+        "missing": [
+          "VITE_CANNABIS_API_BASE_URL"
+        ],
+        "reason": "Required by apps/web-cannabis/src/lib/env.ts; value depends on the owner-gated architecture decision, must not be guessed."
+      },
+      "recoveredCandidate": {
+        "repo": "thefsts/operon-crm",
+        "branch": "integrate/cannabis-phase2-final",
+        "commit": "9700b86",
+        "branchHead": "3061c3e",
+        "diffStat": "79 files, +25572 / -13",
+        "certification": "INTEGRATION GREEN \u2014 GO for merge to main pending PM authorization; live regulatory production NO-GO (METRC/ARMA not configured)",
+        "newEnvVars": [
+          "ARMA_API_HUB_CANNABIS_DECISION_URL",
+          "ARMA_API_HUB_SENTINEL_INCIDENT_URL",
+          "ARMA_API_HUB_SIGNING_SECRET",
+          "ARMA_CANNABIS_DECISION_HMAC_SECRET",
+          "ARMA_CANNABIS_ENTITLEMENT_HMAC_SECRET",
+          "ARMA_TRACEABILITY_ACK_HMAC_SECRET",
+          "ARMA_TRACEABILITY_SIGNING_SECRET",
+          "FSTS_INTERNAL_ADMIN_EMAILS"
+        ]
+      },
+      "controlledIntegrationPlan": "docs/operations/BATCH-010-ADDENDUM-028-CANNABIS-CONTROLLED-INTEGRATION-PLAN.md",
+      "chat1BackupsVerified": true,
+      "architectureMigrationExecuted": false,
+      "productionActivated": false
+    },
+    "armaSystem360": {
+      "pr": 39,
+      "repo": "thefsts/thefsts-arma-system-360-platform",
+      "branch": "security/p0-01-arma-authz-repair-dec2026",
+      "head": "dbe2b32",
+      "base": "origin/main",
+      "merged": false,
+      "fixCommit": {
+        "commit": "dbe2b32",
+        "detail": "Authenticated weapon-detection governance tests for PR #39 org-membership authz: added normalizeId to synthetic ctx.db and seeded identity/users/memberships/orgs in makeGovernanceHarness."
+      },
+      "build": {
+        "typecheckConvex": "tsc -p convex/tsconfig.json --noEmit exit 0",
+        "typecheckRoot": "tsc -p tsconfig.json --noEmit exit 0",
+        "policyGate": "PASS",
+        "securityGatesWeakened": false
+      },
+      "regression": {
+        "chat2": "128/128 pass",
+        "lawshield": "235/235 pass",
+        "legal": "18/18 pass",
+        "devsecops": "236 tests, 206 pass, 0 fail, 30 pre-existing cancelledByParent (unref'd watchdog timers in byte-frozen protected cores, not PR #39)",
+        "weaponDetectionGovernance": "30/30 pass"
+      },
+      "preservationVerified": {
+        "sentinelGeofencing": true,
+        "weaponsDetection": true,
+        "domusTeenDriver": true,
+        "childWatch": true,
+        "familyGeofencing": true,
+        "note": "git diff origin/main...HEAD on geofence/patrol/guardian/engines/occupancy/weaponDetection/family shows 12 files +254/-43, authz additions only, no functional removals."
+      },
+      "productionClerkCorrection": {
+        "status": "prepared-not-activated",
+        "defect": "Production targets of 8 ARMA Vercel projects and wry-starling-882 bind test Clerk instance prepared-molly-42.clerk.accounts.dev (pk_test_/sk_test_).",
+        "vercelProjects": [
+          "arma-sentinel",
+          "arma-command-center",
+          "arma-domus",
+          "arma-alert",
+          "arma-attorney-portal",
+          "arma360-partner",
+          "arma360-schools",
+          "arma360-admin"
+        ],
+        "convexProductionDeployment": "wry-starling-882",
+        "planDocument": "docs/operations/BATCH-010-ADDENDUM-028-ARMA-PRODUCTION-CLERK-CORRECTION-PLAN.md",
+        "ownerHeldCredentials": [
+          "Production Clerk publishable key (pk_live_...)",
+          "Production Clerk secret key (sk_live_...)",
+          "Production Clerk issuer domain",
+          "Production Clerk instance dashboard access"
+        ]
+      }
+    },
+    "operonCrm": {
+      "convexDevDeployment": "nautical-buffalo-821",
+      "vercelDeployment": "READY at 6e29b3f (2026-12-29T21:33:28Z)",
+      "branch": "security/portal-token-hashing-dec2026",
+      "pr": 140,
+      "merged": false,
+      "staticSecurityCheck": "PASS \u2014 0 failures (dispatch 11 exports, geofence 8 exports, 20 legacy auth functions checked)",
+      "liveVerification": {
+        "clerkUsers:currentClerkUser": "success value=null",
+        "clients:getPortalByToken(bogus)": "success value=null (hashed-token path)",
+        "dispatch:listJobs": "validates required args",
+        "geofence/geofences:list": "validates required args"
+      },
+      "authConfigFailsClosed": true,
+      "status": "final security candidate prepared for owner review"
+    },
+    "patchesDefence": {
+      "convexDevDeployment": "combative-peacock-959",
+      "tests": {
+        "npmTest": "117 passed, 0 failed",
+        "convexTests": "127 passed, 0 failed (15 files)"
+      },
+      "liveVerification": {
+        "billing:mySubscription": "UNAUTHENTICATED",
+        "billing:actionAvailability": "UNAUTHENTICATED",
+        "dashboard:currentSummary": "UNAUTHENTICATED"
+      },
+      "pricingPreserved": {
+        "allowedCheckoutPlans": [
+          "essential",
+          "protect",
+          "ghost",
+          "ghost_guard",
+          "black",
+          "family_guard"
+        ],
+        "familyPlanProposals": true,
+        "addOns": true,
+        "betaPricing": true
+      },
+      "authConfigFailsClosed": true,
+      "configErrorsRemaining": 0
+    },
+    "tayaServexa": {
+      "taya": {
+        "repo": "thefsts/TAYA",
+        "head": "9f86e01",
+        "frontendEnvRefs": [
+          "VITE_CLERK_PROXY_URL",
+          "VITE_CLERK_PUBLISHABLE_KEY",
+          "VITE_CONVEX_URL"
+        ],
+        "liveProbe": "accessControl:getMyPermissions exists (requires siteId)",
+        "vercelEnvBound": true
+      },
+      "tayaWebsite": {
+        "repo": "thefsts/TAYA-Website",
+        "head": "49525e8",
+        "envVarsRequired": 0,
+        "note": "Static Vite marketing site; no import.meta.env/process.env/fetch/convex/clerk usage; taya-website Vercel project has 0 env vars by design. No design/marketing content modified."
+      },
+      "servexa": {
+        "repo": "thefsts/PortalServexa",
+        "head": "fbe21ca",
+        "convexDevDeployment": "wooden-eel-922",
+        "liveProbe": "tenants:currentSession -> UNAUTHENTICATED at requireIdentity",
+        "vercelEnvBound": true
+      }
+    },
+    "lawShield": {
+      "partnerOwnershipPreserved": true,
+      "partnerInfrastructureChanged": false,
+      "fstsSideConnections": {
+        "armaToLawShield": "lawshield-to-arma-system-360 (existing, verified-at-deployment, reused unchanged)",
+        "cannabisToLawShield": "cannabis-to-lawshield (NEW, owner-approval-required, prepared only)"
+      },
+      "governedContractReused": "arma-lawshield.v1 (lawshield/convex/arma_receiver/contract.ts)"
+    },
+    "hubConnections": {
+      "status": "prepared-not-activated",
+      "coordinatedWithChat1": true,
+      "chat1Reference": "Batch 009 Addendum 031 \u2014 three foundational hubs authenticated dev integration tests passed",
+      "foundationalHubs": [
+        "fsts-ai-hub",
+        "arma-api-hub",
+        "FSTS-COMPLIANCE-CORE"
+      ],
+      "prepared": {
+        "serviceRegistrations": "existing hub connection records reused; no duplicate gateways created",
+        "credentialReferences": "reference-only (names/env vars), no credential values",
+        "operationScopes": "per-hub capability scopes from packages/contracts",
+        "tenantMappings": "tenantId + correlationId + idempotencyKey",
+        "environmentBoundaries": "development/preview only; production boundaries deferred to owner approval"
+      },
+      "duplicateGatewaysCreated": false,
+      "activationAuthorized": false
+    },
+    "providerConfiguration": {
+      "noNewSpending": true,
+      "freeCapacityOnly": true,
+      "github": "200",
+      "vercel": "200 (team fullstacksolutions, plan pro, active)",
+      "convex": "deploy key valid; dev deployments verified",
+      "sentry": "200",
+      "uptimerobot": "ok \u2014 4 monitors (QUALIVANTA System/Website, REGIVANTA System/Website)",
+      "cloudflare": "401 Invalid API Token \u2014 token appears invalid/expired; owner action to rotate",
+      "clerk": "no API key in lane \u2014 instance verification owner-only"
+    },
+    "ownerActions": [
+      "ARMA production Clerk instance: provide production instance domain and keys; correction prepared but not activated for 8 Vercel projects and wry-starling-882",
+      "ARMA Cannabis: authorise architecture direction and integration of certified operon-crm candidate 9700b86; provide VITE_CANNABIS_API_BASE_URL value",
+      "Cloudflare: rotate/confirm API token (current token returns 401 Invalid API Token)",
+      "Clerk: provide production instance (no Clerk API key exists in this lane)"
+    ],
+    "evidenceFile": "config/final-evidence-chat2-batch010-addendum028.json"
   }
 }
