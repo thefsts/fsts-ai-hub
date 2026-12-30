@@ -188,10 +188,33 @@ group `Workers R2 Storage Bucket Item Write`. No duplicate bucket or token was c
 | `regivanta-system`          | production | the same four variables (all `sensitive`)                                                                                                 |
 
 No Convex deployment carries any R2/storage variable; R2 is consumed only by the Vercel server
-runtime. The product-scoped secret values are not held in any authorised local store and cannot
-be read back through the Cloudflare API — the owner must re-deliver them once. The shared
-credential `FSTS-Ninja-Cloudflare-Temp` is retained (not revoked) until that validation passes.
-Full detail: `BATCH-009-ADDENDUM-025-FINAL-CLOSEOUT.md` §5.3.
+runtime. The shared credential `FSTS-Ninja-Cloudflare-Temp` is retained (not revoked) until the
+owner authorises the cutover.
+
+**Addendum 027 — scoped-credential validation PASS (2026-12-30 14:25 UTC).** The owner delivered
+both product-scoped credential sets on 2026-12-30 (clearing blocker B1). All four steps of the
+Addendum 025 §5.3 sequence were executed against the live endpoint
+`https://e795d72e1d78e7db7be43141e19a5c47.r2.cloudflarestorage.com` and passed for **both**
+products:
+
+| Step | Check                                                             | QUALIVANTA (`fsts-qualivanta-production`)         | REGIVANTA (`fsts-regivanta-production`)           |
+| ---- | ----------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------- |
+| 1    | List own bucket with scoped key                                   | PASS (`KeyCount 0`)                               | PASS (`KeyCount 0`)                               |
+| 2    | Put → get → delete one `fsts-selftest/*.txt` object, confirm gone | PASS (put/get/delete OK, post-delete HEAD `GONE`) | PASS (put/get/delete OK, post-delete HEAD `GONE`) |
+| 3    | List the _other_ product's bucket → expect denial                 | PASS (`AccessDenied`)                             | PASS (`AccessDenied`)                             |
+| 4    | No dev/preview credential can reach either production bucket      | PASS                                              | PASS                                              |
+
+Step 4 evidence: in Vercel the four `CLOUDFLARE_R2_*` variables are `target=production` only in
+`qualivanta-system` and `regivanta-system`; `qualivanta-system-staging` carries **zero**
+R2/Cloudflare variables; and none of the seven core Convex deployments
+(`dusty-kookabura-339`, `merry-mockingbird-631`, `standing-dotterel-776`, `optimistic-caiman-593`,
+`helpful-woodpecker-132`, `vivid-pony-158`, `perfect-ferret-465`) carries any R2/storage variable.
+No development or preview runtime therefore holds any R2 credential.
+
+Result: **B1 resolved; the shared-credential cutover (B5) is now eligible for owner
+authorisation.** The shared credential has NOT been revoked or rotated — that action remains
+owner-gated and is not executed here. Full detail: `BATCH-009-ADDENDUM-025-FINAL-CLOSEOUT.md`
+§5.3 and `BATCH-009-ADDENDUM-027-P0-EXECUTION-REPORT.md`.
 
 ## 5. Backup register (26 backups on 19 deployments, verified 2026-12-29 23:20 UTC)
 
