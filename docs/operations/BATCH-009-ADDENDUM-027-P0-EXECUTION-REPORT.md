@@ -80,13 +80,13 @@ only the PR diff (as PR #52 did, which passed).
 
 ## 6. Final candidate commits
 
-| System          | Repository                     | PR   | Head commit | CI                                                             |
-| --------------- | ------------------------------ | ---- | ----------- | -------------------------------------------------------------- |
-| Compliance Core | `thefsts/FSTS-COMPLIANCE-CORE` | #53  | `b02ba1a`   | pull_request run `52636598965` (base `main`)                   |
-| API Hub         | `thefsts/arma-api-hub`         | #24  | `9935f62`   | SUCCESS `52626215163`                                          |
-| AI Hub          | `thefsts/fsts-ai-hub`          | #50  | `53cc771`   | SUCCESS `52626813848` (+ Addendum 025 `4a7eaa5` `52633284604`) |
-| QUALIVANTA      | `thefsts/qualivanta`           | #101 | `55b482e`   | SUCCESS `52623134380`                                          |
-| REGIVANTA       | `thefsts/regivanta`            | #63  | `06edf02`   | SUCCESS `52622748853`                                          |
+| System          | Repository                     | PR   | Head commit | CI                                                                                   |
+| --------------- | ------------------------------ | ---- | ----------- | ------------------------------------------------------------------------------------ |
+| Compliance Core | `thefsts/FSTS-COMPLIANCE-CORE` | #53  | `b02ba1a`   | pull_request run `52636598965` (base `main`)                                         |
+| API Hub         | `thefsts/arma-api-hub`         | #24  | `9935f62`   | SUCCESS `52626215163`                                                                |
+| AI Hub          | `thefsts/fsts-ai-hub`          | #50  | `781cb41`   | SUCCESS `52769911795` (docs; prior `5fb40a3` `52636884934`, `4a7eaa5` `52633284604`) |
+| QUALIVANTA      | `thefsts/qualivanta`           | #101 | `55b482e`   | SUCCESS `52623134380`                                                                |
+| REGIVANTA       | `thefsts/regivanta`            | #63  | `06edf02`   | SUCCESS `52622748853`                                                                |
 
 All five PRs are OPEN and MERGEABLE. No merge is proposed to trigger a production deployment: the
 Compliance Core, API Hub and AI Hub PRs touch only development configuration/code; QUALIVANTA #101
