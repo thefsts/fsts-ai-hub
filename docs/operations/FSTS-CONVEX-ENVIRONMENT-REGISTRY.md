@@ -2,7 +2,8 @@
 
 **Owner identity:** `thefsts <amorebey@gmail.com>`
 **Team:** Convex team `447824` (`ARMA`)
-**Verified:** 2026-12-29 against the live Convex Management API
+**Verified:** 2026-12-29 against the live Convex Management API; **re-verified 2026-12-30**
+(Addendum 028) for deployment state, Clerk bindings and backups
 **Supersedes:** every earlier inventory in Addendum 020/021 operational documents, and the
 "previous environment assignment" column of the Addendum 022A correction report.
 
@@ -43,12 +44,12 @@ team projects, included so the registry is complete. `—` means **not provision
 | 3   | FSTS AI Hub (`fsts-ai-hub`)                    | 3045957   | `standing-dotterel-776`   | `dev/amorebey`                 | 2026-12-29 20:04 UTC | —                           | —                    |
 | 4   | FSTS QUALIVANTA (`qualivanta`)                 | 2890657   | `optimistic-caiman-593`   | `dev/amorebey`                 | 2026-12-29 16:58 UTC | `helpful-woodpecker-132`    | never                |
 | 5   | FSTS REGIVANTA (`fsts-REGIVANTA`)              | 2873550   | `vivid-pony-158`          | `dev/amorebey`                 | 2026-12-29 16:55 UTC | `perfect-ferret-465`        | never                |
-| 6   | ARMA System 360 (`arma-platform`)              | 1799071   | `striped-lemur-561`       | `dev/amorebey`                 | 2026-12-29 07:08 UTC | `wry-starling-882`          | 2026-09-29 13:55 UTC |
+| 6   | ARMA System 360 (`arma-platform`)              | 1799071   | `striped-lemur-561`       | `dev/amorebey`                 | 2026-12-29 23:29 UTC | `wry-starling-882`          | 2026-09-29 13:55 UTC |
 | 7   | FSTS OPERON CRM (`operon-crm`)                 | 1818848   | `nautical-buffalo-821`    | `dev/amorebey`                 | 2026-12-29 23:16 UTC | `groovy-mouse-304`          | 2026-09-29 07:55 UTC |
-| 8   | PATCHES DEFENCE (`patches`)                    | 2888066   | `combative-peacock-959`   | `dev/amorebey`                 | never                | `handsome-gopher-116`       | 2026-09-29 04:03 UTC |
+| 8   | PATCHES DEFENCE (`patches`)                    | 2888066   | `combative-peacock-959`   | `dev/amorebey`                 | 2026-12-29 23:19 UTC | `handsome-gopher-116`       | 2026-09-29 04:03 UTC |
 | 9   | ARMA Cannabis System (`ARMA_Cannabis_System`)  | 3096074   | `gregarious-seahorse-139` | `dev/standalone` (non-default) | 2026-12-29 22:45 UTC | `proficient-marmot-12`      | never                |
 | 10  | FSTS TAYA (`Taya`)                             | 2527710   | `clean-marlin-94`         | `dev/amorebey`                 | 2026-12-29 22:45 UTC | `uncommon-cobra-336`        | 2026-09-22 00:42 UTC |
-| 11  | FSTS SERVEXA (`SERVEXA`)                       | 2866614   | `wooden-eel-922`          | `dev/amorebey`                 | never                | `whimsical-ibex-864`        | never                |
+| 11  | FSTS SERVEXA (`SERVEXA`)                       | 2866614   | `wooden-eel-922`          | `dev/amorebey`                 | 2026-12-30 14:42 UTC | `whimsical-ibex-864`        | never                |
 | 12  | Law Shield (Partner System) (`law-shield`)     | 3095920   | `modest-aardvark-280`     | `dev/amorebey`                 | never                | `perfect-capybara-241`      | 2026-09-29 05:14 UTC |
 | 13  | APEX TRIBUTUM AI (`apex-tributum-ai`)          | 1809949   | `cheery-jaguar-311`       | `dev/amorebey`                 | never                | `ceaseless-hummingbird-357` | never                |
 | 14  | ARMA Core Secure (`arma-core-secure`)          | 1824171   | `robust-jaguar-701`       | `dev/amorebey`                 | never                | —                           | —                    |
@@ -105,9 +106,38 @@ Candidate repository revisions (all five core PRs OPEN, MERGEABLE, CI green):
 | --------------- | ------------------------------ | ---- | ----------- | ------------------------------------------------------------- |
 | Compliance Core | `thefsts/FSTS-COMPLIANCE-CORE` | #53  | `eaed8bb`   | `fix/batch009-addendum026-core-identity-activation-candidate` |
 | API Hub         | `thefsts/arma-api-hub`         | #24  | `9935f62`   | `feat/batch009-addendum019-compliance-core-transport`         |
-| AI Hub          | `thefsts/fsts-ai-hub`          | #50  | `53cc771`   | `integration/batch009-addendum019-ai-hub-reconciliation`      |
+| AI Hub          | `thefsts/fsts-ai-hub`          | #50  | `fcac75c`   | `integration/batch009-addendum019-ai-hub-reconciliation`      |
 | QUALIVANTA      | `thefsts/qualivanta`           | #101 | `55b482e`   | `fix/batch009-addendum016-qualivanta-convex-deploy`           |
 | REGIVANTA       | `thefsts/regivanta`            | #63  | `06edf02`   | `fix/batch009-addendum016-convex-module-names`                |
+
+### 2.3 Portfolio Clerk bindings and Vercel additions (Chat 2, Addenda 024/026, verified 2026-12-30)
+
+Chat 2 owns the portfolio systems outside the three core hubs. Its Addendum 024/026 changes were
+read from `origin/infra/batch-010-addendum-026-p0-portfolio-repairs` (`d46029a`, 2026-12-30 14:51
+UTC) and from the live Convex env of each deployment, and are recorded here so the registry stays
+the single source of truth:
+
+| System          | Dev deployment            | Dev Clerk issuer (`CLERK_JWT_ISSUER_DOMAIN`)     | Last deploy          | State of change                                                       |
+| --------------- | ------------------------- | ------------------------------------------------ | -------------------- | --------------------------------------------------------------------- |
+| ARMA System 360 | `striped-lemur-561`       | `https://prepared-molly-42.clerk.accounts.dev`   | 2026-12-29 23:29 UTC | deployed; PR #39 open, unmerged (`0412d6c`)                           |
+| OPERON CRM      | `nautical-buffalo-821`    | `https://possible-tadpole-35.clerk.accounts.dev` | 2026-12-29 23:16 UTC | issuer corrected and redeployed; PR #140 open, unmerged               |
+| PATCHES DEFENCE | `combative-peacock-959`   | `https://mature-phoenix-1255.clerk.accounts.dev` | 2026-12-29 23:19 UTC | deployed; 167/167 tests                                               |
+| SERVEXA         | `wooden-eel-922`          | `https://brief-gannet-3507.clerk.accounts.dev`   | 2026-12-30 14:42 UTC | deployed; Vercel preview/development Clerk vars added                 |
+| TAYA            | `clean-marlin-94`         | preserved (no change)                            | 2026-12-29 22:45 UTC | `taya-system` preview/development Clerk vars added                    |
+| ARMA Cannabis   | `gregarious-seahorse-139` | `https://firm-muskox-5407.clerk.accounts.dev`    | 2026-12-29 22:45 UTC | env set but **not redeployed**; Vercel preview/development vars added |
+| Law Shield      | `modest-aardvark-280`     | intact (no change)                               | never                | no change                                                             |
+
+Vercel projects touched by Chat 2: `portal-servexa-system` (`prj_CDUyecieFiCJThcvhuu51oHRm3dh`),
+`portalservexa-website` (`prj_SG3oHCBsLChsgEdeXZZPHRzN8Lj6`), `taya-system`
+(`prj_zQ7iyIhAOw5SyIaQp5xu3Oy101W1`), `arma-cannabis-security-logistics`
+(`prj_vMlRBamHJeB1OdXizWGSgH2sC0WP`) — preview/development Clerk variables only; no production
+variable was changed and no R2 variable was added. No temporary deploy keys remain.
+
+**Chat 2 owner actions still open (not Chat 1 scope):** ARMA production Clerk instance (8 ARMA
+Vercel projects + `wry-starling-882` bind test against Clerk `prepared-molly-42`), ARMA Cannabis
+candidate integration (`operon-crm` branch `integrate/cannabis-phase2-final` @ `9700b86`),
+Cannabis dashboard-only backup refresh, and `taya-website` (`prj_rGehufk9VI5Jwu4vIlyoCLYldtAh`)
+environment confirmation.
 
 ## 3. Deployment inventory summary
 
@@ -226,7 +256,7 @@ authorisation.** The shared credential has NOT been revoked or rotated — that 
 owner-gated and is not executed here. Full detail: `BATCH-009-ADDENDUM-025-FINAL-CLOSEOUT.md`
 §5.3 and `BATCH-009-ADDENDUM-027-P0-EXECUTION-REPORT.md`.
 
-## 5. Backup register (26 backups on 19 deployments, verified 2026-12-29 23:20 UTC)
+## 5. Backup register (29 backups on 19 deployments, verified 2026-12-30 15:16 UTC)
 
 Every backup was downloaded via `GET https://{deployment}.convex.cloud/api/v1/backups/{id}/download`
 with the team token, then checked with SHA-256 and `zipfile.testzip()`.
@@ -312,11 +342,39 @@ No prior backup was deleted or replaced; the earlier recovery point on each depl
 alongside the new 23:20 backup. **16 deployments still carry no backup** (unchanged list above);
 all are non-core/partner or never-deployed.
 
+**Addendum 028 refresh (2026-12-30 15:13–15:16 UTC).** Four deployments had been deployed or
+reconfigured after their most recent backup, and one archive was about to lapse before the
+renewal window. All were refreshed with storage-included backups; every one completed:
+
+| Deployment               | New backup id                      | State    | Storage | Requested            | Expires              | Reason for refresh                             |
+| ------------------------ | ---------------------------------- | -------- | ------- | -------------------- | -------------------- | ---------------------------------------------- |
+| `dusty-kookabura-339`    | `gg2232fjnfv1z0kbsamq9729h58n3j57` | complete | yes     | 2026-12-30 15:13 UTC | 2027-01-06 15:13 UTC | Core Identity activation deploy 15:00 UTC      |
+| `combative-peacock-959`  | `gg23252zbe83qp4p9xjdtn23618n3e9d` | complete | yes     | 2026-12-30 15:13 UTC | 2027-01-06 15:13 UTC | Chat 2 redeploy 2026-12-29 23:19 UTC           |
+| `striped-lemur-561`      | `gg2drrg0xfbhtr3djsf6nnqh1d8n2h55` | complete | yes     | 2026-12-30 15:13 UTC | 2027-01-06 15:13 UTC | Chat 2 deploy 2026-12-29 23:29 UTC             |
+| `wooden-eel-922`         | `gg2ejbcsz0wwb6qfxa1455dqms8n3y2q` | complete | yes     | 2026-12-30 15:13 UTC | 2027-01-06 15:13 UTC | Chat 2 deploy 2026-12-30 14:42 UTC             |
+| `helpful-woodpecker-132` | `gg2ar1f2cb8abzbgqnae7vvgbs8n3cmm` | complete | yes     | 2026-12-30 15:16 UTC | 2027-01-06 15:16 UTC | replaced archive expiring 2026-12-31 14:52 UTC |
+
+Two archives were retired to stay inside the manual cap of 2 backups per deployment, and both were
+superseded by a newer complete backup on the same deployment: `gg2agvrbsjw4wc82ebbpjnbjjd8n0q3w`
+on `dusty-kookabura-339` (18:08 UTC, superseded by the 20:07 UTC backup) and
+`gg2a6agab0ydrj80008w8745jh8mqfnc` on `helpful-woodpecker-132` (the non-storage 716-byte archive
+expiring 2026-12-31 14:52 UTC, superseded by `gg23wdbmwyj9041p4a64pnw44s8n0tyd`). Every other
+existing recovery point was preserved.
+
+**Post-refresh state (2026-12-30 15:16 UTC):** 35 deployments, 19 carrying backups, 29 backups
+total, all `state: complete`, all storage-included. Earliest expiry is now **2027-01-05 18:08
+UTC**; latest is 2027-01-06 15:16 UTC. 16 deployments still carry no backup (unchanged list
+above); all are non-core/partner or never-deployed.
+
 ## 6. Renewal
 
-Manual backup renewal is due **before 2027-01-04** (all backups except one expire 2027-01-05).
-The exception is `gg2a6agab0ydrj80008w8745jh8mqfnc` on QUALIVANTA prod `helpful-woodpecker-132`,
-which expires **2026-12-31 14:52 UTC** and is a non-storage (716-byte) archive.
+Manual backup renewal is due **before 2027-01-04** (all backups expire 2027-01-05 or 2027-01-06).
+
+**Addendum 028 correction:** the earlier exception — `gg2a6agab0ydrj80008w8745jh8mqfnc` on
+QUALIVANTA prod `helpful-woodpecker-132`, expiring 2026-12-31 14:52 UTC — no longer exists. It was
+retired on 2026-12-30 15:16 UTC and replaced by the storage-included
+`gg2ar1f2cb8abzbgqnae7vvgbs8n3cmm` expiring 2027-01-06 15:16 UTC. No archive now expires before
+2027-01-05.
 
 **Addendum 023 renewal assessment (no action taken, no deletion):** the expiring QUALIVANTA prod
 backup is **not** the last valid recovery point — the same deployment already holds a newer
