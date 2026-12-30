@@ -1,6 +1,6 @@
 {
   "addendum": "026",
-  "title": "Batch 010 Addendum 026 — P0 Execute Remaining Portfolio Repairs",
+  "title": "Batch 010 Addendum 026 \u2014 P0 Execute Remaining Portfolio Repairs",
   "date": "2026-12-29",
   "identity": "thefsts <amorebey@gmail.com>",
   "scope": "development-only configuration, development deployments, authorised P0-01 security repairs; no production activation, no unauthorised merge, no new spending, no destructive operation, no Stripe change, no partner-infrastructure modification, no general feature development",
@@ -11,8 +11,13 @@
     "combative-peacock-959": [],
     "gregarious-seahorse-139": [],
     "wooden-eel-922": [],
-    "nautical-buffalo-821": ["operoncrm", "operon-gha-dev-2026-12-29"],
-    "clean-marlin-94": ["FSTS dashboard setup"]
+    "nautical-buffalo-821": [
+      "operoncrm",
+      "operon-gha-dev-2026-12-29"
+    ],
+    "clean-marlin-94": [
+      "FSTS dashboard setup"
+    ]
   },
   "armaSystem360": {
     "pr": 39,
@@ -52,7 +57,9 @@
       "result": "deployed",
       "lastDeployTime": 1798586942123,
       "lastDeployTimeUtc": "2026-12-29T23:29:02.123Z",
-      "envVarNames": ["CLERK_JWT_ISSUER_DOMAIN"],
+      "envVarNames": [
+        "CLERK_JWT_ISSUER_DOMAIN"
+      ],
       "clerkInstanceBound": "prepared-molly-42.clerk.accounts.dev",
       "liveVerification": {
         "monitoring.health:pingDatabase": "success ok=true",
@@ -65,8 +72,13 @@
       {
         "project": "arma-system-360-website",
         "projectId": "prj_O7QeUlvDuhDvWFINSrMBPYBoImWl",
-        "keys": ["NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "CLERK_SECRET_KEY"],
-        "targets": ["development"],
+        "keys": [
+          "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+          "CLERK_SECRET_KEY"
+        ],
+        "targets": [
+          "development"
+        ],
         "type": "encrypted",
         "result": "HTTP 201"
       }
@@ -77,18 +89,41 @@
       "arma-system-360-platform (consumes only VITE_API_URL)"
     ],
     "preservationVerified": {
-      "sentinelGeofencing": ["convex/geofence/geofenceEngine.ts", "convex/patrol/patrolUnits.ts", "convex/patrol/remoteActivation.ts", "convex/guardian/guardianMode.ts", "convex/guardian/parentGuard.ts", "convex/engines/presenceEngine.ts", "convex/occupancy/*"],
-      "weaponsDetection": ["convex/weaponDetection/weaponDetection.ts"],
-      "domusTeenDriver": ["convex/family/teenDriverScoring.ts"],
-      "childWatchFamilyGeofencing": ["convex/family/familyNetwork.ts"],
+      "sentinelGeofencing": [
+        "convex/geofence/geofenceEngine.ts",
+        "convex/patrol/patrolUnits.ts",
+        "convex/patrol/remoteActivation.ts",
+        "convex/guardian/guardianMode.ts",
+        "convex/guardian/parentGuard.ts",
+        "convex/engines/presenceEngine.ts",
+        "convex/occupancy/*"
+      ],
+      "weaponsDetection": [
+        "convex/weaponDetection/weaponDetection.ts"
+      ],
+      "domusTeenDriver": [
+        "convex/family/teenDriverScoring.ts"
+      ],
+      "childWatchFamilyGeofencing": [
+        "convex/family/familyNetwork.ts"
+      ],
       "result": "intact"
     },
     "productionBindingDefect": {
       "confirmed": true,
       "detail": "production targets bind the test Clerk instance prepared-molly-42.clerk.accounts.dev (pk_test publishable key, sk_test secret key)",
-      "affectedVercelProjects": ["arma-sentinel", "arma-command-center", "arma-domus", "arma-alert", "arma-attorney-portal", "arma360-partner", "arma360-schools", "arma360-admin"],
+      "affectedVercelProjects": [
+        "arma-sentinel",
+        "arma-command-center",
+        "arma-domus",
+        "arma-alert",
+        "arma-attorney-portal",
+        "arma360-partner",
+        "arma360-schools",
+        "arma360-admin"
+      ],
       "affectedConvexProduction": "wry-starling-882",
-      "correctionStatus": "prepared — NOT activated",
+      "correctionStatus": "prepared \u2014 NOT activated",
       "ownerAction": "provide production Clerk instance domain and keys"
     }
   },
@@ -107,8 +142,15 @@
       {
         "project": "operon-crm",
         "projectId": "prj_bAOFwWFG4eNNCSBlt3VAvae7AHeS",
-        "keys": ["VITE_CLERK_PUBLISHABLE_KEY", "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "CLERK_SECRET_KEY"],
-        "targets": ["preview", "development"],
+        "keys": [
+          "VITE_CLERK_PUBLISHABLE_KEY",
+          "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+          "CLERK_SECRET_KEY"
+        ],
+        "targets": [
+          "preview",
+          "development"
+        ],
         "type": "encrypted",
         "result": "HTTP 201"
       }
@@ -128,23 +170,41 @@
     "credentialCorrection": {
       "productionCredentialsRemoved": true,
       "clerkDevInstance": "mature-phoenix-1255.clerk.accounts.dev",
-      "envVarNamesOnDevBackend": ["CLERK_JWT_ISSUER_DOMAIN", "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "PATCHES_WEB_URL"],
+      "envVarNamesOnDevBackend": [
+        "CLERK_JWT_ISSUER_DOMAIN",
+        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+        "PATCHES_WEB_URL"
+      ],
       "clerkSecretKeyRemovedFromBackend": true
     },
     "vercelChanges": [
       {
         "project": "patches-website",
         "projectId": "prj_kfLTYREOHmaWAQg5d6ZwodDqhmeD",
-        "keys": ["NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "NEXT_PUBLIC_CONVEX_URL"],
-        "targets": ["preview", "development"],
+        "keys": [
+          "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+          "NEXT_PUBLIC_CONVEX_URL"
+        ],
+        "targets": [
+          "preview",
+          "development"
+        ],
         "type": "encrypted",
         "result": "HTTP 201"
       },
       {
         "project": "patches-system",
         "projectId": "prj_KYgDSVjVQTnLfAECpS6tdrrfkPgu",
-        "keys": ["NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "NEXT_PUBLIC_CONVEX_URL", "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY", "EXPO_PUBLIC_CONVEX_URL"],
-        "targets": ["preview", "development"],
+        "keys": [
+          "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+          "NEXT_PUBLIC_CONVEX_URL",
+          "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY",
+          "EXPO_PUBLIC_CONVEX_URL"
+        ],
+        "targets": [
+          "preview",
+          "development"
+        ],
         "type": "encrypted",
         "result": "HTTP 201"
       }
@@ -154,12 +214,42 @@
       "authProtectionPartner": "pass"
     },
     "plansPricingAddOnsPreserved": true,
-    "ownerAction": "supply PATCHES dev Clerk secret key for mature-phoenix-1255 to preview/development (required server-side by apps/web/app/app/layout.tsx and lib/auth-state.ts)"
+    "clerkSecretKeyResolution": {
+      "status": "resolved",
+      "date": "2026-12-29",
+      "suppliedBy": "owner",
+      "appliedTo": [
+        {
+          "project": "patches-website",
+          "projectId": "prj_kfLTYREOHmaWAQg5d6ZwodDqhmeD",
+          "key": "CLERK_SECRET_KEY",
+          "targets": [
+            "preview",
+            "development"
+          ],
+          "type": "encrypted",
+          "result": "HTTP 201"
+        },
+        {
+          "project": "patches-system",
+          "projectId": "prj_KYgDSVjVQTnLfAECpS6tdrrfkPgu",
+          "key": "CLERK_SECRET_KEY",
+          "targets": [
+            "preview",
+            "development"
+          ],
+          "type": "encrypted",
+          "result": "HTTP 201"
+        }
+      ],
+      "issuerClarification": "Owner-supplied issuer line read mature-phoenix-125; publishable key decodes to mature-phoenix-1255 and live CLERK_JWT_ISSUER_DOMAIN on combative-peacock-959 is https://mature-phoenix-1255.clerk.accounts.dev. Issuer left unchanged (already correct and self-consistent with publishable key).",
+      "productionUntouched": true
+    }
   },
   "servexa": {
     "devDeployment": "wooden-eel-922",
     "projectId": 2866614,
-    "result": "blocked — owner action",
+    "result": "blocked \u2014 owner action",
     "blocker": "CLERK_JWT_ISSUER_DOMAIN unset; convex/auth.config.ts fails closed; no SERVEXA dev Clerk instance recoverable (production issuer only: clerk.app.portalservexa.com)",
     "lastDeployTime": null,
     "envVarCount": 0,
@@ -167,9 +257,14 @@
       {
         "project": "portal-servexa-system",
         "projectId": "prj_CDUyecieFiCJThcvhuu51oHRm3dh",
-        "keys": ["NEXT_PUBLIC_CONVEX_URL"],
+        "keys": [
+          "NEXT_PUBLIC_CONVEX_URL"
+        ],
         "value": "https://wooden-eel-922.convex.cloud",
-        "targets": ["preview", "development"],
+        "targets": [
+          "preview",
+          "development"
+        ],
         "type": "plain",
         "result": "HTTP 201"
       }
@@ -187,8 +282,15 @@
       {
         "project": "taya-system",
         "projectId": "prj_zQ7iyIhAOw5SyIaQp5xu3Oy101W1",
-        "keys": ["VITE_CLERK_PUBLISHABLE_KEY", "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "CLERK_PUBLISHABLE_KEY"],
-        "targets": ["preview", "development"],
+        "keys": [
+          "VITE_CLERK_PUBLISHABLE_KEY",
+          "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+          "CLERK_PUBLISHABLE_KEY"
+        ],
+        "targets": [
+          "preview",
+          "development"
+        ],
         "type": "encrypted",
         "result": "HTTP 201"
       }
@@ -206,7 +308,10 @@
   "armaCannabis": {
     "standaloneRepo": {
       "name": "arma-cannabis-security-logistics",
-      "branches": ["main @ 2cf7fac (README only)", "scaffold/standalone-cannabis-foundation @ f08d121 (2 functions)"],
+      "branches": [
+        "main @ 2cf7fac (README only)",
+        "scaffold/standalone-cannabis-foundation @ f08d121 (2 functions)"
+      ],
       "danglingCommits": 0,
       "priorDevelopmentInStandaloneHistory": false
     },
@@ -224,8 +329,8 @@
         "feat/internal-cannabis-entitlements-pos @ b6de035"
       ],
       "fileCount": 53,
-      "certification": "INTEGRATION GREEN — GO for merge to main pending PM authorization (PRs #130, #129, #131, #132; PR #125 untouched)",
-      "classification": "OPERON module — not standalone; integration requires PM/owner authorisation",
+      "certification": "INTEGRATION GREEN \u2014 GO for merge to main pending PM authorization (PRs #130, #129, #131, #132; PR #125 untouched)",
+      "classification": "OPERON module \u2014 not standalone; integration requires PM/owner authorisation",
       "replacedScaffold": false
     },
     "devDeployment": "gregarious-seahorse-139",
@@ -241,15 +346,22 @@
     "vercelProject": {
       "name": "arma-cannabis-security-logistics",
       "projectId": "prj_vMlRBamHJeB1OdXizWGSgH2sC0WP",
-      "envVarNames": ["VITE_CONVEX_URL (preview, development)"],
-      "missingOwnerGated": ["VITE_CLERK_PUBLISHABLE_KEY"]
+      "envVarNames": [
+        "VITE_CONVEX_URL (preview, development)"
+      ],
+      "missingOwnerGated": [
+        "VITE_CLERK_PUBLISHABLE_KEY"
+      ]
     },
     "backupRefresh": {
-      "status": "owner action — dashboard only",
+      "status": "owner action \u2014 dashboard only",
       "reason": "Convex Platform API exposes no backup route; CLI has no backup command; audit logs disabled on current plan",
       "coordinatedWithChat1": true
     },
-    "boundariesPreserved": ["ARMA System 360", "Law Shield integration"],
+    "boundariesPreserved": [
+      "ARMA System 360",
+      "Law Shield integration"
+    ],
     "ownerActions": [
       "supply independent Cannabis Clerk dev issuer and keys",
       "authorise integration of certified operon-crm candidate into standalone system",
@@ -268,9 +380,18 @@
       "manifest": "config/integrations.json",
       "lastVerified": "2026-12-29",
       "connections": [
-        { "id": "lawshield-to-arma-system-360", "status": "verified-at-deployment" },
-        { "id": "lawshield-to-arma-api-hub", "status": "verified-in-source-system" },
-        { "id": "lawshield-to-compliance-core", "status": "configured-pending-endpoint" }
+        {
+          "id": "lawshield-to-arma-system-360",
+          "status": "verified-at-deployment"
+        },
+        {
+          "id": "lawshield-to-arma-api-hub",
+          "status": "verified-in-source-system"
+        },
+        {
+          "id": "lawshield-to-compliance-core",
+          "status": "configured-pending-endpoint"
+        }
       ],
       "armaLawshieldModules": 20,
       "armaProductionEnvConfirmed": [
@@ -288,12 +409,74 @@
   },
   "sharedConfiguration": {
     "changesApplied": [
-      { "project": "arma-system-360-website", "keys": ["NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "CLERK_SECRET_KEY"], "targets": ["development"] },
-      { "project": "operon-crm", "keys": ["VITE_CLERK_PUBLISHABLE_KEY", "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "CLERK_SECRET_KEY"], "targets": ["preview", "development"] },
-      { "project": "patches-website", "keys": ["NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "NEXT_PUBLIC_CONVEX_URL"], "targets": ["preview", "development"] },
-      { "project": "patches-system", "keys": ["NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "NEXT_PUBLIC_CONVEX_URL", "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY", "EXPO_PUBLIC_CONVEX_URL"], "targets": ["preview", "development"] },
-      { "project": "taya-system", "keys": ["VITE_CLERK_PUBLISHABLE_KEY", "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "CLERK_PUBLISHABLE_KEY"], "targets": ["preview", "development"] },
-      { "project": "portal-servexa-system", "keys": ["NEXT_PUBLIC_CONVEX_URL"], "targets": ["preview", "development"] }
+      {
+        "project": "arma-system-360-website",
+        "keys": [
+          "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+          "CLERK_SECRET_KEY"
+        ],
+        "targets": [
+          "development"
+        ]
+      },
+      {
+        "project": "operon-crm",
+        "keys": [
+          "VITE_CLERK_PUBLISHABLE_KEY",
+          "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+          "CLERK_SECRET_KEY"
+        ],
+        "targets": [
+          "preview",
+          "development"
+        ]
+      },
+      {
+        "project": "patches-website",
+        "keys": [
+          "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+          "NEXT_PUBLIC_CONVEX_URL"
+        ],
+        "targets": [
+          "preview",
+          "development"
+        ]
+      },
+      {
+        "project": "patches-system",
+        "keys": [
+          "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+          "NEXT_PUBLIC_CONVEX_URL",
+          "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY",
+          "EXPO_PUBLIC_CONVEX_URL"
+        ],
+        "targets": [
+          "preview",
+          "development"
+        ]
+      },
+      {
+        "project": "taya-system",
+        "keys": [
+          "VITE_CLERK_PUBLISHABLE_KEY",
+          "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+          "CLERK_PUBLISHABLE_KEY"
+        ],
+        "targets": [
+          "preview",
+          "development"
+        ]
+      },
+      {
+        "project": "portal-servexa-system",
+        "keys": [
+          "NEXT_PUBLIC_CONVEX_URL"
+        ],
+        "targets": [
+          "preview",
+          "development"
+        ]
+      }
     ],
     "duplicateApplicationsCreated": 0,
     "duplicateConvexProjectsCreated": 0,
@@ -304,7 +487,6 @@
   "ownerActions": [
     "ARMA production Clerk instance: provide production instance domain and keys; correction prepared but not activated for 8 Vercel projects and wry-starling-882",
     "SERVEXA dev Clerk instance: provide issuer domain and keys so wooden-eel-922 can deploy and preview/development can bind Clerk",
-    "PATCHES dev Clerk secret key for mature-phoenix-1255 to preview/development",
     "ARMA Cannabis: provide independent Cannabis Clerk dev issuer and keys; authorise integration of certified operon-crm candidate 9700b86; dashboard backup refresh",
     "TAYA website: TAYA-Website repository not accessible; confirm whether taya-website needs environment configuration",
     "Chat 1: update master configuration registry; coordinate Cannabis backup refresh"
