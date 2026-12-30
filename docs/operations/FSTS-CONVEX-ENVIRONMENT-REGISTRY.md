@@ -82,22 +82,31 @@ function surface and deployment history.
 
 Clerk identity binding per core deployment (read live from Convex env):
 
-| System          | Dev deployment          | Dev Clerk issuer / state                                                                                                                                                                                                  | Prod deployment          | Prod Clerk issuer                                   |
-| --------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------- |
-| Compliance Core | `dusty-kookabura-339`   | **ACTIVATED 2026-12-30** \u2014 `auth.config.ts` live with `https://content-eel-9091.clerk.accounts.dev` (audience `convex`); `FSTS_AUTH_ISSUER_DOMAIN` + `FSTS_BOOTSTRAP_OWNER_IDENTITY` set; bootstrap **not executed** | \u2014                   | \u2014                                              |
-| API Hub         | `merry-mockingbird-631` | `ARMA_TRUSTED_ISSUER` unset \u2192 fail closed; no `auth.config.ts` (all functions internal)                                                                                                                              | \u2014                   | \u2014                                              |
-| AI Hub          | `standing-dotterel-776` | no Clerk binding \u2014 service-to-service ECDSA P-256 signed requests                                                                                                                                                    | \u2014                   | \u2014                                              |
-| QUALIVANTA      | `optimistic-caiman-593` | `https://premium-alien-8453.clerk.accounts.dev` (dev instance)                                                                                                                                                            | `helpful-woodpecker-132` | `https://clerk.app.qualivanta.tech` (live instance) |
-| REGIVANTA       | `vivid-pony-158`        | `https://vast-bluejay-5262.clerk.accounts.dev` (dev instance)                                                                                                                                                             | `perfect-ferret-465`     | `https://clerk.app.regivanta.com` (live instance)   |
+| System          | Dev deployment          | Dev Clerk issuer / state                                                                                                                                                                                                                                                                                                                                       | Prod deployment          | Prod Clerk issuer                                   |
+| --------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------- |
+| Compliance Core | `dusty-kookabura-339`   | **ACTIVATED 2026-12-30** \u2014 `auth.config.ts` live with `https://content-eel-9091.clerk.accounts.dev` (audience `convex`); `FSTS_AUTH_ISSUER_DOMAIN` + `FSTS_BOOTSTRAP_OWNER_IDENTITY` set; **bootstrap EXECUTED 2026-12-30 16:58:52 UTC** \u2014 tenant `fsts-internal`, principal `fsts-owner-curtis-weems` (`FSTS_OWNER_ADMIN`, ACTIVE), marker consumed | \u2014                   | \u2014                                              |
+| API Hub         | `merry-mockingbird-631` | `ARMA_TRUSTED_ISSUER` unset \u2192 fail closed; no `auth.config.ts` (all functions internal)                                                                                                                                                                                                                                                                   | \u2014                   | \u2014                                              |
+| AI Hub          | `standing-dotterel-776` | no Clerk binding \u2014 service-to-service ECDSA P-256 signed requests                                                                                                                                                                                                                                                                                         | \u2014                   | \u2014                                              |
+| QUALIVANTA      | `optimistic-caiman-593` | `https://premium-alien-8453.clerk.accounts.dev` (dev instance)                                                                                                                                                                                                                                                                                                 | `helpful-woodpecker-132` | `https://clerk.app.qualivanta.tech` (live instance) |
+| REGIVANTA       | `vivid-pony-158`        | `https://vast-bluejay-5262.clerk.accounts.dev` (dev instance)                                                                                                                                                                                                                                                                                                  | `perfect-ferret-465`     | `https://clerk.app.regivanta.com` (live instance)   |
 
 **Compliance Core Core Identity activation (2026-12-30, owner-authorized).** On
-`dusty-kookabura-339` the approved provider is live: `bootstrap:status` reports
-`authIssuerConfigured: true`, `ownerIdentityConfigured: true`, `initialized: false`,
-`consumedAt: null`, `blockingTenantCount: 0`, `syntheticProbeTenantCount: 1`, `tenantCount: 1`.
-Seven live unauthorized-caller cases (no JWT; forged RS256 correct issuer/audience; wrong issuer;
-wrong audience; HS256 alg-confusion; expired; malformed) were all rejected before any write, and
-`principals` / `roleAssignments` remain empty. Bootstrap is **not** executed; no production
-activation; no other Clerk application touched. See ADR-0005 §3.7 in
+`dusty-kookabura-339` the approved provider is live. **Addendum 029 (2026-12-30 16:58:52 UTC): the
+single-use owner bootstrap was executed** with the owner's verified Clerk JWT
+(`https://content-eel-9091.clerk.accounts.dev|user_3OAR4bVznxZjAYs3v2JFQUFjZ9N`, audience `convex`).
+`bootstrap:status` now reports `authIssuerConfigured: true`, `ownerIdentityConfigured: true`,
+`initialized: true`, `consumedAt: 1798649932559`, `blockingTenantCount: 1`,
+`syntheticProbeTenantCount: 1`, `tenantCount: 2`. Created: tenant `fsts-internal` (`FSTS_INTERNAL`,
+ACTIVE), principal `fsts-owner-curtis-weems` (HUMAN, ACTIVE, bound to the verified token
+identifier), membership, `FSTS_OWNER_ADMIN` role assignment (`TENANT`/`fsts-internal`), `bootstrap`
+marker, and one `bootstrap.initialize` audit event. The suspended `SYNTHETIC_PROBE` tenant
+(`probe-synthetic-f782270c`) and the three earlier audit events are preserved. A replay is rejected
+(`administrative bootstrap has already been consumed`); the seven live unauthorized-caller cases
+remain rejected. `serviceIdentities`, `apiServiceContracts`, `serviceIdentityRegistry`, `products`
+and `onboardings` are still empty and `ARMA_TRUSTED_ISSUER` is still unset on
+`merry-mockingbird-631` — the next governed step. No backup was created (both manual slots full);
+no production activation; no other Clerk application touched. See
+`docs/operations/BATCH-009-ADDENDUM-029-SECURE-DEVELOPMENT-OWNER-BOOTSTRAP.md` and ADR-0005 §3.7 in
 `thefsts/FSTS-COMPLIANCE-CORE`.
 
 Candidate repository revisions (all five core PRs OPEN, MERGEABLE, CI green):
@@ -365,6 +374,14 @@ existing recovery point was preserved.
 total, all `state: complete`, all storage-included. Earliest expiry is now **2027-01-05 18:08
 UTC**; latest is 2027-01-06 15:16 UTC. 16 deployments still carry no backup (unchanged list
 above); all are non-core/partner or never-deployed.
+
+**Addendum 029 (2026-12-30 16:58 UTC): no backup created.** `dusty-kookabura-339` holds two
+`complete` storage-included backups (`gg2232fjnfv1z0kbsamq9729h58n3j57`, 2026-12-30 15:13 UTC,
+expires 2027-01-06 15:13 UTC; `gg225xf05g8ft5yq0tx2bfneq98n0mj9`, 2026-12-29 20:07 UTC, expires
+2027-01-05 20:07 UTC) — the manual cap of 2 is full, and `POST /api/v1/backups/request` returned
+`MaxCloudBackupsReached`. No existing backup was deleted (owner approval required), so the
+post-bootstrap state is **not yet captured**. Owner may authorize deleting the superseded
+`gg225xf05g8ft5yq0tx2bfneq98n0mj9` to free a slot. Total remains 29 backups on 19 deployments.
 
 ## 6. Renewal
 
