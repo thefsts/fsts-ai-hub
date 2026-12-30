@@ -4,7 +4,7 @@
 **Date of execution:** 2026-12-29 (UTC)
 **Mandatory identity:** `thefsts <amorebey@gmail.com>`
 **Scope:** development-only configuration, development deployments, security repairs already authorised under P0-01. No new spending, no production activation, no unauthorised merge, no destructive operation, no Stripe change, no partner-infrastructure modification, no general feature development.
-**Status:** Executed. ARMA System 360 development backend deployed and verified; PATCHES development backend deployed; OPERON development backend corrected and redeployed; TAYA development backend preserved; development/preview binding defects corrected on five Vercel projects. Four systems remain genuinely owner-gated (ARMA production Clerk instance, SERVEXA dev Clerk instance, PATCHES dev Clerk secret, Cannabis dev Clerk instance). No temporary deploy keys remain.
+**Status:** Executed. ARMA System 360, PATCHES DEFENCE, OPERON CRM and SERVEXA development backends deployed and verified; TAYA development backend preserved; development/preview binding defects corrected on the affected Vercel projects. Owner-supplied development Clerk credentials for OPERON, PATCHES DEFENCE and SERVEXA were applied on 2026-12-29/30. Remaining genuine owner actions: ARMA production Clerk instance (prepared, inactive), ARMA Cannabis dev Clerk instance and candidate authorisation, `taya-website` env confirmation, and Chat 1 registry/backup coordination. No temporary deploy keys remain.
 
 ---
 
@@ -15,7 +15,7 @@
 | 1 | ARMA System 360 | Fixed 3 further confirmed cross-tenant authorisation defects on PR #39; re-pinned policy gate; typecheck clean; **deployed to `striped-lemur-561`**; verified live; added missing development-target Clerk vars to `arma-system-360-website`; preservation check on Sentinel geofencing, Weapons Detection, Domus Teen Driver, Child Watch and family geofencing; production Clerk binding defect prepared but **not** activated | **Deployed and verified.** PR #39 open, unmerged (HEAD `0412d6c`). Production correction prepared, inactive. |
 | 2 | OPERON CRM | Corrected development backend Clerk issuer (production issuer → existing OPERON dev instance); redeployed PR #140 code to `nautical-buffalo-821`; added preview/development Clerk vars to `operon-crm` | **Deployed and verified.** PR #140 repairs preserved, not merged. Dispatch/geofence isolation 20/20, token hashing 16/16, P0 security 15/15. |
 | 3 | PATCHES DEFENCE | Removed production credential bindings from dev backend; bound PATCHES dev Clerk instance; **deployed to `combative-peacock-959`**; added preview/development Clerk + Convex vars to `patches-website` and `patches-system`; plans/pricing/add-ons preserved | **Deployed and verified.** 167/167 convex tests. Dev Clerk secret key supplied by owner and bound to preview/development on both projects. |
-| 4 | SERVEXA | Deploy to `wooden-eel-922` attempted | **Blocked — owner action.** No SERVEXA dev Clerk instance recoverable; `CLERK_JWT_ISSUER_DOMAIN` unset and auth config fails closed. Added dev Convex URL to `portal-servexa-system` preview/development. |
+| 4 | SERVEXA | Deploy to `wooden-eel-922` attempted | **Deployed and verified.** Owner supplied dev Clerk instance `brief-gannet-3507`; issuer set, candidate deployed 2026-12-30T14:42:58Z, auth enforced; preview/development Clerk + Convex vars bound on both Vercel projects. |
 | 5 | TAYA | Preserved `clean-marlin-94` unchanged; added preview/development Clerk publishable-key vars to `taya-system` | **Verified.** 164/164 auth/tenant tests pass. |
 | 6 | ARMA Cannabis System | Reconciled repository history; confirmed the standalone repo contains only the two-function scaffold; located the previously certified development candidate in `operon-crm` (`integrate/cannabis-phase2-final` @ `9700b86`); confirmed dev Convex `gregarious-seahorse-139` has zero env vars; no Cannabis Clerk dev credentials recoverable | **Reconciled, not replaced.** Scaffold is **not** treated as the complete system. Clerk keys and integration decision are owner-gated. |
 | 7 | Law Shield | Verified FSTS-side integration configuration only | **Intact.** Partner repository untouched, no partner data accessed. |
@@ -93,9 +93,22 @@ Regression results: 167/167 convex tests pass; the auth-state, protection-policy
 
 ## 5. SERVEXA
 
-The development backend `wooden-eel-922` (Convex project 2866614) has zero environment variables and has never been deployed (`lastDeployTime: null`). The deploy attempt failed because `convex/auth.config.ts` fails closed when `CLERK_JWT_ISSUER_DOMAIN` is unset. No SERVEXA development Clerk instance is recoverable: repository history contains no development publishable or secret key, and the only issuer present is the production issuer `clerk.app.portalservexa.com`. Creating a new Clerk application is prohibited by the directive, so this is a **genuine owner action**: the owner must provide a SERVEXA development Clerk instance and issuer domain.
+**Result: deployed and verified (owner-supplied development Clerk instance).**
 
-Within authorised scope, the confirmed development/preview binding defect on the Vercel project was corrected: `portal-servexa-system` (`prj_CDUyecieFiCJThcvhuu51oHRm3dh`) had no preview/development target variables at all, so `NEXT_PUBLIC_CONVEX_URL=https://wooden-eel-922.convex.cloud` was added for `preview,development` (plain, HTTP 201). Clerk publishable and secret keys for preview/development remain owner-gated. `portalservexa-website` (`prj_SG3oHCBsLChsgEdeXZZPHRzN8Lj6`) carries production Clerk variables only; it cannot be bound to a development Clerk instance until the owner supplies one. The temporary deploy key was deleted.
+The development backend `wooden-eel-922` (Convex project 2866614) previously had zero environment variables and had never been deployed, because `convex/auth.config.ts` fails closed when `CLERK_JWT_ISSUER_DOMAIN` is unset. The owner supplied the SERVEXA development Clerk instance `brief-gannet-3507.clerk.accounts.dev` on 2026-12-30. The publishable key decodes to `brief-gannet-3507.clerk.accounts.dev$`, matching the supplied issuer exactly.
+
+`CLERK_JWT_ISSUER_DOMAIN=https://brief-gannet-3507.clerk.accounts.dev` was set on `wooden-eel-922`, and the reviewed candidate at `fbe21ca` was deployed. Deployment completed at `2026-12-30T14:42:58.077Z` (epoch ms 1798641778077) to `https://wooden-eel-922.convex.cloud`. Live verification confirms the functions are served and authentication is enforced: `tenants:listAll` and `tenants:currentSession` both return `UNAUTHENTICATED` at `requireIdentity` (`convex/lib/auth.ts`). The Convex backend consumes only the issuer domain; the Clerk secret key is not stored on the backend.
+
+Within authorised scope the development/preview bindings were completed on both Vercel projects, all additive and reversible, production untouched:
+
+| Project | Project ID | Key | Targets | Type |
+|---|---|---|---|---|
+| `portal-servexa-system` | `prj_CDUyecieFiCJThcvhuu51oHRm3dh` | `NEXT_PUBLIC_CONVEX_URL` (`https://wooden-eel-922.convex.cloud`) | preview, development | plain |
+| `portal-servexa-system` | `prj_CDUyecieFiCJThcvhuu51oHRm3dh` | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | preview, development | encrypted |
+| `portal-servexa-system` | `prj_CDUyecieFiCJThcvhuu51oHRm3dh` | `CLERK_JWT_ISSUER_DOMAIN` (`https://brief-gannet-3507.clerk.accounts.dev`) | preview, development | plain |
+| `portalservexa-website` | `prj_SG3oHCBsLChsgEdeXZZPHRzN8Lj6` | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | preview, development | encrypted |
+
+All writes returned HTTP 201. Production targets on both projects were not modified. The temporary deploy key was deleted and `list_keys` on `wooden-eel-922` returns `[]`.
 
 ---
 
@@ -161,7 +174,7 @@ No duplicate Clerk application, Convex project or Vercel project was created. No
 ## 10. Genuine unresolved owner actions
 
 1. **ARMA production Clerk instance.** The production targets of `arma-sentinel`, `arma-command-center`, `arma-domus`, `arma-alert`, `arma-attorney-portal`, `arma360-partner`, `arma360-schools`, `arma360-admin` and the production Convex deployment `wry-starling-882` bind the test Clerk instance `prepared-molly-42`. The owner must provide the production Clerk instance domain and keys so the prepared correction can be applied. Nothing has been activated.
-2. **SERVEXA development Clerk instance.** Provide the issuer domain and keys for a SERVEXA development Clerk instance so `wooden-eel-922` can be deployed and the preview/development targets bound.
+2. ~~**SERVEXA development Clerk instance.**~~ **RESOLVED 2026-12-30** — owner supplied `brief-gannet-3507.clerk.accounts.dev`; issuer set, candidate deployed to `wooden-eel-922`, and preview/development Clerk + Convex vars bound on `portal-servexa-system` and `portalservexa-website`.
 3. ~~**PATCHES development Clerk secret key.**~~ **RESOLVED 2026-12-29** — owner supplied the key for `mature-phoenix-1255`; bound as `CLERK_SECRET_KEY` (encrypted) to `preview,development` on `patches-website` and `patches-system`. Production targets untouched.
 4. **ARMA Cannabis System.** Provide the independent Cannabis Clerk development issuer and keys; authorise the integration of the certified `operon-crm` candidate (`integrate/cannabis-phase2-final` @ `9700b86`) into the standalone system; perform the dashboard-only backup refresh.
 5. **TAYA website.** The `TAYA-Website` repository is not present in the workspace; confirm whether `taya-website` requires environment configuration.

@@ -249,10 +249,23 @@
   "servexa": {
     "devDeployment": "wooden-eel-922",
     "projectId": 2866614,
-    "result": "blocked \u2014 owner action",
-    "blocker": "CLERK_JWT_ISSUER_DOMAIN unset; convex/auth.config.ts fails closed; no SERVEXA dev Clerk instance recoverable (production issuer only: clerk.app.portalservexa.com)",
-    "lastDeployTime": null,
-    "envVarCount": 0,
+    "result": "deployed",
+    "clerkDevInstance": "brief-gannet-3507.clerk.accounts.dev",
+    "clerkCredentialsSource": "owner-supplied 2026-12-30",
+    "backendEnv": {
+      "keys": [
+        "CLERK_JWT_ISSUER_DOMAIN"
+      ],
+      "value": "https://brief-gannet-3507.clerk.accounts.dev",
+      "note": "CLERK_JWT_ISSUER_DOMAIN only; convex/auth.config.ts consumes only this. Secret key not stored on the Convex backend."
+    },
+    "lastDeployTime": 1798641778077,
+    "lastDeployTimeUtc": "2026-12-30T14:42:58.077Z",
+    "envVarCount": 1,
+    "liveVerification": {
+      "tenants:listAll": "UNAUTHENTICATED at requireIdentity (auth enforced)",
+      "tenants:currentSession": "UNAUTHENTICATED at requireIdentity (auth enforced)"
+    },
     "vercelChanges": [
       {
         "project": "portal-servexa-system",
@@ -267,9 +280,53 @@
         ],
         "type": "plain",
         "result": "HTTP 201"
+      },
+      {
+        "project": "portal-servexa-system",
+        "projectId": "prj_CDUyecieFiCJThcvhuu51oHRm3dh",
+        "keys": [
+          "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+          "CLERK_SECRET_KEY"
+        ],
+        "targets": [
+          "preview",
+          "development"
+        ],
+        "type": "encrypted",
+        "result": "HTTP 201"
+      },
+      {
+        "project": "portal-servexa-system",
+        "projectId": "prj_CDUyecieFiCJThcvhuu51oHRm3dh",
+        "keys": [
+          "CLERK_JWT_ISSUER_DOMAIN"
+        ],
+        "value": "https://brief-gannet-3507.clerk.accounts.dev",
+        "targets": [
+          "preview",
+          "development"
+        ],
+        "type": "plain",
+        "result": "HTTP 201"
+      },
+      {
+        "project": "portalservexa-website",
+        "projectId": "prj_SG3oHCBsLChsgEdeXZZPHRzN8Lj6",
+        "keys": [
+          "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+          "CLERK_SECRET_KEY"
+        ],
+        "targets": [
+          "preview",
+          "development"
+        ],
+        "type": "encrypted",
+        "result": "HTTP 201"
       }
     ],
-    "ownerAction": "provide SERVEXA dev Clerk instance issuer domain and keys"
+    "productionUntouched": true,
+    "temporaryDeployKeysRemaining": 0,
+    "ownerAction": null
   },
   "taya": {
     "devDeployment": "clean-marlin-94",
@@ -486,7 +543,6 @@
   },
   "ownerActions": [
     "ARMA production Clerk instance: provide production instance domain and keys; correction prepared but not activated for 8 Vercel projects and wry-starling-882",
-    "SERVEXA dev Clerk instance: provide issuer domain and keys so wooden-eel-922 can deploy and preview/development can bind Clerk",
     "ARMA Cannabis: provide independent Cannabis Clerk dev issuer and keys; authorise integration of certified operon-crm candidate 9700b86; dashboard backup refresh",
     "TAYA website: TAYA-Website repository not accessible; confirm whether taya-website needs environment configuration",
     "Chat 1: update master configuration registry; coordinate Cannabis backup refresh"
