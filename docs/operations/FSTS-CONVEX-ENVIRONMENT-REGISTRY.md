@@ -85,8 +85,8 @@ Clerk identity binding per core deployment (read live from Convex env):
 | System          | Dev deployment          | Dev Clerk issuer / state                                                                                                                                                                                                                                                                                                                                       | Prod deployment          | Prod Clerk issuer                                   |
 | --------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------- |
 | Compliance Core | `dusty-kookabura-339`   | **ACTIVATED 2026-12-30** \u2014 `auth.config.ts` live with `https://content-eel-9091.clerk.accounts.dev` (audience `convex`); `FSTS_AUTH_ISSUER_DOMAIN` + `FSTS_BOOTSTRAP_OWNER_IDENTITY` set; **bootstrap EXECUTED 2026-12-30 16:58:52 UTC** \u2014 tenant `fsts-internal`, principal `fsts-owner-curtis-weems` (`FSTS_OWNER_ADMIN`, ACTIVE), marker consumed | \u2014                   | \u2014                                              |
-| API Hub         | `merry-mockingbird-631` | `ARMA_TRUSTED_ISSUER` unset \u2192 fail closed; no `auth.config.ts` (all functions internal)                                                                                                                                                                                                                                                                   | \u2014                   | \u2014                                              |
-| AI Hub          | `standing-dotterel-776` | no Clerk binding \u2014 service-to-service ECDSA P-256 signed requests                                                                                                                                                                                                                                                                                         | \u2014                   | \u2014                                              |
+| API Hub         | `merry-mockingbird-631` | `ARMA_TRUSTED_ISSUER` = `https://content-eel-9091.clerk.accounts.dev` (Addendum 030); no `auth.config.ts` (all functions internal)                                                                                                                                                                                                                             | \u2014                   | \u2014                                              |
+| AI Hub          | `standing-dotterel-776` | no Clerk binding \u2014 service-to-service ECDSA P-256 signed requests; Addendum 030 connector env set (`API_HUB_BASE_URL`, `COMPLIANCE_HUB_BASE_URL`, `AUTH_ISSUER_URL`; outbound delivery false, paid model execution false)                                                                                                                                 | \u2014                   | \u2014                                              |
 | QUALIVANTA      | `optimistic-caiman-593` | `https://premium-alien-8453.clerk.accounts.dev` (dev instance)                                                                                                                                                                                                                                                                                                 | `helpful-woodpecker-132` | `https://clerk.app.qualivanta.tech` (live instance) |
 | REGIVANTA       | `vivid-pony-158`        | `https://vast-bluejay-5262.clerk.accounts.dev` (dev instance)                                                                                                                                                                                                                                                                                                  | `perfect-ferret-465`     | `https://clerk.app.regivanta.com` (live instance)   |
 
@@ -108,6 +108,31 @@ and `onboardings` are still empty and `ARMA_TRUSTED_ISSUER` is still unset on
 no production activation; no other Clerk application touched. See
 `docs/operations/BATCH-009-ADDENDUM-029-SECURE-DEVELOPMENT-OWNER-BOOTSTRAP.md` and ADR-0005 §3.7 in
 `thefsts/FSTS-COMPLIANCE-CORE`.
+
+**Addendum 030 (2026-12-30, governed development-only service provisioning).** On
+`dusty-kookabura-339` the ARMA API Hub service identity `ARMA_API_HUB` is provisioned: principal
+`svc-arma-api-hub` (SERVICE, ACTIVE), service identity `ARMA_API_HUB` (product `ARMA_API_HUB`,
+scope `api:invoke`, ACTIVE), `SERVICE_IDENTITY` role assignment scoped `TENANT`/`fsts-internal`,
+ACTIVE membership, onboarding registry record (`allowedEnvironments ["development"]`,
+`allowedProducts ["ARMA_API_HUB","QUALIVANTA","REGIVANTA"]`, `allowedTenants ["fsts-internal"]`,
+`allowedScopes ["audit:write","evidence:write","runtime:read","verification:write"]`), an
+independent HMAC-SHA256 credential reference `credref:ARMA_API_HUB` (digest recorded; secret in
+`FSTS_API_SECRET_ARMA_API_HUB`, never disclosed), 26 `apiServiceContracts` (`service::<op>`, v1,
+`allowedEnvironments ["development"]`), 3 product registrations (ARMA_API_HUB, QUALIVANTA,
+REGIVANTA), 9 tenant bindings and 5 ACTIVE onboarding records. The transport adapter is configured
+against `dusty-kookabura-339`; the live integration verification passed **25/25** checks
+(authentication, integrity, freshness, replay, cross-tenant denial, scope enforcement, product and
+environment binding, revocation, audit persistence) with synthetic development data. The Compliance
+Core kill switch is not engaged (health-report field `killSwitchEngaged: false`); the two API Hub
+service kill switches (`svc-regivanta-production-assurance`, `svc-qualivanta-release-assurance`)
+remain **ENGAGED** and were not released. On `standing-dotterel-776` the unblocked AI Hub connector
+env is set (`API_HUB_BASE_URL`, `COMPLIANCE_HUB_BASE_URL`, `AUTH_ISSUER_URL`,
+`API_HUB_OUTBOUND_DELIVERY_ENABLED=false`, `MODEL_GATEWAY_PAID_EXECUTION_ENABLED=false`); the AI
+Hub credential refs remain unset (no AI Hub service identity provisioned). Honest findings: a fully
+valid governed call passes every security stage but fails closed at the terminal dispatch
+(`INTERNAL_FAILURE`) because the runtime dispatcher re-resolves a Clerk identity; the onboarding
+denial code is not mapped in the service taxonomy (collapses to `INTERNAL_FAILURE`). See
+`docs/operations/BATCH-009-ADDENDUM-030-GOVERNED-FOUNDATIONAL-SERVICE-PROVISIONING.md`.
 
 Candidate repository revisions (all five core PRs OPEN, MERGEABLE, CI green):
 
