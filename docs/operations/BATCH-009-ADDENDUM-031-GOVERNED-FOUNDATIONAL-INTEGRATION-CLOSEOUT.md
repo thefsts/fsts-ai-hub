@@ -67,7 +67,7 @@ candidate branches (no new branches, no merges).
 
 | Repair                                              | File(s)                                            | Commit    |
 | --------------------------------------------------- | -------------------------------------------------- | --------- |
-| **P0-05** AI Hub → API Hub live validate regression | `tests/aihub-live-validate.test.ts` (new, 6 tests) | `5eb2364` |
+| **P0-05** AI Hub → API Hub live validate regression | `tests/aihub-live-validate.test.ts` (new, 6 tests) | `00c0469` |
 
 No API Hub runtime code change was required for Addendum 031; the existing `/v1/validate` contract
 and `verifyCanonicalRequestSignature` behaviour were already correct. The new test pins that
@@ -159,7 +159,7 @@ Verified via the Convex Management API `GET /v1/deployments/{name}` at 19:28 UTC
 | Deployment                        | Project | Type / ref           | Last deploy (UTC)       | Reviewed candidate                                                               |
 | --------------------------------- | ------- | -------------------- | ----------------------- | -------------------------------------------------------------------------------- |
 | `dusty-kookabura-339` (Core)      | 3046274 | dev / `dev/amorebey` | **2026-12-30 18:23:02** | Core repair `a637a63` (clean revert of temporary instrumentation, then redeploy) |
-| `merry-mockingbird-631` (API Hub) | 3046278 | dev / `dev/amorebey` | 2026-12-29 22:09:00     | no runtime change in Addendum 031; test-only commit `5eb2364`                    |
+| `merry-mockingbird-631` (API Hub) | 3046278 | dev / `dev/amorebey` | 2026-12-29 22:09:00     | no runtime change in Addendum 031; test-only commit `00c0469`                    |
 | `standing-dotterel-776` (AI Hub)  | 3045957 | dev / `dev/amorebey` | **2026-12-30 18:12:00** | AI Hub connector commit `da07466`                                                |
 
 The Core deployment timestamp (18:23:02) is after the temporary diagnostic instrumentation was
@@ -244,12 +244,24 @@ was fully reverted and Core redeployed clean before the final matrix run.
 | System          | Repository                     | PR  | Branch                                                        | Addendum 031 commit(s)             |
 | --------------- | ------------------------------ | --- | ------------------------------------------------------------- | ---------------------------------- |
 | Compliance Core | `thefsts/FSTS-COMPLIANCE-CORE` | #53 | `fix/batch009-addendum026-core-identity-activation-candidate` | `a637a63`                          |
-| API Hub         | `thefsts/arma-api-hub`         | #24 | `feat/batch009-addendum019-compliance-core-transport`         | `5eb2364`                          |
+| API Hub         | `thefsts/arma-api-hub`         | #24 | `feat/batch009-addendum019-compliance-core-transport`         | `00c0469`                          |
 | AI Hub          | `thefsts/fsts-ai-hub`          | #50 | `integration/batch009-addendum019-ai-hub-reconciliation`      | `da07466` (+ this delivery commit) |
 
 All three PRs remain **OPEN and unmerged** (do-not-merge candidates pending owner review). No
 unauthorized merge was performed. CI is run against the exact final candidate commits and recorded
 in the PR checks for each repository.
+
+**CI results on the exact final candidate commits (all green):**
+
+| Repository                     | Workflow run  | Head SHA                                   | Result      |
+| ------------------------------ | ------------- | ------------------------------------------ | ----------- |
+| `thefsts/fsts-ai-hub`          | `52823775691` | `bc984c6fff8d4f5ae5447b2531eb4c753cc0b691` | **success** |
+| `thefsts/FSTS-COMPLIANCE-CORE` | `52823789678` | `a637a6384908ad8d9b06cb7e368a5d2a935a0f38` | **success** |
+| `thefsts/arma-api-hub`         | `52824354991` | `00c046954310c39550b4cf3994d774e7d9f549ad` | **success** |
+
+The API Hub test was made self-contained for CI (commit `00c0469`) after the first candidate
+(`5eb2364`) failed in CI because it imported a sandbox-absolute path. The final candidate `00c0469`
+uses only `@arma/crypto` primitives and a test-local synthetic secret, and its CI run is green.
 
 ---
 

@@ -140,7 +140,7 @@ Candidate repository revisions (all five core PRs OPEN, MERGEABLE, CI green):
 | System          | Repository                     | PR   | Head commit | Branch                                                        |
 | --------------- | ------------------------------ | ---- | ----------- | ------------------------------------------------------------- |
 | Compliance Core | `thefsts/FSTS-COMPLIANCE-CORE` | #53  | `a637a63`   | `fix/batch009-addendum026-core-identity-activation-candidate` |
-| API Hub         | `thefsts/arma-api-hub`         | #24  | `5eb2364`   | `feat/batch009-addendum019-compliance-core-transport`         |
+| API Hub         | `thefsts/arma-api-hub`         | #24  | `00c0469`   | `feat/batch009-addendum019-compliance-core-transport`         |
 | AI Hub          | `thefsts/fsts-ai-hub`          | #50  | `da07466`   | `integration/batch009-addendum019-ai-hub-reconciliation`      |
 | QUALIVANTA      | `thefsts/qualivanta`           | #101 | `55b482e`   | `fix/batch009-addendum016-qualivanta-convex-deploy`           |
 | REGIVANTA       | `thefsts/regivanta`            | #63  | `06edf02`   | `fix/batch009-addendum016-convex-module-names`                |
@@ -184,7 +184,7 @@ production activation; no kill switch released; no paid AI execution.
 | Deployment                        | Project | Type / ref           | Last deploy (UTC)   | Candidate                                                                   |
 | --------------------------------- | ------- | -------------------- | ------------------- | --------------------------------------------------------------------------- |
 | `dusty-kookabura-339` (Core)      | 3046274 | dev / `dev/amorebey` | 2026-12-30 18:23:02 | Core repair `a637a63` (clean revert of temp instrumentation, then redeploy) |
-| `merry-mockingbird-631` (API Hub) | 3046278 | dev / `dev/amorebey` | 2026-12-29 22:09:00 | no runtime change in Addendum 031; test-only commit `5eb2364`               |
+| `merry-mockingbird-631` (API Hub) | 3046278 | dev / `dev/amorebey` | 2026-12-29 22:09:00 | no runtime change in Addendum 031; test-only commit `00c0469`               |
 | `standing-dotterel-776` (AI Hub)  | 3045957 | dev / `dev/amorebey` | 2026-12-30 18:12:00 | AI Hub connector commit `da07466`                                           |
 
 **Configuration state (live):**
