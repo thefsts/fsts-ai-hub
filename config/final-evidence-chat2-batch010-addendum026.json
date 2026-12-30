@@ -403,7 +403,7 @@
       "devCredentialsSource": "owner-supplied 2026-12-30"
     },
     "vercelProject": {
-      "name": "arma-cannabis-security-logistics",
+      "name": "arma-cannabis-system",
       "projectId": "prj_vMlRBamHJeB1OdXizWGSgH2sC0WP",
       "envVarNames": [
         "VITE_CONVEX_URL (preview, development)",
@@ -412,7 +412,16 @@
         "CLERK_SECRET_KEY (preview, development, encrypted)",
         "CLERK_JWT_ISSUER_DOMAIN (preview, development, plain)"
       ],
-      "missingOwnerGated": []
+      "missingOwnerGated": [],
+      "renamedFrom": "arma-cannabis-security-logistics",
+      "renamedAt": "2026-12-30",
+      "domains": [
+        "armacannabis.com",
+        "www.armacannabis.com",
+        "fs-cannabis-dashboard-app.vercel.app"
+      ],
+      "apexRedirect": "armacannabis.com -> www.armacannabis.com (308)",
+      "productionActivated": false
     },
     "backupRefresh": {
       "status": "owner action \u2014 dashboard only",

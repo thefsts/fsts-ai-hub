@@ -2,7 +2,7 @@
   "$comment": "FSTS cross-system integration configuration manifest. Names and references only \u2014 never credential values. Validated by scripts/validate-config.mjs (rule: integration-manifest).",
   "standard": "docs/operations/SHARED-CONFIG-STANDARD.md",
   "contractVersion": "v1",
-  "lastVerified": "2026-12-29",
+  "lastVerified": "2026-12-30",
   "systems": {
     "fsts-ai-hub": {
       "role": "AI governance, orchestration, routing, audit, cost attribution",
@@ -1109,18 +1109,34 @@
       "envVars": [],
       "vercelProjects": [
         {
-          "name": "arma-cannabis-security-logistics",
+          "name": "arma-cannabis-system",
           "id": "prj_vMlRBamHJeB1OdXizWGSgH2sC0WP",
           "rootDirectory": null,
           "nodeVersion": null,
-          "productionBranch": null,
-          "repo": "fstechsolutions/fs-cannabis-dashboard-app",
+          "productionBranch": "main",
+          "repo": "thefsts/arma-cannabis-security-logistics",
           "domains": [
+            "armacannabis.com",
+            "www.armacannabis.com",
             "fs-cannabis-dashboard-app.vercel.app"
           ],
-          "envVarCount": 0,
+          "envVarCount": 5,
           "ignoreCommand": null,
-          "note": "Bound to a repository in a different GitHub organization (fstechsolutions), not to thefsts/arma-cannabis-security-logistics."
+          "note": "Project renamed 2026-12-30 from arma-cannabis-security-logistics to arma-cannabis-system; project ID, repository connection (thefsts/arma-cannabis-security-logistics, branch main), environment variables and Convex bindings preserved. armacannabis.com added as custom domain (apex 308-redirects to www.armacannabis.com); both verified. Production not activated.",
+          "renamedFrom": "arma-cannabis-security-logistics",
+          "renamedAt": "2026-12-30",
+          "envVarNames": [
+            "CLERK_JWT_ISSUER_DOMAIN (preview, development, plain)",
+            "CLERK_SECRET_KEY (preview, development, encrypted)",
+            "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY (preview, development, encrypted)",
+            "VITE_CLERK_PUBLISHABLE_KEY (preview, development, encrypted)",
+            "VITE_CONVEX_URL (preview, development, plain)"
+          ],
+          "envTargets": [
+            "preview",
+            "development"
+          ],
+          "productionActivated": false
         }
       ],
       "vercelTeam": {
@@ -1888,7 +1904,7 @@
       "tenantIsolation": null,
       "healthCheck": null,
       "status": "blocked-by-access",
-      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-security-logistics is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner.",
+      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-system is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner.",
       "verification": {
         "declared": true,
         "applied": false,
@@ -1897,7 +1913,7 @@
         "operational": false
       },
       "evidence": [
-        "Ownership unresolved: thefsts/arma-cannabis-security-logistics is a two-file stub (.gitignore + README.md); the Vercel project arma-cannabis-security-logistics is bound to fstechsolutions/fs-cannabis-dashboard-app.",
+        "Ownership unresolved: thefsts/arma-cannabis-security-logistics is a two-file stub (.gitignore + README.md); the Vercel project arma-cannabis-system is bound to fstechsolutions/fs-cannabis-dashboard-app.",
         "Blocked: provider access to the authoritative repository is required before this connection can be assessed."
       ]
     },
@@ -1916,7 +1932,7 @@
       "tenantIsolation": null,
       "healthCheck": null,
       "status": "blocked-by-access",
-      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-security-logistics is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner.",
+      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-system is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner.",
       "verification": {
         "declared": true,
         "applied": false,
@@ -1944,7 +1960,7 @@
       "tenantIsolation": null,
       "healthCheck": null,
       "status": "blocked-by-access",
-      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-security-logistics is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner.",
+      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-system is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner.",
       "verification": {
         "declared": true,
         "applied": false,
@@ -1972,7 +1988,7 @@
       "tenantIsolation": null,
       "healthCheck": null,
       "status": "blocked-by-access",
-      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-security-logistics is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner.",
+      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-system is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner.",
       "verification": {
         "declared": true,
         "applied": false,
@@ -2000,7 +2016,7 @@
       "tenantIsolation": null,
       "healthCheck": null,
       "status": "blocked-by-access",
-      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-security-logistics is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner.",
+      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-system is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner.",
       "verification": {
         "declared": true,
         "applied": false,
@@ -7127,5 +7143,43 @@
       "ARMA Cannabis gregarious-seahorse-139 is an existing dev/standalone deployment within project 3096074; do not create a duplicate.",
       "Development and preview environments must never access production databases."
     ]
+  },
+  "batch010Addendum027": {
+    "title": "ARMA Cannabis Vercel project rename and custom domain (2026-12-30)",
+    "authoritative": true,
+    "date": "2026-12-30",
+    "system": "arma-cannabis-system",
+    "change": "Vercel project renamed arma-cannabis-security-logistics -> arma-cannabis-system; armacannabis.com and www.armacannabis.com added as custom domains",
+    "vercelProject": {
+      "id": "prj_vMlRBamHJeB1OdXizWGSgH2sC0WP",
+      "nameBefore": "arma-cannabis-security-logistics",
+      "nameAfter": "arma-cannabis-system",
+      "domains": [
+        "armacannabis.com",
+        "www.armacannabis.com",
+        "fs-cannabis-dashboard-app.vercel.app"
+      ],
+      "apexRedirect": "armacannabis.com -> www.armacannabis.com (308)",
+      "domainsVerified": true
+    },
+    "preserved": {
+      "projectId": "prj_vMlRBamHJeB1OdXizWGSgH2sC0WP",
+      "repositoryConnection": "thefsts/arma-cannabis-security-logistics (branch main)",
+      "envVars": [
+        "CLERK_JWT_ISSUER_DOMAIN",
+        "CLERK_SECRET_KEY",
+        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+        "VITE_CLERK_PUBLISHABLE_KEY",
+        "VITE_CONVEX_URL"
+      ],
+      "envTargets": [
+        "preview",
+        "development"
+      ],
+      "convexDevDeployment": "gregarious-seahorse-139",
+      "convexProdDeployment": "proficient-marmot-12"
+    },
+    "productionActivated": false,
+    "verifiedVia": "Vercel API GET /v9/projects/prj_vMlRBamHJeB1OdXizWGSgH2sC0WP (+ /env, /domains)"
   }
 }

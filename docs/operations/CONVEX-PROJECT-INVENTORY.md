@@ -98,10 +98,11 @@ The ARMA Cannabis System uses an **independent** Clerk application, separate fro
 | Clerk instance id | `ins_3O8U4I83wWq8xbQbSZDKW5JynA7` |
 | Convex project | `3096074` (`ARMA_Cannabis_System`) |
 | Convex production deployment | `proficient-marmot-12` |
-| Vercel project | `arma-cannabis-security-logistics` (`prj_vMlRBamBJeB1OdXizWGSgH2sC0WP`) |
-| Vercel env vars | **0** — no `VITE_CONVEX_URL`, no Clerk keys bound |
-| Vercel linked repo | `fstechsolutions/fs-cannabis-dashboard-app` (branch `master`) — 404 under the supplied token, outside permitted scope |
-| Accessible repo | `thefsts/arma-cannabis-security-logistics` — README only, no application code |
+| Vercel project | `arma-cannabis-system` (`prj_vMlRBamHJeB1OdXizWGSgH2sC0WP`) — renamed 2026-12-30 from `arma-cannabis-security-logistics`; project ID preserved |
+| Vercel custom domains | `armacannabis.com` (apex 308 → `www.armacannabis.com`), `www.armacannabis.com` — both verified 2026-12-30; `fs-cannabis-dashboard-app.vercel.app` retained |
+| Vercel env vars | **5** — `VITE_CONVEX_URL`, `VITE_CLERK_PUBLISHABLE_KEY`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CLERK_JWT_ISSUER_DOMAIN` (all `preview,development`; production not activated) |
+| Vercel linked repo | `thefsts/arma-cannabis-security-logistics` (branch `main`) — link updated 2026-12-29; the earlier `fstechsolutions/fs-cannabis-dashboard-app` binding is superseded |
+| Accessible repo | `thefsts/arma-cannabis-security-logistics` — scaffold branch `scaffold/standalone-cannabis-foundation` @ `f08d121` |
 
 **Verification status:** the Clerk application exists, but its auth implementation, environment variables, tenant isolation, instance type and JWT issuer cannot be verified until the authoritative application repository and the Clerk secret/publishable keys are available. Classification: **Blocked by repository access**. The Convex production deployment `proficient-marmot-12` responds 200 on `/version`; `.convex.site` returns 404 (no HTTP actions enabled).
 
