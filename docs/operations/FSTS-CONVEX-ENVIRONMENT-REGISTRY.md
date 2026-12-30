@@ -4,7 +4,9 @@
 **Team:** Convex team `447824` (`ARMA`)
 **Verified:** 2026-12-29 against the live Convex Management API; **re-verified 2026-12-30**
 (Addendum 028) for deployment state, Clerk bindings and backups; **re-verified 2026-12-30 19:28 UTC**
-(Addendum 031) for core deployment revisions, kill-switch state and AI Hub connector configuration
+(Addendum 031) for core deployment revisions, kill-switch state and AI Hub connector configuration;
+**re-verified 2026-12-30 22:10 UTC** (Addendum 032) for the governed principal-authorization update
+path and API Hub binding pre-state
 **Supersedes:** every earlier inventory in Addendum 020/021 operational documents, and the
 "previous environment assignment" column of the Addendum 022A correction report.
 
@@ -214,6 +216,48 @@ production activation; no kill switch released; no paid AI execution.
 **Live integration matrix: 34/34** (API Hub → Core 8/8, AI Hub → Core 8/8, AI Hub → API Hub 6/6,
 revocation + audit persistence 12/12), all synthetic development data. Full detail:
 `docs/operations/BATCH-009-ADDENDUM-031-GOVERNED-FOUNDATIONAL-INTEGRATION-CLOSEOUT.md`.
+
+### 2.5 Addendum 032 — governed principal-authorization update path (verified 2026-12-30 22:10 UTC)
+
+Addendum 032 closes the Addendum 031 §6 item 2 blocker: there was no governed update path for an
+existing ACTIVE `principalAuthorizations` binding, so the QUALIVANTA and REGIVANTA product service
+principals could not be tenant-scoped without a destructive revoke-and-recreate.
+
+**Candidate (stacked on the Addendum 031 candidate):**
+
+| System  | Repository             | PR  | Head commit | Branch                                                     |
+| ------- | ---------------------- | --- | ----------- | ---------------------------------------------------------- |
+| API Hub | `thefsts/arma-api-hub` | #25 | `4cd7506`   | `feat/batch009-addendum032-principal-authorization-update` |
+
+Base of PR #25 is `feat/batch009-addendum019-compliance-core-transport` (Addendum 031 candidate,
+PR #24); the diff is Addendum 032 only. CI run `52849675997` **success** on `4cd7506` (dispatched
+manually because CI triggers only on PRs to `main`).
+
+**Change:** new internal `principalAuthorizations:update` mutation — patches an existing ACTIVE,
+non-global binding's `roles` / `systemIds` / `serviceIds` / `tenantIds` / `customerRefs` /
+`capabilities` / `environments` in place. Global bindings → `CONFLICT` (bootstrap-only); non-ACTIVE
+→ `CONFLICT`; SERVICE + `admin` → `VALIDATION_FAILED`; empty `roles` or no mutable field →
+`VALIDATION_FAILED`; unknown principal → `NOT_FOUND`; audited as
+`principalAuthorization.update` with `changedFields` + `reason` (`changedFields` added to the
+redaction allow-list, field names only). 8 new tests; full API Hub suite 243 pass.
+
+**Deployment:** API Hub dev `merry-mockingbird-631` redeployed from `4cd7506` at 22:10 UTC.
+Non-destructive probe `principalAuthorizations:update` with `principalId=__addendum032_probe__`
+returned `NOT_FOUND` (function reachable, no state change).
+
+**Binding pre-state (read-only, 22:10 UTC):**
+
+| Principal                            | Type    | Roles   | State  | tenantIds       |
+| ------------------------------------ | ------- | ------- | ------ | --------------- |
+| `svc-fsts-ai-hub`                    | SERVICE | service | ACTIVE | `fsts-internal` |
+| `svc-regivanta-production-assurance` | SERVICE | service | ACTIVE | _(empty)_       |
+| `svc-qualivanta-release-assurance`   | SERVICE | service | ACTIVE | _(empty)_       |
+
+Both API Hub kill switches remain **engaged**; AI Hub outbound delivery remains **disabled**; paid
+model execution remains **disabled**. Tenant scoping of QUALIVANTA/REGIVANTA is now a single
+governed `principalAuthorizations:update` call per product — still owner-gated (owner must choose
+the development tenant IDs). Full detail:
+`docs/operations/BATCH-009-ADDENDUM-032-GOVERNED-PRINCIPAL-AUTHORIZATION-UPDATE.md`.
 
 ## 3. Deployment inventory summary
 
