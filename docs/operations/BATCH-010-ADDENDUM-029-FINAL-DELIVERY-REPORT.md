@@ -148,11 +148,15 @@ Credential isolation was re-verified: `arma-cannabis-system` carries only `previ
 4. Registry update in `fsts-ai-hub/config/integrations.json` — validator and secret scan clean. Ready for Chat 1 confirmation.
 5. Hub integration preparation and Chat 1 handoff documents — ready for Chat 1 coordination.
 
-## 9. Evidence
+## 9. Delivery record
+
+Delivered on branch `infra/batch-010-addendum-029-final-delivery` of `thefsts/fsts-ai-hub`, commit `962e2d7` (author `thefsts <amorebey@gmail.com>`). `node scripts/validate-config.mjs` reports 0 errors / 0 warnings and `node scripts/scan-secrets.mjs` reports 0 findings across 246 files.
+
+## 10. Evidence
 
 Machine-readable evidence is recorded in `config/final-evidence-chat2-batch010-addendum029.json`. Detailed preparation records are in `docs/operations/BATCH-010-ADDENDUM-029-HUB-INTEGRATION-PREPARATION.md` and `docs/operations/BATCH-010-ADDENDUM-029-CHAT1-HANDOFF.md`.
 
-## 10. Cleanup note
+## 11. Cleanup note
 
 The ephemeral Convex development deploy keys created for verification were **deleted at cleanup** (HTTP 200 each): `chat2-addendum-029-dev-deploy`, `chat2-addendum-029-seed-import2` and `chat2-addendum-029-seed-import` on `gregarious-seahorse-139`; `chat2-addendum-029-arma-verify` and `chat2-addendum-029-arma-seed` on `striped-lemur-561`; `chat2-addendum-029-operon-verify` on `nautical-buffalo-821`. The local key files were removed as well. Pre-existing keys (`operoncrm`, `operon-gha-dev-2026-12-29` on `nautical-buffalo-821`) were left untouched. No Vercel environment variable referenced any of the deleted keys.
 
