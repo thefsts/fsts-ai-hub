@@ -1,0 +1,793 @@
+{
+  "batch": "011",
+  "directive": "FSTS Master Configuration PM - Batch 011 (Final Configuration Completion and Development Restart)",
+  "date": "2027-01-01",
+  "identity": "thefsts <amorebey@gmail.com>",
+  "lane": "Chat 2",
+  "scope": [
+    "ARMA System 360",
+    "ARMA Cannabis System",
+    "OPERON CRM",
+    "PATCHES DEFENCE",
+    "TAYA",
+    "SERVEXA",
+    "authorized FSTS-side Law Shield integrations"
+  ],
+  "assignments": {
+    "C2-P0-01": {
+      "system": "ARMA System 360",
+      "responsibleChat": "Chat 2",
+      "repo": "thefsts/thefsts-arma-system-360-platform",
+      "candidateBranch": "security/p0-01-arma-authz-repair-dec2026",
+      "headCommit": "7586d2c394450a9c32f8f216c508ea46e4396bcb",
+      "commits": [
+        "e134986",
+        "7a244c4",
+        "050cc43",
+        "7586d2c"
+      ],
+      "pr": {
+        "number": 39,
+        "state": "open",
+        "draft": false,
+        "mergeable_state": "clean",
+        "base": "main"
+      },
+      "ci": {
+        "ARMA Security Gates": "success",
+        "ARMA E2E Test Suite": "success",
+        "vercelChecks": "10/10 success"
+      },
+      "liveDevVerification": {
+        "arma_live_tests": {
+          "passed": 6,
+          "total": 6
+        },
+        "arma_assignrole_tests": {
+          "passed": 5,
+          "total": 5
+        },
+        "lines": [
+          "PASS | getOrgMembers own org (ADMIN) | success",
+          "PASS | getUserRole self in own org | success",
+          "PASS | getOrgMembers other tenant org (not member) | [Request ID: 3c336bd5b731fd0f] Server Error Uncaught Error: Not a member of this organization     at requireOrgMembership (../../convex/rbac",
+          "PASS | getUserRole for another user (id mismatch) | [Request ID: 8c62a471744cd5c6] Server Error Uncaught Error: Not authorized to view another user's role     at handler (../../convex/auth/rol",
+          "PASS | getOrgMembers malformed orgId | [Request ID: deea60d4996d9fda] Server Error Uncaught Error: Not a member of this organization     at requireOrgMembership (../../convex/rbac",
+          "PASS | getOrgMembers nonexistent valid-format orgId | [Request ID: 22236f37577bdd6d] Server Error Uncaught Error: Not a member of this organization     at requireOrgMembership (../../convex/rbac",
+          "SUMMARY: 6 / 6 passed",
+          "PASS | assignRole ADMIN->OPERATOR in own org | success",
+          "PASS | assignRole in other tenant org (not member) | [Request ID: e40bb67dad59eb24] Server Error Uncaught Error: Not a member of this organization     at requireOrgMembership (../../c",
+          "PASS | assignRole invalid role | [Request ID: 8e510f1db61cc87e] Server Error Uncaught Error: Invalid role     at handler (../../convex/auth/roles.ts:138:20) ",
+          "PASS | assignRole self-promotion via internal users._id (owner) | [Request ID: a710047cd9f6bcf7] Server Error Uncaught Error: You cannot change your own role     at handler (../../convex/auth/role",
+          "PASS | assignRole self-promotion via internal users._id (admin) | [Request ID: 4e2642955acc1f41] Server Error Uncaught Error: You cannot change your own role     at handler (../../convex/auth/role"
+        ]
+      },
+      "regressionTests": {
+        "devsecops": "181/181 pass, 0 cancelled",
+        "unit": "79/79 pass"
+      },
+      "testsFailedCancelledNotRun": "none outstanding (30 prior cancelledByParent root-caused and fixed in 050cc43)",
+      "existingImplementationReused": [
+        "convex/auth/roles.ts guards",
+        "existing test harness",
+        "existing SCA baseline"
+      ],
+      "remainingSoftwareFunctionality": "none in scope",
+      "remainingOwnerApprovals": [
+        "PR #39 merge disposition (approval package item 8)"
+      ]
+    },
+    "C2-P0-02": {
+      "system": "ARMA Cannabis System",
+      "responsibleChat": "Chat 2",
+      "repo": "thefsts/arma-cannabis-security-logistics",
+      "candidateBranch": "integrate/cannabis-phase2-standalone",
+      "headCommit": "983513bce3fdf6e010c43fc8807f982a14a35b9b",
+      "commits": [
+        "9042d91",
+        "4030831",
+        "983513b"
+      ],
+      "pr": {
+        "number": 2,
+        "state": "open",
+        "draft": true,
+        "mergeable_state": "clean",
+        "base": "main",
+        "note": "DO NOT MERGE"
+      },
+      "ci": {
+        "CI": "success"
+      },
+      "liveDevVerification": {
+        "cannabis": {
+          "deployment": "gregarious-seahorse-139",
+          "system": "ARMA Cannabis System",
+          "scope": "C2-P0-02 live verification (synthetic dev data)",
+          "passed": 20,
+          "total": 20,
+          "results": [
+            {
+              "name": "unauth getSafeModeState -> Not authenticated",
+              "pass": true,
+              "detail": "[Request ID: 1e0273c032f6325d] Server Error\nUncaught ConvexError: Not authenticated\n    at new ConvexError (../../../../tmp/deps145/node_modules/convex/src/valu"
+            },
+            {
+              "name": "unauth getTraceabilityStatus -> Not authenticated",
+              "pass": true,
+              "detail": "[Request ID: 78187b1d2165a08f] Server Error\nUncaught ConvexError: Not authenticated\n    at new ConvexError (../../../../tmp/deps145/node_modules/convex/src/valu"
+            },
+            {
+              "name": "auth getSafeModeState Tenant A (ADMIN)",
+              "pass": true,
+              "detail": "{\"activeSessions\": 0.0, \"frozen\": false}"
+            },
+            {
+              "name": "auth getSafeModeState Tenant B -> denied",
+              "pass": true,
+              "detail": "[Request ID: 4f8b523f1874addd] Server Error\nUncaught ConvexError: User is not an active member of this organization\n    at new ConvexError (../../../../tmp/deps"
+            },
+            {
+              "name": "revoked membership getSafeModeState Tenant A -> denied",
+              "pass": true,
+              "detail": "[Request ID: 07c83be77097e680] Server Error\nUncaught ConvexError: User is not an active member of this organization\n    at new ConvexError (../../../../tmp/deps"
+            },
+            {
+              "name": "auth getTraceabilityStatus Tenant A",
+              "pass": true,
+              "detail": "{\"activeConnectors\": 0.0, \"byStatus\": {}, \"connectorCount\": 0.0, \"contractVersion\": \"operon.cannabis-traceability.v1\", \"liveCertification\": \"pending\", \"needsAtt"
+            },
+            {
+              "name": "auth getTraceabilityStatus Tenant B -> denied",
+              "pass": true,
+              "detail": "[Request ID: 048b3726537c484d] Server Error\nUncaught ConvexError: User is not an active member of this organization\n    at new ConvexError (../../../../tmp/deps"
+            },
+            {
+              "name": "getApiHubContract Tenant A -> operon.cannabis-api-hub.v1",
+              "pass": true,
+              "detail": "schemaVersion=operon.cannabis-api-hub.v1"
+            },
+            {
+              "name": "getTraceabilityContract Tenant A -> operon.cannabis-traceability.v1",
+              "pass": true,
+              "detail": "schemaVersion=operon.cannabis-traceability.v1"
+            },
+            {
+              "name": "getApiHubStatus Tenant A -> signingConfigured=false (fail-closed outbound)",
+              "pass": true,
+              "detail": "signingConfigured=False"
+            },
+            {
+              "name": "getOfficialRecordBoundaryDescriptor Tenant A -> operonNeverOfficial=true",
+              "pass": true,
+              "detail": "operonNeverOfficial=True"
+            },
+            {
+              "name": "getCannabisRetailContext Tenant A",
+              "pass": true,
+              "detail": "{\"isCannabisTenant\": false}"
+            },
+            {
+              "name": "getCannabisRetailContext Tenant B -> denied",
+              "pass": true,
+              "detail": "[Request ID: 539776c1da414f08] Server Error\nUncaught ConvexError: User is not an active member of this organization\n    at new ConvexError (../../../../tmp/deps"
+            },
+            {
+              "name": "listLots Tenant A",
+              "pass": true,
+              "detail": "0 lots"
+            },
+            {
+              "name": "listJurisdictions Tenant A",
+              "pass": true,
+              "detail": "0 jurisdictions"
+            },
+            {
+              "name": "verifyChain Tenant A (audit chain integrity)",
+              "pass": true,
+              "detail": "{\"brokenAt\": null, \"checked\": 0.0, \"ok\": true, \"reason\": null}"
+            },
+            {
+              "name": "createBuyer in Tenant B (cross-tenant write) -> denied",
+              "pass": true,
+              "detail": "[Request ID: d9233bdb76c6fd3a] Server Error\nUncaught ConvexError: User is not an active member of this organization\n    at new ConvexError (../../../../tmp/deps"
+            },
+            {
+              "name": "createBuyer synthetic in Tenant A",
+              "pass": true,
+              "detail": "buyerId=k57fj68h6n7r386e40w9pr8z918n9qdc"
+            },
+            {
+              "name": "listBuyers Tenant A contains synthetic buyer",
+              "pass": true,
+              "detail": "3 buyers; synthetic present=True"
+            },
+            {
+              "name": "listBuyers Tenant B from Tenant A user -> denied",
+              "pass": true,
+              "detail": "[Request ID: 1476cd3b416bea16] Server Error\nUncaught ConvexError: User is not an active member of this organization\n    at new ConvexError (../../../../tmp/deps"
+            }
+          ]
+        },
+        "sentinelInterop": {
+          "deployment": "striped-lemur-561",
+          "system": "ARMA System 360 (Sentinel / Alert ARMA)",
+          "scope": "C2-P0-02 two-way Cannabis<->Sentinel interop + fail-closed gate",
+          "passed": 9,
+          "total": 9,
+          "results": [
+            {
+              "name": "upsertTransportProfile org A -> CANNABIS_TRANSPORT_DISABLED (fail-closed)",
+              "pass": true,
+              "detail": "[Request ID: e2ad41aba2c2d744] Server Error\nUncaught Error: CANNABIS_TRANSPORT_DISABLED: active ARMA Cannabis entitlement required\n    at requireCannabisEntitle"
+            },
+            {
+              "name": "listTransportProfiles org A",
+              "pass": true,
+              "detail": "0 profiles"
+            },
+            {
+              "name": "listTransportProfiles org B -> cross-tenant denied",
+              "pass": true,
+              "detail": "[Request ID: 0b4724c010ac8560] Server Error\nUncaught Error: Not a member of this organization\n    at requireOrgMembership (../../convex/rbac/helpers.ts:69:36)\n "
+            },
+            {
+              "name": "getCannabisFacilitySecurityPicture org A",
+              "pass": true,
+              "detail": "{\"activeIncidentCount\": 0.0, \"activeIncidents\": [], \"bySeverity\": {\"CRITICAL\": 0.0, \"HIGH\": 0.0, \"LOW\": 0.0, \"MEDIUM\": 0"
+            },
+            {
+              "name": "getCannabisFacilitySecurityPicture org B -> cross-tenant denied",
+              "pass": true,
+              "detail": "[Request ID: 3000274e49cb3f62] Server Error\nUncaught Error: Not a member of this organization\n    at requireOrgMembership (../../convex/rbac/helpers.ts:69:36)\n "
+            },
+            {
+              "name": "listTransportSecurityEvents org A",
+              "pass": true,
+              "detail": "0 events"
+            },
+            {
+              "name": "listTransportSecurityEvents org B -> cross-tenant denied",
+              "pass": true,
+              "detail": "[Request ID: 32511c3c9c71ac34] Server Error\nUncaught Error: Not a member of this organization\n    at requireOrgMembership (../../convex/rbac/helpers.ts:69:36)\n "
+            },
+            {
+              "name": "ingestCannabisTransportEvent no service identity -> rejected (fail-closed)",
+              "pass": true,
+              "detail": "[Request ID: 87dec973fed1d3dc] Server Error\nUncaught Error: CANNABIS_TRANSPORT_REJECTED: unknown or revoked service identity\n    at handler (../../convex/alert/"
+            },
+            {
+              "name": "ingestCannabisTransportEvent bad signature -> fail-closed",
+              "pass": true,
+              "detail": "[Request ID: f50cd0cf71ae232e] Server Error\nUncaught Error: CANNABIS_TRANSPORT_REJECTED: unknown or revoked service identity\n    at handler (../../convex/alert/"
+            }
+          ]
+        }
+      },
+      "regressionTests": "Cannabis CI success at 983513b; unit tests green",
+      "testsFailedCancelledNotRun": "none",
+      "existingImplementationReused": [
+        "existing Convex dev deployment gregarious-seahorse-139",
+        "existing Clerk dev instance firm-muskox-5407",
+        "convex/cannabisTraceability/apiHub.ts",
+        "packages/shared/src/contracts/*"
+      ],
+      "remainingSoftwareFunctionality": [
+        "hub adapters (C2-P0-05 scope)",
+        "outbound activation gated"
+      ],
+      "remainingOwnerApprovals": [
+        "PR #2 disposition",
+        "outbound activation (approval package items 5, 8)"
+      ]
+    },
+    "C2-P0-03": {
+      "system": "OPERON CRM",
+      "responsibleChat": "Chat 2",
+      "repo": "thefsts/operon-crm",
+      "candidateBranch": "security/portal-token-hashing-dec2026",
+      "headCommit": "76abff466ef5de8d4be0ee928418732662c345b0",
+      "commits": [
+        "6e29b3f",
+        "76abff4"
+      ],
+      "pr": {
+        "number": 140,
+        "state": "open",
+        "draft": false,
+        "mergeable_state": "clean",
+        "base": "security/complete-legacy-auth-guards-dec2026"
+      },
+      "ci": {
+        "run_id": 53238058562,
+        "head_sha": "76abff4",
+        "repo": "thefsts/operon-crm",
+        "branch": "security/portal-token-hashing-dec2026",
+        "jobs": [
+          {
+            "name": "secret scan (gitleaks)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "SBOM (CycloneDX via Syft)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "accessibility (static WCAG smoke)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Web typecheck",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "dependency audit (critical, prod)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "verify (install + typecheck + tests + build)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "SAST (Semgrep OSS)",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Convex typecheck + tests",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "allGreen": true
+      },
+      "liveDevVerification": {
+        "operon_live_tests": {
+          "passed": 11,
+          "total": 11
+        },
+        "operon_extended_tests": {
+          "passed": 8,
+          "total": 8
+        }
+      },
+      "regressionTests": "CI run 53238058562 all 8 jobs success",
+      "testsFailedCancelledNotRun": "none",
+      "existingImplementationReused": [
+        "portal-token hashing",
+        "requireOrgMembership",
+        "dev convex JWT template"
+      ],
+      "remainingSoftwareFunctionality": [
+        "hub adapters (C2-P0-05 scope)"
+      ],
+      "remainingOwnerApprovals": [
+        "PR #140 disposition (approval package item 8)"
+      ]
+    },
+    "C2-P0-04": {
+      "batch": "011",
+      "assignment": "C2-P0-04",
+      "date": "2027-01-01",
+      "scope": "PATCHES DEFENCE, TAYA, SERVEXA \u2014 preserve completed standalone dev configuration",
+      "repos": {
+        "PATCHES": {
+          "path": "repos/PATCHES",
+          "branch": "main",
+          "head": "f56b298",
+          "clean": true
+        },
+        "TAYA": {
+          "path": "repos/TAYA",
+          "branch": "main",
+          "head": "9f86e01",
+          "clean": true
+        },
+        "SERVEXA": {
+          "path": "repos/PortalServexa",
+          "branch": "main",
+          "head": "fbe21ca",
+          "clean": true
+        },
+        "TAYA-Website": {
+          "path": "repos/TAYA-Website",
+          "branch": "main",
+          "head": "49525e8",
+          "clean": true
+        }
+      },
+      "devDeployments": {
+        "patches": {
+          "deployment": "combative-peacock-959",
+          "probe": "GET /version",
+          "http": 200
+        },
+        "taya": {
+          "deployment": "clean-marlin-94",
+          "probe": "GET /version",
+          "http": 200
+        },
+        "servexa": {
+          "deployment": "wooden-eel-922",
+          "probe": "GET /version",
+          "http": 200
+        }
+      },
+      "vercelProjects": {
+        "patches-system": {
+          "id": "prj_KYgDSVjVQTnLfAECpS6tdrrfkPgu",
+          "envCount": 14,
+          "clerkConvexVars": [
+            "CLERK_SECRET_KEY",
+            "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY",
+            "EXPO_PUBLIC_CONVEX_URL",
+            "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+            "NEXT_PUBLIC_CONVEX_URL"
+          ],
+          "targets": [
+            "development",
+            "preview",
+            "production"
+          ],
+          "independentAuthAndDb": true
+        },
+        "taya-system": {
+          "id": "prj_zQ7iyIhAOw5SyIaQp5xu3Oy101W1",
+          "envCount": 10,
+          "clerkConvexVars": [
+            "CLERK_PUBLISHABLE_KEY",
+            "CLERK_SECRET_KEY",
+            "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+            "VITE_CLERK_PROXY_URL",
+            "VITE_CLERK_PUBLISHABLE_KEY",
+            "VITE_CONVEX_URL"
+          ],
+          "targets": [
+            "development",
+            "preview",
+            "production"
+          ],
+          "independentAuthAndDb": true
+        },
+        "portal-servexa-system": {
+          "id": "prj_CDUyecieFiCJThcvhuu51oHRm3dh",
+          "envCount": 26,
+          "clerkConvexVars": [
+            "CLERK_JWT_ISSUER_DOMAIN",
+            "CLERK_SECRET_KEY",
+            "CONVEX_DEPLOYMENT",
+            "NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL",
+            "NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL",
+            "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+            "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
+            "NEXT_PUBLIC_CLERK_SIGN_UP_URL",
+            "NEXT_PUBLIC_CONVEX_URL"
+          ],
+          "targets": [
+            "development",
+            "preview",
+            "production"
+          ],
+          "independentAuthAndDb": true
+        },
+        "patches-website": {
+          "id": "prj_kfLTYREOHmaWAQg5d6ZwodDqhmeD",
+          "envCount": 33
+        },
+        "taya-website": {
+          "id": "prj_rGehufk9VI5Jwu4vIlyoCLYldtAh",
+          "envCount": 0,
+          "note": "static website project; no environment variables required; content untouched"
+        },
+        "portalservexa-website": {
+          "id": "prj_SG3oHCBsLChsgEdeXZZPHRzN8Lj6",
+          "envCount": 4
+        }
+      },
+      "actionsTaken": [],
+      "notModified": [
+        "pricing",
+        "product tiers",
+        "family functionality",
+        "add-ons",
+        "paid beta arrangement",
+        "TAYA website content",
+        "SERVEXA internal administration functions",
+        "independent auth config",
+        "independent database config"
+      ],
+      "confirmedRemainingDefects": [],
+      "classification": "development-configuration-complete (standalone)",
+      "notes": "No confirmed remaining application defects found. No code changes required. Existing dev deployments live; independent Clerk + Convex bindings intact in all three product Vercel projects."
+    },
+    "C2-P0-05": {
+      "system": "all six Chat 2 products",
+      "responsibleChat": "Chat 2 (product side) with Chat 1 (hub side)",
+      "document": "docs/operations/BATCH-011-C2-P0-05-HUB-ADAPTER-IMPLEMENTATION-SCOPE.md",
+      "finding": "zero hits for ProductAdapterRequest / adapterContractVersion / requiresProductRevalidation across all six repos; five of six products lack an actual centralized hub adapter",
+      "workPackage": {
+        "id": "C2-B011-HUB-ADAPTER-01",
+        "estimateDays": 6.5,
+        "status": "submitted for authorization"
+      },
+      "chat1Blockers": [
+        "/v1/operations on API Hub does not exist",
+        "/v1/policies/applicable on Compliance Core does not exist",
+        "QUALIVANTA connector not implemented"
+      ],
+      "registryCorrectionsSubmitted": [
+        "add TAYA + SERVEXA connection entries",
+        "correct patches-to-arma-api-hub direction/semantics",
+        "confirm handoff H-029-03"
+      ]
+    },
+    "C2-P0-06": {
+      "system": "ARMA System 360 (production)",
+      "responsibleChat": "Chat 2 (product side); Clerk dashboard + activation owner-only",
+      "document": "docs/operations/BATCH-011-C2-P0-06-ARMA-PRODUCTION-CLERK-PREPARATION.md",
+      "status": "prepared, not activated",
+      "productionIssuer": "https://clerk.arma360systems.com",
+      "verifiedDomain": "arma360systems.com",
+      "affectedVercelTargets": [
+        "arma-sentinel",
+        "arma-command-center",
+        "arma-domus",
+        "arma-alert",
+        "arma-attorney-portal",
+        "arma360-partner",
+        "arma360-schools",
+        "arma360-admin"
+      ],
+      "affectedConvexDeployment": "wry-starling-882",
+      "defect": "all 8 targets bind pk_test_... and test issuer https://prepared-molly-42.clerk.accounts.dev",
+      "missingCredential": "pk_live_... production publishable key (owner must supply)",
+      "webhook": {
+        "endpoint": "https://wry-starling-882.convex.site/api/clerk-webhook",
+        "events": [
+          "user.created",
+          "user.updated",
+          "user.deleted",
+          "organizationMembership.created",
+          "organizationMembership.updated",
+          "organizationMembership.deleted"
+        ],
+        "verification": "Svix HMAC-SHA256",
+        "secretEnvVar": "CLERK_WEBHOOK_SECRET on wry-starling-882 only"
+      },
+      "jwtTemplate": {
+        "name": "convex",
+        "customClaims": "none"
+      },
+      "googleOAuthRecommendation": "disable until fully configured",
+      "newBlockingPrerequisite": "production CSP allowlist does not permit https://clerk.arma360systems.com (8+ files)",
+      "liveVercelEnvEvidence": {
+        "arma-sentinel": {
+          "id": "prj_5zRG6u2flNYnzs3LYHHVwCOPsFk6",
+          "vars": [
+            {
+              "key": "CLERK_JWT_ISSUER_DOMAIN",
+              "target": [
+                "production",
+                "preview",
+                "development"
+              ],
+              "type": "plain",
+              "value": "https://prepared-molly-42.clerk.accounts.dev"
+            },
+            {
+              "key": "VITE_CLERK_PUBLISHABLE_KEY",
+              "target": [
+                "production",
+                "preview",
+                "development"
+              ],
+              "type": "plain",
+              "value": "pk_test_cHJlcGFyZWQtbW9sbHktNDIuY2xlcmsuYWNjb3VudHMuZGV2JA"
+            }
+          ]
+        },
+        "arma-command-center": {
+          "id": "prj_f4oNvf1wqlo9brXxjflgozijAex3",
+          "vars": [
+            {
+              "key": "CLERK_JWT_ISSUER_DOMAIN",
+              "target": [
+                "production",
+                "preview",
+                "development"
+              ],
+              "type": "plain",
+              "value": "https://prepared-molly-42.clerk.accounts.dev"
+            },
+            {
+              "key": "VITE_CLERK_PUBLISHABLE_KEY",
+              "target": [
+                "production",
+                "preview",
+                "development"
+              ],
+              "type": "plain",
+              "value": "pk_test_cHJlcGFyZWQtbW9sbHktNDIuY2xlcmsuYWNjb3VudHMuZGV2JA"
+            }
+          ]
+        },
+        "arma-domus": {
+          "id": "prj_37biAdhE24eXaJePOmEcV4r7U7Hk",
+          "vars": [
+            {
+              "key": "VITE_CLERK_PUBLISHABLE_KEY",
+              "target": [
+                "production",
+                "preview",
+                "development"
+              ],
+              "type": "plain",
+              "value": "pk_test_cHJlcGFyZWQtbW9sbHktNDIuY2xlcmsuYWNjb3VudHMuZGV2JA"
+            }
+          ]
+        },
+        "arma-alert": {
+          "id": "prj_6mfxjwmAGT8Hwq1qYZHOF7GcaRzf",
+          "vars": [
+            {
+              "key": "VITE_CLERK_PUBLISHABLE_KEY",
+              "target": [
+                "production",
+                "preview",
+                "development"
+              ],
+              "type": "plain",
+              "value": "pk_test_cHJlcGFyZWQtbW9sbHktNDIuY2xlcmsuYWNjb3VudHMuZGV2JA"
+            }
+          ]
+        },
+        "arma-attorney-portal": {
+          "id": "prj_EDJ6lsUFcId6oKymEobSVDWmeRdj",
+          "vars": [
+            {
+              "key": "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+              "target": [
+                "production"
+              ],
+              "type": "encrypted",
+              "value": "eyJ2IjoidjIiLCJjIjoiSXJ5OGgvOU9WUlp5VzVPVHZ3K1pwYWxCQUxreDFRbGJaWUhUSmRGOHBwMFlzWTg5NERpSHYxOCticjlJTFZYUkhNeWVqd05rUFo0UDl5TVdpZkNqOUo0ZXc5WWRyZjZET1daWmdoM3ZYcm13V2kwNVZJa0IyV3BiRU1ZazhXblR2S0dHeFJnWWZzOG1YUm95VnIrNVcyZENGS01mZ0hXVDB5WUxjT1V5MGlzMzJkc2oyMzBkM3BTTVpWS3dVcVA2RUQzQnl3PT0iLCJrIjpbMTg0LDEsMiwzLDAsMTIwLDEwNywxMTksMTUzLDIzLDIyMywxMTcsMTgzLDEyMCw1NywxOTYsMTEsMjgsMjQ5LDExOSwxMDQsMjEzLDE2OSwxNjEsMTQxLDE0Miw5OSw2NSw0OSwyMTIsMzAsMTk5LDk3LDIwNCwyMTgsNzcsMTA1LDE3OSwxLDU2LDIzNSwxMDcsMSwxMDAsNDcsMTkzLDIyMSwxMDAsNDgsNDMsMTMwLDQxLDE0NywyMzEsMjM3LDAsMCwwLDEyNiw0OCwxMjQsNiw5LDQyLDEzNCw3MiwxMzQsMjQ3LDEzLDEsNyw2LDE2MCwxMTEsNDgsMTA5LDIsMSwwLDQ4LDEwNCw2LDksNDIsMTM0LDcyLDEzNCwyNDcsMTMsMSw3LDEsNDgsMzAsNiw5LDk2LDEzNCw3MiwxLDEwMSwzLDQsMSw0Niw0OCwxNyw0LDEyLDIzOCw2LDE0MCwxODcsODcsNzAsMjMwLDE5OCwxNSw5NSwxNDIsMTYyLDIsMSwxNiwxMjgsNTksNDIsMjIyLDEwMSwxOTgsNjUsODgsNjYsMTA3LDI0MywxODUsNzgsMTU4LDE3LDE4OSw4NywxODgsMjIzLDIxMCw5Niw0OSwxMDUsMjAzLDEzNiwxNTUsMjA4LDUxLDE0NSwyNiwxMjgsMTEwLDEzNywyMjQsMTkwLDI1NCw4NCwyMDEsNTcsOTUsMTYzLDk3LDIwLDIxMSwxMDEsOTMsMjIyLDE1NCwxMTUsMjAsMTA0LDcsMjEwLDU0LDQ2LDEyNywyMDYsMTQ3LDUsMTI2LDE5MF19"
+            },
+            {
+              "key": "VITE_CLERK_PUBLISHABLE_KEY",
+              "target": [
+                "production",
+                "preview",
+                "development"
+              ],
+              "type": "plain",
+              "value": "pk_test_cHJlcGFyZWQtbW9sbHktNDIuY2xlcmsuYWNjb3VudHMuZGV2JA"
+            }
+          ]
+        },
+        "arma360-partner": {
+          "id": "prj_Vddqaf90dkdoqkZM1p9heUQ1CPpf",
+          "vars": [
+            {
+              "key": "VITE_CLERK_PUBLISHABLE_KEY",
+              "target": [
+                "preview",
+                "development"
+              ],
+              "type": "plain",
+              "value": "pk_test_cHJlcGFyZWQtbW9sbHktNDIuY2xlcmsuYWNjb3VudHMuZGV2JA"
+            },
+            {
+              "key": "VITE_CLERK_PUBLISHABLE_KEY",
+              "target": [
+                "production"
+              ],
+              "type": "plain",
+              "value": "pk_test_cHJlcGFyZWQtbW9sbHktNDIuY2xlcmsuYWNjb3VudHMuZGV2JA"
+            }
+          ]
+        },
+        "arma360-schools": {
+          "id": "prj_3rqTILRsZG8Yr0ntj9Z3t0dJ7tvZ",
+          "vars": [
+            {
+              "key": "VITE_CLERK_PUBLISHABLE_KEY",
+              "target": [
+                "preview",
+                "development"
+              ],
+              "type": "plain",
+              "value": "pk_test_cHJlcGFyZWQtbW9sbHktNDIuY2xlcmsuYWNjb3VudHMuZGV2JA"
+            },
+            {
+              "key": "VITE_CLERK_PUBLISHABLE_KEY",
+              "target": [
+                "production"
+              ],
+              "type": "plain",
+              "value": "pk_test_cHJlcGFyZWQtbW9sbHktNDIuY2xlcmsuYWNjb3VudHMuZGV2JA"
+            }
+          ]
+        },
+        "arma360-admin": {
+          "id": "prj_ju5RobshDVJXftVKZPOS1ynf6aXe",
+          "vars": [
+            {
+              "key": "VITE_CLERK_PUBLISHABLE_KEY",
+              "target": [
+                "preview",
+                "development"
+              ],
+              "type": "plain",
+              "value": "pk_test_cHJlcGFyZWQtbW9sbHktNDIuY2xlcmsuYWNjb3VudHMuZGV2JA"
+            },
+            {
+              "key": "VITE_CLERK_PUBLISHABLE_KEY",
+              "target": [
+                "production"
+              ],
+              "type": "plain",
+              "value": "pk_test_cHJlcGFyZWQtbW9sbHktNDIuY2xlcmsuYWNjb3VudHMuZGV2JA"
+            }
+          ]
+        }
+      }
+    },
+    "C2-P0-07": {
+      "system": "Law Shield (independently owned partner infrastructure)",
+      "responsibleChat": "Chat 2 boundary confirmation",
+      "document": "docs/operations/BATCH-011-C2-P0-07-LAW-SHIELD-BOUNDARY-CONFIRMATION.md",
+      "status": "boundary confirmed; contract unmodified",
+      "lawshieldRepo": {
+        "branch": "fix/convex-clerk-auth-provider-dec2026",
+        "head": "e9efa75",
+        "clean": true,
+        "batch011Commit": "none"
+      },
+      "contract": "docs/integrations/CANNABIS-TO-LAW-SHIELD-CONTRACT-PREPARED.md (495 lines, 18 sections, PREPARED - not implemented/deployed/certified)",
+      "registryStatus": "cannabis-to-lawshield = owner-approval-required (applied:false)",
+      "partnerAccess": "none - no partner records read, no partner auth/DB modified, no partner backups taken, no evidence transferred"
+    }
+  },
+  "cleanup": {
+    "deletedConvexDeployKey": {
+      "deployment": "gregarious-seahorse-139",
+      "name": "chat2-b011-cannabis-inspect",
+      "verified": "list_keys -> []"
+    }
+  },
+  "configurationPercentages": {
+    "standaloneDevelopment": {
+      "ARMA System 360": 100,
+      "ARMA Cannabis System": 100,
+      "OPERON CRM": 100,
+      "PATCHES DEFENCE": 100,
+      "TAYA": 100,
+      "SERVEXA": 100,
+      "Vercel environment security": 100
+    },
+    "integrationReadiness": {
+      "centralizedHubConnections": "prepared - 0% implemented",
+      "hubAdapterSoftware": "0% built (scope submitted)",
+      "LawShieldCannabis": "prepared, owner-approval-required"
+    },
+    "productionReadiness": {
+      "productionActivation": 0,
+      "armaProductionClerkCorrection": "prepared (not activated)"
+    }
+  },
+  "estimatedRemainingEngineeringDays": {
+    "C2-B011-HUB-ADAPTER-01": 6.5,
+    "productionCSPAllowlist": 0.5,
+    "productionClerkExecution": 0.5,
+    "chat2Total": 7.5
+  },
+  "restartRecommendation": "resume coordinated product development",
+  "ownerApprovalPackage": "docs/operations/BATCH-011-OWNER-APPROVAL-PACKAGE.md",
+  "chat1Handoff": "docs/operations/BATCH-011-CHAT1-HANDOFF.md"
+}
