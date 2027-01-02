@@ -8,7 +8,9 @@
 **re-verified 2026-12-30 22:10 UTC** (Addendum 032) for the governed principal-authorization update
 path and API Hub binding pre-state; **re-verified 2027-01-02 01:30 UTC** (Addendum 033A) for the
 owner-approved development tenant authorization of QUALIVANTA and REGIVANTA and a live backup
-re-inventory
+re-inventory; **re-verified 2027-01-02 02:00 UTC** (Batch 011) for the Compliance Core bootstrap
+resolution, the executed backup rotation, the 36-deployment / 29-backup inventory, the Chat 2
+Addendum 029 handoff and the provider/activation states
 **Supersedes:** every earlier inventory in Addendum 020/021 operational documents, and the
 "previous environment assignment" column of the Addendum 022A correction report.
 
@@ -37,7 +39,7 @@ There is **no** team-wide deployment listing endpoint in the Convex Management A
 (`/v1/projects/{id}/deployments`, `/v1/teams/{id}/deployments` and `/v1/deployments?projectId=`
 all return 404). Enumeration is therefore project-by-project plus per-deployment lookup.
 
-## 2. Corrected environment assignment — 22 projects, 35 deployments
+## 2. Corrected environment assignment — 22 projects, 36 deployments
 
 The 12 systems in the owner's corrected inventory are rows 1–12. Rows 13–22 are the remaining
 team projects, included so the registry is complete. `—` means **not provisioned**.
@@ -303,17 +305,84 @@ owner-approved fsts-internal development tenant scope"):**
 `fsts-owner-addendum-033a`. Independent databases, Clerk instances, credentials and roles were
 preserved. Full detail: `docs/operations/BATCH-009-ADDENDUM-033A-CONSOLIDATED-PROGRESS-CHECKPOINT.md`.
 
+### 2.7 Batch 011 — final configuration completion (verified 2027-01-02 02:00 UTC)
+
+Batch 011 reconciled the Compliance Core bootstrap, executed the owner-authorized backup rotation,
+and incorporated Chat 2's Addendum 029 delivery (`thefsts/fsts-ai-hub` @ `962e2d7`) and handoff
+H-029-01…H-029-07. All values below were read from the live APIs on 2027-01-02.
+
+**Compliance Core bootstrap — discrepancy resolved (C1-P0-01).** The owner bootstrap was executed on
+2026-12-30 16:58:52 UTC: `bootstrap:status` reports `initialized=true`, `consumedAt=1798649932559`.
+Owner principal `fsts-owner-curtis-weems` holds `FSTS_OWNER_ADMIN` on tenant `fsts-internal`; the
+synthetic probe tenant `probe-synthetic-f782270c` is SUSPENDED and preserved. The reported
+"not bootstrapped / no memberships" discrepancy was a stale pre-bootstrap Addendum 028 snapshot plus
+a wrong table lookup (`serviceMemberships` instead of the actual `memberships` table). No drift
+exists. The stale header comment in `convex/auth.config.ts` was corrected (Core commit `a5df9ef`,
+PR #53). No re-bootstrap, re-create or DB import was performed.
+
+**Backup rotation executed (C1-P0-02, Addendum 033B).** On `dusty-kookabura-339`:
+
+| Backup id                          | Action                             | Result                                                                                                                                           |
+| ---------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `gg225xf05g8ft5yq0tx2bfneq98n0mj9` | retired (authorized)               | HTTP 200                                                                                                                                         |
+| `gg2232fjnfv1z0kbsamq9729h58n3j57` | preserved                          | pre-bootstrap archive, sha256 `ff87b8e5…6453`, 40719 B                                                                                           |
+| `gg2fgtfm1mhqc5q8c0bprzjhks8n8xn1` | requested fresh (storage included) | complete, 77235 B, sha256 `e0af310c…e901`, post-bootstrap state (3 principals, 2 tenants, 3 roleAssignments, 2 serviceIdentities, 3 memberships) |
+
+Nine free-slot FSTS deployments were backed up (all complete): `proficient-marmot-12`,
+`wry-starling-882`, `optimistic-caiman-593`, `vivid-pony-158`, `groovy-mouse-304`,
+`handsome-gopher-116`, `perfect-ferret-465`, `uncommon-cobra-336`, `whimsical-ibex-864`. Partner and
+client systems were excluded. A consolidated retirement package for nine capped FSTS deployments
+(retire older / retain newer) was prepared but **not executed** — awaiting owner approval. Archive
+integrity does not by itself establish native recovery, RTO or RPO.
+
+**Live portfolio inventory (2027-01-02):** 22 projects, 36 deployments (including the standalone
+Cannabis deployment), 29 backups. Core production `precious-impala-394` (projectId 3046274, prod,
+createTime 2027-01-02 01:44:42 UTC) exists and has **never been deployed** — 0 backups.
+
+**Chat 2 Addendum 029 handoff incorporated (C1-P0-09):**
+
+| Item                                | Recorded state                                                                                                                                                                                                                                                 |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cannabis standalone integration     | `thefsts/arma-cannabis-security-logistics` @ `4030831`, dev `gregarious-seahorse-139`, Clerk dev `firm-muskox-5407`                                                                                                                                            |
+| Cannabis hub statuses               | to API Hub `declared`; to Compliance Core `declared`; to AI Hub `missing-software-functionality`; to QUALIVANTA `missing-software-functionality`; to REGIVANTA `missing-software-functionality`; `cannabis-to-lawshield` `owner-approval-required` (preserved) |
+| ARMA authorization repair candidate | `thefsts/thefsts-arma-system-360-platform` @ `7a244c4` (`security/p0-01-arma-authz-repair-dec2026`)                                                                                                                                                            |
+| OPERON                              | `thefsts/operon-crm` @ `6e29b3f`; dev Clerk JWT template `convex` (`jtmp_3OJEgcd7Hw0WBe6W7A6fKPVvnjh`, aud `convex`, 60 s, RS256) on `possible-tadpole-35`                                                                                                     |
+| Ephemeral verification keys         | 6 dev deploy keys created and deleted (HTTP 200); preexisting keys `operoncrm`, `operon-gha-dev-2026-12-29` untouched — closed                                                                                                                                 |
+| Synthetic dev artifacts             | OPERON dev Clerk users `user_3OJEg7V1ojy0sHNVf4h4TqiPEzI` / `user_3OJEsZp1DCzgNyCVhSHR2UYBZmk` (inactive); OPERON dev orgs/clients/audit rows; ARMA dev user `user_3I5lupLHpHpRoRAzHrY0SyuiXhn`; Cannabis dev synthetic rows — informational                   |
+| Owner-approved tenant mappings      | QUALIVANTA / REGIVANTA → `fsts-internal` (development)                                                                                                                                                                                                         |
+| Readiness matrix                    | 5 of 6 Chat 2 products have no hub adapter; no product has an AI Hub surface (H-029-03 confirmed)                                                                                                                                                              |
+| Activation state                    | no kill switch released; no outbound delivery; no paid execution (H-029-07 mutual confirmation)                                                                                                                                                                |
+
+**Provider and activation states (C1-P0-08, verified 2027-01-02):**
+
+| Provider                                           | State                                                                                                                                                                                                                                  |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cloudflare temp token `FSTS-Ninja-Cloudflare-Temp` | active, expires 2027-02-01T05:59:59Z (account-scoped verify 200)                                                                                                                                                                       |
+| R2 buckets                                         | `fsts-qualivanta-production`, `fsts-regivanta-production` listed (200); QUALIVANTA/REGIVANTA retain independent scoped R2 creds; shared-key consumers identified, cutover prepared, **no revocation and no production binding change** |
+| Sentry                                             | issue read returns HTTP 403 — token lacks issue/event read scope; requires minimum additional `event:read`; Sentry QA reported **not clean**                                                                                           |
+| UptimeRobot                                        | 4 monitors, all up (status=2); preserved, no new monitors                                                                                                                                                                              |
+| API Hub kill switches                              | both engaged (`engaged: true`)                                                                                                                                                                                                         |
+| AI Hub                                             | `API_HUB_OUTBOUND_DELIVERY_ENABLED=false`; paid execution disabled; `approvedProviders: []`; providers fail-closed                                                                                                                     |
+
+**Corrections applied:** bootstrap conflict resolved; stale "no memberships / not bootstrapped"
+statements removed; unsupported integration-readiness claims downgraded to `declared` /
+`missing-software-functionality`; production readiness recorded as 0% (no production deployment
+activated). Full detail: `docs/operations/BATCH-011-CHAT1-FINAL-REPORT.md`; integration handoff:
+`docs/operations/BATCH-011-INTEGRATION-ARCHITECTURE-HANDOFF.md`.
+
 ## 3. Deployment inventory summary
 
-- 35 deployments total: 22 dev (21 default `dev/amorebey` + 1 standalone `dev/standalone`),
-  13 prod.
-- 3 core systems (Compliance Core, API Hub, AI Hub) have **no production deployment** — only
-  development. This is the intended state; no production activation has occurred.
-- 8 production deployments have never been deployed to: QUALIVANTA `helpful-woodpecker-132`,
-  REGIVANTA `perfect-ferret-465`, ARMA Cannabis `proficient-marmot-12`, SERVEXA
-  `whimsical-ibex-864`, APEX TRIBUTUM AI `ceaseless-hummingbird-357`, Civic Stone Tax
-  `cautious-peacock-467`, Goodie Box `laudable-parakeet-367`, SafePlay Network
-  `lovable-mastiff-231`.
+- 36 deployments total (live, 2027-01-02): 19 dev, 16 prod, 1 standalone
+  (`gregarious-seahorse-139`, ARMA Cannabis System).
+- 3 core systems (Compliance Core, API Hub, AI Hub) have **no production deployment activated** —
+  only development. Compliance Core production `precious-impala-394` exists (createTime 2027-01-02
+  01:44:42 UTC) but has **never been deployed**; API Hub and AI Hub have no production deployment.
+  This is the intended state; no production activation has occurred.
+- 9 production deployments have never been deployed to: Compliance Core `precious-impala-394`,
+  QUALIVANTA `helpful-woodpecker-132`, REGIVANTA `perfect-ferret-465`, ARMA Cannabis
+  `proficient-marmot-12`, SERVEXA `whimsical-ibex-864`, APEX TRIBUTUM AI
+  `ceaseless-hummingbird-357`, Civic Stone Tax `cautious-peacock-467`, Goodie Box
+  `laudable-parakeet-367`, SafePlay Network `lovable-mastiff-231`.
 - The most recent production deployment of any project is 2026-09-29 (`wry-starling-882`,
   ARMA System 360). No production deployment has been written since then.
 
