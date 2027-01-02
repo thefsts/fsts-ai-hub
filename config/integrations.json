@@ -1106,7 +1106,20 @@
       "healthPath": null,
       "healthBaseUrlEnvVar": null,
       "deploymentIdentifierEnvVar": null,
-      "envVars": [],
+      "envVars": [
+        "ARMA_API_HUB_CANNABIS_DECISION_URL",
+        "ARMA_API_HUB_SENTINEL_INCIDENT_URL",
+        "ARMA_API_HUB_SIGNING_SECRET",
+        "ARMA_CANNABIS_DECISION_HMAC_SECRET",
+        "ARMA_CANNABIS_ENTITLEMENT_HMAC_SECRET",
+        "CLERK_JWT_ISSUER_DOMAIN",
+        "FSTS_INTERNAL_ADMIN_EMAILS",
+        "VITE_APP_ENV",
+        "VITE_CANNABIS_API_BASE_URL",
+        "VITE_CLERK_PUBLISHABLE_KEY",
+        "VITE_COMPLIANCE_CORE_BASE_URL",
+        "VITE_CONVEX_URL"
+      ],
       "vercelProjects": [
         {
           "name": "arma-cannabis-system",
@@ -1174,7 +1187,8 @@
       "replit": {
         "status": "none-found",
         "detail": "Zero Replit paths and zero Replit content references in thefsts/arma-cannabis-security-logistics."
-      }
+      },
+      "note": "Addendum 029: env var names enumerated from source (names only). VITE_CANNABIS_API_BASE_URL resolved to https://gregarious-seahorse-139.convex.site in P0-01. Hub contract env vars (ARMA_API_HUB_*) are referenced but unset on dev (fail-closed)."
     },
     "taya": {
       "role": "FSTS TAYA \u2014 portfolio application",
@@ -1903,8 +1917,8 @@
       "auth": null,
       "tenantIsolation": null,
       "healthCheck": null,
-      "status": "blocked-by-access",
-      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-system is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner.",
+      "status": "declared",
+      "notes": "Product-side Compliance Core consumption contract surface present in source (packages/shared/src/contracts/complianceCore.ts: CompliancePolicyPack, ComplianceDecision). No Compliance Core base URL/credential configured on the dev deployment; outbound is fail-closed. Activation not authorized in Addendum 029.",
       "verification": {
         "declared": true,
         "applied": false,
@@ -1913,8 +1927,8 @@
         "operational": false
       },
       "evidence": [
-        "Ownership unresolved: thefsts/arma-cannabis-security-logistics is a two-file stub (.gitignore + README.md); the Vercel project arma-cannabis-system is bound to fstechsolutions/fs-cannabis-dashboard-app.",
-        "Blocked: provider access to the authoritative repository is required before this connection can be assessed."
+        "P0-01: repo deployed to Convex gregarious-seahorse-139; complianceCore.ts contract surface verified in source.",
+        "No endpoint/credential configured; outbound not activated."
       ]
     },
     {
@@ -1931,8 +1945,8 @@
       "auth": null,
       "tenantIsolation": null,
       "healthCheck": null,
-      "status": "blocked-by-access",
-      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-system is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner.",
+      "status": "missing-software-functionality",
+      "notes": "No AI Hub product-side adapter/contract exists in thefsts/arma-cannabis-security-logistics. Repository ownership is resolved (P0-01); integration remains prepared-not-activated pending a AI Hub contract. Activation not authorized in Addendum 029.",
       "verification": {
         "declared": true,
         "applied": false,
@@ -1941,8 +1955,8 @@
         "operational": false
       },
       "evidence": [
-        "Ownership unresolved between thefsts/arma-cannabis-security-logistics and fstechsolutions/fs-cannabis-dashboard-app.",
-        "Blocked: provider access required."
+        "P0-01: repo ownership resolved (thefsts/arma-cannabis-security-logistics).",
+        "No AI Hub contract/adapter found in source."
       ]
     },
     {
@@ -1959,8 +1973,8 @@
       "auth": null,
       "tenantIsolation": null,
       "healthCheck": null,
-      "status": "blocked-by-access",
-      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-system is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner.",
+      "status": "declared",
+      "notes": "Product-side API Hub consumption contract surface present in source (packages/shared/src/contracts/apiHub.ts; convex/cannabisTraceability/apiHub.ts, API_HUB_CONTRACT_VERSION='operon.cannabis-api-hub.v1'). No hub endpoint URL or signing secret is configured on the dev deployment; outbound is fail-closed (ARMA_API_HUB_SIGNING_SECRET unset). Endpoint + credential activation is not authorized in Addendum 029.",
       "verification": {
         "declared": true,
         "applied": false,
@@ -1969,8 +1983,8 @@
         "operational": false
       },
       "evidence": [
-        "Ownership unresolved between thefsts/arma-cannabis-security-logistics and fstechsolutions/fs-cannabis-dashboard-app.",
-        "Blocked: provider access required."
+        "P0-01: repo thefsts/arma-cannabis-security-logistics @ integrate/cannabis-phase2-standalone deployed to Convex gregarious-seahorse-139 (148 functions).",
+        "Contract surface verified in source; no endpoint/credential configured; outbound not activated (fail-closed)."
       ]
     },
     {
@@ -1987,8 +2001,8 @@
       "auth": null,
       "tenantIsolation": null,
       "healthCheck": null,
-      "status": "blocked-by-access",
-      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-system is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner.",
+      "status": "missing-software-functionality",
+      "notes": "No QUALIVANTA product-side adapter/contract exists in thefsts/arma-cannabis-security-logistics. Repository ownership is resolved (P0-01); integration remains prepared-not-activated pending a QUALIVANTA contract. Activation not authorized in Addendum 029.",
       "verification": {
         "declared": true,
         "applied": false,
@@ -1997,8 +2011,8 @@
         "operational": false
       },
       "evidence": [
-        "Ownership unresolved between thefsts/arma-cannabis-security-logistics and fstechsolutions/fs-cannabis-dashboard-app.",
-        "Blocked: provider access required."
+        "P0-01: repo ownership resolved (thefsts/arma-cannabis-security-logistics).",
+        "No QUALIVANTA contract/adapter found in source."
       ]
     },
     {
@@ -2015,8 +2029,8 @@
       "auth": null,
       "tenantIsolation": null,
       "healthCheck": null,
-      "status": "blocked-by-access",
-      "notes": "thefsts/arma-cannabis-security-logistics contains only .gitignore and README.md, and its Convex project has no deployments. The live Vercel project arma-cannabis-system is bound to fstechsolutions/fs-cannabis-dashboard-app in a different GitHub organization, which this session cannot read. Connection status cannot be determined until the authoritative repository is confirmed by the owner.",
+      "status": "missing-software-functionality",
+      "notes": "No REGIVANTA product-side adapter/contract exists in thefsts/arma-cannabis-security-logistics. Repository ownership is resolved (P0-01); integration remains prepared-not-activated pending a REGIVANTA contract. Activation not authorized in Addendum 029.",
       "verification": {
         "declared": true,
         "applied": false,
@@ -2025,8 +2039,8 @@
         "operational": false
       },
       "evidence": [
-        "Ownership unresolved between thefsts/arma-cannabis-security-logistics and fstechsolutions/fs-cannabis-dashboard-app.",
-        "Blocked: provider access required."
+        "P0-01: repo ownership resolved (thefsts/arma-cannabis-security-logistics).",
+        "No REGIVANTA contract/adapter found in source."
       ]
     },
     {
@@ -2044,7 +2058,7 @@
       "tenantIsolation": "tenantId + orgId + correlationId + idempotencyKey on every handoff",
       "healthCheck": null,
       "status": "owner-approval-required",
-      "notes": "FSTS-side connection PREPARED ONLY in Addendum 028. The recovered Cannabis candidate (operon-crm branch integrate/cannabis-phase2-final @ 9700b86) declares law-shield as a consumer of the operon.cannabis-compliance-decision.v1 contract. The handoff reuses the existing governed arma-lawshield.v1 receiver contract (lawshield-to-arma-system-360). No partner (Law Shield) infrastructure was changed, no Cannabis code was merged into the standalone repo, and no production activation occurred. Activation requires separate owner approval of the Cannabis architecture direction and the candidate integration.",
+      "notes": "FSTS-side connection PREPARED ONLY in Addendum 028. The recovered Cannabis candidate (operon-crm branch integrate/cannabis-phase2-final @ 9700b86) declares law-shield as a consumer of the operon.cannabis-compliance-decision.v1 contract. The handoff reuses the existing governed arma-lawshield.v1 receiver contract (lawshield-to-arma-system-360). No partner (Law Shield) infrastructure was changed, no Cannabis code was merged into the standalone repo, and no production activation occurred. Activation requires separate owner approval of the Cannabis architecture direction and the candidate integration. | Addendum 029: preserved as owner-approval-required; Law Shield integration architecture remains separately authorized.",
       "verification": {
         "declared": true,
         "applied": false,
@@ -7460,5 +7474,105 @@
       "Clerk: provide production instance (no Clerk API key exists in this lane)"
     ],
     "evidenceFile": "config/final-evidence-chat2-batch010-addendum028.json"
+  },
+  "batch010Addendum029": {
+    "title": "Final Development Configuration and Cannabis Integration (Batch 010 Addendum 029)",
+    "authoritative": true,
+    "date": "2026-12-30",
+    "identity": "thefsts <amorebey@gmail.com>",
+    "scope": "development-only configuration, security-candidate verification, and hub-integration preparation. No production activation, no unauthorised merge, no new spending, no destructive operation, no Stripe change, no partner-infrastructure modification, no kill-switch release, no outbound activation.",
+    "p001CannabisControlledIntegration": {
+      "status": "complete-development",
+      "repository": "thefsts/arma-cannabis-security-logistics",
+      "branch": "integrate/cannabis-phase2-standalone",
+      "convexDevDeployment": "gregarious-seahorse-139",
+      "clerkDevInstance": "firm-muskox-5407",
+      "vercelProject": "arma-cannabis-system",
+      "vercelPreview": "dpl_4kfXS6BDP566CtBZ8NMguUsgG7v2",
+      "viteCannabisApiBaseUrl": "https://gregarious-seahorse-139.convex.site",
+      "independentAuthTenantDbEvidence": true,
+      "externalRegulatoryServicesFailClosed": true,
+      "note": "Recovered candidate 9700b86 integrated into standalone Cannabis repo; independent Clerk/Convex/Vercel preserved; no OPERON database dependency; OPERON production untouched."
+    },
+    "p002HubIntegrationPreparation": {
+      "status": "prepared-not-activated",
+      "guardrails": {
+        "noDuplicateGateways": true,
+        "noSharedProductCredentials": true,
+        "noDirectCrossSystemDatabaseDependencies": true,
+        "killSwitchReleased": false,
+        "outboundActivated": false
+      },
+      "devDeploymentLiveness": {
+        "arma-system-360": "striped-lemur-561 (HTTP 200)",
+        "arma-cannabis-system": "gregarious-seahorse-139 (HTTP 200)",
+        "operon-crm": "nautical-buffalo-821 (HTTP 200)",
+        "patches": "combative-peacock-959 (HTTP 200)",
+        "taya": "clean-marlin-94 (HTTP 200)",
+        "servexa": "wooden-eel-922 (HTTP 200)"
+      },
+      "readinessMatrix": {
+        "arma-system-360": {
+          "complianceCore": "missing-software-functionality",
+          "apiHub": "missing-software-functionality",
+          "aiHub": "missing-software-functionality",
+          "note": "Cannabis-to-Sentinel transport present (convex/alert/cannabisTransport*.ts, convex/security/cannabisFacilitySecurity.ts); no Compliance Core/API Hub/AI Hub product adapter."
+        },
+        "arma-cannabis-system": {
+          "complianceCore": "declared (contract surface present; endpoint not configured)",
+          "apiHub": "declared (contract surface present; endpoint not configured)",
+          "aiHub": "missing-software-functionality",
+          "note": "Consumption-side contracts apiHub.ts/complianceCore.ts/alertArma.ts present; fail-closed; no outbound activation."
+        },
+        "operon-crm": {
+          "complianceCore": "missing-software-functionality",
+          "apiHub": "missing-software-functionality",
+          "aiHub": "missing-software-functionality",
+          "note": "No hub adapter/contract code found in operon-crm."
+        },
+        "patches": {
+          "complianceCore": "missing-software-functionality",
+          "apiHub": "configured-pending-endpoint",
+          "aiHub": "missing-software-functionality",
+          "note": "Existing manifest status preserved; no hub adapter code found in PATCHES repo."
+        },
+        "taya": {
+          "complianceCore": "missing-software-functionality",
+          "apiHub": "missing-software-functionality",
+          "aiHub": "missing-software-functionality",
+          "note": "No hub adapter/contract code found in TAYA repo."
+        },
+        "servexa": {
+          "complianceCore": "missing-software-functionality",
+          "apiHub": "missing-software-functionality",
+          "aiHub": "missing-software-functionality",
+          "note": "No hub adapter/contract code found in SERVEXA repo."
+        }
+      },
+      "reusedContracts": [
+        "packages/contracts/src (fsts-ai-hub) \u2014 Compliance Core / API Hub / AI Hub shared contracts",
+        "arma-cannabis-system packages/shared/src/contracts/{apiHub,complianceCore,alertArma}.ts (consumption-side)"
+      ],
+      "chat1Handoff": "docs/operations/BATCH-010-ADDENDUM-029-CHAT1-HANDOFF.md"
+    },
+    "p003SecurityCandidateVerification": {
+      "armaPr39": "open, mergeable, ARMA Security Gates SUCCESS, E2E in progress",
+      "operonPr140": "open, mergeable, CI SUCCESS",
+      "armaDefectsFixed": [
+        "convex/auth/roles.ts: org_members index by_user_org -> by_org_user (getUserRole, assignRole)",
+        "convex/auth/roles.ts: audit_logs insert adds required createdAt and actorUserId (was userId)"
+      ],
+      "scaRemediation": "Bumped pnpm.overrides ws@6 6.2.9, ws@7 7.5.16, ws@8 8.23.4; added js-yaml@3 3.15.3, js-yaml@4 4.3.3 (newly published HIGH advisories); pruned 5 stale baseline waivers; 0 unwaived HIGH/CRITICAL.",
+      "armaLiveTests": "6/6 authz + 3/3 assignRole + 79/79 unit pass; tenant isolation, revocation, audit attribution verified.",
+      "operonLiveTests": "11/11 auth + 8/8 extended (tenant isolation, identity binding, audit attribution, revocation) pass."
+    },
+    "p004ProductionPreparation": {
+      "armaProductionClerkCorrection": "prepared-not-activated (see BATCH-010-ADDENDUM-028-ARMA-PRODUCTION-CLERK-CORRECTION-PLAN.md)",
+      "ownerDashboardOnlyRequirements": [
+        "ARMA production Clerk instance domain + keys (pk_live_/sk_live_/issuer) for 8 Vercel production targets + wry-starling-882",
+        "Cloudflare API token rotation (current token 401)"
+      ],
+      "credentialIsolation": "prod/dev/preview isolated; dev verification used dev-only keys"
+    }
   }
 }

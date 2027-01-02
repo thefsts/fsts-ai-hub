@@ -1,0 +1,413 @@
+{
+  "addendum": "Batch 010 Addendum 029 + 029A",
+  "owner": "Chat 2",
+  "identity": "thefsts <amorebey@gmail.com>",
+  "date": "2026-12-30",
+  "verifiedThrough": "2027-01-02T01:38Z",
+  "noProductionActivation": true,
+  "noKillSwitchReleased": true,
+  "noOutboundActivation": true,
+  "p001CannabisControlledIntegration": {
+    "repository": "thefsts/arma-cannabis-security-logistics",
+    "branch": "integrate/cannabis-phase2-standalone",
+    "head": "4030831",
+    "convexDevDeployment": "gregarious-seahorse-139",
+    "convexFunctionsDeployed": 148,
+    "clerkDevInstance": "firm-muskox-5407",
+    "vercelProject": "arma-cannabis-system",
+    "vercelPreview": "dpl_4kfXS6BDP566CtBZ8NMguUsgG7v2",
+    "vercelPreviewState": "READY",
+    "viteCannabisApiBaseUrl": "https://gregarious-seahorse-139.convex.site",
+    "independentAuthTenantDbEvidence": true,
+    "externalRegulatoryServicesFailClosed": true,
+    "noOperonDatabaseDependency": true,
+    "operonProductionUntouched": true
+  },
+  "p002HubIntegrationPreparation": {
+    "status": "prepared-not-activated",
+    "documents": [
+      "docs/operations/BATCH-010-ADDENDUM-029-HUB-INTEGRATION-PREPARATION.md",
+      "docs/operations/BATCH-010-ADDENDUM-029-CHAT1-HANDOFF.md"
+    ],
+    "guardrails": {
+      "noDuplicateGateways": true,
+      "noSharedProductCredentials": true,
+      "noDirectCrossSystemDatabaseDependencies": true,
+      "killSwitchReleased": false,
+      "outboundActivated": false
+    },
+    "devDeploymentLiveness": {
+      "arma-system-360": "striped-lemur-561 HTTP 200",
+      "arma-cannabis-system": "gregarious-seahorse-139 HTTP 200",
+      "operon-crm": "nautical-buffalo-821 HTTP 200",
+      "patches": "combative-peacock-959 HTTP 200",
+      "taya": "clean-marlin-94 HTTP 200",
+      "servexa": "wooden-eel-922 HTTP 200"
+    },
+    "readinessMatrix": {
+      "arma-system-360": {
+        "complianceCore": "missing-software-functionality",
+        "apiHub": "missing-software-functionality",
+        "aiHub": "missing-software-functionality"
+      },
+      "arma-cannabis-system": {
+        "complianceCore": "declared",
+        "apiHub": "declared",
+        "aiHub": "missing-software-functionality"
+      },
+      "operon-crm": {
+        "complianceCore": "missing-software-functionality",
+        "apiHub": "missing-software-functionality",
+        "aiHub": "missing-software-functionality"
+      },
+      "patches": {
+        "complianceCore": "missing-software-functionality",
+        "apiHub": "configured-pending-endpoint",
+        "aiHub": "missing-software-functionality"
+      },
+      "taya": {
+        "complianceCore": "missing-software-functionality",
+        "apiHub": "missing-software-functionality",
+        "aiHub": "missing-software-functionality"
+      },
+      "servexa": {
+        "complianceCore": "missing-software-functionality",
+        "apiHub": "missing-software-functionality",
+        "aiHub": "missing-software-functionality"
+      }
+    },
+    "cannabisConnectionStatusCorrections": {
+      "arma-cannabis-system-to-api-hub": {
+        "from": "blocked-by-access",
+        "to": "declared"
+      },
+      "arma-cannabis-system-to-compliance-core": {
+        "from": "blocked-by-access",
+        "to": "declared"
+      },
+      "arma-cannabis-system-to-ai-hub": {
+        "from": "blocked-by-access",
+        "to": "missing-software-functionality"
+      },
+      "arma-cannabis-system-to-qualivanta": {
+        "from": "blocked-by-access",
+        "to": "missing-software-functionality"
+      },
+      "arma-cannabis-system-to-regivanta": {
+        "from": "blocked-by-access",
+        "to": "missing-software-functionality"
+      },
+      "cannabis-to-lawshield": {
+        "from": "owner-approval-required",
+        "to": "owner-approval-required"
+      }
+    },
+    "reusedContracts": [
+      "fsts-ai-hub/packages/contracts/src/*.ts",
+      "fsts-ai-hub/docs/integrations/PRODUCT-ADAPTER.md",
+      "arma-cannabis-security-logistics/packages/shared/src/contracts/apiHub.ts",
+      "arma-cannabis-security-logistics/packages/shared/src/contracts/complianceCore.ts",
+      "arma-cannabis-security-logistics/packages/shared/src/contracts/alertArma.ts",
+      "arma-cannabis-security-logistics/convex/cannabisTraceability/apiHub.ts"
+    ]
+  },
+  "p003SecurityCandidateVerification": {
+    "arma": {
+      "repo": "thefsts/thefsts-arma-system-360-platform",
+      "branch": "security/p0-01-arma-authz-repair-dec2026",
+      "head": "7a244c4",
+      "pr": 39,
+      "prState": "open",
+      "mergeable": true,
+      "mergeableState": "unstable",
+      "ci": {
+        "ARMA Security Gates": "success",
+        "ARMA E2E Test Suite": "in_progress",
+        "Vercel checks": "success"
+      },
+      "e2eProgress": {
+        "Tier A Production Public Health": "success",
+        "Production Apps Typecheck & Build": "success",
+        "Accessibility Gates": "in_progress"
+      },
+      "defectsFixed": [
+        {
+          "commit": "e134986",
+          "file": "convex/auth/roles.ts",
+          "defect": "org_members index by_user_org -> by_org_user in getUserRole and assignRole"
+        },
+        {
+          "commit": "e134986",
+          "file": "convex/auth/roles.ts",
+          "defect": "audit_logs insert missing required createdAt and used userId instead of actorUserId"
+        }
+      ],
+      "scaRemediation": {
+        "commit": "7a244c4",
+        "ws6": "6.2.9",
+        "ws7": "7.5.16",
+        "ws8": "8.23.4",
+        "jsYaml3": "3.15.3",
+        "jsYaml4": "4.3.3",
+        "unwaivedHighCritical": 0
+      },
+      "localGates": {
+        "lockfile": "PASS",
+        "secretScan": "PASS (3219 files)",
+        "sca": "PASS (106 advisories, 0 high/critical violations, 60 waived, 46 below threshold)",
+        "policy": "PASS (120 changed paths, 0 outside boundary)",
+        "convexTsc": "exit 0"
+      },
+      "unitTests": {
+        "chat2AuthzRegression+recordAuthz+weaponDetectionGovernance": "79/79 pass",
+        "gate5And5b": {
+          "total": 181,
+          "pass": 151,
+          "fail": 0,
+          "cancelled": 30,
+          "cancelledNote": "pre-existing unref'd watchdog timer cancellations; not reported as passing"
+        }
+      },
+      "liveTests": {
+        "arma_live_tests": "6/6 pass",
+        "arma_assignrole_tests": "3/3 pass"
+      }
+    },
+    "operon": {
+      "repo": "thefsts/operon-crm",
+      "branch": "security/portal-token-hashing-dec2026",
+      "head": "6e29b3f",
+      "pr": 140,
+      "prState": "open",
+      "mergeable": true,
+      "mergeableState": "clean",
+      "ci": "success",
+      "devJwtTemplate": {
+        "instance": "possible-tadpole-35",
+        "id": "jtmp_3OJEgcd7Hw0WBe6W7A6fKPVvnjh",
+        "claims": {
+          "aud": "convex"
+        },
+        "lifetimeSeconds": 60,
+        "algorithm": "RS256",
+        "allowedClockSkew": 5
+      },
+      "liveTests": {
+        "operon_live_tests": "11/11 pass",
+        "operon_extended_tests": "8/8 pass"
+      },
+      "verified": [
+        "unauthenticated access denied",
+        "authenticated identity resolution",
+        "cross-tenant isolation",
+        "identity binding mismatch denied",
+        "audit attribution client.created",
+        "revocation of inactive user",
+        "forged alg:none token rejected HTTP 401",
+        "garbage token rejected HTTP 401"
+      ]
+    }
+  },
+  "p004ProductionPreparation": {
+    "status": "prepared-not-activated",
+    "planDocument": "docs/operations/BATCH-010-ADDENDUM-028-ARMA-PRODUCTION-CLERK-CORRECTION-PLAN.md",
+    "defectReconfirmed": true,
+    "productionTargetsBindingTestClerk": [
+      "arma-sentinel",
+      "arma-command-center",
+      "arma-domus",
+      "arma-alert",
+      "arma-attorney-portal",
+      "arma360-partner",
+      "arma360-schools",
+      "arma360-admin"
+    ],
+    "productionConvexBindingTestIssuer": "wry-starling-882",
+    "credentialIsolation": {
+      "armaCannabisSystem": "only preview and development env vars; no production env vars",
+      "armaProductionTargets": "production-scoped vars present, currently pk_test_ binding (defect)",
+      "devVerification": "development-only credentials used"
+    },
+    "ownerDashboardOnlyRequirements": [
+      "ARMA production Clerk instance domain and keys (pk_live_, sk_live_, issuer) for 8 ARMA Vercel production targets + wry-starling-882",
+      "Cloudflare API token rotation (current token returns 401)",
+      "Owner authorization to activate the production Clerk correction"
+    ]
+  },
+  "p005FinalDelivery": {
+    "report": "docs/operations/BATCH-010-ADDENDUM-029-FINAL-DELIVERY-REPORT.md",
+    "evidence": "config/final-evidence-chat2-batch010-addendum029.json",
+    "registry": "config/integrations.json",
+    "validators": {
+      "validate-config": "clean 0 errors 0 warnings",
+      "scan-secrets": "clean 244 files 0 findings"
+    }
+  },
+  "configurationPercentages": {
+    "armaCannabisDevelopment": "100%",
+    "armaSystem360Development": "100%",
+    "operonDevelopment": "100%",
+    "patchesDevelopment": "100%",
+    "tayaDevelopment": "100%",
+    "servexaDevelopment": "100%",
+    "vercelEnvSecurity": "100%",
+    "centralizedHubConnections": "prepared (Cannabis declared; 5/6 products no hub adapter)",
+    "lawShieldCannabis": "prepared owner-approval-required",
+    "productionActivation": "0% (prepared, not activated)"
+  },
+  "evidenceFiles": {
+    "operon_live_tests": {
+      "deploy": "nautical-buffalo-821",
+      "user": "user_3OJEg7V1ojy0sHNVf4h4TqiPEzI",
+      "results": [
+        {
+          "test": "unauth currentClerkUser -> null",
+          "pass": true,
+          "detail": "returned null"
+        },
+        {
+          "test": "unauth currentSessionContext -> null",
+          "pass": true,
+          "detail": "returned null"
+        },
+        {
+          "test": "unauth lookupByClerkId -> Not signed in",
+          "pass": true,
+          "detail": "{\"status\": \"error\", \"errorMessage\": \"[Request ID: 182c571d6b62a821] Server Error\\nUncaught Error: Not signed in\\n    at lookupByClerkIdHandler (../convex/clerkUsers.ts:182:32)\\n\"}"
+        },
+        {
+          "test": "unauth ensureUserFromClerk -> Not signed in",
+          "pass": true,
+          "detail": "{\"status\": \"error\", \"errorMessage\": \"[Request ID: b97f282cebb0453b] Server Error\\nUncaught Error: Not signed in\\n    at ensureUserFromClerkHandler (../convex/clerkUsers.ts:61:26)\\n\"}"
+        },
+        {
+          "test": "auth ensureUserFromClerk creates/returns user",
+          "pass": true,
+          "detail": "userId=xx7d27xjrpm3fh3azbpyfzx7818n82hv email=user_3OJEg7V1ojy0sHNVf4h4TqiPEzI@clerk.local"
+        },
+        {
+          "test": "auth currentClerkUser returns own row",
+          "pass": true,
+          "detail": "userId=xx7d27xjrpm3fh3azbpyfzx7818n82hv"
+        },
+        {
+          "test": "auth currentSessionContext returns tenant session",
+          "pass": true,
+          "detail": "onboardingComplete=True org=Chat2 Operon Verify Org role=owner"
+        },
+        {
+          "test": "auth lookupByClerkId self -> userId",
+          "pass": true,
+          "detail": "userId=xx7d27xjrpm3fh3azbpyfzx7818n82hv"
+        },
+        {
+          "test": "auth lookupByClerkId other user -> denied",
+          "pass": true,
+          "detail": "{\"status\": \"error\", \"errorMessage\": \"[Request ID: de1f6e5f17b5838b] Server Error\\nUncaught Error: Not authorized to look up another Clerk user\\n    at lookupByClerkIdHandler (../convex/clerkUsers.ts:1"
+        },
+        {
+          "test": "forged alg:none token rejected",
+          "pass": true,
+          "detail": "HTTP 401: {\"code\": \"InvalidAuthHeader\", \"message\": \"Missing issuer claim ('iss') in JWT payload. The JWT must include an 'iss' cla"
+        },
+        {
+          "test": "garbage token rejected",
+          "pass": true,
+          "detail": "HTTP 401: {\"code\": \"InvalidAuthHeader\", \"message\": \"Could not parse JWT payload. Check that the token is a valid JWT format with t"
+        }
+      ]
+    },
+    "operon_extended_tests": {
+      "deploy": "nautical-buffalo-821",
+      "results": [
+        {
+          "test": "tenant isolation: clients:list cross-tenant denied",
+          "pass": true,
+          "detail": "err=[Request ID: e5453ad6cfe84ab2] Server Error\nUncaught ConvexError: User is not a member of this organization\n    at new ConvexError (../../node_modules/convex/src/values/errors.ts:12:2)\n    at requireOrgMember (../../convex/lib/auth.ts:50:11)\n    at async handler (../convex/clients.ts:10:310)\n"
+        },
+        {
+          "test": "tenant isolation: auth:me cross-tenant -> null",
+          "pass": true,
+          "detail": "body=None err=None"
+        },
+        {
+          "test": "tenant isolation: clients:list own tenant allowed",
+          "pass": true,
+          "detail": "count=2 err=None"
+        },
+        {
+          "test": "identity binding: mismatched userId rejected",
+          "pass": true,
+          "detail": "err=[Request ID: b1ab3b3deaedbe54] Server Error\nUncaught ConvexError: Authenticated user does not match requested user\n    at new ConvexError (../../node_modules/convex/src/values/errors.ts:12:2)\n    at requireMatchingIdentity (../../convex/lib/auth.ts:30:0)\n    at async requireUserIdentity (../../convex/lib/auth.ts:36:0)\n    at async requireOrgMember (../../convex/lib/auth.ts:46:14)\n    at async handler (../convex/clients.ts:10:310)\n"
+        },
+        {
+          "test": "audit: clients:create succeeds",
+          "pass": true,
+          "detail": "clientId=mh705sp0shzzv2cg95eqrg2tb98n9dpg err=None"
+        },
+        {
+          "test": "revocation: inactive user currentSessionContext -> null",
+          "pass": true,
+          "detail": "body=None err=None"
+        },
+        {
+          "test": "revocation: inactive user clients:list denied",
+          "pass": true,
+          "detail": "err=[Request ID: e863ffe8757762a4] Server Error\nUncaught ConvexError: User not found or inactive\n    at new ConvexError (../../node_modules/convex/src/values/errors.ts:12:2)\n    at requireUser (../../convex/lib/auth.ts:41:9)\n    at async requireUserIdentity (../../convex/lib/auth.ts:36:0)\n    at async requireOrgMember (../../convex/lib/auth.ts:46:14)\n    at async handler (../convex/clients.ts:10:310)\n"
+        },
+        {
+          "test": "revocation: inactive user still resolvable by self lookup (row present)",
+          "pass": true,
+          "detail": "body={'userId': 'xx7fffstcyjvxqg2ycwxyk68498n9f81'} err=None"
+        }
+      ]
+    },
+    "arma_assignrole_tests": {
+      "raw": "PASS | assignRole ADMIN->OPERATOR in own org | success\nPASS | assignRole in other tenant org (not member) | [Request ID: 1c45d73d7d40b50b] Server Error Uncaught Error: Not a member of this organization     at requireOrgMembership (../../c\nPASS | assignRole invalid role | [Request ID: 46abe057d1ae3626] Server Error Uncaught Error: Invalid role     at handler (../../convex/auth/roles.ts:133:17) \n"
+    },
+    "arma_live_tests": {
+      "raw": "JWT iss: https://prepared-molly-42.clerk.accounts.dev sub: user_3I5lupLHpHpRoRAzHrY0SyuiXhn\nPASS | getOrgMembers own org (ADMIN) | success\nPASS | getUserRole self in own org | success\nPASS | getOrgMembers other tenant org (not member) | [Request ID: e7ff773bd98e4522] Server Error Uncaught Error: Not a member of this organization     at requireOrgMembership (../../convex/rbac\nPASS | getUserRole for another user (id mismatch) | [Request ID: a4d08616f84c130e] Server Error Uncaught Error: Not authorized to view another user's role     at handler (../../convex/auth/rol\nPASS | getOrgMembers malformed orgId | [Request ID: 4359cce4b79e8ea9] Server Error Uncaught Error: Not a member of this organization     at requireOrgMembership (../../convex/rbac\nPASS | getOrgMembers nonexistent valid-format orgId | [Request ID: b76702961b00a162] Server Error Uncaught Error: Not a member of this organization     at requireOrgMembership (../../convex/rbac\nSUMMARY: 6 / 6 passed\n"
+    }
+  },
+  "cleanup": {
+    "ephemeralConvexDevKeysDeleted": true,
+    "keysDeleted": [
+      {
+        "deployment": "gregarious-seahorse-139",
+        "name": "chat2-addendum-029-dev-deploy"
+      },
+      {
+        "deployment": "gregarious-seahorse-139",
+        "name": "chat2-addendum-029-seed-import2"
+      },
+      {
+        "deployment": "gregarious-seahorse-139",
+        "name": "chat2-addendum-029-seed-import"
+      },
+      {
+        "deployment": "striped-lemur-561",
+        "name": "chat2-addendum-029-arma-verify"
+      },
+      {
+        "deployment": "striped-lemur-561",
+        "name": "chat2-addendum-029-arma-seed"
+      },
+      {
+        "deployment": "nautical-buffalo-821",
+        "name": "chat2-addendum-029-operon-verify"
+      }
+    ],
+    "preexistingKeysUntouched": [
+      "operoncrm",
+      "operon-gha-dev-2026-12-29"
+    ],
+    "localKeyFilesRemoved": true,
+    "syntheticDevArtifacts": {
+      "operonClerkUsers": [
+        "user_3OJEg7V1ojy0sHNVf4h4TqiPEzI",
+        "user_3OJEsZp1DCzgNyCVhSHR2UYBZmk"
+      ],
+      "note": "development-only synthetic records; see Chat 1 handoff H-029-06"
+    }
+  }
+}
