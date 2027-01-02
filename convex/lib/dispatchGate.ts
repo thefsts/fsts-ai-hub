@@ -69,11 +69,16 @@ export interface ConvexDispatchGateOptions {
    * caller supplies a context that was verified at the ingress boundary; each
    * cost mutation re-verifies it against persisted identity, connected system,
    * tenant, organization, environment, and scope state.
+   *
+   * Returning `undefined` means no verified context is available for this
+   * attempt. The gate then fails closed with `authorization_missing` BEFORE
+   * calling any Convex mutation, so a missing authorization can never reach
+   * the provider (zero provider calls).
    */
   auth: (params: {
     correlationId: string;
     idempotencyKey: string;
-  }) => AuthContextInput;
+  }) => AuthContextInput | undefined;
 }
 
 /**
@@ -87,17 +92,39 @@ export function createConvexDispatchGate(
 ): AttemptDispatchGate {
   const { runMutation, auth } = options;
 
+  /**
+   * Resolve the verified auth context for one gate call, failing closed.
+   *
+   * A missing context (the factory returns `undefined`) or a factory that
+   * throws both yield `undefined`, so the caller refuses the attempt BEFORE
+   * any Convex mutation and therefore before any provider call.
+   */
+  const resolveAuth = (params: {
+    correlationId: string;
+    idempotencyKey: string;
+  }): AuthContextInput | undefined => {
+    try {
+      return auth(params);
+    } catch {
+      return undefined;
+    }
+  };
+
   return {
     async reserveAttempt(
       request: AttemptGateRequest,
     ): Promise<AttemptGateReservation> {
+      const reserveAuth = resolveAuth({
+        correlationId: request.correlationId,
+        idempotencyKey: `reserve:${request.identity.attemptKey}`,
+      });
+      if (reserveAuth === undefined) {
+        return { authorized: false, reason: "authorization_missing" };
+      }
       const reserved = await runMutation(
         internal.cost.reservations.reserveBudget,
         {
-          auth: auth({
-            correlationId: request.correlationId,
-            idempotencyKey: `reserve:${request.identity.attemptKey}`,
-          }),
+          auth: reserveAuth,
           request: {
             executionKey: request.identity.executionKey,
             attemptKey: request.identity.attemptKey,
@@ -147,13 +174,17 @@ export function createConvexDispatchGate(
       identity: AttemptIdentity;
       authorization: AttemptDispatchAuthorization;
     }): Promise<{ ok: boolean; reason?: string }> {
+      const dispatchAuth = resolveAuth({
+        correlationId: request.identity.executionKey,
+        idempotencyKey: `dispatch:${request.identity.attemptKey}`,
+      });
+      if (dispatchAuth === undefined) {
+        return { ok: false, reason: "authorization_missing" };
+      }
       const dispatched = await runMutation(
         internal.cost.reservations.markAttemptDispatched,
         {
-          auth: auth({
-            correlationId: request.identity.executionKey,
-            idempotencyKey: `dispatch:${request.identity.attemptKey}`,
-          }),
+          auth: dispatchAuth,
           reservationId: request.authorization
             .reservationId as Id<"budgetReservations">,
         },
@@ -171,11 +202,15 @@ export function createConvexDispatchGate(
     async settleAttempt(
       request: AttemptSettlementRequest,
     ): Promise<AttemptSettlementResult> {
+      const settleAuth = resolveAuth({
+        correlationId: request.identity.executionKey,
+        idempotencyKey: `settle:${request.identity.attemptKey}`,
+      });
+      if (settleAuth === undefined) {
+        return { settled: false, reason: "authorization_missing" };
+      }
       const ingested = await runMutation(internal.cost.usage.ingestUsage, {
-        auth: auth({
-          correlationId: request.identity.executionKey,
-          idempotencyKey: `settle:${request.identity.attemptKey}`,
-        }),
+        auth: settleAuth,
         usage: {
           reservationId: request.authorization
             .reservationId as Id<"budgetReservations">,

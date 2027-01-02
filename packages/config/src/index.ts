@@ -55,6 +55,14 @@ export const ServiceConfigSchema = z.object({
    * is explicitly set to "true". (API Hub default: API_HUB_OUTBOUND_DELIVERY_DISABLED=true.)
    */
   API_HUB_OUTBOUND_DELIVERY_ENABLED: booleanFlag("false"),
+  /**
+   * Paid model execution kill switch. Paid provider execution is DISABLED
+   * unless this is explicitly set to "true". The default is fail-closed: the
+   * hub may only route to a provider when both this flag is enabled AND the
+   * provider is present in MODEL_GATEWAY_APPROVED_PROVIDERS AND an adapter is
+   * registered. None of those is true for the development candidate.
+   */
+  MODEL_GATEWAY_PAID_EXECUTION_ENABLED: booleanFlag("false"),
   /** Per-attempt timeout for API Hub delivery calls (ms). */
   API_HUB_TIMEOUT_MS: positiveInt(10_000, 120_000),
   /** Maximum attempts (including the first) for API Hub delivery. Hard ceiling 5. */

@@ -50,6 +50,28 @@ describe("approvedProviders", () => {
     const cfg = loadConfig({ SERVICE_NAME: "model-gateway" });
     expect(approvedProviders(cfg)).toEqual([]);
   });
+
+  it("keeps paid model execution disabled by default (fail closed)", () => {
+    const cfg = loadConfig({ SERVICE_NAME: "model-gateway" });
+    expect(cfg.MODEL_GATEWAY_PAID_EXECUTION_ENABLED).toBe(false);
+  });
+
+  it("requires an explicit opt-in to enable paid model execution", () => {
+    const cfg = loadConfig({
+      SERVICE_NAME: "model-gateway",
+      MODEL_GATEWAY_PAID_EXECUTION_ENABLED: "true",
+    });
+    expect(cfg.MODEL_GATEWAY_PAID_EXECUTION_ENABLED).toBe(true);
+  });
+
+  it("fails closed on a non-boolean paid-execution flag", () => {
+    expect(() =>
+      loadConfig({
+        SERVICE_NAME: "model-gateway",
+        MODEL_GATEWAY_PAID_EXECUTION_ENABLED: "yes",
+      }),
+    ).toThrow(ConfigError);
+  });
 });
 
 describe("integration settings", () => {

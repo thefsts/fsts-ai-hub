@@ -4,7 +4,11 @@ on:
   push:
     branches: ["main", "foundation/**"]
   pull_request:
-    branches: ["main"]
+    # "phase2/integration-candidate" is the integration candidate branch that
+    # PRs targeting it (e.g. the Batch 009 integration reconciliation) must be
+    # verified against. Verification only: this workflow has no deploy jobs and
+    # requests read-only repository contents.
+    branches: ["main", "phase2/integration-candidate"]
 
 # Least privilege by default. No workflow needs write access to the repo.
 permissions:
