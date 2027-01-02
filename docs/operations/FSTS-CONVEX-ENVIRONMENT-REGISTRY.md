@@ -6,7 +6,9 @@
 (Addendum 028) for deployment state, Clerk bindings and backups; **re-verified 2026-12-30 19:28 UTC**
 (Addendum 031) for core deployment revisions, kill-switch state and AI Hub connector configuration;
 **re-verified 2026-12-30 22:10 UTC** (Addendum 032) for the governed principal-authorization update
-path and API Hub binding pre-state
+path and API Hub binding pre-state; **re-verified 2027-01-02 01:30 UTC** (Addendum 033A) for the
+owner-approved development tenant authorization of QUALIVANTA and REGIVANTA and a live backup
+re-inventory
 **Supersedes:** every earlier inventory in Addendum 020/021 operational documents, and the
 "previous environment assignment" column of the Addendum 022A correction report.
 
@@ -259,6 +261,48 @@ governed `principalAuthorizations:update` call per product — still owner-gated
 the development tenant IDs). Full detail:
 `docs/operations/BATCH-009-ADDENDUM-032-GOVERNED-PRINCIPAL-AUTHORIZATION-UPDATE.md`.
 
+### 2.6 Addendum 033A — approved development tenant authorization (verified 2027-01-02 01:30 UTC)
+
+Batch 009 Addendum 033A: the owner approved `fsts-internal` as the internal **development** tenant
+for QUALIVANTA and REGIVANTA. The authorization was applied through the governed Addendum 032
+`principalAuthorizations:update` path (PR #25) plus a new governed `services:setAuthorizedTenantIds`
+mutation, so tenant isolation is enforced by the policy engine rather than left as a no-op.
+
+**Candidate (stacked on the Addendum 031 candidate):**
+
+| System  | Repository             | PR  | Head commit | Branch                                                     |
+| ------- | ---------------------- | --- | ----------- | ---------------------------------------------------------- |
+| API Hub | `thefsts/arma-api-hub` | #25 | `d22eda9`   | `feat/batch009-addendum032-principal-authorization-update` |
+
+CI run `53228763550` **success** on `d22eda9` (dispatched manually; CI triggers only on PRs to
+`main`). API Hub dev `merry-mockingbird-631` redeployed from `d22eda9` at 2027-01-02 01:22 UTC.
+
+**Change:** new internal `services:setAuthorizedTenantIds` mutation — sets a service record's
+`authorizedTenantIds` in place (NOT_FOUND if unknown; empty list → `VALIDATION_FAILED`; unchanged →
+`VALIDATION_FAILED`), audited as `service.setAuthorizedTenantIds` with `tenantId` (joined) + `reason`.
+5 new tests; full API Hub suite 248 pass. The policy engine only enforces tenant isolation when
+`authorizedTenantIds` is non-empty, so this closes the gap where QUALIVANTA/REGIVANTA requests were
+not tenant-restricted.
+
+**Governed updates executed (actor `fsts-owner-addendum-033a`, reason "Batch 009 Addendum 033A -
+owner-approved fsts-internal development tenant scope"):**
+
+| Table                     | Principal / service                  | Before                    | After                                                 |
+| ------------------------- | ------------------------------------ | ------------------------- | ----------------------------------------------------- |
+| `principalAuthorizations` | `svc-qualivanta-release-assurance`   | tenantIds `[]`, envs `[]` | tenantIds `["fsts-internal"]`, envs `["DEVELOPMENT"]` |
+| `principalAuthorizations` | `svc-regivanta-production-assurance` | tenantIds `[]`, envs `[]` | tenantIds `["fsts-internal"]`, envs `["DEVELOPMENT"]` |
+| `services`                | `svc-qualivanta-release-assurance`   | authorizedTenantIds `[]`  | authorizedTenantIds `["fsts-internal"]`               |
+| `services`                | `svc-regivanta-production-assurance` | authorizedTenantIds `[]`  | authorizedTenantIds `["fsts-internal"]`               |
+
+**Post-state verified live:** both principals `state: ACTIVE`, `global: false`, `roles: ["service"]`,
+`serviceIds` preserved, capabilities preserved (QUALIVANTA: `evidence.metadata.write`,
+`verification.submit`, `compliance.read`, `telemetry.write`; REGIVANTA: `evidence.metadata.write`,
+`compliance.read`, `telemetry.write`); both services `lifecycle: DEVELOPMENT`, `authorizedTenantIds:
+["fsts-internal"]`, **kill switches remain engaged** (`engaged: true`). Four audit rows written
+(`principalAuthorization.update` × 2, `service.setAuthorizedTenantIds` × 2), outcome SUCCESS, actor
+`fsts-owner-addendum-033a`. Independent databases, Clerk instances, credentials and roles were
+preserved. Full detail: `docs/operations/BATCH-009-ADDENDUM-033A-CONSOLIDATED-PROGRESS-CHECKPOINT.md`.
+
 ## 3. Deployment inventory summary
 
 - 35 deployments total: 22 dev (21 default `dev/amorebey` + 1 standalone `dev/standalone`),
@@ -494,6 +538,27 @@ expires 2027-01-06 15:13 UTC; `gg225xf05g8ft5yq0tx2bfneq98n0mj9`, 2026-12-29 20:
 post-bootstrap state is **not yet captured**. Owner may authorize deleting the superseded
 `gg225xf05g8ft5yq0tx2bfneq98n0mj9` to free a slot. Total remains 29 backups on 19 deployments.
 
+**Addendum 033A live re-inventory (2027-01-02 01:30 UTC, read-only):** re-queried all 35
+deployments (34 via the project list plus standalone `gregarious-seahorse-139`). Result is
+**unchanged: 29 backups on 19 deployments, every one `state: complete`**. Earliest expiry
+**2027-01-05 18:08 UTC** (`gg20xyy2p9050pkp0s9drrwrb98n13y6` on `merry-mockingbird-631`,
+`gg2b8d2kxm1vzfqennqgbpytts8n0tt0` on `standing-dotterel-776`, `gg2b0qzfm2yg06tnygdd83ebkn8n0jxt` on
+`optimistic-caiman-593`, `gg28mcfsmf79pyarbzs3v8qy958n0c86` on `vivid-pony-158`,
+`gg222rn34wn1hq6gg9ysgak4918n1may` on `perfect-ferret-465`, `gg23wdbmwyj9041p4a64pnw44s8n0tyd` on
+`helpful-woodpecker-132`); latest expiry **2027-01-06 15:16 UTC** (`gg2ar1f2cb8abzbgqnae7vvgbs8n3cmm`
+on `helpful-woodpecker-132`). **10 deployments are at the manual cap of 2** (`clean-marlin-94`,
+`combative-peacock-959`, `dusty-kookabura-339`, `gregarious-seahorse-139`, `helpful-woodpecker-132`,
+`merry-mockingbird-631`, `nautical-buffalo-821`, `standing-dotterel-776`, `striped-lemur-561`,
+`wooden-eel-922`); the other 9 backed-up deployments hold 1 each. 16 deployments still hold no
+backup (unchanged). No backup was created, deleted or retired in this run.
+
+**Compliance Core post-bootstrap state is NOT backed up.** The newest Core backup
+`gg2232fjnfv1z0kbsamq9729h58n3j57` was taken 2026-12-30 15:13 UTC, before the Addendum 031
+bootstrap/integration repairs (Core dev `dusty-kookabura-339` last deployed 2026-12-30 18:23 UTC).
+Core holds 2 backups (manual cap full), so a fresh backup requires retiring the superseded older
+archive **`gg225xf05g8ft5yq0tx2bfneq98n0mj9`** (2026-12-29 20:07 UTC, expires 2027-01-05 20:07 UTC) —
+**owner approval required; not deleted**.
+
 ## 6. Renewal
 
 Manual backup renewal is due **before 2027-01-04** (all backups expire 2027-01-05 or 2027-01-06).
@@ -515,6 +580,18 @@ remains valid through 2027-01-05 18:08 UTC; the next renewal window opens 2027-0
 **Operational DR status is unchanged:** archive integrity (SHA-256 + CRC) is proven for the
 Cannabis dev archive; a logical restore drill has not been run against a scratch deployment, so
 operational disaster recovery is **not** claimed from archive integrity alone.
+
+**Addendum 033A zero-cost renewal procedure (owner approval required; no backup deleted in this
+run):** manual backups are free within the cap of 2 per deployment; renewing means replacing an
+expiring archive with a fresh one, not buying capacity. For each deployment whose backup expires
+2027-01-05, when a slot is free (deployments holding 1 backup) simply
+`POST https://{deployment}.convex.cloud/api/v1/backups/request` with `{"includeStorage": true}`
+(header `Authorization: Convex <team token>`), then poll `GET .../backups/{id}` to `complete`. For
+the 10 deployments already at cap 2, the owner must first authorize retiring the **older, already
+superseded** archive on that deployment (never the only/latest recovery point), after which the new
+request succeeds. Compliance Core specifically requires retiring
+`gg225xf05g8ft5yq0tx2bfneq98n0mj9` before a post-bootstrap backup can be requested. All renewals
+must complete **before 2027-01-04** so no archive lapses on 2027-01-05.
 
 ## 7. Change control
 
